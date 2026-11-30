@@ -1,0 +1,5944 @@
+[
+ {
+  "swagger": "2.0",
+  "info": {
+   "description": "건축물대장에서 관리하고 있는 기본개요, 총괄표제부, 표제부, 층별개요, 부속지번, 전유공용면적, 오수정화시설, 주택가격, 전유부, 지역지구구역 등 속성정보를 제공합니다.\\n* 데이터 포맷 요청변수 : &_type=xml or &_type=json (생략 시 xml로 기본 제공)\\n\\n기존 ‘건축데이터 민간개방시스템’에서 제공하던 유형별 건축데이터 정보를 ‘건축서비스산업 정보체계(건축HUB)’에서 서비스 제공함에 따라 건축데이터 PK가 변경이 되었습니다.\\n이에 따른 기존 건축데이터 PK 전환 규칙을 첨부파일로 제공해 드리오니 참고하여 주시기 바랍니다.",
+   "version": "1.0.0",
+   "title": "국토교통부_건축HUB_건축물대장정보 서비스"
+  },
+  "host": "apis.data.go.kr/1613000/BldRgstHubService",
+  "basePath": "",
+  "schemes": [
+   "https",
+   "http"
+  ],
+  "paths": {
+   "/getBrTitleInfo": {
+    "get": {
+     "responses": {
+      "200": {
+       "description": "성공",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "header": {
+          "type": "object",
+          "description": "header",
+          "properties": {
+           "resultCode": {
+            "type": "string",
+            "description": "결과코드",
+            "properties": {}
+           },
+           "resultMsg": {
+            "type": "string",
+            "description": "결과메세지",
+            "properties": {}
+           }
+          }
+         },
+         "body": {
+          "type": "object",
+          "description": "body",
+          "properties": {
+           "items": {
+            "type": "object",
+            "description": "items",
+            "properties": {
+             "item": {
+              "type": "object",
+              "description": "item",
+              "properties": {
+               "mainPurpsCdNm": {
+                "type": "string",
+                "description": "주용도코드명",
+                "properties": {}
+               },
+               "etcPurps": {
+                "type": "string",
+                "description": "기타용도",
+                "properties": {}
+               },
+               "roofCd": {
+                "type": "string",
+                "description": "지붕코드",
+                "properties": {}
+               },
+               "roofCdNm": {
+                "type": "string",
+                "description": "지붕코드명",
+                "properties": {}
+               },
+               "etcRoof": {
+                "type": "string",
+                "description": "기타지붕",
+                "properties": {}
+               },
+               "hhldCnt": {
+                "type": "string",
+                "description": "세대수(세대)",
+                "properties": {}
+               },
+               "fmlyCnt": {
+                "type": "string",
+                "description": "가구수(가구)",
+                "properties": {}
+               },
+               "heit": {
+                "type": "string",
+                "description": "높이(m)",
+                "properties": {}
+               },
+               "grndFlrCnt": {
+                "type": "string",
+                "description": "지상층수",
+                "properties": {}
+               },
+               "ugrndFlrCnt": {
+                "type": "string",
+                "description": "지하층수",
+                "properties": {}
+               },
+               "rideUseElvtCnt": {
+                "type": "string",
+                "description": "승용승강기수",
+                "properties": {}
+               },
+               "emgenUseElvtCnt": {
+                "type": "string",
+                "description": "비상용승강기수",
+                "properties": {}
+               },
+               "atchBldCnt": {
+                "type": "string",
+                "description": "부속건축물수",
+                "properties": {}
+               },
+               "atchBldArea": {
+                "type": "string",
+                "description": "부속건축물면적(㎡)",
+                "properties": {}
+               },
+               "totDongTotArea": {
+                "type": "string",
+                "description": "총동연면적(㎡)",
+                "properties": {}
+               },
+               "indrMechUtcnt": {
+                "type": "string",
+                "description": "옥내기계식대수(대)",
+                "properties": {}
+               },
+               "indrMechArea": {
+                "type": "string",
+                "description": "옥내기계식면적(㎡)",
+                "properties": {}
+               },
+               "oudrMechUtcnt": {
+                "type": "string",
+                "description": "옥외기계식대수(대)",
+                "properties": {}
+               },
+               "oudrMechArea": {
+                "type": "string",
+                "description": "옥외기계식면적(㎡)",
+                "properties": {}
+               },
+               "indrAutoUtcnt": {
+                "type": "string",
+                "description": "옥내자주식대수(대)",
+                "properties": {}
+               },
+               "indrAutoArea": {
+                "type": "string",
+                "description": "옥내자주식면적(㎡)",
+                "properties": {}
+               },
+               "oudrAutoUtcnt": {
+                "type": "string",
+                "description": "옥외자주식대수(대)",
+                "properties": {}
+               },
+               "oudrAutoArea": {
+                "type": "string",
+                "description": "옥외자주식면적(㎡)",
+                "properties": {}
+               },
+               "pmsDay": {
+                "type": "string",
+                "description": "허가일",
+                "properties": {}
+               },
+               "stcnsDay": {
+                "type": "string",
+                "description": "착공일",
+                "properties": {}
+               },
+               "useAprDay": {
+                "type": "string",
+                "description": "사용승인일",
+                "properties": {}
+               },
+               "pmsnoYear": {
+                "type": "string",
+                "description": "허가번호년",
+                "properties": {}
+               },
+               "pmsnoKikCd": {
+                "type": "string",
+                "description": "허가번호기관코드",
+                "properties": {}
+               },
+               "pmsnoKikCdNm": {
+                "type": "string",
+                "description": "허가번호기관코드명",
+                "properties": {}
+               },
+               "pmsnoGbCd": {
+                "type": "string",
+                "description": "허가번호구분코드",
+                "properties": {}
+               },
+               "pmsnoGbCdNm": {
+                "type": "string",
+                "description": "허가번호구분코드명",
+                "properties": {}
+               },
+               "hoCnt": {
+                "type": "string",
+                "description": "호수(호)",
+                "properties": {}
+               },
+               "engrGrade": {
+                "type": "string",
+                "description": "에너지효율등급",
+                "properties": {}
+               },
+               "engrRat": {
+                "type": "string",
+                "description": "에너지절감율",
+                "properties": {}
+               },
+               "engrEpi": {
+                "type": "string",
+                "description": "EPI점수",
+                "properties": {}
+               },
+               "gnBldGrade": {
+                "type": "string",
+                "description": "친환경건축물등급",
+                "properties": {}
+               },
+               "gnBldCert": {
+                "type": "string",
+                "description": "친환경건축물인증점수",
+                "properties": {}
+               },
+               "itgBldGrade": {
+                "type": "string",
+                "description": "지능형건축물등급",
+                "properties": {}
+               },
+               "itgBldCert": {
+                "type": "string",
+                "description": "지능형건축물인증점수",
+                "properties": {}
+               },
+               "crtnDay": {
+                "type": "string",
+                "description": "생성일자",
+                "properties": {}
+               },
+               "rnum": {
+                "type": "string",
+                "description": "순번",
+                "properties": {}
+               },
+               "platPlc": {
+                "type": "string",
+                "description": "대지위치",
+                "properties": {}
+               },
+               "sigunguCd": {
+                "type": "string",
+                "description": "시군구코드",
+                "properties": {}
+               },
+               "bjdongCd": {
+                "type": "string",
+                "description": "법정동코드",
+                "properties": {}
+               },
+               "platGbCd": {
+                "type": "string",
+                "description": "대지구분코드",
+                "properties": {}
+               },
+               "bun": {
+                "type": "string",
+                "description": "번",
+                "properties": {}
+               },
+               "ji": {
+                "type": "string",
+                "description": "지",
+                "properties": {}
+               },
+               "mgmBldrgstPk": {
+                "type": "string",
+                "description": "관리건축물대장PK",
+                "properties": {}
+               },
+               "regstrGbCd": {
+                "type": "string",
+                "description": "대장구분코드",
+                "properties": {}
+               },
+               "regstrGbCdNm": {
+                "type": "string",
+                "description": "대장구분코드명",
+                "properties": {}
+               },
+               "regstrKindCd": {
+                "type": "string",
+                "description": "대장종류코드",
+                "properties": {}
+               },
+               "regstrKindCdNm": {
+                "type": "string",
+                "description": "대장종류코드명",
+                "properties": {}
+               },
+               "newPlatPlc": {
+                "type": "string",
+                "description": "도로명대지위치",
+                "properties": {}
+               },
+               "bldNm": {
+                "type": "string",
+                "description": "건물명",
+                "properties": {}
+               },
+               "splotNm": {
+                "type": "string",
+                "description": "특수지명",
+                "properties": {}
+               },
+               "block": {
+                "type": "string",
+                "description": "블록",
+                "properties": {}
+               },
+               "lot": {
+                "type": "string",
+                "description": "로트",
+                "properties": {}
+               },
+               "bylotCnt": {
+                "type": "string",
+                "description": "외필지수",
+                "properties": {}
+               },
+               "naRoadCd": {
+                "type": "string",
+                "description": "새주소도로코드",
+                "properties": {}
+               },
+               "naBjdongCd": {
+                "type": "string",
+                "description": "새주소법정동코드",
+                "properties": {}
+               },
+               "naUgrndCd": {
+                "type": "string",
+                "description": "새주소지상지하코드",
+                "properties": {}
+               },
+               "naMainBun": {
+                "type": "string",
+                "description": "새주소본번",
+                "properties": {}
+               },
+               "naSubBun": {
+                "type": "string",
+                "description": "새주소부번",
+                "properties": {}
+               },
+               "dongNm": {
+                "type": "string",
+                "description": "동명칭",
+                "properties": {}
+               },
+               "mainAtchGbCd": {
+                "type": "string",
+                "description": "주부속구분코드",
+                "properties": {}
+               },
+               "mainAtchGbCdNm": {
+                "type": "string",
+                "description": "주부속구분코드명",
+                "properties": {}
+               },
+               "platArea": {
+                "type": "string",
+                "description": "대지면적(㎡)",
+                "properties": {}
+               },
+               "archArea": {
+                "type": "string",
+                "description": "건축면적(㎡)",
+                "properties": {}
+               },
+               "bcRat": {
+                "type": "string",
+                "description": "건폐율(%)",
+                "properties": {}
+               },
+               "totArea": {
+                "type": "string",
+                "description": "연면적(㎡)",
+                "properties": {}
+               },
+               "vlRatEstmTotArea": {
+                "type": "string",
+                "description": "용적률산정연면적(㎡)",
+                "properties": {}
+               },
+               "vlRat": {
+                "type": "string",
+                "description": "용적률(%)",
+                "properties": {}
+               },
+               "strctCd": {
+                "type": "string",
+                "description": "구조코드",
+                "properties": {}
+               },
+               "strctCdNm": {
+                "type": "string",
+                "description": "구조코드명",
+                "properties": {}
+               },
+               "etcStrct": {
+                "type": "string",
+                "description": "기타구조",
+                "properties": {}
+               },
+               "mainPurpsCd": {
+                "type": "string",
+                "description": "주용도코드",
+                "properties": {}
+               },
+               "rserthqkDsgnApplyYn": {
+                "type": "string",
+                "description": "내진설계적용여부",
+                "properties": {}
+               },
+               "rserthqkAblty": {
+                "type": "string",
+                "description": "내진능력",
+                "properties": {}
+               }
+              }
+             }
+            }
+           },
+           "numOfRows": {
+            "type": "integer",
+            "description": "numOfRows",
+            "properties": {}
+           },
+           "pageNo": {
+            "type": "integer",
+            "description": "pageNo",
+            "properties": {}
+           },
+           "totalCount": {
+            "type": "integer",
+            "description": "totalCount",
+            "properties": {}
+           }
+          }
+         }
+        },
+        "xml": {
+         "name": "response"
+        }
+       }
+      }
+     },
+     "tags": [
+      "API 목록"
+     ],
+     "summary": "건축HUB_건축물대장 표제부 조회",
+     "description": "전국 자치단체의 건축행정정보시스템(세움터)를 통해 생성된 건축물대장 표제부의 지번주소 및 새주소, 주/부속구분, 대지면적, 건축면적, 건폐율, 용적율, 구조, 용도, 지붕구조, 주차대수 등의 정보를 제공한다.",
+     "operationId": "getBrTitleInfo",
+     "consumes": [
+      "application/json"
+     ],
+     "produces": [
+      "application/json",
+      "application/xml"
+     ]
+    },
+    "parameters": [
+     {
+      "name": "serviceKey",
+      "description": "공공데이터포털에서 받은 인증키",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "sigunguCd",
+      "description": "시군구코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "bjdongCd",
+      "description": "법정동코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "platGbCd",
+      "description": "대지구분코드(0:대지 1:산 2:블록)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "bun",
+      "description": "번",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "ji",
+      "description": "지",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "startDate",
+      "description": "검색시작일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "endDate",
+      "description": "검색종료일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "_type",
+      "description": "리턴 타입 (xml, json) 생략 시 xml로 기본 제공",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "numOfRows",
+      "description": "리스트수",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "pageNo",
+      "description": "페이지번호",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     }
+    ]
+   },
+   "/getBrBasisOulnInfo": {
+    "get": {
+     "responses": {
+      "200": {
+       "description": "성공",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "header": {
+          "type": "object",
+          "description": "header",
+          "properties": {
+           "resultCode": {
+            "type": "string",
+            "description": "결과코드",
+            "properties": {}
+           },
+           "resultMsg": {
+            "type": "string",
+            "description": "결과메세지",
+            "properties": {}
+           }
+          }
+         },
+         "body": {
+          "type": "object",
+          "description": "body",
+          "properties": {
+           "items": {
+            "type": "object",
+            "description": "items",
+            "properties": {
+             "item": {
+              "type": "object",
+              "description": "item",
+              "properties": {
+               "newPlatPlc": {
+                "type": "string",
+                "description": "도로명대지위치",
+                "properties": {}
+               },
+               "bldNm": {
+                "type": "string",
+                "description": "건물명",
+                "properties": {}
+               },
+               "splotNm": {
+                "type": "string",
+                "description": "특수지명",
+                "properties": {}
+               },
+               "block": {
+                "type": "string",
+                "description": "블록",
+                "properties": {}
+               },
+               "lot": {
+                "type": "string",
+                "description": "로트",
+                "properties": {}
+               },
+               "bylotCnt": {
+                "type": "string",
+                "description": "외필지수",
+                "properties": {}
+               },
+               "naRoadCd": {
+                "type": "string",
+                "description": "새주소도로코드",
+                "properties": {}
+               },
+               "naBjdongCd": {
+                "type": "string",
+                "description": "새주소법정동코드",
+                "properties": {}
+               },
+               "naUgrndCd": {
+                "type": "string",
+                "description": "새주소지상지하코드",
+                "properties": {}
+               },
+               "naMainBun": {
+                "type": "string",
+                "description": "새주소본번",
+                "properties": {}
+               },
+               "naSubBun": {
+                "type": "string",
+                "description": "새주소부번",
+                "properties": {}
+               },
+               "jiyukCd": {
+                "type": "string",
+                "description": "지역코드",
+                "properties": {}
+               },
+               "jiguCd": {
+                "type": "string",
+                "description": "지구코드",
+                "properties": {}
+               },
+               "guyukCd": {
+                "type": "string",
+                "description": "구역코드",
+                "properties": {}
+               },
+               "jiyukCdNm": {
+                "type": "string",
+                "description": "지역코드명",
+                "properties": {}
+               },
+               "jiguCdNm": {
+                "type": "string",
+                "description": "지구코드명",
+                "properties": {}
+               },
+               "guyukCdNm": {
+                "type": "string",
+                "description": "구역코드명",
+                "properties": {}
+               },
+               "crtnDay": {
+                "type": "string",
+                "description": "생성일자",
+                "properties": {}
+               },
+               "rnum": {
+                "type": "string",
+                "description": "순번",
+                "properties": {}
+               },
+               "platPlc": {
+                "type": "string",
+                "description": "대지위치",
+                "properties": {}
+               },
+               "sigunguCd": {
+                "type": "string",
+                "description": "시군구코드",
+                "properties": {}
+               },
+               "bjdongCd": {
+                "type": "string",
+                "description": "법정동코드",
+                "properties": {}
+               },
+               "platGbCd": {
+                "type": "string",
+                "description": "대지구분코드",
+                "properties": {}
+               },
+               "bun": {
+                "type": "string",
+                "description": "번",
+                "properties": {}
+               },
+               "ji": {
+                "type": "string",
+                "description": "지",
+                "properties": {}
+               },
+               "mgmBldrgstPk": {
+                "type": "string",
+                "description": "관리건축물대장PK",
+                "properties": {}
+               },
+               "mgmUpBldrgstPk": {
+                "type": "string",
+                "description": "관리상위건축물대장PK",
+                "properties": {}
+               },
+               "bldgId": {
+                "type": "string",
+                "description": "건물_아이디",
+                "properties": {}
+               },
+               "regstrGbCd": {
+                "type": "string",
+                "description": "대장구분코드",
+                "properties": {}
+               },
+               "regstrGbCdNm": {
+                "type": "string",
+                "description": "대장구분코드명",
+                "properties": {}
+               },
+               "regstrKindCd": {
+                "type": "string",
+                "description": "대장종류코드",
+                "properties": {}
+               },
+               "regstrKindCdNm": {
+                "type": "string",
+                "description": "대장종류코드명",
+                "properties": {}
+               }
+              }
+             }
+            }
+           },
+           "numOfRows": {
+            "type": "integer",
+            "description": "numOfRows",
+            "properties": {}
+           },
+           "pageNo": {
+            "type": "integer",
+            "description": "pageNo",
+            "properties": {}
+           },
+           "totalCount": {
+            "type": "integer",
+            "description": "totalCount",
+            "properties": {}
+           }
+          }
+         }
+        },
+        "xml": {
+         "name": "response"
+        }
+       }
+      }
+     },
+     "tags": [
+      "API 목록"
+     ],
+     "summary": "건축HUB_건축물대장 기본개요 조회",
+     "description": "전국 자치단체의 건축행정정보시스템(세움터)를 통해 생성된 건축물대장의 대장종류, 대장구분, 지번주소 및 새주소, 지역/지구/구역 등의 기본정보를 제공한다.",
+     "operationId": "getBrBasisOulnInfo",
+     "consumes": [
+      "application/json"
+     ],
+     "produces": [
+      "application/json",
+      "application/xml"
+     ]
+    },
+    "parameters": [
+     {
+      "name": "serviceKey",
+      "description": "공공데이터포털에서 받은 인증키",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "sigunguCd",
+      "description": "시군구코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "bjdongCd",
+      "description": "법정동코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "platGbCd",
+      "description": "대지구분코드(0:대지 1:산 2:블록)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "bun",
+      "description": "번",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "ji",
+      "description": "지",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "startDate",
+      "description": "검색시작일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "endDate",
+      "description": "검색종료일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "_type",
+      "description": "리턴 타입 (xml, json) 생략 시 xml로 기본 제공",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "numOfRows",
+      "description": "리스트수",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "pageNo",
+      "description": "페이지번호",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     }
+    ]
+   },
+   "/getBrFlrOulnInfo": {
+    "get": {
+     "responses": {
+      "200": {
+       "description": "성공",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "header": {
+          "type": "object",
+          "description": "header",
+          "properties": {
+           "resultCode": {
+            "type": "string",
+            "description": "결과코드",
+            "properties": {}
+           },
+           "resultMsg": {
+            "type": "string",
+            "description": "결과메세지",
+            "properties": {}
+           }
+          }
+         },
+         "body": {
+          "type": "object",
+          "description": "body",
+          "properties": {
+           "items": {
+            "type": "object",
+            "description": "items",
+            "properties": {
+             "item": {
+              "type": "object",
+              "description": "item",
+              "properties": {
+               "rnum": {
+                "type": "string",
+                "description": "순번",
+                "properties": {}
+               },
+               "platPlc": {
+                "type": "string",
+                "description": "대지위치",
+                "properties": {}
+               },
+               "sigunguCd": {
+                "type": "string",
+                "description": "시군구코드",
+                "properties": {}
+               },
+               "bjdongCd": {
+                "type": "string",
+                "description": "법정동코드",
+                "properties": {}
+               },
+               "platGbCd": {
+                "type": "string",
+                "description": "대지구분코드",
+                "properties": {}
+               },
+               "bun": {
+                "type": "string",
+                "description": "번",
+                "properties": {}
+               },
+               "ji": {
+                "type": "string",
+                "description": "지",
+                "properties": {}
+               },
+               "mgmBldrgstPk": {
+                "type": "string",
+                "description": "관리건축물대장PK",
+                "properties": {}
+               },
+               "newPlatPlc": {
+                "type": "string",
+                "description": "도로명대지위치",
+                "properties": {}
+               },
+               "bldNm": {
+                "type": "string",
+                "description": "건물명",
+                "properties": {}
+               },
+               "splotNm": {
+                "type": "string",
+                "description": "특수지명",
+                "properties": {}
+               },
+               "block": {
+                "type": "string",
+                "description": "블록",
+                "properties": {}
+               },
+               "lot": {
+                "type": "string",
+                "description": "로트",
+                "properties": {}
+               },
+               "naRoadCd": {
+                "type": "string",
+                "description": "새주소도로코드",
+                "properties": {}
+               },
+               "naBjdongCd": {
+                "type": "string",
+                "description": "새주소법정동코드",
+                "properties": {}
+               },
+               "naUgrndCd": {
+                "type": "string",
+                "description": "새주소지상지하코드",
+                "properties": {}
+               },
+               "naMainBun": {
+                "type": "string",
+                "description": "새주소본번",
+                "properties": {}
+               },
+               "naSubBun": {
+                "type": "string",
+                "description": "새주소부번",
+                "properties": {}
+               },
+               "dongNm": {
+                "type": "string",
+                "description": "동명칭",
+                "properties": {}
+               },
+               "flrGbCd": {
+                "type": "string",
+                "description": "층구분코드",
+                "properties": {}
+               },
+               "flrGbCdNm": {
+                "type": "string",
+                "description": "층구분코드명",
+                "properties": {}
+               },
+               "flrNo": {
+                "type": "string",
+                "description": "층번호",
+                "properties": {}
+               },
+               "flrNoNm": {
+                "type": "string",
+                "description": "층번호명",
+                "properties": {}
+               },
+               "strctCd": {
+                "type": "string",
+                "description": "구조코드",
+                "properties": {}
+               },
+               "strctCdNm": {
+                "type": "string",
+                "description": "구조코드명",
+                "properties": {}
+               },
+               "etcStrct": {
+                "type": "string",
+                "description": "기타구조",
+                "properties": {}
+               },
+               "mainPurpsCd": {
+                "type": "string",
+                "description": "주용도코드",
+                "properties": {}
+               },
+               "mainPurpsCdNm": {
+                "type": "string",
+                "description": "주용도코드명",
+                "properties": {}
+               },
+               "etcPurps": {
+                "type": "string",
+                "description": "기타용도",
+                "properties": {}
+               },
+               "mainAtchGbCd": {
+                "type": "string",
+                "description": "주부속구분코드",
+                "properties": {}
+               },
+               "mainAtchGbCdNm": {
+                "type": "string",
+                "description": "주부속구분코드명",
+                "properties": {}
+               },
+               "area": {
+                "type": "string",
+                "description": "면적(㎡)",
+                "properties": {}
+               },
+               "areaExctYn": {
+                "type": "string",
+                "description": "면적제외여부",
+                "properties": {}
+               },
+               "crtnDay": {
+                "type": "string",
+                "description": "생성일자",
+                "properties": {}
+               }
+              }
+             }
+            }
+           },
+           "numOfRows": {
+            "type": "integer",
+            "description": "numOfRows",
+            "properties": {}
+           },
+           "pageNo": {
+            "type": "integer",
+            "description": "pageNo",
+            "properties": {}
+           },
+           "totalCount": {
+            "type": "integer",
+            "description": "totalCount",
+            "properties": {}
+           }
+          }
+         }
+        },
+        "xml": {
+         "name": "response"
+        }
+       }
+      }
+     },
+     "tags": [
+      "API 목록"
+     ],
+     "summary": "건축HUB_건축물대장 층별개요 조회",
+     "description": "전국 자치단체의 건축행정정보시스템(세움터)를 통해 생성된 건축물대장의 층구분, 층번호, 층의 구조, 용도, 면적 등의 층별 정보를 제공한다.",
+     "operationId": "getBrFlrOulnInfo",
+     "consumes": [
+      "application/json"
+     ],
+     "produces": [
+      "application/json",
+      "application/xml"
+     ]
+    },
+    "parameters": [
+     {
+      "name": "serviceKey",
+      "description": "공공데이터포털에서 받은 인증키",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "sigunguCd",
+      "description": "시군구코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "bjdongCd",
+      "description": "법정동코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "platGbCd",
+      "description": "대지구분코드(0:대지 1:산 2:블록)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "bun",
+      "description": "번",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "ji",
+      "description": "지",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "startDate",
+      "description": "검색시작일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "endDate",
+      "description": "검색종료일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "_type",
+      "description": "리턴 타입 (xml, json) 생략 시 xml로 기본 제공",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "numOfRows",
+      "description": "리스트수",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "pageNo",
+      "description": "페이지번호",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     }
+    ]
+   },
+   "/getBrExposPubuseAreaInfo": {
+    "get": {
+     "responses": {
+      "200": {
+       "description": "성공",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "header": {
+          "type": "object",
+          "description": "header",
+          "properties": {
+           "resultCode": {
+            "type": "string",
+            "description": "결과코드",
+            "properties": {}
+           },
+           "resultMsg": {
+            "type": "string",
+            "description": "결과메세지",
+            "properties": {}
+           }
+          }
+         },
+         "body": {
+          "type": "object",
+          "description": "body",
+          "properties": {
+           "items": {
+            "type": "object",
+            "description": "items",
+            "properties": {
+             "item": {
+              "type": "object",
+              "description": "item",
+              "properties": {
+               "regstrGbCd": {
+                "type": "string",
+                "description": "대장구분코드",
+                "properties": {}
+               },
+               "regstrGbCdNm": {
+                "type": "string",
+                "description": "대장구분코드명",
+                "properties": {}
+               },
+               "regstrKindCd": {
+                "type": "string",
+                "description": "대장종류코드",
+                "properties": {}
+               },
+               "regstrKindCdNm": {
+                "type": "string",
+                "description": "대장종류코드명",
+                "properties": {}
+               },
+               "newPlatPlc": {
+                "type": "string",
+                "description": "도로명대지위치",
+                "properties": {}
+               },
+               "bldNm": {
+                "type": "string",
+                "description": "건물명",
+                "properties": {}
+               },
+               "splotNm": {
+                "type": "string",
+                "description": "특수지명",
+                "properties": {}
+               },
+               "block": {
+                "type": "string",
+                "description": "블록",
+                "properties": {}
+               },
+               "lot": {
+                "type": "string",
+                "description": "로트",
+                "properties": {}
+               },
+               "naRoadCd": {
+                "type": "string",
+                "description": "새주소도로코드",
+                "properties": {}
+               },
+               "naBjdongCd": {
+                "type": "string",
+                "description": "새주소법정동코드",
+                "properties": {}
+               },
+               "naUgrndCd": {
+                "type": "string",
+                "description": "새주소지상지하코드",
+                "properties": {}
+               },
+               "naMainBun": {
+                "type": "string",
+                "description": "새주소본번",
+                "properties": {}
+               },
+               "naSubBun": {
+                "type": "string",
+                "description": "새주소부번",
+                "properties": {}
+               },
+               "dongNm": {
+                "type": "string",
+                "description": "동명칭",
+                "properties": {}
+               },
+               "hoNm": {
+                "type": "string",
+                "description": "호명칭",
+                "properties": {}
+               },
+               "flrGbCd": {
+                "type": "string",
+                "description": "층구분코드",
+                "properties": {}
+               },
+               "flrGbCdNm": {
+                "type": "string",
+                "description": "층구분코드명",
+                "properties": {}
+               },
+               "flrNo": {
+                "type": "string",
+                "description": "층번호",
+                "properties": {}
+               },
+               "flrNoNm": {
+                "type": "string",
+                "description": "층번호명",
+                "properties": {}
+               },
+               "exposPubuseGbCd": {
+                "type": "string",
+                "description": "전유공용구분코드",
+                "properties": {}
+               },
+               "exposPubuseGbCdNm": {
+                "type": "string",
+                "description": "전유공용구분코드명",
+                "properties": {}
+               },
+               "mainAtchGbCd": {
+                "type": "string",
+                "description": "주부속구분코드",
+                "properties": {}
+               },
+               "mainAtchGbCdNm": {
+                "type": "string",
+                "description": "주부속구분코드명",
+                "properties": {}
+               },
+               "strctCd": {
+                "type": "string",
+                "description": "구조코드",
+                "properties": {}
+               },
+               "strctCdNm": {
+                "type": "string",
+                "description": "구조코드명",
+                "properties": {}
+               },
+               "etcStrct": {
+                "type": "string",
+                "description": "기타구조",
+                "properties": {}
+               },
+               "mainPurpsCd": {
+                "type": "string",
+                "description": "주용도코드",
+                "properties": {}
+               },
+               "mainPurpsCdNm": {
+                "type": "string",
+                "description": "주용도코드명",
+                "properties": {}
+               },
+               "etcPurps": {
+                "type": "string",
+                "description": "기타용도",
+                "properties": {}
+               },
+               "area": {
+                "type": "string",
+                "description": "면적(㎡)",
+                "properties": {}
+               },
+               "crtnDay": {
+                "type": "string",
+                "description": "생성일자",
+                "properties": {}
+               },
+               "rnum": {
+                "type": "string",
+                "description": "순번",
+                "properties": {}
+               },
+               "platPlc": {
+                "type": "string",
+                "description": "대지위치",
+                "properties": {}
+               },
+               "sigunguCd": {
+                "type": "string",
+                "description": "시군구코드",
+                "properties": {}
+               },
+               "bjdongCd": {
+                "type": "string",
+                "description": "법정동코드",
+                "properties": {}
+               },
+               "platGbCd": {
+                "type": "string",
+                "description": "대지구분코드",
+                "properties": {}
+               },
+               "bun": {
+                "type": "string",
+                "description": "번",
+                "properties": {}
+               },
+               "ji": {
+                "type": "string",
+                "description": "지",
+                "properties": {}
+               },
+               "mgmBldrgstPk": {
+                "type": "string",
+                "description": "관리건축물대장PK",
+                "properties": {}
+               }
+              }
+             }
+            }
+           },
+           "numOfRows": {
+            "type": "integer",
+            "description": "numOfRows",
+            "properties": {}
+           },
+           "pageNo": {
+            "type": "integer",
+            "description": "pageNo",
+            "properties": {}
+           },
+           "totalCount": {
+            "type": "integer",
+            "description": "totalCount",
+            "properties": {}
+           }
+          }
+         }
+        },
+        "xml": {
+         "name": "response"
+        }
+       }
+      }
+     },
+     "tags": [
+      "API 목록"
+     ],
+     "summary": "건축HUB_건축물대장 전유공용면적 조회",
+     "description": "전국 자치단체의 건축행정정보시스템(세움터)를 통해 생성된 건축물대장과 관련된 전유/공용면적의 층구분, 층번호, 전유/공용구분, 구조, 용도 등의 정보를 제공한다.",
+     "operationId": "getBrExposPubuseAreaInfo",
+     "consumes": [
+      "application/json"
+     ],
+     "produces": [
+      "application/json",
+      "application/xml"
+     ]
+    },
+    "parameters": [
+     {
+      "name": "serviceKey",
+      "description": "공공데이터포털에서 받은 인증키",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "sigunguCd",
+      "description": "시군구코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "bjdongCd",
+      "description": "법정동코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "platGbCd",
+      "description": "대지구분코드(0:대지 1:산 2:블록)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "bun",
+      "description": "번",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "ji",
+      "description": "지",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "startDate",
+      "description": "검색시작일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "endDate",
+      "description": "검색종료일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "dongNm",
+      "description": "동명칭",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "hoNm",
+      "description": "호명칭",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "_type",
+      "description": "리턴 타입 (xml, json) 생략 시 xml로 기본 제공",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "numOfRows",
+      "description": "리스트수",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "pageNo",
+      "description": "페이지번호",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     }
+    ]
+   },
+   "/getBrHsprcInfo": {
+    "get": {
+     "responses": {
+      "200": {
+       "description": "성공",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "header": {
+          "type": "object",
+          "description": "header",
+          "properties": {
+           "resultCode": {
+            "type": "string",
+            "description": "결과코드",
+            "properties": {}
+           },
+           "resultMsg": {
+            "type": "string",
+            "description": "결과메세지",
+            "properties": {}
+           }
+          }
+         },
+         "body": {
+          "type": "object",
+          "description": "body",
+          "properties": {
+           "items": {
+            "type": "object",
+            "description": "items",
+            "properties": {
+             "item": {
+              "type": "object",
+              "description": "item",
+              "properties": {
+               "splotNm": {
+                "type": "string",
+                "description": "특수지명",
+                "properties": {}
+               },
+               "block": {
+                "type": "string",
+                "description": "블록",
+                "properties": {}
+               },
+               "lot": {
+                "type": "string",
+                "description": "로트",
+                "properties": {}
+               },
+               "bylotCnt": {
+                "type": "string",
+                "description": "외필지수",
+                "properties": {}
+               },
+               "naRoadCd": {
+                "type": "string",
+                "description": "새주소도로코드",
+                "properties": {}
+               },
+               "naBjdongCd": {
+                "type": "string",
+                "description": "새주소법정동코드",
+                "properties": {}
+               },
+               "naUgrndCd": {
+                "type": "string",
+                "description": "새주소지상지하코드",
+                "properties": {}
+               },
+               "naMainBun": {
+                "type": "string",
+                "description": "새주소본번",
+                "properties": {}
+               },
+               "naSubBun": {
+                "type": "string",
+                "description": "새주소부번",
+                "properties": {}
+               },
+               "hsprc": {
+                "type": "string",
+                "description": "주택가격",
+                "properties": {}
+               },
+               "crtnDay": {
+                "type": "string",
+                "description": "생성일자",
+                "properties": {}
+               },
+               "rnum": {
+                "type": "string",
+                "description": "순번",
+                "properties": {}
+               },
+               "platPlc": {
+                "type": "string",
+                "description": "대지위치",
+                "properties": {}
+               },
+               "sigunguCd": {
+                "type": "string",
+                "description": "시군구코드",
+                "properties": {}
+               },
+               "bjdongCd": {
+                "type": "string",
+                "description": "법정동코드",
+                "properties": {}
+               },
+               "platGbCd": {
+                "type": "string",
+                "description": "대지구분코드",
+                "properties": {}
+               },
+               "bun": {
+                "type": "string",
+                "description": "번",
+                "properties": {}
+               },
+               "ji": {
+                "type": "string",
+                "description": "지",
+                "properties": {}
+               },
+               "mgmBldrgstPk": {
+                "type": "string",
+                "description": "관리건축물대장PK",
+                "properties": {}
+               },
+               "regstrGbCd": {
+                "type": "string",
+                "description": "대장구분코드",
+                "properties": {}
+               },
+               "regstrGbCdNm": {
+                "type": "string",
+                "description": "대장구분코드명",
+                "properties": {}
+               },
+               "regstrKindCd": {
+                "type": "string",
+                "description": "대장종류코드",
+                "properties": {}
+               },
+               "regstrKindCdNm": {
+                "type": "string",
+                "description": "대장종류코드명",
+                "properties": {}
+               },
+               "newPlatPlc": {
+                "type": "string",
+                "description": "도로명대지위치",
+                "properties": {}
+               },
+               "bldNm": {
+                "type": "string",
+                "description": "건물명",
+                "properties": {}
+               },
+               "stdDay": {
+                "type": "string",
+                "description": "기준일자",
+                "properties": {}
+               }
+              }
+             }
+            }
+           },
+           "numOfRows": {
+            "type": "integer",
+            "description": "numOfRows",
+            "properties": {}
+           },
+           "pageNo": {
+            "type": "integer",
+            "description": "pageNo",
+            "properties": {}
+           },
+           "totalCount": {
+            "type": "integer",
+            "description": "totalCount",
+            "properties": {}
+           }
+          }
+         }
+        },
+        "xml": {
+         "name": "response"
+        }
+       }
+      }
+     },
+     "tags": [
+      "API 목록"
+     ],
+     "summary": "건축HUB_건축물대장 주택가격 조회",
+     "description": "전국 자치단체의 건축행정정보시스템(세움터)를 통해 생성된 건축물대장 대상 주택의 가격정보를 제공한다.",
+     "operationId": "getBrHsprcInfo",
+     "consumes": [
+      "application/json"
+     ],
+     "produces": [
+      "application/json",
+      "application/xml"
+     ]
+    },
+    "parameters": [
+     {
+      "name": "serviceKey",
+      "description": "공공데이터포털에서 받은 인증키",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "sigunguCd",
+      "description": "시군구코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "bjdongCd",
+      "description": "법정동코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "platGbCd",
+      "description": "대지구분코드(0:대지 1:산 2:블록)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "bun",
+      "description": "번",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "ji",
+      "description": "지",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "startDate",
+      "description": "검색시작일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "endDate",
+      "description": "검색종료일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "_type",
+      "description": "리턴 타입 (xml, json) 생략 시 xml로 기본 제공",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "numOfRows",
+      "description": "리스트수",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "pageNo",
+      "description": "페이지번호",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     }
+    ]
+   },
+   "/getBrExposInfo": {
+    "get": {
+     "responses": {
+      "200": {
+       "description": "성공",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "header": {
+          "type": "object",
+          "description": "header",
+          "properties": {
+           "resultCode": {
+            "type": "string",
+            "description": "결과코드",
+            "properties": {}
+           },
+           "resultMsg": {
+            "type": "string",
+            "description": "결과메세지",
+            "properties": {}
+           }
+          }
+         },
+         "body": {
+          "type": "object",
+          "description": "body",
+          "properties": {
+           "items": {
+            "type": "object",
+            "description": "items",
+            "properties": {
+             "item": {
+              "type": "object",
+              "description": "item",
+              "properties": {
+               "rnum": {
+                "type": "string",
+                "description": "순번",
+                "properties": {}
+               },
+               "platPlc": {
+                "type": "string",
+                "description": "대지위치",
+                "properties": {}
+               },
+               "sigunguCd": {
+                "type": "string",
+                "description": "시군구코드",
+                "properties": {}
+               },
+               "bjdongCd": {
+                "type": "string",
+                "description": "법정동코드",
+                "properties": {}
+               },
+               "platGbCd": {
+                "type": "string",
+                "description": "대지구분코드",
+                "properties": {}
+               },
+               "bun": {
+                "type": "string",
+                "description": "번",
+                "properties": {}
+               },
+               "ji": {
+                "type": "string",
+                "description": "지",
+                "properties": {}
+               },
+               "mgmBldrgstPk": {
+                "type": "string",
+                "description": "관리건축물대장PK",
+                "properties": {}
+               },
+               "regstrGbCd": {
+                "type": "string",
+                "description": "대장구분코드",
+                "properties": {}
+               },
+               "regstrGbCdNm": {
+                "type": "string",
+                "description": "대장구분코드명",
+                "properties": {}
+               },
+               "regstrKindCd": {
+                "type": "string",
+                "description": "대장종류코드",
+                "properties": {}
+               },
+               "regstrKindCdNm": {
+                "type": "string",
+                "description": "대장종류코드명",
+                "properties": {}
+               },
+               "newPlatPlc": {
+                "type": "string",
+                "description": "도로명대지위치",
+                "properties": {}
+               },
+               "bldNm": {
+                "type": "string",
+                "description": "건물명",
+                "properties": {}
+               },
+               "splotNm": {
+                "type": "string",
+                "description": "특수지명",
+                "properties": {}
+               },
+               "block": {
+                "type": "string",
+                "description": "블록",
+                "properties": {}
+               },
+               "lot": {
+                "type": "string",
+                "description": "로트",
+                "properties": {}
+               },
+               "naRoadCd": {
+                "type": "string",
+                "description": "새주소도로코드",
+                "properties": {}
+               },
+               "naBjdongCd": {
+                "type": "string",
+                "description": "새주소법정동코드",
+                "properties": {}
+               },
+               "naUgrndCd": {
+                "type": "string",
+                "description": "새주소지상지하코드",
+                "properties": {}
+               },
+               "naMainBun": {
+                "type": "string",
+                "description": "새주소본번",
+                "properties": {}
+               },
+               "naSubBun": {
+                "type": "string",
+                "description": "새주소부번",
+                "properties": {}
+               },
+               "dongNm": {
+                "type": "string",
+                "description": "동명칭",
+                "properties": {}
+               },
+               "hoNm": {
+                "type": "string",
+                "description": "호명칭",
+                "properties": {}
+               },
+               "flrGbCd": {
+                "type": "string",
+                "description": "층구분코드",
+                "properties": {}
+               },
+               "flrGbCdNm": {
+                "type": "string",
+                "description": "층구분코드명",
+                "properties": {}
+               },
+               "flrNo": {
+                "type": "string",
+                "description": "층번호",
+                "properties": {}
+               },
+               "crtnDay": {
+                "type": "string",
+                "description": "생성일자",
+                "properties": {}
+               }
+              }
+             }
+            }
+           },
+           "numOfRows": {
+            "type": "integer",
+            "description": "numOfRows",
+            "properties": {}
+           },
+           "pageNo": {
+            "type": "integer",
+            "description": "pageNo",
+            "properties": {}
+           },
+           "totalCount": {
+            "type": "integer",
+            "description": "totalCount",
+            "properties": {}
+           }
+          }
+         }
+        },
+        "xml": {
+         "name": "response"
+        }
+       }
+      }
+     },
+     "tags": [
+      "API 목록"
+     ],
+     "summary": "건축HUB_건축물대장 전유부 조회",
+     "description": "전국 자치단체의 건축행정정보시스템(세움터)를 통해 생성된 건축물대장 전유부의 지번주소 및 새주소, 동/호명칭 등의 정보를 제공한다.",
+     "operationId": "getBrExposInfo",
+     "consumes": [
+      "application/json"
+     ],
+     "produces": [
+      "application/json",
+      "application/xml"
+     ]
+    },
+    "parameters": [
+     {
+      "name": "serviceKey",
+      "description": "공공데이터포털에서 받은 인증키",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "sigunguCd",
+      "description": "시군구코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "bjdongCd",
+      "description": "법정동코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "platGbCd",
+      "description": "대지구분코드(0:대지 1:산 2:블록)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "bun",
+      "description": "번",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "ji",
+      "description": "지",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "startDate",
+      "description": "검색시작일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "endDate",
+      "description": "검색종료일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "_type",
+      "description": "리턴 타입 (xml, json) 생략 시 xml로 기본 제공",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "numOfRows",
+      "description": "리스트수",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "pageNo",
+      "description": "페이지번호",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     }
+    ]
+   },
+   "/getBrWclfInfo": {
+    "get": {
+     "responses": {
+      "200": {
+       "description": "성공",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "header": {
+          "type": "object",
+          "description": "header",
+          "properties": {
+           "resultCode": {
+            "type": "string",
+            "description": "결과코드",
+            "properties": {}
+           },
+           "resultMsg": {
+            "type": "string",
+            "description": "결과메세지",
+            "properties": {}
+           }
+          }
+         },
+         "body": {
+          "type": "object",
+          "description": "body",
+          "properties": {
+           "items": {
+            "type": "object",
+            "description": "items",
+            "properties": {
+             "item": {
+              "type": "object",
+              "description": "item",
+              "properties": {
+               "mgmBldrgstPk": {
+                "type": "string",
+                "description": "관리건축물대장PK",
+                "properties": {}
+               },
+               "regstrGbCd": {
+                "type": "string",
+                "description": "대장구분코드",
+                "properties": {}
+               },
+               "regstrGbCdNm": {
+                "type": "string",
+                "description": "대장구분코드명",
+                "properties": {}
+               },
+               "regstrKindCd": {
+                "type": "string",
+                "description": "대장종류코드",
+                "properties": {}
+               },
+               "regstrKindCdNm": {
+                "type": "string",
+                "description": "대장종류코드명",
+                "properties": {}
+               },
+               "newPlatPlc": {
+                "type": "string",
+                "description": "도로명대지위치",
+                "properties": {}
+               },
+               "bldNm": {
+                "type": "string",
+                "description": "건물명",
+                "properties": {}
+               },
+               "splotNm": {
+                "type": "string",
+                "description": "특수지명",
+                "properties": {}
+               },
+               "block": {
+                "type": "string",
+                "description": "블록",
+                "properties": {}
+               },
+               "lot": {
+                "type": "string",
+                "description": "로트",
+                "properties": {}
+               },
+               "naRoadCd": {
+                "type": "string",
+                "description": "새주소도로코드",
+                "properties": {}
+               },
+               "naBjdongCd": {
+                "type": "string",
+                "description": "새주소법정동코드",
+                "properties": {}
+               },
+               "naUgrndCd": {
+                "type": "string",
+                "description": "새주소지상지하코드",
+                "properties": {}
+               },
+               "naMainBun": {
+                "type": "string",
+                "description": "새주소본번",
+                "properties": {}
+               },
+               "naSubBun": {
+                "type": "string",
+                "description": "새주소부번",
+                "properties": {}
+               },
+               "modeCd": {
+                "type": "string",
+                "description": "형식코드",
+                "properties": {}
+               },
+               "modeCdNm": {
+                "type": "string",
+                "description": "형식코드명",
+                "properties": {}
+               },
+               "etcMode": {
+                "type": "string",
+                "description": "기타형식",
+                "properties": {}
+               },
+               "unitGbCd": {
+                "type": "string",
+                "description": "단위구분코드",
+                "properties": {}
+               },
+               "unitGbCdNm": {
+                "type": "string",
+                "description": "단위구분코드명",
+                "properties": {}
+               },
+               "capaPsper": {
+                "type": "string",
+                "description": "용량(인용)",
+                "properties": {}
+               },
+               "capaLube": {
+                "type": "string",
+                "description": "용량(루베)",
+                "properties": {}
+               },
+               "crtnDay": {
+                "type": "string",
+                "description": "생성일자",
+                "properties": {}
+               },
+               "rnum": {
+                "type": "string",
+                "description": "순번",
+                "properties": {}
+               },
+               "platPlc": {
+                "type": "string",
+                "description": "대지위치",
+                "properties": {}
+               },
+               "sigunguCd": {
+                "type": "string",
+                "description": "시군구코드",
+                "properties": {}
+               },
+               "bjdongCd": {
+                "type": "string",
+                "description": "법정동코드",
+                "properties": {}
+               },
+               "platGbCd": {
+                "type": "string",
+                "description": "대지구분코드",
+                "properties": {}
+               },
+               "bun": {
+                "type": "string",
+                "description": "번",
+                "properties": {}
+               },
+               "ji": {
+                "type": "string",
+                "description": "지",
+                "properties": {}
+               }
+              }
+             }
+            }
+           },
+           "numOfRows": {
+            "type": "integer",
+            "description": "numOfRows",
+            "properties": {}
+           },
+           "pageNo": {
+            "type": "integer",
+            "description": "pageNo",
+            "properties": {}
+           },
+           "totalCount": {
+            "type": "integer",
+            "description": "totalCount",
+            "properties": {}
+           }
+          }
+         }
+        },
+        "xml": {
+         "name": "response"
+        }
+       }
+      }
+     },
+     "tags": [
+      "API 목록"
+     ],
+     "summary": "건축HUB_건축물대장 오수정화시설 조회",
+     "description": "전국 자치단체의 건축행정정보시스템(세움터)를 통해 생성된 건축물대장과 관련된 오수정화시설의 오수정화형식, 용량, 용량단위 등의 정보를 제공한다.",
+     "operationId": "getBrWclfInfo",
+     "consumes": [
+      "application/json"
+     ],
+     "produces": [
+      "application/json",
+      "application/xml"
+     ]
+    },
+    "parameters": [
+     {
+      "name": "serviceKey",
+      "description": "공공데이터포털에서 받은 인증키",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "sigunguCd",
+      "description": "시군구코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "bjdongCd",
+      "description": "법정동코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "platGbCd",
+      "description": "대지구분코드(0:대지 1:산 2:블록)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "bun",
+      "description": "번",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "ji",
+      "description": "지",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "startDate",
+      "description": "검색시작일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "endDate",
+      "description": "검색종료일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "_type",
+      "description": "리턴 타입 (xml, json) 생략 시 xml로 기본 제공",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "numOfRows",
+      "description": "리스트수",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "pageNo",
+      "description": "페이지번호",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     }
+    ]
+   },
+   "/getBrRecapTitleInfo": {
+    "get": {
+     "responses": {
+      "200": {
+       "description": "성공",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "header": {
+          "type": "object",
+          "description": "header",
+          "properties": {
+           "resultCode": {
+            "type": "string",
+            "description": "결과코드",
+            "properties": {}
+           },
+           "resultMsg": {
+            "type": "string",
+            "description": "결과메세지",
+            "properties": {}
+           }
+          }
+         },
+         "body": {
+          "type": "object",
+          "description": "body",
+          "properties": {
+           "items": {
+            "type": "object",
+            "description": "items",
+            "properties": {
+             "item": {
+              "type": "object",
+              "description": "item",
+              "properties": {
+               "itgBldGrade": {
+                "type": "string",
+                "description": "지능형건축물등급",
+                "properties": {}
+               },
+               "itgBldCert": {
+                "type": "string",
+                "description": "지능형건축물인증점수",
+                "properties": {}
+               },
+               "crtnDay": {
+                "type": "string",
+                "description": "생성일자",
+                "properties": {}
+               },
+               "naBjdongCd": {
+                "type": "string",
+                "description": "새주소법정동코드",
+                "properties": {}
+               },
+               "naUgrndCd": {
+                "type": "string",
+                "description": "새주소지상지하코드",
+                "properties": {}
+               },
+               "naMainBun": {
+                "type": "string",
+                "description": "새주소본번",
+                "properties": {}
+               },
+               "naSubBun": {
+                "type": "string",
+                "description": "새주소부번",
+                "properties": {}
+               },
+               "platArea": {
+                "type": "string",
+                "description": "대지면적(㎡)",
+                "properties": {}
+               },
+               "archArea": {
+                "type": "string",
+                "description": "건축면적(㎡)",
+                "properties": {}
+               },
+               "bcRat": {
+                "type": "string",
+                "description": "건폐율(%)",
+                "properties": {}
+               },
+               "totArea": {
+                "type": "string",
+                "description": "연면적(㎡)",
+                "properties": {}
+               },
+               "vlRatEstmTotArea": {
+                "type": "string",
+                "description": "용적률산정연면적(㎡)",
+                "properties": {}
+               },
+               "vlRat": {
+                "type": "string",
+                "description": "용적률(%)",
+                "properties": {}
+               },
+               "mainPurpsCd": {
+                "type": "string",
+                "description": "주용도코드",
+                "properties": {}
+               },
+               "mainPurpsCdNm": {
+                "type": "string",
+                "description": "주용도코드명",
+                "properties": {}
+               },
+               "etcPurps": {
+                "type": "string",
+                "description": "기타용도",
+                "properties": {}
+               },
+               "hhldCnt": {
+                "type": "string",
+                "description": "세대수(세대)",
+                "properties": {}
+               },
+               "fmlyCnt": {
+                "type": "string",
+                "description": "가구수(가구)",
+                "properties": {}
+               },
+               "mainBldCnt": {
+                "type": "string",
+                "description": "주건축물수",
+                "properties": {}
+               },
+               "atchBldCnt": {
+                "type": "string",
+                "description": "부속건축물수",
+                "properties": {}
+               },
+               "atchBldArea": {
+                "type": "string",
+                "description": "부속건축물면적(㎡)",
+                "properties": {}
+               },
+               "totPkngCnt": {
+                "type": "string",
+                "description": "총주차수",
+                "properties": {}
+               },
+               "indrMechUtcnt": {
+                "type": "string",
+                "description": "옥내기계식대수(대)",
+                "properties": {}
+               },
+               "indrMechArea": {
+                "type": "string",
+                "description": "옥내기계식면적(㎡)",
+                "properties": {}
+               },
+               "oudrMechUtcnt": {
+                "type": "string",
+                "description": "옥외기계식대수(대)",
+                "properties": {}
+               },
+               "oudrMechArea": {
+                "type": "string",
+                "description": "옥외기계식면적(㎡)",
+                "properties": {}
+               },
+               "indrAutoUtcnt": {
+                "type": "string",
+                "description": "옥내자주식대수(대)",
+                "properties": {}
+               },
+               "indrAutoArea": {
+                "type": "string",
+                "description": "옥내자주식면적(㎡)",
+                "properties": {}
+               },
+               "oudrAutoUtcnt": {
+                "type": "string",
+                "description": "옥외자주식대수(대)",
+                "properties": {}
+               },
+               "oudrAutoArea": {
+                "type": "string",
+                "description": "옥외자주식면적(㎡)",
+                "properties": {}
+               },
+               "pmsDay": {
+                "type": "string",
+                "description": "허가일",
+                "properties": {}
+               },
+               "stcnsDay": {
+                "type": "string",
+                "description": "착공일",
+                "properties": {}
+               },
+               "useAprDay": {
+                "type": "string",
+                "description": "사용승인일",
+                "properties": {}
+               },
+               "pmsnoYear": {
+                "type": "string",
+                "description": "허가번호년",
+                "properties": {}
+               },
+               "pmsnoKikCd": {
+                "type": "string",
+                "description": "허가번호기관코드",
+                "properties": {}
+               },
+               "pmsnoKikCdNm": {
+                "type": "string",
+                "description": "허가번호기관코드명",
+                "properties": {}
+               },
+               "pmsnoGbCd": {
+                "type": "string",
+                "description": "허가번호구분코드",
+                "properties": {}
+               },
+               "pmsnoGbCdNm": {
+                "type": "string",
+                "description": "허가번호구분코드명",
+                "properties": {}
+               },
+               "hoCnt": {
+                "type": "string",
+                "description": "호수(호)",
+                "properties": {}
+               },
+               "engrGrade": {
+                "type": "string",
+                "description": "에너지효율등급",
+                "properties": {}
+               },
+               "engrRat": {
+                "type": "string",
+                "description": "에너지절감율",
+                "properties": {}
+               },
+               "engrEpi": {
+                "type": "string",
+                "description": "EPI점수",
+                "properties": {}
+               },
+               "gnBldGrade": {
+                "type": "string",
+                "description": "친환경건축물등급",
+                "properties": {}
+               },
+               "gnBldCert": {
+                "type": "string",
+                "description": "친환경건축물인증점수",
+                "properties": {}
+               },
+               "rnum": {
+                "type": "string",
+                "description": "순번",
+                "properties": {}
+               },
+               "platPlc": {
+                "type": "string",
+                "description": "대지위치",
+                "properties": {}
+               },
+               "sigunguCd": {
+                "type": "string",
+                "description": "시군구코드",
+                "properties": {}
+               },
+               "bjdongCd": {
+                "type": "string",
+                "description": "법정동코드",
+                "properties": {}
+               },
+               "platGbCd": {
+                "type": "string",
+                "description": "대지구분코드",
+                "properties": {}
+               },
+               "bun": {
+                "type": "string",
+                "description": "번",
+                "properties": {}
+               },
+               "ji": {
+                "type": "string",
+                "description": "지",
+                "properties": {}
+               },
+               "mgmBldrgstPk": {
+                "type": "string",
+                "description": "관리건축물대장PK",
+                "properties": {}
+               },
+               "regstrGbCd": {
+                "type": "string",
+                "description": "대장구분코드",
+                "properties": {}
+               },
+               "regstrGbCdNm": {
+                "type": "string",
+                "description": "대장구분코드명",
+                "properties": {}
+               },
+               "regstrKindCd": {
+                "type": "string",
+                "description": "대장종류코드",
+                "properties": {}
+               },
+               "regstrKindCdNm": {
+                "type": "string",
+                "description": "대장종류코드명",
+                "properties": {}
+               },
+               "newOldRegstrGbCd": {
+                "type": "string",
+                "description": "신구대장구분코드",
+                "properties": {}
+               },
+               "newOldRegstrGbCdNm": {
+                "type": "string",
+                "description": "신구대장구분코드명",
+                "properties": {}
+               },
+               "newPlatPlc": {
+                "type": "string",
+                "description": "도로명대지위치",
+                "properties": {}
+               },
+               "bldNm": {
+                "type": "string",
+                "description": "건물명",
+                "properties": {}
+               },
+               "splotNm": {
+                "type": "string",
+                "description": "특수지명",
+                "properties": {}
+               },
+               "block": {
+                "type": "string",
+                "description": "블록",
+                "properties": {}
+               },
+               "lot": {
+                "type": "string",
+                "description": "로트",
+                "properties": {}
+               },
+               "bylotCnt": {
+                "type": "string",
+                "description": "외필지수",
+                "properties": {}
+               },
+               "naRoadCd": {
+                "type": "string",
+                "description": "새주소도로코드",
+                "properties": {}
+               }
+              }
+             }
+            }
+           },
+           "numOfRows": {
+            "type": "integer",
+            "description": "numOfRows",
+            "properties": {}
+           },
+           "pageNo": {
+            "type": "integer",
+            "description": "pageNo",
+            "properties": {}
+           },
+           "totalCount": {
+            "type": "integer",
+            "description": "totalCount",
+            "properties": {}
+           }
+          }
+         }
+        },
+        "xml": {
+         "name": "response"
+        }
+       }
+      }
+     },
+     "tags": [
+      "API 목록"
+     ],
+     "summary": "건축HUB_건축물대장 총괄표제부 조회",
+     "description": "전국 자치단체의 건축행정정보시스템(세움터)를 통해 생성된 건축물대장 총괄표제부의 지번주소 및 새주소, 대지면적, 건축면적, 연면적, 건폐율, 용적율, 용도, 주차방식 및 주차대수, 부속건축물의 면적, 허가관리기관, 에너지관련 등급 등의 정보를 제공한다.",
+     "operationId": "getBrRecapTitleInfo",
+     "consumes": [
+      "application/json"
+     ],
+     "produces": [
+      "application/json",
+      "application/xml"
+     ]
+    },
+    "parameters": [
+     {
+      "name": "serviceKey",
+      "description": "공공데이터포털에서 받은 인증키",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "sigunguCd",
+      "description": "시군구코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "bjdongCd",
+      "description": "법정동코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "platGbCd",
+      "description": "대지구분코드(0:대지 1:산 2:블록)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "bun",
+      "description": "번",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "ji",
+      "description": "지",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "startDate",
+      "description": "검색시작일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "endDate",
+      "description": "검색종료일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "_type",
+      "description": "리턴 타입 (xml, json) 생략 시 xml로 기본 제공",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "numOfRows",
+      "description": "리스트수",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "pageNo",
+      "description": "페이지번호",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     }
+    ]
+   },
+   "/getBrAtchJibunInfo": {
+    "get": {
+     "responses": {
+      "200": {
+       "description": "성공",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "header": {
+          "type": "object",
+          "description": "header",
+          "properties": {
+           "resultCode": {
+            "type": "string",
+            "description": "결과코드",
+            "properties": {}
+           },
+           "resultMsg": {
+            "type": "string",
+            "description": "결과메세지",
+            "properties": {}
+           }
+          }
+         },
+         "body": {
+          "type": "object",
+          "description": "body",
+          "properties": {
+           "items": {
+            "type": "object",
+            "description": "items",
+            "properties": {
+             "item": {
+              "type": "object",
+              "description": "item",
+              "properties": {
+               "platGbCd": {
+                "type": "string",
+                "description": "대지구분코드",
+                "properties": {}
+               },
+               "bun": {
+                "type": "string",
+                "description": "번",
+                "properties": {}
+               },
+               "ji": {
+                "type": "string",
+                "description": "지",
+                "properties": {}
+               },
+               "mgmBldrgstPk": {
+                "type": "string",
+                "description": "관리건축물대장PK",
+                "properties": {}
+               },
+               "regstrGbCd": {
+                "type": "string",
+                "description": "대장구분코드",
+                "properties": {}
+               },
+               "regstrGbCdNm": {
+                "type": "string",
+                "description": "대장구분코드명",
+                "properties": {}
+               },
+               "regstrKindCd": {
+                "type": "string",
+                "description": "대장종류코드",
+                "properties": {}
+               },
+               "regstrKindCdNm": {
+                "type": "string",
+                "description": "대장종류코드명",
+                "properties": {}
+               },
+               "newPlatPlc": {
+                "type": "string",
+                "description": "도로명대지위치",
+                "properties": {}
+               },
+               "bldNm": {
+                "type": "string",
+                "description": "건물명",
+                "properties": {}
+               },
+               "splotNm": {
+                "type": "string",
+                "description": "특수지명",
+                "properties": {}
+               },
+               "block": {
+                "type": "string",
+                "description": "블록",
+                "properties": {}
+               },
+               "lot": {
+                "type": "string",
+                "description": "로트",
+                "properties": {}
+               },
+               "naRoadCd": {
+                "type": "string",
+                "description": "새주소도로코드",
+                "properties": {}
+               },
+               "naBjdongCd": {
+                "type": "string",
+                "description": "새주소법정동코드",
+                "properties": {}
+               },
+               "naUgrndCd": {
+                "type": "string",
+                "description": "새주소지상지하코드",
+                "properties": {}
+               },
+               "naMainBun": {
+                "type": "string",
+                "description": "새주소본번",
+                "properties": {}
+               },
+               "naSubBun": {
+                "type": "string",
+                "description": "새주소부번",
+                "properties": {}
+               },
+               "atchRegstrGbCd": {
+                "type": "string",
+                "description": "부속대장구분코드",
+                "properties": {}
+               },
+               "atchRegstrGbCdNm": {
+                "type": "string",
+                "description": "부속대장구분코드명",
+                "properties": {}
+               },
+               "atchSigunguCd": {
+                "type": "string",
+                "description": "부속시군구코드",
+                "properties": {}
+               },
+               "atchBjdongCd": {
+                "type": "string",
+                "description": "부속법정동코드",
+                "properties": {}
+               },
+               "atchPlatGbCd": {
+                "type": "string",
+                "description": "부속대지구분코드",
+                "properties": {}
+               },
+               "atchBun": {
+                "type": "string",
+                "description": "부속번",
+                "properties": {}
+               },
+               "atchJi": {
+                "type": "string",
+                "description": "부속지",
+                "properties": {}
+               },
+               "atchSplotNm": {
+                "type": "string",
+                "description": "부속특수지명",
+                "properties": {}
+               },
+               "atchBlock": {
+                "type": "string",
+                "description": "부속블록",
+                "properties": {}
+               },
+               "atchLot": {
+                "type": "string",
+                "description": "부속로트",
+                "properties": {}
+               },
+               "atchEtcJibunNm": {
+                "type": "string",
+                "description": "부속기타지번명",
+                "properties": {}
+               },
+               "crtnDay": {
+                "type": "string",
+                "description": "생성일자",
+                "properties": {}
+               },
+               "rnum": {
+                "type": "string",
+                "description": "순번",
+                "properties": {}
+               },
+               "platPlc": {
+                "type": "string",
+                "description": "대지위치",
+                "properties": {}
+               },
+               "sigunguCd": {
+                "type": "string",
+                "description": "시군구코드",
+                "properties": {}
+               },
+               "bjdongCd": {
+                "type": "string",
+                "description": "법정동코드",
+                "properties": {}
+               }
+              }
+             }
+            }
+           },
+           "numOfRows": {
+            "type": "integer",
+            "description": "numOfRows",
+            "properties": {}
+           },
+           "pageNo": {
+            "type": "integer",
+            "description": "pageNo",
+            "properties": {}
+           },
+           "totalCount": {
+            "type": "integer",
+            "description": "totalCount",
+            "properties": {}
+           }
+          }
+         }
+        },
+        "xml": {
+         "name": "response"
+        }
+       }
+      }
+     },
+     "tags": [
+      "API 목록"
+     ],
+     "summary": "건축HUB_건축물대장 부속지번 조회",
+     "description": "전국 자치단체의 건축행정정보시스템(세움터)를 통해 생성된 건축물대장과 관련된 부속지번의 지번주소 및 새주소, 부속대장구분 등의 정보를 제공한다.",
+     "operationId": "getBrAtchJibunInfo",
+     "consumes": [
+      "application/json"
+     ],
+     "produces": [
+      "application/json",
+      "application/xml"
+     ]
+    },
+    "parameters": [
+     {
+      "name": "serviceKey",
+      "description": "공공데이터포털에서 받은 인증키",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "sigunguCd",
+      "description": "시군구코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "bjdongCd",
+      "description": "법정동코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "platGbCd",
+      "description": "대지구분코드(0:대지 1:산 2:블록)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "bun",
+      "description": "번",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "ji",
+      "description": "지",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "startDate",
+      "description": "검색시작일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "endDate",
+      "description": "검색종료일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "_type",
+      "description": "리턴 타입 (xml, json) 생략 시 xml로 기본 제공",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "numOfRows",
+      "description": "리스트수",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "pageNo",
+      "description": "페이지번호",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     }
+    ]
+   },
+   "/getBrJijiguInfo": {
+    "get": {
+     "responses": {
+      "200": {
+       "description": "성공",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "header": {
+          "type": "object",
+          "description": "header",
+          "properties": {
+           "resultCode": {
+            "type": "string",
+            "description": "결과코드",
+            "properties": {}
+           },
+           "resultMsg": {
+            "type": "string",
+            "description": "결과메세지",
+            "properties": {}
+           }
+          }
+         },
+         "body": {
+          "type": "object",
+          "description": "body",
+          "properties": {
+           "items": {
+            "type": "object",
+            "description": "items",
+            "properties": {
+             "item": {
+              "type": "object",
+              "description": "item",
+              "properties": {
+               "rnum": {
+                "type": "string",
+                "description": "순번",
+                "properties": {}
+               },
+               "platPlc": {
+                "type": "string",
+                "description": "대지위치",
+                "properties": {}
+               },
+               "sigunguCd": {
+                "type": "string",
+                "description": "시군구코드",
+                "properties": {}
+               },
+               "bjdongCd": {
+                "type": "string",
+                "description": "법정동코드",
+                "properties": {}
+               },
+               "platGbCd": {
+                "type": "string",
+                "description": "대지구분코드",
+                "properties": {}
+               },
+               "bun": {
+                "type": "string",
+                "description": "번",
+                "properties": {}
+               },
+               "ji": {
+                "type": "string",
+                "description": "지",
+                "properties": {}
+               },
+               "mgmBldrgstPk": {
+                "type": "string",
+                "description": "관리건축물대장PK",
+                "properties": {}
+               },
+               "newPlatPlc": {
+                "type": "string",
+                "description": "도로명대지위치",
+                "properties": {}
+               },
+               "splotNm": {
+                "type": "string",
+                "description": "특수지명",
+                "properties": {}
+               },
+               "block": {
+                "type": "string",
+                "description": "블록",
+                "properties": {}
+               },
+               "lot": {
+                "type": "string",
+                "description": "로트",
+                "properties": {}
+               },
+               "jijiguGbCd": {
+                "type": "string",
+                "description": "지역지구구역구분코드",
+                "properties": {}
+               },
+               "jijiguGbCdNm": {
+                "type": "string",
+                "description": "지역지구구역구분코드명",
+                "properties": {}
+               },
+               "jijiguCd": {
+                "type": "string",
+                "description": "지역지구구역코드",
+                "properties": {}
+               },
+               "jijiguCdNm": {
+                "type": "string",
+                "description": "지역지구구역코드명",
+                "properties": {}
+               },
+               "reprYn": {
+                "type": "string",
+                "description": "대표여부",
+                "properties": {}
+               },
+               "etcJijigu": {
+                "type": "string",
+                "description": "기타지역지구구역",
+                "properties": {}
+               },
+               "crtnDay": {
+                "type": "string",
+                "description": "생성일자",
+                "properties": {}
+               }
+              }
+             }
+            }
+           },
+           "numOfRows": {
+            "type": "integer",
+            "description": "numOfRows",
+            "properties": {}
+           },
+           "pageNo": {
+            "type": "integer",
+            "description": "pageNo",
+            "properties": {}
+           },
+           "totalCount": {
+            "type": "integer",
+            "description": "totalCount",
+            "properties": {}
+           }
+          }
+         }
+        },
+        "xml": {
+         "name": "response"
+        }
+       }
+      }
+     },
+     "tags": [
+      "API 목록"
+     ],
+     "summary": "건축HUB_건축물대장 지역지구구역 조회",
+     "description": "전국 자치단체의 건축행정정보시스템(세움터)를 통해 생성된 건축물대장과 관련된 지역/지구/구역의 구분 및 명칭, 대표여부 등의 정보를 제공한다.",
+     "operationId": "getBrJijiguInfo",
+     "consumes": [
+      "application/json"
+     ],
+     "produces": [
+      "application/json",
+      "application/xml"
+     ]
+    },
+    "parameters": [
+     {
+      "name": "serviceKey",
+      "description": "공공데이터포털에서 받은 인증키",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "sigunguCd",
+      "description": "시군구코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "bjdongCd",
+      "description": "법정동코드",
+      "type": "string",
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "platGbCd",
+      "description": "대지구분코드(0:대지 1:산 2:블록)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "bun",
+      "description": "번",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "ji",
+      "description": "지",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "startDate",
+      "description": "검색시작일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "endDate",
+      "description": "검색종료일(YYYYMMDD)",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "_type",
+      "description": "리턴 타입 (xml, json) 생략 시 xml로 기본 제공",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "numOfRows",
+      "description": "리스트수",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "pageNo",
+      "description": "페이지번호",
+      "type": "string",
+      "required": false,
+      "in": "query"
+     }
+    ]
+   }
+  },
+  "definitions": {
+   "getBrExposInfo_response": {
+    "type": "object",
+    "properties": {
+     "header": {
+      "type": "object",
+      "description": "header",
+      "properties": {
+       "resultCode": {
+        "type": "string",
+        "description": "결과코드"
+       },
+       "resultMsg": {
+        "type": "string",
+        "description": "결과메세지"
+       }
+      }
+     },
+     "body": {
+      "type": "object",
+      "description": "body",
+      "properties": {
+       "items": {
+        "type": "object",
+        "description": "items",
+        "properties": {
+         "item": {
+          "type": "object",
+          "description": "item",
+          "properties": {
+           "rnum": {
+            "type": "string",
+            "description": "순번"
+           },
+           "platPlc": {
+            "type": "string",
+            "description": "대지위치"
+           },
+           "sigunguCd": {
+            "type": "string",
+            "description": "시군구코드"
+           },
+           "bjdongCd": {
+            "type": "string",
+            "description": "법정동코드"
+           },
+           "platGbCd": {
+            "type": "string",
+            "description": "대지구분코드"
+           },
+           "bun": {
+            "type": "string",
+            "description": "번"
+           },
+           "ji": {
+            "type": "string",
+            "description": "지"
+           },
+           "mgmBldrgstPk": {
+            "type": "string",
+            "description": "관리건축물대장PK"
+           },
+           "regstrGbCd": {
+            "type": "string",
+            "description": "대장구분코드"
+           },
+           "regstrGbCdNm": {
+            "type": "string",
+            "description": "대장구분코드명"
+           },
+           "regstrKindCd": {
+            "type": "string",
+            "description": "대장종류코드"
+           },
+           "regstrKindCdNm": {
+            "type": "string",
+            "description": "대장종류코드명"
+           },
+           "newPlatPlc": {
+            "type": "string",
+            "description": "도로명대지위치"
+           },
+           "bldNm": {
+            "type": "string",
+            "description": "건물명"
+           },
+           "splotNm": {
+            "type": "string",
+            "description": "특수지명"
+           },
+           "block": {
+            "type": "string",
+            "description": "블록"
+           },
+           "lot": {
+            "type": "string",
+            "description": "로트"
+           },
+           "naRoadCd": {
+            "type": "string",
+            "description": "새주소도로코드"
+           },
+           "naBjdongCd": {
+            "type": "string",
+            "description": "새주소법정동코드"
+           },
+           "naUgrndCd": {
+            "type": "string",
+            "description": "새주소지상지하코드"
+           },
+           "naMainBun": {
+            "type": "string",
+            "description": "새주소본번"
+           },
+           "naSubBun": {
+            "type": "string",
+            "description": "새주소부번"
+           },
+           "dongNm": {
+            "type": "string",
+            "description": "동명칭"
+           },
+           "hoNm": {
+            "type": "string",
+            "description": "호명칭"
+           },
+           "flrGbCd": {
+            "type": "string",
+            "description": "층구분코드"
+           },
+           "flrGbCdNm": {
+            "type": "string",
+            "description": "층구분코드명"
+           },
+           "flrNo": {
+            "type": "string",
+            "description": "층번호"
+           },
+           "crtnDay": {
+            "type": "string",
+            "description": "생성일자"
+           }
+          }
+         }
+        }
+       },
+       "numOfRows": {
+        "type": "integer",
+        "description": "numOfRows"
+       },
+       "pageNo": {
+        "type": "integer",
+        "description": "pageNo"
+       },
+       "totalCount": {
+        "type": "integer",
+        "description": "totalCount"
+       }
+      }
+     }
+    }
+   },
+   "getBrWclfInfo_response": {
+    "type": "object",
+    "properties": {
+     "header": {
+      "type": "object",
+      "description": "header",
+      "properties": {
+       "resultCode": {
+        "type": "string",
+        "description": "결과코드"
+       },
+       "resultMsg": {
+        "type": "string",
+        "description": "결과메세지"
+       }
+      }
+     },
+     "body": {
+      "type": "object",
+      "description": "body",
+      "properties": {
+       "items": {
+        "type": "object",
+        "description": "items",
+        "properties": {
+         "item": {
+          "type": "object",
+          "description": "item",
+          "properties": {
+           "mgmBldrgstPk": {
+            "type": "string",
+            "description": "관리건축물대장PK"
+           },
+           "regstrGbCd": {
+            "type": "string",
+            "description": "대장구분코드"
+           },
+           "regstrGbCdNm": {
+            "type": "string",
+            "description": "대장구분코드명"
+           },
+           "regstrKindCd": {
+            "type": "string",
+            "description": "대장종류코드"
+           },
+           "regstrKindCdNm": {
+            "type": "string",
+            "description": "대장종류코드명"
+           },
+           "newPlatPlc": {
+            "type": "string",
+            "description": "도로명대지위치"
+           },
+           "bldNm": {
+            "type": "string",
+            "description": "건물명"
+           },
+           "splotNm": {
+            "type": "string",
+            "description": "특수지명"
+           },
+           "block": {
+            "type": "string",
+            "description": "블록"
+           },
+           "lot": {
+            "type": "string",
+            "description": "로트"
+           },
+           "naRoadCd": {
+            "type": "string",
+            "description": "새주소도로코드"
+           },
+           "naBjdongCd": {
+            "type": "string",
+            "description": "새주소법정동코드"
+           },
+           "naUgrndCd": {
+            "type": "string",
+            "description": "새주소지상지하코드"
+           },
+           "naMainBun": {
+            "type": "string",
+            "description": "새주소본번"
+           },
+           "naSubBun": {
+            "type": "string",
+            "description": "새주소부번"
+           },
+           "modeCd": {
+            "type": "string",
+            "description": "형식코드"
+           },
+           "modeCdNm": {
+            "type": "string",
+            "description": "형식코드명"
+           },
+           "etcMode": {
+            "type": "string",
+            "description": "기타형식"
+           },
+           "unitGbCd": {
+            "type": "string",
+            "description": "단위구분코드"
+           },
+           "unitGbCdNm": {
+            "type": "string",
+            "description": "단위구분코드명"
+           },
+           "capaPsper": {
+            "type": "string",
+            "description": "용량(인용)"
+           },
+           "capaLube": {
+            "type": "string",
+            "description": "용량(루베)"
+           },
+           "crtnDay": {
+            "type": "string",
+            "description": "생성일자"
+           },
+           "rnum": {
+            "type": "string",
+            "description": "순번"
+           },
+           "platPlc": {
+            "type": "string",
+            "description": "대지위치"
+           },
+           "sigunguCd": {
+            "type": "string",
+            "description": "시군구코드"
+           },
+           "bjdongCd": {
+            "type": "string",
+            "description": "법정동코드"
+           },
+           "platGbCd": {
+            "type": "string",
+            "description": "대지구분코드"
+           },
+           "bun": {
+            "type": "string",
+            "description": "번"
+           },
+           "ji": {
+            "type": "string",
+            "description": "지"
+           }
+          }
+         }
+        }
+       },
+       "numOfRows": {
+        "type": "integer",
+        "description": "numOfRows"
+       },
+       "pageNo": {
+        "type": "integer",
+        "description": "pageNo"
+       },
+       "totalCount": {
+        "type": "integer",
+        "description": "totalCount"
+       }
+      }
+     }
+    }
+   },
+   "getBrRecapTitleInfo_response": {
+    "type": "object",
+    "properties": {
+     "header": {
+      "type": "object",
+      "description": "header",
+      "properties": {
+       "resultCode": {
+        "type": "string",
+        "description": "결과코드"
+       },
+       "resultMsg": {
+        "type": "string",
+        "description": "결과메세지"
+       }
+      }
+     },
+     "body": {
+      "type": "object",
+      "description": "body",
+      "properties": {
+       "items": {
+        "type": "object",
+        "description": "items",
+        "properties": {
+         "item": {
+          "type": "object",
+          "description": "item",
+          "properties": {
+           "itgBldGrade": {
+            "type": "string",
+            "description": "지능형건축물등급"
+           },
+           "itgBldCert": {
+            "type": "string",
+            "description": "지능형건축물인증점수"
+           },
+           "crtnDay": {
+            "type": "string",
+            "description": "생성일자"
+           },
+           "naBjdongCd": {
+            "type": "string",
+            "description": "새주소법정동코드"
+           },
+           "naUgrndCd": {
+            "type": "string",
+            "description": "새주소지상지하코드"
+           },
+           "naMainBun": {
+            "type": "string",
+            "description": "새주소본번"
+           },
+           "naSubBun": {
+            "type": "string",
+            "description": "새주소부번"
+           },
+           "platArea": {
+            "type": "string",
+            "description": "대지면적(㎡)"
+           },
+           "archArea": {
+            "type": "string",
+            "description": "건축면적(㎡)"
+           },
+           "bcRat": {
+            "type": "string",
+            "description": "건폐율(%)"
+           },
+           "totArea": {
+            "type": "string",
+            "description": "연면적(㎡)"
+           },
+           "vlRatEstmTotArea": {
+            "type": "string",
+            "description": "용적률산정연면적(㎡)"
+           },
+           "vlRat": {
+            "type": "string",
+            "description": "용적률(%)"
+           },
+           "mainPurpsCd": {
+            "type": "string",
+            "description": "주용도코드"
+           },
+           "mainPurpsCdNm": {
+            "type": "string",
+            "description": "주용도코드명"
+           },
+           "etcPurps": {
+            "type": "string",
+            "description": "기타용도"
+           },
+           "hhldCnt": {
+            "type": "string",
+            "description": "세대수(세대)"
+           },
+           "fmlyCnt": {
+            "type": "string",
+            "description": "가구수(가구)"
+           },
+           "mainBldCnt": {
+            "type": "string",
+            "description": "주건축물수"
+           },
+           "atchBldCnt": {
+            "type": "string",
+            "description": "부속건축물수"
+           },
+           "atchBldArea": {
+            "type": "string",
+            "description": "부속건축물면적(㎡)"
+           },
+           "totPkngCnt": {
+            "type": "string",
+            "description": "총주차수"
+           },
+           "indrMechUtcnt": {
+            "type": "string",
+            "description": "옥내기계식대수(대)"
+           },
+           "indrMechArea": {
+            "type": "string",
+            "description": "옥내기계식면적(㎡)"
+           },
+           "oudrMechUtcnt": {
+            "type": "string",
+            "description": "옥외기계식대수(대)"
+           },
+           "oudrMechArea": {
+            "type": "string",
+            "description": "옥외기계식면적(㎡)"
+           },
+           "indrAutoUtcnt": {
+            "type": "string",
+            "description": "옥내자주식대수(대)"
+           },
+           "indrAutoArea": {
+            "type": "string",
+            "description": "옥내자주식면적(㎡)"
+           },
+           "oudrAutoUtcnt": {
+            "type": "string",
+            "description": "옥외자주식대수(대)"
+           },
+           "oudrAutoArea": {
+            "type": "string",
+            "description": "옥외자주식면적(㎡)"
+           },
+           "pmsDay": {
+            "type": "string",
+            "description": "허가일"
+           },
+           "stcnsDay": {
+            "type": "string",
+            "description": "착공일"
+           },
+           "useAprDay": {
+            "type": "string",
+            "description": "사용승인일"
+           },
+           "pmsnoYear": {
+            "type": "string",
+            "description": "허가번호년"
+           },
+           "pmsnoKikCd": {
+            "type": "string",
+            "description": "허가번호기관코드"
+           },
+           "pmsnoKikCdNm": {
+            "type": "string",
+            "description": "허가번호기관코드명"
+           },
+           "pmsnoGbCd": {
+            "type": "string",
+            "description": "허가번호구분코드"
+           },
+           "pmsnoGbCdNm": {
+            "type": "string",
+            "description": "허가번호구분코드명"
+           },
+           "hoCnt": {
+            "type": "string",
+            "description": "호수(호)"
+           },
+           "engrGrade": {
+            "type": "string",
+            "description": "에너지효율등급"
+           },
+           "engrRat": {
+            "type": "string",
+            "description": "에너지절감율"
+           },
+           "engrEpi": {
+            "type": "string",
+            "description": "EPI점수"
+           },
+           "gnBldGrade": {
+            "type": "string",
+            "description": "친환경건축물등급"
+           },
+           "gnBldCert": {
+            "type": "string",
+            "description": "친환경건축물인증점수"
+           },
+           "rnum": {
+            "type": "string",
+            "description": "순번"
+           },
+           "platPlc": {
+            "type": "string",
+            "description": "대지위치"
+           },
+           "sigunguCd": {
+            "type": "string",
+            "description": "시군구코드"
+           },
+           "bjdongCd": {
+            "type": "string",
+            "description": "법정동코드"
+           },
+           "platGbCd": {
+            "type": "string",
+            "description": "대지구분코드"
+           },
+           "bun": {
+            "type": "string",
+            "description": "번"
+           },
+           "ji": {
+            "type": "string",
+            "description": "지"
+           },
+           "mgmBldrgstPk": {
+            "type": "string",
+            "description": "관리건축물대장PK"
+           },
+           "regstrGbCd": {
+            "type": "string",
+            "description": "대장구분코드"
+           },
+           "regstrGbCdNm": {
+            "type": "string",
+            "description": "대장구분코드명"
+           },
+           "regstrKindCd": {
+            "type": "string",
+            "description": "대장종류코드"
+           },
+           "regstrKindCdNm": {
+            "type": "string",
+            "description": "대장종류코드명"
+           },
+           "newOldRegstrGbCd": {
+            "type": "string",
+            "description": "신구대장구분코드"
+           },
+           "newOldRegstrGbCdNm": {
+            "type": "string",
+            "description": "신구대장구분코드명"
+           },
+           "newPlatPlc": {
+            "type": "string",
+            "description": "도로명대지위치"
+           },
+           "bldNm": {
+            "type": "string",
+            "description": "건물명"
+           },
+           "splotNm": {
+            "type": "string",
+            "description": "특수지명"
+           },
+           "block": {
+            "type": "string",
+            "description": "블록"
+           },
+           "lot": {
+            "type": "string",
+            "description": "로트"
+           },
+           "bylotCnt": {
+            "type": "string",
+            "description": "외필지수"
+           },
+           "naRoadCd": {
+            "type": "string",
+            "description": "새주소도로코드"
+           }
+          }
+         }
+        }
+       },
+       "numOfRows": {
+        "type": "integer",
+        "description": "numOfRows"
+       },
+       "pageNo": {
+        "type": "integer",
+        "description": "pageNo"
+       },
+       "totalCount": {
+        "type": "integer",
+        "description": "totalCount"
+       }
+      }
+     }
+    }
+   },
+   "getBrAtchJibunInfo_response": {
+    "type": "object",
+    "properties": {
+     "header": {
+      "type": "object",
+      "description": "header",
+      "properties": {
+       "resultCode": {
+        "type": "string",
+        "description": "결과코드"
+       },
+       "resultMsg": {
+        "type": "string",
+        "description": "결과메세지"
+       }
+      }
+     },
+     "body": {
+      "type": "object",
+      "description": "body",
+      "properties": {
+       "items": {
+        "type": "object",
+        "description": "items",
+        "properties": {
+         "item": {
+          "type": "object",
+          "description": "item",
+          "properties": {
+           "platGbCd": {
+            "type": "string",
+            "description": "대지구분코드"
+           },
+           "bun": {
+            "type": "string",
+            "description": "번"
+           },
+           "ji": {
+            "type": "string",
+            "description": "지"
+           },
+           "mgmBldrgstPk": {
+            "type": "string",
+            "description": "관리건축물대장PK"
+           },
+           "regstrGbCd": {
+            "type": "string",
+            "description": "대장구분코드"
+           },
+           "regstrGbCdNm": {
+            "type": "string",
+            "description": "대장구분코드명"
+           },
+           "regstrKindCd": {
+            "type": "string",
+            "description": "대장종류코드"
+           },
+           "regstrKindCdNm": {
+            "type": "string",
+            "description": "대장종류코드명"
+           },
+           "newPlatPlc": {
+            "type": "string",
+            "description": "도로명대지위치"
+           },
+           "bldNm": {
+            "type": "string",
+            "description": "건물명"
+           },
+           "splotNm": {
+            "type": "string",
+            "description": "특수지명"
+           },
+           "block": {
+            "type": "string",
+            "description": "블록"
+           },
+           "lot": {
+            "type": "string",
+            "description": "로트"
+           },
+           "naRoadCd": {
+            "type": "string",
+            "description": "새주소도로코드"
+           },
+           "naBjdongCd": {
+            "type": "string",
+            "description": "새주소법정동코드"
+           },
+           "naUgrndCd": {
+            "type": "string",
+            "description": "새주소지상지하코드"
+           },
+           "naMainBun": {
+            "type": "string",
+            "description": "새주소본번"
+           },
+           "naSubBun": {
+            "type": "string",
+            "description": "새주소부번"
+           },
+           "atchRegstrGbCd": {
+            "type": "string",
+            "description": "부속대장구분코드"
+           },
+           "atchRegstrGbCdNm": {
+            "type": "string",
+            "description": "부속대장구분코드명"
+           },
+           "atchSigunguCd": {
+            "type": "string",
+            "description": "부속시군구코드"
+           },
+           "atchBjdongCd": {
+            "type": "string",
+            "description": "부속법정동코드"
+           },
+           "atchPlatGbCd": {
+            "type": "string",
+            "description": "부속대지구분코드"
+           },
+           "atchBun": {
+            "type": "string",
+            "description": "부속번"
+           },
+           "atchJi": {
+            "type": "string",
+            "description": "부속지"
+           },
+           "atchSplotNm": {
+            "type": "string",
+            "description": "부속특수지명"
+           },
+           "atchBlock": {
+            "type": "string",
+            "description": "부속블록"
+           },
+           "atchLot": {
+            "type": "string",
+            "description": "부속로트"
+           },
+           "atchEtcJibunNm": {
+            "type": "string",
+            "description": "부속기타지번명"
+           },
+           "crtnDay": {
+            "type": "string",
+            "description": "생성일자"
+           },
+           "rnum": {
+            "type": "string",
+            "description": "순번"
+           },
+           "platPlc": {
+            "type": "string",
+            "description": "대지위치"
+           },
+           "sigunguCd": {
+            "type": "string",
+            "description": "시군구코드"
+           },
+           "bjdongCd": {
+            "type": "string",
+            "description": "법정동코드"
+           }
+          }
+         }
+        }
+       },
+       "numOfRows": {
+        "type": "integer",
+        "description": "numOfRows"
+       },
+       "pageNo": {
+        "type": "integer",
+        "description": "pageNo"
+       },
+       "totalCount": {
+        "type": "integer",
+        "description": "totalCount"
+       }
+      }
+     }
+    }
+   },
+   "getBrJijiguInfo_response": {
+    "type": "object",
+    "properties": {
+     "header": {
+      "type": "object",
+      "description": "header",
+      "properties": {
+       "resultCode": {
+        "type": "string",
+        "description": "결과코드"
+       },
+       "resultMsg": {
+        "type": "string",
+        "description": "결과메세지"
+       }
+      }
+     },
+     "body": {
+      "type": "object",
+      "description": "body",
+      "properties": {
+       "items": {
+        "type": "object",
+        "description": "items",
+        "properties": {
+         "item": {
+          "type": "object",
+          "description": "item",
+          "properties": {
+           "rnum": {
+            "type": "string",
+            "description": "순번"
+           },
+           "platPlc": {
+            "type": "string",
+            "description": "대지위치"
+           },
+           "sigunguCd": {
+            "type": "string",
+            "description": "시군구코드"
+           },
+           "bjdongCd": {
+            "type": "string",
+            "description": "법정동코드"
+           },
+           "platGbCd": {
+            "type": "string",
+            "description": "대지구분코드"
+           },
+           "bun": {
+            "type": "string",
+            "description": "번"
+           },
+           "ji": {
+            "type": "string",
+            "description": "지"
+           },
+           "mgmBldrgstPk": {
+            "type": "string",
+            "description": "관리건축물대장PK"
+           },
+           "newPlatPlc": {
+            "type": "string",
+            "description": "도로명대지위치"
+           },
+           "splotNm": {
+            "type": "string",
+            "description": "특수지명"
+           },
+           "block": {
+            "type": "string",
+            "description": "블록"
+           },
+           "lot": {
+            "type": "string",
+            "description": "로트"
+           },
+           "jijiguGbCd": {
+            "type": "string",
+            "description": "지역지구구역구분코드"
+           },
+           "jijiguGbCdNm": {
+            "type": "string",
+            "description": "지역지구구역구분코드명"
+           },
+           "jijiguCd": {
+            "type": "string",
+            "description": "지역지구구역코드"
+           },
+           "jijiguCdNm": {
+            "type": "string",
+            "description": "지역지구구역코드명"
+           },
+           "reprYn": {
+            "type": "string",
+            "description": "대표여부"
+           },
+           "etcJijigu": {
+            "type": "string",
+            "description": "기타지역지구구역"
+           },
+           "crtnDay": {
+            "type": "string",
+            "description": "생성일자"
+           }
+          }
+         }
+        }
+       },
+       "numOfRows": {
+        "type": "integer",
+        "description": "numOfRows"
+       },
+       "pageNo": {
+        "type": "integer",
+        "description": "pageNo"
+       },
+       "totalCount": {
+        "type": "integer",
+        "description": "totalCount"
+       }
+      }
+     }
+    }
+   },
+   "getBrTitleInfo_response": {
+    "type": "object",
+    "properties": {
+     "header": {
+      "type": "object",
+      "description": "header",
+      "properties": {
+       "resultCode": {
+        "type": "string",
+        "description": "결과코드"
+       },
+       "resultMsg": {
+        "type": "string",
+        "description": "결과메세지"
+       }
+      }
+     },
+     "body": {
+      "type": "object",
+      "description": "body",
+      "properties": {
+       "items": {
+        "type": "object",
+        "description": "items",
+        "properties": {
+         "item": {
+          "type": "object",
+          "description": "item",
+          "properties": {
+           "mainPurpsCdNm": {
+            "type": "string",
+            "description": "주용도코드명"
+           },
+           "etcPurps": {
+            "type": "string",
+            "description": "기타용도"
+           },
+           "roofCd": {
+            "type": "string",
+            "description": "지붕코드"
+           },
+           "roofCdNm": {
+            "type": "string",
+            "description": "지붕코드명"
+           },
+           "etcRoof": {
+            "type": "string",
+            "description": "기타지붕"
+           },
+           "hhldCnt": {
+            "type": "string",
+            "description": "세대수(세대)"
+           },
+           "fmlyCnt": {
+            "type": "string",
+            "description": "가구수(가구)"
+           },
+           "heit": {
+            "type": "string",
+            "description": "높이(m)"
+           },
+           "grndFlrCnt": {
+            "type": "string",
+            "description": "지상층수"
+           },
+           "ugrndFlrCnt": {
+            "type": "string",
+            "description": "지하층수"
+           },
+           "rideUseElvtCnt": {
+            "type": "string",
+            "description": "승용승강기수"
+           },
+           "emgenUseElvtCnt": {
+            "type": "string",
+            "description": "비상용승강기수"
+           },
+           "atchBldCnt": {
+            "type": "string",
+            "description": "부속건축물수"
+           },
+           "atchBldArea": {
+            "type": "string",
+            "description": "부속건축물면적(㎡)"
+           },
+           "totDongTotArea": {
+            "type": "string",
+            "description": "총동연면적(㎡)"
+           },
+           "indrMechUtcnt": {
+            "type": "string",
+            "description": "옥내기계식대수(대)"
+           },
+           "indrMechArea": {
+            "type": "string",
+            "description": "옥내기계식면적(㎡)"
+           },
+           "oudrMechUtcnt": {
+            "type": "string",
+            "description": "옥외기계식대수(대)"
+           },
+           "oudrMechArea": {
+            "type": "string",
+            "description": "옥외기계식면적(㎡)"
+           },
+           "indrAutoUtcnt": {
+            "type": "string",
+            "description": "옥내자주식대수(대)"
+           },
+           "indrAutoArea": {
+            "type": "string",
+            "description": "옥내자주식면적(㎡)"
+           },
+           "oudrAutoUtcnt": {
+            "type": "string",
+            "description": "옥외자주식대수(대)"
+           },
+           "oudrAutoArea": {
+            "type": "string",
+            "description": "옥외자주식면적(㎡)"
+           },
+           "pmsDay": {
+            "type": "string",
+            "description": "허가일"
+           },
+           "stcnsDay": {
+            "type": "string",
+            "description": "착공일"
+           },
+           "useAprDay": {
+            "type": "string",
+            "description": "사용승인일"
+           },
+           "pmsnoYear": {
+            "type": "string",
+            "description": "허가번호년"
+           },
+           "pmsnoKikCd": {
+            "type": "string",
+            "description": "허가번호기관코드"
+           },
+           "pmsnoKikCdNm": {
+            "type": "string",
+            "description": "허가번호기관코드명"
+           },
+           "pmsnoGbCd": {
+            "type": "string",
+            "description": "허가번호구분코드"
+           },
+           "pmsnoGbCdNm": {
+            "type": "string",
+            "description": "허가번호구분코드명"
+           },
+           "hoCnt": {
+            "type": "string",
+            "description": "호수(호)"
+           },
+           "engrGrade": {
+            "type": "string",
+            "description": "에너지효율등급"
+           },
+           "engrRat": {
+            "type": "string",
+            "description": "에너지절감율"
+           },
+           "engrEpi": {
+            "type": "string",
+            "description": "EPI점수"
+           },
+           "gnBldGrade": {
+            "type": "string",
+            "description": "친환경건축물등급"
+           },
+           "gnBldCert": {
+            "type": "string",
+            "description": "친환경건축물인증점수"
+           },
+           "itgBldGrade": {
+            "type": "string",
+            "description": "지능형건축물등급"
+           },
+           "itgBldCert": {
+            "type": "string",
+            "description": "지능형건축물인증점수"
+           },
+           "crtnDay": {
+            "type": "string",
+            "description": "생성일자"
+           },
+           "rnum": {
+            "type": "string",
+            "description": "순번"
+           },
+           "platPlc": {
+            "type": "string",
+            "description": "대지위치"
+           },
+           "sigunguCd": {
+            "type": "string",
+            "description": "시군구코드"
+           },
+           "bjdongCd": {
+            "type": "string",
+            "description": "법정동코드"
+           },
+           "platGbCd": {
+            "type": "string",
+            "description": "대지구분코드"
+           },
+           "bun": {
+            "type": "string",
+            "description": "번"
+           },
+           "ji": {
+            "type": "string",
+            "description": "지"
+           },
+           "mgmBldrgstPk": {
+            "type": "string",
+            "description": "관리건축물대장PK"
+           },
+           "regstrGbCd": {
+            "type": "string",
+            "description": "대장구분코드"
+           },
+           "regstrGbCdNm": {
+            "type": "string",
+            "description": "대장구분코드명"
+           },
+           "regstrKindCd": {
+            "type": "string",
+            "description": "대장종류코드"
+           },
+           "regstrKindCdNm": {
+            "type": "string",
+            "description": "대장종류코드명"
+           },
+           "newPlatPlc": {
+            "type": "string",
+            "description": "도로명대지위치"
+           },
+           "bldNm": {
+            "type": "string",
+            "description": "건물명"
+           },
+           "splotNm": {
+            "type": "string",
+            "description": "특수지명"
+           },
+           "block": {
+            "type": "string",
+            "description": "블록"
+           },
+           "lot": {
+            "type": "string",
+            "description": "로트"
+           },
+           "bylotCnt": {
+            "type": "string",
+            "description": "외필지수"
+           },
+           "naRoadCd": {
+            "type": "string",
+            "description": "새주소도로코드"
+           },
+           "naBjdongCd": {
+            "type": "string",
+            "description": "새주소법정동코드"
+           },
+           "naUgrndCd": {
+            "type": "string",
+            "description": "새주소지상지하코드"
+           },
+           "naMainBun": {
+            "type": "string",
+            "description": "새주소본번"
+           },
+           "naSubBun": {
+            "type": "string",
+            "description": "새주소부번"
+           },
+           "dongNm": {
+            "type": "string",
+            "description": "동명칭"
+           },
+           "mainAtchGbCd": {
+            "type": "string",
+            "description": "주부속구분코드"
+           },
+           "mainAtchGbCdNm": {
+            "type": "string",
+            "description": "주부속구분코드명"
+           },
+           "platArea": {
+            "type": "string",
+            "description": "대지면적(㎡)"
+           },
+           "archArea": {
+            "type": "string",
+            "description": "건축면적(㎡)"
+           },
+           "bcRat": {
+            "type": "string",
+            "description": "건폐율(%)"
+           },
+           "totArea": {
+            "type": "string",
+            "description": "연면적(㎡)"
+           },
+           "vlRatEstmTotArea": {
+            "type": "string",
+            "description": "용적률산정연면적(㎡)"
+           },
+           "vlRat": {
+            "type": "string",
+            "description": "용적률(%)"
+           },
+           "strctCd": {
+            "type": "string",
+            "description": "구조코드"
+           },
+           "strctCdNm": {
+            "type": "string",
+            "description": "구조코드명"
+           },
+           "etcStrct": {
+            "type": "string",
+            "description": "기타구조"
+           },
+           "mainPurpsCd": {
+            "type": "string",
+            "description": "주용도코드"
+           },
+           "rserthqkDsgnApplyYn": {
+            "type": "string",
+            "description": "내진설계적용여부"
+           },
+           "rserthqkAblty": {
+            "type": "string",
+            "description": "내진능력"
+           }
+          }
+         }
+        }
+       },
+       "numOfRows": {
+        "type": "integer",
+        "description": "numOfRows"
+       },
+       "pageNo": {
+        "type": "integer",
+        "description": "pageNo"
+       },
+       "totalCount": {
+        "type": "integer",
+        "description": "totalCount"
+       }
+      }
+     }
+    }
+   },
+   "getBrBasisOulnInfo_response": {
+    "type": "object",
+    "properties": {
+     "header": {
+      "type": "object",
+      "description": "header",
+      "properties": {
+       "resultCode": {
+        "type": "string",
+        "description": "결과코드"
+       },
+       "resultMsg": {
+        "type": "string",
+        "description": "결과메세지"
+       }
+      }
+     },
+     "body": {
+      "type": "object",
+      "description": "body",
+      "properties": {
+       "items": {
+        "type": "object",
+        "description": "items",
+        "properties": {
+         "item": {
+          "type": "object",
+          "description": "item",
+          "properties": {
+           "newPlatPlc": {
+            "type": "string",
+            "description": "도로명대지위치"
+           },
+           "bldNm": {
+            "type": "string",
+            "description": "건물명"
+           },
+           "splotNm": {
+            "type": "string",
+            "description": "특수지명"
+           },
+           "block": {
+            "type": "string",
+            "description": "블록"
+           },
+           "lot": {
+            "type": "string",
+            "description": "로트"
+           },
+           "bylotCnt": {
+            "type": "string",
+            "description": "외필지수"
+           },
+           "naRoadCd": {
+            "type": "string",
+            "description": "새주소도로코드"
+           },
+           "naBjdongCd": {
+            "type": "string",
+            "description": "새주소법정동코드"
+           },
+           "naUgrndCd": {
+            "type": "string",
+            "description": "새주소지상지하코드"
+           },
+           "naMainBun": {
+            "type": "string",
+            "description": "새주소본번"
+           },
+           "naSubBun": {
+            "type": "string",
+            "description": "새주소부번"
+           },
+           "jiyukCd": {
+            "type": "string",
+            "description": "지역코드"
+           },
+           "jiguCd": {
+            "type": "string",
+            "description": "지구코드"
+           },
+           "guyukCd": {
+            "type": "string",
+            "description": "구역코드"
+           },
+           "jiyukCdNm": {
+            "type": "string",
+            "description": "지역코드명"
+           },
+           "jiguCdNm": {
+            "type": "string",
+            "description": "지구코드명"
+           },
+           "guyukCdNm": {
+            "type": "string",
+            "description": "구역코드명"
+           },
+           "crtnDay": {
+            "type": "string",
+            "description": "생성일자"
+           },
+           "rnum": {
+            "type": "string",
+            "description": "순번"
+           },
+           "platPlc": {
+            "type": "string",
+            "description": "대지위치"
+           },
+           "sigunguCd": {
+            "type": "string",
+            "description": "시군구코드"
+           },
+           "bjdongCd": {
+            "type": "string",
+            "description": "법정동코드"
+           },
+           "platGbCd": {
+            "type": "string",
+            "description": "대지구분코드"
+           },
+           "bun": {
+            "type": "string",
+            "description": "번"
+           },
+           "ji": {
+            "type": "string",
+            "description": "지"
+           },
+           "mgmBldrgstPk": {
+            "type": "string",
+            "description": "관리건축물대장PK"
+           },
+           "mgmUpBldrgstPk": {
+            "type": "string",
+            "description": "관리상위건축물대장PK"
+           },
+           "bldgId": {
+            "type": "string",
+            "description": "건물_아이디"
+           },
+           "regstrGbCd": {
+            "type": "string",
+            "description": "대장구분코드"
+           },
+           "regstrGbCdNm": {
+            "type": "string",
+            "description": "대장구분코드명"
+           },
+           "regstrKindCd": {
+            "type": "string",
+            "description": "대장종류코드"
+           },
+           "regstrKindCdNm": {
+            "type": "string",
+            "description": "대장종류코드명"
+           }
+          }
+         }
+        }
+       },
+       "numOfRows": {
+        "type": "integer",
+        "description": "numOfRows"
+       },
+       "pageNo": {
+        "type": "integer",
+        "description": "pageNo"
+       },
+       "totalCount": {
+        "type": "integer",
+        "description": "totalCount"
+       }
+      }
+     }
+    }
+   },
+   "getBrFlrOulnInfo_response": {
+    "type": "object",
+    "properties": {
+     "header": {
+      "type": "object",
+      "description": "header",
+      "properties": {
+       "resultCode": {
+        "type": "string",
+        "description": "결과코드"
+       },
+       "resultMsg": {
+        "type": "string",
+        "description": "결과메세지"
+       }
+      }
+     },
+     "body": {
+      "type": "object",
+      "description": "body",
+      "properties": {
+       "items": {
+        "type": "object",
+        "description": "items",
+        "properties": {
+         "item": {
+          "type": "object",
+          "description": "item",
+          "properties": {
+           "rnum": {
+            "type": "string",
+            "description": "순번"
+           },
+           "platPlc": {
+            "type": "string",
+            "description": "대지위치"
+           },
+           "sigunguCd": {
+            "type": "string",
+            "description": "시군구코드"
+           },
+           "bjdongCd": {
+            "type": "string",
+            "description": "법정동코드"
+           },
+           "platGbCd": {
+            "type": "string",
+            "description": "대지구분코드"
+           },
+           "bun": {
+            "type": "string",
+            "description": "번"
+           },
+           "ji": {
+            "type": "string",
+            "description": "지"
+           },
+           "mgmBldrgstPk": {
+            "type": "string",
+            "description": "관리건축물대장PK"
+           },
+           "newPlatPlc": {
+            "type": "string",
+            "description": "도로명대지위치"
+           },
+           "bldNm": {
+            "type": "string",
+            "description": "건물명"
+           },
+           "splotNm": {
+            "type": "string",
+            "description": "특수지명"
+           },
+           "block": {
+            "type": "string",
+            "description": "블록"
+           },
+           "lot": {
+            "type": "string",
+            "description": "로트"
+           },
+           "naRoadCd": {
+            "type": "string",
+            "description": "새주소도로코드"
+           },
+           "naBjdongCd": {
+            "type": "string",
+            "description": "새주소법정동코드"
+           },
+           "naUgrndCd": {
+            "type": "string",
+            "description": "새주소지상지하코드"
+           },
+           "naMainBun": {
+            "type": "string",
+            "description": "새주소본번"
+           },
+           "naSubBun": {
+            "type": "string",
+            "description": "새주소부번"
+           },
+           "dongNm": {
+            "type": "string",
+            "description": "동명칭"
+           },
+           "flrGbCd": {
+            "type": "string",
+            "description": "층구분코드"
+           },
+           "flrGbCdNm": {
+            "type": "string",
+            "description": "층구분코드명"
+           },
+           "flrNo": {
+            "type": "string",
+            "description": "층번호"
+           },
+           "flrNoNm": {
+            "type": "string",
+            "description": "층번호명"
+           },
+           "strctCd": {
+            "type": "string",
+            "description": "구조코드"
+           },
+           "strctCdNm": {
+            "type": "string",
+            "description": "구조코드명"
+           },
+           "etcStrct": {
+            "type": "string",
+            "description": "기타구조"
+           },
+           "mainPurpsCd": {
+            "type": "string",
+            "description": "주용도코드"
+           },
+           "mainPurpsCdNm": {
+            "type": "string",
+            "description": "주용도코드명"
+           },
+           "etcPurps": {
+            "type": "string",
+            "description": "기타용도"
+           },
+           "mainAtchGbCd": {
+            "type": "string",
+            "description": "주부속구분코드"
+           },
+           "mainAtchGbCdNm": {
+            "type": "string",
+            "description": "주부속구분코드명"
+           },
+           "area": {
+            "type": "string",
+            "description": "면적(㎡)"
+           },
+           "areaExctYn": {
+            "type": "string",
+            "description": "면적제외여부"
+           },
+           "crtnDay": {
+            "type": "string",
+            "description": "생성일자"
+           }
+          }
+         }
+        }
+       },
+       "numOfRows": {
+        "type": "integer",
+        "description": "numOfRows"
+       },
+       "pageNo": {
+        "type": "integer",
+        "description": "pageNo"
+       },
+       "totalCount": {
+        "type": "integer",
+        "description": "totalCount"
+       }
+      }
+     }
+    }
+   },
+   "getBrExposPubuseAreaInfo_response": {
+    "type": "object",
+    "properties": {
+     "header": {
+      "type": "object",
+      "description": "header",
+      "properties": {
+       "resultCode": {
+        "type": "string",
+        "description": "결과코드"
+       },
+       "resultMsg": {
+        "type": "string",
+        "description": "결과메세지"
+       }
+      }
+     },
+     "body": {
+      "type": "object",
+      "description": "body",
+      "properties": {
+       "items": {
+        "type": "object",
+        "description": "items",
+        "properties": {
+         "item": {
+          "type": "object",
+          "description": "item",
+          "properties": {
+           "regstrGbCd": {
+            "type": "string",
+            "description": "대장구분코드"
+           },
+           "regstrGbCdNm": {
+            "type": "string",
+            "description": "대장구분코드명"
+           },
+           "regstrKindCd": {
+            "type": "string",
+            "description": "대장종류코드"
+           },
+           "regstrKindCdNm": {
+            "type": "string",
+            "description": "대장종류코드명"
+           },
+           "newPlatPlc": {
+            "type": "string",
+            "description": "도로명대지위치"
+           },
+           "bldNm": {
+            "type": "string",
+            "description": "건물명"
+           },
+           "splotNm": {
+            "type": "string",
+            "description": "특수지명"
+           },
+           "block": {
+            "type": "string",
+            "description": "블록"
+           },
+           "lot": {
+            "type": "string",
+            "description": "로트"
+           },
+           "naRoadCd": {
+            "type": "string",
+            "description": "새주소도로코드"
+           },
+           "naBjdongCd": {
+            "type": "string",
+            "description": "새주소법정동코드"
+           },
+           "naUgrndCd": {
+            "type": "string",
+            "description": "새주소지상지하코드"
+           },
+           "naMainBun": {
+            "type": "string",
+            "description": "새주소본번"
+           },
+           "naSubBun": {
+            "type": "string",
+            "description": "새주소부번"
+           },
+           "dongNm": {
+            "type": "string",
+            "description": "동명칭"
+           },
+           "hoNm": {
+            "type": "string",
+            "description": "호명칭"
+           },
+           "flrGbCd": {
+            "type": "string",
+            "description": "층구분코드"
+           },
+           "flrGbCdNm": {
+            "type": "string",
+            "description": "층구분코드명"
+           },
+           "flrNo": {
+            "type": "string",
+            "description": "층번호"
+           },
+           "flrNoNm": {
+            "type": "string",
+            "description": "층번호명"
+           },
+           "exposPubuseGbCd": {
+            "type": "string",
+            "description": "전유공용구분코드"
+           },
+           "exposPubuseGbCdNm": {
+            "type": "string",
+            "description": "전유공용구분코드명"
+           },
+           "mainAtchGbCd": {
+            "type": "string",
+            "description": "주부속구분코드"
+           },
+           "mainAtchGbCdNm": {
+            "type": "string",
+            "description": "주부속구분코드명"
+           },
+           "strctCd": {
+            "type": "string",
+            "description": "구조코드"
+           },
+           "strctCdNm": {
+            "type": "string",
+            "description": "구조코드명"
+           },
+           "etcStrct": {
+            "type": "string",
+            "description": "기타구조"
+           },
+           "mainPurpsCd": {
+            "type": "string",
+            "description": "주용도코드"
+           },
+           "mainPurpsCdNm": {
+            "type": "string",
+            "description": "주용도코드명"
+           },
+           "etcPurps": {
+            "type": "string",
+            "description": "기타용도"
+           },
+           "area": {
+            "type": "string",
+            "description": "면적(㎡)"
+           },
+           "crtnDay": {
+            "type": "string",
+            "description": "생성일자"
+           },
+           "rnum": {
+            "type": "string",
+            "description": "순번"
+           },
+           "platPlc": {
+            "type": "string",
+            "description": "대지위치"
+           },
+           "sigunguCd": {
+            "type": "string",
+            "description": "시군구코드"
+           },
+           "bjdongCd": {
+            "type": "string",
+            "description": "법정동코드"
+           },
+           "platGbCd": {
+            "type": "string",
+            "description": "대지구분코드"
+           },
+           "bun": {
+            "type": "string",
+            "description": "번"
+           },
+           "ji": {
+            "type": "string",
+            "description": "지"
+           },
+           "mgmBldrgstPk": {
+            "type": "string",
+            "description": "관리건축물대장PK"
+           }
+          }
+         }
+        }
+       },
+       "numOfRows": {
+        "type": "integer",
+        "description": "numOfRows"
+       },
+       "pageNo": {
+        "type": "integer",
+        "description": "pageNo"
+       },
+       "totalCount": {
+        "type": "integer",
+        "description": "totalCount"
+       }
+      }
+     }
+    }
+   },
+   "getBrHsprcInfo_response": {
+    "type": "object",
+    "properties": {
+     "header": {
+      "type": "object",
+      "description": "header",
+      "properties": {
+       "resultCode": {
+        "type": "string",
+        "description": "결과코드"
+       },
+       "resultMsg": {
+        "type": "string",
+        "description": "결과메세지"
+       }
+      }
+     },
+     "body": {
+      "type": "object",
+      "description": "body",
+      "properties": {
+       "items": {
+        "type": "object",
+        "description": "items",
+        "properties": {
+         "item": {
+          "type": "object",
+          "description": "item",
+          "properties": {
+           "splotNm": {
+            "type": "string",
+            "description": "특수지명"
+           },
+           "block": {
+            "type": "string",
+            "description": "블록"
+           },
+           "lot": {
+            "type": "string",
+            "description": "로트"
+           },
+           "bylotCnt": {
+            "type": "string",
+            "description": "외필지수"
+           },
+           "naRoadCd": {
+            "type": "string",
+            "description": "새주소도로코드"
+           },
+           "naBjdongCd": {
+            "type": "string",
+            "description": "새주소법정동코드"
+           },
+           "naUgrndCd": {
+            "type": "string",
+            "description": "새주소지상지하코드"
+           },
+           "naMainBun": {
+            "type": "string",
+            "description": "새주소본번"
+           },
+           "naSubBun": {
+            "type": "string",
+            "description": "새주소부번"
+           },
+           "hsprc": {
+            "type": "string",
+            "description": "주택가격"
+           },
+           "crtnDay": {
+            "type": "string",
+            "description": "생성일자"
+           },
+           "rnum": {
+            "type": "string",
+            "description": "순번"
+           },
+           "platPlc": {
+            "type": "string",
+            "description": "대지위치"
+           },
+           "sigunguCd": {
+            "type": "string",
+            "description": "시군구코드"
+           },
+           "bjdongCd": {
+            "type": "string",
+            "description": "법정동코드"
+           },
+           "platGbCd": {
+            "type": "string",
+            "description": "대지구분코드"
+           },
+           "bun": {
+            "type": "string",
+            "description": "번"
+           },
+           "ji": {
+            "type": "string",
+            "description": "지"
+           },
+           "mgmBldrgstPk": {
+            "type": "string",
+            "description": "관리건축물대장PK"
+           },
+           "regstrGbCd": {
+            "type": "string",
+            "description": "대장구분코드"
+           },
+           "regstrGbCdNm": {
+            "type": "string",
+            "description": "대장구분코드명"
+           },
+           "regstrKindCd": {
+            "type": "string",
+            "description": "대장종류코드"
+           },
+           "regstrKindCdNm": {
+            "type": "string",
+            "description": "대장종류코드명"
+           },
+           "newPlatPlc": {
+            "type": "string",
+            "description": "도로명대지위치"
+           },
+           "bldNm": {
+            "type": "string",
+            "description": "건물명"
+           },
+           "stdDay": {
+            "type": "string",
+            "description": "기준일자"
+           }
+          }
+         }
+        }
+       },
+       "numOfRows": {
+        "type": "integer",
+        "description": "numOfRows"
+       },
+       "pageNo": {
+        "type": "integer",
+        "description": "pageNo"
+       },
+       "totalCount": {
+        "type": "integer",
+        "description": "totalCount"
+       }
+      }
+     }
+    }
+   }
+  },
+  "swaggerOprtinVOs": [
+   {
+    "oprtinUrl": "https://www.hub.go.kr/api/bdld/getBrJijiguInfo.do",
+    "oprtinNm": "건축HUB_건축물대장 지역지구구역 조회",
+    "oprtinDc": "전국 자치단체의 건축행정정보시스템(세움터)를 통해 생성된 건축물대장과 관련된 지역/지구/구역의 구분 및 명칭, 대표여부 등의 정보를 제공한다.",
+    "gwSvcNm": "getBrJijiguInfo",
+    "operationId": "getBrJijiguInfo",
+    "publicDataTyDetailCode": "PRDE02",
+    "reqList": [
+     {
+      "paramtrNm": "serviceKey",
+      "paramtrDc": "공공데이터포털에서 받은 인증키",
+      "paramtrBassValue": "-",
+      "paramtrTy": "string",
+      "paramtrDivision": "필수",
+      "ck": true
+     },
+     {
+      "paramtrNm": "sigunguCd",
+      "paramtrDc": "시군구코드",
+      "paramtrBassValue": "11680",
+      "paramtrTy": "string",
+      "paramtrDivision": "필수",
+      "ck": true
+     },
+     {
+      "paramtrNm": "bjdongCd",
+      "paramtrDc": "법정동코드",
+      "paramtrBassValue": "10300",
+      "paramtrTy": "string",
+      "paramtrDivision": "필수",
+      "ck": true
+     },
+     {
+      "paramtrNm": "platGbCd",
+      "paramtrDc": "대지구분코드(0:대지 1:산 2:블록)",
+      "paramtrBassValue": "0",
+      "paramtrTy": "string",
+      "paramtrDivision": "옵션",
+      "ck": true
+     },
+     {
+      "paramtrNm": "bun",
+      "paramtrDc": "번",
+      "paramtrBassValue": "0012",
+      "paramtrTy": "string",
+      "paramtrDivision": "옵션",
+      "ck": true
+     },
+     {
+      "paramtrNm": "ji",
+      "paramtrDc": "지",
+      "paramtrBassValue": "0000",
+      "paramtrTy": "string",
+      "paramtrDivision": "옵션",
+      "ck": true
+     },
+     {
+      "paramtrNm": "startDate",
+      "paramtrDc": "검색시작일(YYYYMMDD)",
+      "paramtrBassValue": "",
+      "paramtrTy": "string",
+      "paramtrDivision": "옵션",
+      "ck": true
+     },
+     {
+      "paramtrNm": "endDate",
+      "paramtrDc": "검색종료일(YYYYMMDD)",
+      "paramtrBassValue": "",
+      "paramtrTy": "string",
+      "paramtrDivision": "옵션",
+      "ck": true
+     },
+     {
+      "paramtrNm": "_type",
+      "paramtrDc": "리턴 타입 (xml, json) 생략 시 xml로 기본 제공",
+      "paramtrBassValue": "",
+      "paramtrTy": "string",
+      "paramtrDivision": "옵션",
+      "ck": true
+     },
+     {
+      "paramtrNm": "numOfRows",
+      "paramtrDc": "리스트수",
+      "paramtrBassValue": "10",
+      "paramtrTy": "string",
+      "paramtrDivision": "옵션",
+      "ck": true
+     },
+     {
+      "paramtrNm": "pageNo",
+      "paramtrDc": "페이지번호",
+      "paramtrBassValue": "1",
+      "paramtrTy": "string",
+      "paramtrDivision": "옵션",
+      "ck": true
+     }
+    ],
+    "resList": [
+     {
+      "paramtrNm": "header",
+      "paramtrDc": "header",
+      "arrayYn": "N",
+      "paramtrDefNm": "#/definitions/oper-1-header",
+      "subDefNm": "oper-1-header",
+      "paramtrTy": "object",
+      "paramtrDivision": "필수",
+      "ck": true,
+      "subParam": [
+       {
+        "paramtrNm": "resultCode",
+        "paramtrDc": "결과코드",
+        "arrayYn": "N",
+        "paramtrDefNm": "",
+        "paramtrTy": "string",
+        "paramtrDivision": "필수",
+        "ck": true
+       },
+       {
+        "paramtrNm": "resultMsg",
+        "paramtrDc": "결과메세지",
+        "arrayYn": "N",
+        "paramtrDefNm": "",
+        "paramtrTy": "string",
+        "paramtrDivision": "필수",
+        "ck": true
+       }
+      ]
+     },
+     {
+      "paramtrNm": "body",
+      "paramtrDc": "body",
+      "arrayYn": "N",
+      "paramtrDefNm": "#/definitions/oper-1-body",
+      "subDefNm": "oper-1-body",
+      "paramtrTy": "object",
+      "paramtrDivision": "필수",
+      "ck": true,
+      "subParam": [
+       {
+        "paramtrNm": "items",
+        "paramtrDc": "items",
+        "arrayYn": "N",
+        "paramtrDefNm": "#/definitions/oper-1-items",
+        "subDefNm": "oper-1-items",
+        "paramtrTy": "object",
+        "paramtrDivision": "필수",
+        "ck": true,
+        "subParam": [
+         {
+          "paramtrNm": "item",
+          "paramtrDc": "item",
+          "arrayYn": "N",
+          "paramtrDefNm": "#/definitions/oper-1-item",
+          "subDefNm": "oper-1-item",
+          "paramtrTy": "object",
+          "paramtrDivision": "필수",
+          "ck": true,
+          "subParam": [
+           {
+            "paramtrNm": "rnum",
+            "paramtrDc": "순번",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "옵션",
+            "ck": true
+           },
+           {
+            "paramtrNm": "platPlc",
+            "paramtrDc": "대지위치",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "필수",
+            "ck": true
+           },
+           {
+            "paramtrNm": "sigunguCd",
+            "paramtrDc": "시군구코드",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "필수",
+            "ck": true
+           },
+           {
+            "paramtrNm": "bjdongCd",
+            "paramtrDc": "법정동코드",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "필수",
+            "ck": true
+           },
+           {
+            "paramtrNm": "platGbCd",
+            "paramtrDc": "대지구분코드",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "옵션",
+            "ck": true
+           },
+           {
+            "paramtrNm": "bun",
+            "paramtrDc": "번",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "옵션",
+            "ck": true
+           },
+           {
+            "paramtrNm": "ji",
+            "paramtrDc": "지",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "옵션",
+            "ck": true
+           },
+           {
+            "paramtrNm": "mgmBldrgstPk",
+            "paramtrDc": "관리건축물대장PK",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "필수",
+            "ck": true
+           },
+           {
+            "paramtrNm": "newPlatPlc",
+            "paramtrDc": "도로명대지위치",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "옵션",
+            "ck": true
+           },
+           {
+            "paramtrNm": "splotNm",
+            "paramtrDc": "특수지명",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "옵션",
+            "ck": true
+           },
+           {
+            "paramtrNm": "block",
+            "paramtrDc": "블록",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "옵션",
+            "ck": true
+           },
+           {
+            "paramtrNm": "lot",
+            "paramtrDc": "로트",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "옵션",
+            "ck": true
+           },
+           {
+            "paramtrNm": "jijiguGbCd",
+            "paramtrDc": "지역지구구역구분코드",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "옵션",
+            "ck": true
+           },
+           {
+            "paramtrNm": "jijiguGbCdNm",
+            "paramtrDc": "지역지구구역구분코드명",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "옵션",
+            "ck": true
+           },
+           {
+            "paramtrNm": "jijiguCd",
+            "paramtrDc": "지역지구구역코드",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "옵션",
+            "ck": true
+           },
+           {
+            "paramtrNm": "jijiguCdNm",
+            "paramtrDc": "지역지구구역코드명",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "옵션",
+            "ck": true
+           },
+           {
+            "paramtrNm": "reprYn",
+            "paramtrDc": "대표여부",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "옵션",
+            "ck": true
+           },
+           {
+            "paramtrNm": "etcJijigu",
+            "paramtrDc": "기타지역지구구역",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "옵션",
+            "ck": true
+           },
+           {
+            "paramtrNm": "crtnDay",
+            "paramtrDc": "생성일자",
+            "arrayYn": "N",
+            "paramtrDefNm": "",
+            "paramtrTy": "string",
+            "paramtrDivision": "필수",
+            "ck": true
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "paramtrNm": "numOfRows",
+        "paramtrDc": "numOfRows",
+        "arrayYn": "N",
+        "paramtrDefNm": "",
+        "paramtrTy": "integer",
+        "paramtrDivision": "필수",
+        "ck": true
+       },
+       {
+        "paramtrNm": "pageNo",
+        "paramtrDc": "pageNo",
+        "arrayYn": "N",
+        "paramtrDefNm": "",
+        "paramtrTy": "integer",
+        "paramtrDivision": "필수",
+        "ck": true
+       },
+       {
+        "paramtrNm": "totalCount",
+        "paramtrDc": "totalCount",
+        "arrayYn": "N",
+        "paramtrDefNm": "",
+        "paramtrTy": "integer",
+        "paramtrDivision": "필수",
+        "ck": true
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]

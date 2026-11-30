@@ -1,0 +1,510 @@
+
+
+
+중앙부처복지서비스 Open API
+
+
+
+
+
+2025. 4
+
+
+
+한국사회보장정보원
+
+
+
+1. 서비스 명세서
+1.1 복지서비스 목록 및 상세
+API 서비스 정보
+API명(영문)
+NationalWelfareInformationsV001
+API명(국문)
+중앙부처 복지서비스
+API 설명
+생애주기, 관심주제, 연령대등을 기준으로 복지정보리스트를 조회하는 중앙부처복지정보조회 서비스
+API 서비스
+보안적용
+기술 수준
+서비스 인증/권한
+[O] serviceKey    [ ] 인증서 (GPKI/NPKI)
+[ ] Basic (ID/PW)  [ ] 없음
+메시지 레벨
+암호화
+[ ] 전자서명   [ ] 암호화   [O] 없음
+전송 레벨 암호화
+[ ] SSL   [O] 없음
+인터페이스 표준
+[ ] SOAP 1.2
+(RPC-Encoded, Document Literal, Document Literal Wrapped)
+[O] REST (GET)
+[ ] RSS 1.0   [ ] RSS 2.0   [ ] Atom 1.0   [ ] 기타
+교환 데이터 표준
+(중복선택가능)
+[O] XML   [ ] JSON   [ ] MIME   [ ] MTOM
+API 서비스
+배포정보서비스 URL HYPERLINK "http://apis.data.go.kr/B554287/NationalWelfareInformationsV001" http://apis.data.go.kr/B554287/NationalWelfareInformationsV001
+서비스 명세 URL
+(WSDL 또는 WADL)
+http://apis.data.go.kr/B554287/NationalWelfareInformationsV001?wadl&type=xml
+서비스 버전
+2.0
+서비스 시작일
+2025-04-23
+서비스 배포일
+2025-04-23
+서비스 이력
+    
+메시지 교환유형
+[O] Request-Response   [ ] Publish-Subscribe
+[ ] Fire-and-Forgot   [ ] Notification
+서비스 제공자
+이진영 포털운영부 / 02-6360-6369 / helloc@ssis.or.kr
+데이터 갱신주기
+일 1회
+
+상세기능목록
+일련번호
+API명(국문)
+상세기능명(영문)
+상세기능명(국문)
+1
+복지서비스 목록조회
+NationalWelfarelistV001
+복지서비스 목록조회
+2
+복지서비스 상세조회
+NationalWelfaredetailedV001
+복지서비스 상세조회
+다. 상세기능내역
+1) [복지서비스 목록조회] 상세기능명세
+a) 상세기능정보
+상세기능 번호
+1
+상세기능 유형
+조회 (목록)
+상세기능명(국문)
+복지서비스 목록조회
+상세기능 설명
+생애주기, 관심주제와 같은 코드 혹은 검색어를 통하여 해당하는 중앙복지서비스의 목록을 조회하는 기능 
+Call Back URL HYPERLINK "http://apis.data.go.kr/B554287/NationalWelfareInformationsV001/NationalWelfarelistV001" http://apis.data.go.kr/B554287/NationalWelfareInformationsV001/NationalWelfarelistV001
+최대 메시지 사이즈
+[4000] byte
+평균 응답 시간
+[500] ms
+초당 최대 트랙잭션
+[30] tps
+
+b) 요청 메시지 명세 
+항목명(영문)항목명(국문)항목크기항목구분샘플데이터항목설명serviceKey
+인증키
+100
+1
+-
+
+callTp
+페이지타입
+1
+1
+L
+호출할 페이지 타입을 반드시 설정합니다.(L: 목록, D:상세)
+pageNo
+페이지시작위치
+11
+1
+1
+기본값 1, 최대 1000 검색 시작위치를 지정할 수 있습니다
+numOfRows
+출력건수
+11
+1
+10
+출력건수, 기본값 10, 최대 500 까지 가능합니다.
+srchKeyCode
+검색분류
+3
+1
+001
+001 제목
+002 내용
+003 제목+내용
+searchWrd
+검색어
+100
+0
+
+검색어
+lifeArray
+생애주기
+3
+0
+007
+코드표참조
+trgterIndvdlArray
+가구유형
+3
+0
+050
+코드표참조
+intrsThema Array
+관심주제
+3
+0
+010
+코드표참조
+age
+나이
+2
+0
+20
+
+onapPsbltYn
+온라인
+신청가능여부
+1
+0
+Y
+Y 가능
+N 불가능
+orderBy
+정렬순서
+500
+0
+popular
+date 조회순
+popular 인기순
+※ 항목구분 : 필수(1), 옵션(0) 
+
+c) 응답 메시지 명세
+항목명 (영문)항목명 (국문)항목 크기항목 구분샘플데이터항목설명wantedList
+-
+-
+
+-
+
+numOfRows한페이지 결과수11110한페이지 결과수pageNo페이지번호1111페이지번호totalCount전체 데이터수1113전체 데이터수resultCode결과코드210결과코드resultMessage결과메세지1001SUCCESS결과메세지servList데이터 목록---데이터 목록servId서비스ID111WLF00001188서비스IDservNm서비스명1001산모·신생아 건강관리 지원사업서비스명jurMnofNm소관부처명1000보건복지부소관부처명jurOrgNm소관조직명1000출산정책과소관조직명inqNum조회수111948252조회수servDgst서비스 요약40000출산가정에 건강관리사를 파견하여 산후관리를 지원함으로써 산모와 신생아의 건강을 증진하고 출산가정의 경제적 부담 경감을 지원합니다서비스 요약servDtlLink서비스 상세링크5001https://bokjiro.go.kr/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00001188&wlfareInfoReldBztpCd=01서비스상세링크svcfrstRegTs서비스등록일8120210193서비스등록일lifeArray생애주기1000영유아, 임신·출산복지서비스의생애주기 코드표에 해당하는 내용intrsThema Array관심주제1000신체건강, 임신·출산복지서비스의관심주제 코드표에 해당하는 내용trgterIndvdl Array가구유형1000다자녀,장애인,저소득복지서비스의가구유형 코드표에 해당하는 내용sprtCycNm지원주기50001회성지워주기에 해당하는 내용srvPvsnNm제공유형5000전자바우처(바우처)제공유형에
+해당하는 내용rprsCtadr문의처5000129문의처에 
+해당하는 내용onapPsbltYn온라인신청
+가능여부10YY 가능
+N 불가능※ 항목구분 : 필수(1), 옵션(0)
+
+d) 요청/응답 메시지 예제
+샘플 URL
+ HYPERLINK "http://apis.data.go.kr/B554287/" http://apis.data.go.kr/B554287/NationalWelfareInformationsV001/NationalWelfarelistV001?serviceKey=인증키(URL Encode)&callTp=L&pageNo=1&numOfRows=10&srchKeyCode=001&lifeArray=007&trgterIndvdlArray=050&intrsThemaArray=010&age=20&onapPsbltYn=Y&orderBy=popular
+응답 메시지
+<wantedList>
+<totalCount>2</totalCount>
+<pageNo>1</pageNo>
+<numOfRows>10</numOfRows>
+<resultCode>0</resultCode>
+<resultMessage>SUCCESS</resultMessage>
+<servList>
+<inqNum>7822</inqNum>
+<intrsThemaArray>신체건강,서민금융</intrsThemaArray>
+<jurMnofNm>보건복지부</jurMnofNm>
+<jurOrgNm>기초의료보장과</jurOrgNm>
+<lifeArray>임신 · 출산</lifeArray>
+<onapPsbltYn>N</onapPsbltYn>
+<rprsCtadr>e1c2kzjZq/xMywMyqUnhotU=</rprsCtadr>
+<servDgst>임신이 확인된 의료급여 수급권자에게 임신과 출산에 필요한 의료비를 지원합니다.</servDgst>
+<servDtlLink>https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00000061&wlfareInfoReldBztpCd=01</servDtlLink>
+<servId>WLF00000061</servId>
+<servNm>의료급여임신.출산진료비지원</servNm>
+<sprtCycNm>수시</sprtCycNm>
+<srvPvsnNm>현금지급</srvPvsnNm>
+<svcfrstRegTs>20220122</svcfrstRegTs>
+<trgterIndvdlArray>저소득</trgterIndvdlArray>
+</servList>
+<servList>
+<inqNum>5712</inqNum>
+<intrsThemaArray>신체건강</intrsThemaArray>
+<jurMnofNm>보건복지부</jurMnofNm>
+<jurOrgNm>출산정책과</jurOrgNm>
+<lifeArray>아동,청소년,임신 · 출산</lifeArray>
+<onapPsbltYn>N</onapPsbltYn>
+<rprsCtadr>xsSjUGiUOvwDX4euVZ5bdizGVYURlFgVkNr1yerBR1cY</rprsCtadr>
+<servDgst>청소년산모에게 임신 및 출산에 필요한 의료비를 지원하여 청소년산모와 태아의 건강증진을 돕습니다.</servDgst>
+<servDtlLink>https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003246&wlfareInfoReldBztpCd=01</servDtlLink>
+<servId>WLF00003246</servId>
+<servNm>청소년산모 임신·출산 의료비 지원</servNm>
+<sprtCycNm>수시</sprtCycNm>
+<srvPvsnNm>전자바우처(바우처)</srvPvsnNm>
+<svcfrstRegTs>20220122</svcfrstRegTs>
+</servList>
+</wantedList>
+2) [복지서비스 상세조회] 상세기능명세
+a) 상세기능정보
+상세기능 번호
+2
+상세기능 유형
+조회 (상세)
+상세기능명(국문)
+복지서비스 상세조회
+상세기능 설명
+복지정보서비스의 키값을 이용하여 해당 복지정보의 상세 데이터를 조회하는 기능 
+Call Back URL
+http://apis.data.go.kr/B554287/NationalWelfareInformationsV001/NationalWelfaredetailedV001
+최대 메시지 사이즈
+[4000] byte 이상
+평균 응답 시간
+[500] ms
+초당 최대 트랙잭션
+[30] tps
+ 
+b) 요청 메시지 명세
+항목명(영문)항목명(국문)항목크기필수항목샘플데이터항목설명serviceKey
+인증키
+100
+1
+
+
+callTp
+페이지타입
+1
+1
+D
+호출할 페이지 타입을 반드시 설정합니다.(L: 목록, D:상세)
+servId
+서비스ID
+11
+1
+WLF00001138
+
+※ 항목구분 : 필수(1), 옵션(0), 1건 이상 복수건(1..n), 0건 또는 복수건(0..n)
+
+c) 응답 메시지 명세
+항목명 (영문)항목명 (국문)항목 크기항목 구분샘플데이터항목설명wantedDtl
+-
+-
+-
+-
+
+servId서비스ID111WLF00001138서비스IDservNm서비스명2001자활근로(기초, 차상위)서비스명jurMnofNm소관부처명3000보건복지부 자활정책과소관부처명wlfareInfo OutlCn서비스요약40000국민기초생활보장법에 따른 수급자 및 차상위 계층이 스스로 자립할 수 있도록 …서비스요약crtrYr기준연도402025기준연도rprsCtadr문의처5000129문의처에 
+해당하는 내용sprtCycNm지원주기5000월지원주기에 해당하는 내용srvPvsnNm제공유형5000현금제공유형에
+해당하는 내용lifeArray생애주기1000노년, 중장년, 청년, 청소년복지서비스의 생애주기 코드표에 해당하는 내용intrsThema Array관심주제1000생활지원, 일자리복지서비스의 관심주제 코드표에 해당하는 내용TrgterIndvdlArray가구유형1000저소득복지서비스의 가구유형 코드표에 해당하는 내용tgtrDtlCn대상자 상세내용4000이상0국민기초생활보장법에 따른 수급자 및 차상위 계층을 지원합니다. 선정기준 자활사업 참여를 …대상자 상세내용slctCritCn선정기준 내용4000이상0자활사업 참여자격]① 조건부수급자 : 자활사업 참여를 조건으로 생계급여를 지급받는 수급자※ 조건부과여부 판단은 생계급여수급(권)자만을 대상으로 함②자활급 …선정기준 내용alwServCn급여서비스 내용4000이상0어떤 혜택을 받을 수 있나요? 지원내용 시장진입형(기술자격자)에 참여하면 1일 8시간, 주 5일 근무, 급여56,110원…급여서비스 내용applmetList---servSe Code서비스구분코드30070서비스구분코드(070)servSe DetailNm서비스이용 및신청방법5000거주지 읍/면/동 주민센터, 에서 ‘서비스 신청’서비스 이용 및 신청방법servSe DetailLink서비스이용기관내용40000신청기관연락처목록서비스이용기관내용inqplCtadr List----servSe Code서비스구분코드30010문의처코드(010)servSe DetailNm문의처명5000보건복지부 콜센터문의처명servSe DetailLink연락처40000129연락처inqplHmpg ReldList----servSe Code서비스구분코드30020서비스구분코드(020)servSe DetailNm사이트명5000보건복지부 국민기초생활보장제도사이트명servSe DetailLink사이트링크40000http://team.mw.go.kr/blss사이트링크basfrmList----servSe Code서비스구분코드30040서비스구분코드(040)servSe DetailNm서식 /자료명50002025년 자활사업 안내서식/자료명servSe DetailLink서식자료 링크40000https://bokjiro.go.kr/ssis-tbu/CmmFIleUtil/getDownload.ldo?atcflId=....서식자료링크baslawList----servSe Code서비스구분코드30030서비스구분코드 (030)servSe DetailNm근거법령명5000국민기초생활 보장법근거법령명
+요청 / 응답 메시지 예제
+샘플 URL
+ HYPERLINK "http://apis.data.go.kr/B554287/" http://apis.data.go.kr/B554287/NationalWelfareInformationsV001/NationalWelfaredetailedV001?serviceKey=인증키&callTp=D&servId=WLF00001138
+응답 메시지
+<wantedDtl>
+<servId>WLF00001138</servId>
+<servNm>자활근로(기초, 차상위)</servNm>
+<jurMnofNm>보건복지부 자립지원과</jurMnofNm>
+<tgtrDtlCn> 국민기초생활보장법에 따른 수급자 및 차상위 계층을 지원합니다. </tgtrDtlCn>
+<slctCritCn> 자활사업 참여를 의무조건으로 생계급여를 지급 받는 조건부 수급자를 지원합니다. ※ 조건부과 여부에 대한 판단은 생계급여 수급(권)자만을 대상으로 함 생계의료급여 수급자이면서 자활근로, 자활기업 등 자활사업 및 취업성공패키지(고용노동부)에 참가하여 발생한 소득으로 인해 소득인정액이 기준 중위소득의 40%를 초과한 자활급여 특례자를 지원합니다. 자활사업 참여를 희망하는 일반 수급자를 지원합니다. 일반수급자는 다음의 경우로 구분됩니다. 근로능력이 없는 생계급여 수급권자 및 조건부과 제외자 의료주거교육급여 수급(권)자 기타 수급 유형(의료주거교육급여)은 별도의 차상위 책정 절차 없이 수급권 자격을 받는 동시에 바로 자활사업에 참여 가능 만 65세 이상 등 근로능력이 없는 사람도 희망하는 경우 참여 가능 단, 정실질환알코올 질환자 등은 시/군/구청장의 판단하에 참여 제한 가능 의료급여특례, 이행급여특례를 지원 받는 가구의 근로 능력이 있는 가구원 중 자활사업 참여를 희망하는 사람을 지원합니다. 근로능력이 있고 소득인정액이 기준 중위소득 50% 이하인 비수급권자(차상위계층)를 지원합니다. 만 65세 이상 등 근로능력이 없는 차상위자가 자활사업 참여를 원하는 경우 시/군/구의 자활사업 및 지원예산과 자원의 여건을 감안하여 시/군/구청장의 결정에 따라 참여 가능 근로능력이 있는 시설 수급자를 지원합니다. 시설 수급자 중 생계의료급여 수급자: 행복e음 보장결정 필수(조건부 수급자 전환 불필요) 일반시설 생활자(주거교육급여 수급자 및 기타): 차상위자 참여절차를 따름</slctCritCn>
+<alwServCn> 시장진입형(기술자격자)에 참여하면 1일 8시간, 주 5일 근무, 급여 56,110원(60,110원)의 일자리를 지원합니다. 사회서비스형(기술자격자)에 참여하면 1일 8시간, 주 5일 근무, 급여 49,120원(53,120원)의 일자리를 지원합니다. 근로유지형은 1일 5시간, 주 5일 근무, 급여 28,810원의 일자리를 지원합니다. </alwServCn>
+<crtrYr>2020</crtrYr>
+<rprsCtadr>e1c2kzjZq/xMywMyqUnhotU=</rprsCtadr>
+<wlfareInfoOutlCn>생계·의료·주거·교육급여 수급자 및 저소득층에게 근로기회를 제공하여 자립할 수 있도록 돕습니다.</wlfareInfoOutlCn>
+<sprtCycNm>월</sprtCycNm>
+<srvPvsnNm>현금지급</srvPvsnNm>
+<lifeArray>청년, 중장년, 노년</lifeArray>
+<intrsThemaArray>서민금융, 일자리</intrsThemaArray>
+<applmetList>
+<servSeCode>070</servSeCode>
+<servSeDetailLink>거주지 읍/면/동 주민센터, 읍면동에서 ‘서비스 신청’</servSeDetailLink>
+<servSeDetailNm>신청기관연락처목록</servSeDetailNm>
+</applmetList>
+<applmetList>
+<servSeCode>070</servSeCode>
+<servSeDetailLink>담당 시/군/구청 또는 시군구에서 조사 및 심사</servSeDetailLink>
+<servSeDetailNm>조사기관연락처목록</servSeDetailNm>
+</applmetList>
+<applmetList>
+<servSeCode>070</servSeCode>
+<servSeDetailLink>담당 시/군/구청 또는 시군구에서 보장 결정</servSeDetailLink>
+<servSeDetailNm>결정기관연락처목록</servSeDetailNm>
+</applmetList>
+<applmetList>
+<servSeCode>070</servSeCode>
+<servSeDetailLink>이의가 있을 경우, 담당 시/군/구청 또는 지역자활센터에 이의 신청 접수</servSeDetailLink>
+<servSeDetailNm>이의신청접수기관연락처목록</servSeDetailNm>
+</applmetList>
+<inqplCtadrList>
+<servSeCode>010</servSeCode>
+<servSeDetailNm>보건복지부</servSeDetailNm>
+</inqplCtadrList>
+<inqplCtadrList>
+<servSeCode>010</servSeCode>
+<servSeDetailNm>보건복지부 국민기초생활보장제도</servSeDetailNm>
+</inqplCtadrList>
+<inqplCtadrList>
+<servSeCode>010</servSeCode>
+<servSeDetailLink>129</servSeDetailLink>
+<servSeDetailNm>보건복지부 콜센터</servSeDetailNm>
+</inqplCtadrList>
+<inqplHmpgReldList>
+<servSeCode>020</servSeCode>
+<servSeDetailLink>http://www.mohw.go.kr</servSeDetailLink>
+<servSeDetailNm>보건복지부</servSeDetailNm>
+</inqplHmpgReldList>
+<inqplHmpgReldList>
+<servSeCode>020</servSeCode>
+<servSeDetailLink>http://team.mw.go.kr/blss</servSeDetailLink>
+<servSeDetailNm>보건복지부 국민기초생활보장제도</servSeDetailNm>
+</inqplHmpgReldList>
+<inqplHmpgReldList>
+<servSeCode>020</servSeCode>
+<servSeDetailLink>http://www.129.go.kr</servSeDetailLink>
+<servSeDetailNm>보건복지부 콜센터</servSeDetailNm>
+</inqplHmpgReldList>
+<baslawList>
+<servSeCode>030</servSeCode>
+<servSeDetailNm>국민기초생활 보장법</servSeDetailNm>
+</baslawList>
+<baslawList>
+<servSeCode>030</servSeCode>
+<servSeDetailNm>국민기초생활 보장법 시행령</servSeDetailNm>
+</baslawList>
+<baslawList>
+<servSeCode>030</servSeCode>
+<servSeDetailNm>국민기초생활 보장법 시행규칙</servSeDetailNm>
+</baslawList>
+<resultCode>0</resultCode>
+<resultMessage>SUCCESS</resultMessage>
+</wantedDtl>
+
+ 
+
+2. OpenAPI 에러 코드정리
+에러코드
+리턴메시지
+설명
+0
+SUCCESS
+정상 조회
+04
+HTTP_ERROR
+HTTP_ERROR
+10
+INVALID_REQUEST_PARAMETER_ERROR
+잘못된 요청 파라메터 에러
+12
+NO_OPENAPI_SERVICE_ERROR
+해당 오픈API서비스가 없거나 폐기됨
+20
+SERVICE_ACCESS_DENIED_ERROR
+서비스 접근거부
+22
+LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR
+서비스 요청제한횟수 초과에러
+30
+SERVICE_KEY_IS_NOT_REGISTERED_ERROR
+등록되지 않은 서비스키
+31
+DEADLINE_HAS_EXPIRED_ERROR
+활용기간 만료
+99
+UNKNOWN_ERROR
+기타에러
+
+lifeArray
+생애주기
+000
+구분없음(전생에)
+001
+영유아
+002
+아동
+003
+청소년
+004
+청년
+005
+중장년
+006
+노년
+007
+임신 · 출산
+코드표 (생애주기)          
+코드표 (가구유형)
+trgterIndvdlArray
+가구유형
+010
+다문화·탈북민
+020
+다자녀
+030
+보훈대상자
+040
+장애인
+050
+저소득
+060
+한부모·조손
+코드표 (서비스구분코드)
+servSeCode
+서비스구분코드
+010
+문의
+020
+사이트
+030
+근거법령
+040
+서식/자료
+050
+관련FAQ
+060
+인포그래픽
+070
+복지사업전달체계
+코드표 (관심주제)
+IntrsThemaArray
+관심주제
+010
+신체건강
+020
+정신건강
+030
+생활지원
+040
+주거
+050
+일자리
+060
+문화▪여가
+070
+안전▪위기
+080
+임신▪출산
+090
+보육
+100
+교육
+110
+입양▪위탁
+120
+보호▪돌봄
+130
+서민금융
+140
+법률
+150
+관계개선
+160
+에너지
+
+
+
+
+
+
+
+
+
+
+
+활용가이드_중앙부처복지서비스 	 PAGE   \* MERGEFORMAT1
+
+
+
+
+
+중앙부처 복지서비스 OpenAPI
+
+활용가이드
+
+
+

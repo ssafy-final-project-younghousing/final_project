@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문서 포털</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--fg:#1d1d1f;--mut:#6e6e73;--line:#e5e5ea;--acc:#0a66d8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0d;--card:#17181b;--fg:#f2f2f4;--mut:#9a9aa2;--line:#2c2d31;--acc:#6aa8ff}}
+:root[data-theme="dark"]{--bg:#0b0b0d;--card:#17181b;--fg:#f2f2f4;--mut:#9a9aa2;--line:#2c2d31;--acc:#6aa8ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:40px 16px 80px}
+h1{font-size:34px;margin:0 0 6px}h2{font-size:20px;margin:40px 0 12px}
+.sub{color:var(--mut);margin:0 0 24px}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;color:var(--fg)}
+.card:hover{border-color:var(--acc);text-decoration:none}
+.card b{display:block;font-size:17px;margin-bottom:4px}.card span{color:var(--mut);font-size:14px}
+.hero{border-color:var(--acc)}
+input{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;margin:0 0 8px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:700}
+summary small{color:var(--mut);font-weight:400;margin-left:8px}
+.grp{margin:12px 0 4px;color:var(--mut);font-size:13px;font-weight:700}
+ul{margin:0;padding-left:20px}li{margin:3px 0}
+.tag{font-size:12px;color:var(--mut);margin-left:6px}
+.note{color:var(--mut);font-size:14px;margin-top:40px}
+.err{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+</style>
+</head>
+<body>
+<main>
+<h1>청년 주거 안심 AI 비서 · 문서 포털</h1>
+<p class="sub">리포트부터 보고, 필요한 기능 문서를 눌러 웹 화면으로 읽습니다. 목록은 docs 폴더에서 자동으로 만들어집니다.</p>
+<div id="app"><p>불러오는 중…</p></div>
+<p class="note">문서를 추가·이름 변경했다면 <code>python3 docs/_scripts/build_index.py</code>로 목록을 갱신합니다 (<code>view.sh</code>는 자동 실행).</p>
+</main>
+<script>
+(function(){
+  var app=document.getElementById('app'),data;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function view(p){return 'viewer.html?doc='+encodeURIComponent(p)}
+  function render(q){
+    q=(q||'').trim().toLowerCase();
+    var h='';
+    if(!q){
+      h+='<h2>설계 리포트</h2><div class="grid">';
+      data.reports.forEach(function(r){
+        h+='<a class="card hero" href="../'+esc(r.path)+'"><b>'+esc(r.title)+'</b><span>'+esc(r.date)+(r.version?' · v'+esc(r.version):'')+(r.status?' · '+esc(r.status):'')+'</span></a>';
+      });
+      h+='</div>';
+      h+='<h2>기능별 문서</h2><div class="grid">';
+      data.modules.forEach(function(m){
+        var n=m.groups.reduce(function(a,g){return a+g.items.length},0);
+        h+='<a class="card" href="#m-'+esc(m.id)+'"><b>'+esc(m.title)+'</b><span>문서 '+n+'개'+(m.status?' · '+esc(m.status):'')+'</span></a>';
+      });
+      h+='</div>';
+    }
+    h+='<h2>'+(q?'검색 결과':'문서 목록')+'</h2>';
+    var any=false;
+    data.modules.forEach(function(m){
+      var body='';
+      if(m.readme&&(!q||m.title.toLowerCase().indexOf(q)>=0))body+='<ul><li><a href="'+view(m.readme)+'">기능 README · 문서 지도</a></li></ul>';
+      m.groups.forEach(function(g){
+        var li=g.items.filter(function(i){return !q||(i.title+' '+i.path).toLowerCase().indexOf(q)>=0});
+        if(!li.length)return;
+        body+='<div class="grp">'+esc(g.label)+'</div><ul>'+li.map(function(i){
+          return '<li><a href="'+view(i.path)+'">'+esc(i.title)+'</a><span class="tag">'+esc([i.version,i.status].filter(Boolean).join(' · '))+'</span></li>'}).join('')+'</ul>';
+      });
+      if(!body)return;any=true;
+      h+='<details id="m-'+esc(m.id)+'" '+(q?'open':'')+'><summary>'+esc(m.title)+'<small>'+esc(m.id)+'</small></summary>'+body+'</details>';
+    });
+    if(!q){
+      h+='<h2>도구와 규칙</h2><div class="grid">'+data.tools.map(function(t){return '<a class="card" href="'+view(t.path)+'"><b>'+esc(t.label)+'</b><span>'+esc(t.desc)+'</span></a>'}).join('')+'</div>';
+    }else if(!any)h+='<p>일치하는 문서가 없습니다.</p>';
+    app.innerHTML='<input id="q" type="search" placeholder="문서 제목·파일명 검색" value="'+esc(q)+'">'+h;
+    var inp=document.getElementById('q');inp.oninput=function(){var v=inp.value;render(v);var n=document.getElementById('q');n.focus();n.setSelectionRange(v.length,v.length)};
+    if(!q&&location.hash){var el=document.getElementById(location.hash.slice(1));if(el){el.open=true;el.scrollIntoView()}}
+  }
+  window.addEventListener('hashchange',function(){var el=document.getElementById(location.hash.slice(1));if(el&&el.tagName==='DETAILS'){el.open=true}});
+  fetch('manifest.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){data=d;render('')})
+   .catch(function(){app.innerHTML='<div class="err"><b>목록(manifest.json)을 불러오지 못했습니다.</b><p>파일을 직접 열면 브라우저가 막습니다. 저장소 루트에서 <code>./docs/_scripts/view.sh</code>를 실행하세요.</p></div>'});
+})();
+</script>
+</body>
+</html>

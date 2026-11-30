@@ -36,6 +36,7 @@ docs/
 | 두 기능의 접점, 통합 결정 | [feat1-feat2-integration/](feat1-feat2-integration/README.md) |
 | 동료와 합의할 Feature 3·4 데이터 계약 | [handoff v0.1](feat1-feat2-integration/specs/2026-11-30_v0.1_handoff-to-feat3-4.md) |
 | 데이터 필요 목록 (API 조사 완료 기준) | [통합 목록](feat1-feat2-integration/specs/2026-11-30_v0.1_data-need-ledger.md) |
+| 기능·화면·컴포넌트·유스케이스 연결표 | [연결표](feat1-feat2-integration/specs/2026-11-30_v0.1_screen-component-map.md) |
 | 기능·화면·API·테이블 추적표 | [integration 추적표](feat1-feat2-integration/specs/2026-11-30_v0.1_traceability.md) |
 | 스키마 근거 대조표 (ERD 컬럼 출처) | [schema-evidence-map](feat1-feat2-integration/specs/2026-11-30_v0.1_schema-evidence-map.md) |
 | 새 문서 템플릿 | [_templates](_templates/README.md) |

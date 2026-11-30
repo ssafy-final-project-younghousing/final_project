@@ -15,6 +15,7 @@
 |---|---|---|
 | 통합 결정 로그 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_decision-log.md) |
 | 통합 데이터 필요 목록 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_data-need-ledger.md) |
+| 기능·화면·컴포넌트·유스케이스 연결표 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_screen-component-map.md) |
 | 통합 추적표 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_traceability.md) |
 | 스키마 근거 대조표 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_schema-evidence-map.md) |
 | 기능 접점 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_integration-points.md) |

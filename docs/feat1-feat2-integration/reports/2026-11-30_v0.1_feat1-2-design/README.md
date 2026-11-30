@@ -7,7 +7,7 @@
 | 이전 버전 | 없음 |
 | 근거 | [F1 API 조사](../../../feat1-market-expense/evidence/2026-11-30_data-go-kr-api-survey.md), [F2 API 조사](../../../feat2-housing-support/evidence/2026-11-30_data-go-kr-api-survey.md), [F1 경쟁 서비스](../../../feat1-market-expense/evidence/2026-11-30_competitor-research.md), [F2 경쟁 서비스](../../../feat2-housing-support/evidence/2026-11-30_competitor-research.md), [기획서](../../references/README.md) |
 
-**열기:** 저장소 루트에서 `./docs/view.sh latest` (또는 `./docs/view.sh`로 포털을 열고 카드 클릭). 파일을 직접 열어도 됩니다: [index.html](index.html). Git 웹 화면에서는 HTML이 소스로 보이므로 위 방법을 쓰세요. 폰트와 Mermaid를 CDN에서 불러오므로 인터넷 연결이 필요합니다.
+**열기:** 저장소 루트에서 `./docs/_scripts/view.sh latest` (또는 `./docs/_scripts/view.sh`로 포털을 열고 카드 클릭). 파일을 직접 열어도 됩니다: [index.html](index.html). Git 웹 화면에서는 HTML이 소스로 보이므로 위 방법을 쓰세요. 폰트와 Mermaid를 CDN에서 불러오므로 인터넷 연결이 필요합니다.
 
 ## 구성 (중요한 것부터)
 

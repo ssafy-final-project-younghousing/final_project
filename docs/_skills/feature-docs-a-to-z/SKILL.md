@@ -59,7 +59,7 @@ grill-me 스킬(설치되어 있으면 `/grill-me`)을 호출해서 그 절차�
 
 1. 위 문서들의 내용을 `report.json`으로 옮긴다. 구조와 섹션 종류는 `references/report-schema.md`, 예시는 `assets/report.example.json`. 문서에 없는 내용을 지어내서 채우지 않는다. 빈 곳은 "확인 필요"로 드러낸다.
 2. `python3 docs/_skills/feature-docs-a-to-z/scripts/build_report.py <report.json> --validate-only`로 데이터를 검증한 뒤, `--out docs/<기능>/reports/<날짜_vX.Y_slug>/index.html`로 만든다.
-3. 리포트 폴더 README(`_templates/report-readme.md`)를 쓰고, `reports/README.md` 표와 `docs/index.html` 포털 카드에 추가한다.
+3. 리포트 폴더 README(`_templates/report-readme.md`)를 쓰고, `reports/README.md` 표와 `docs/resources/index.html` 포털 카드에 추가한다.
 4. 헤드리스 Chrome 등으로 렌더링해 다이어그램 오류와 끊어진 앵커가 없는지 확인한다. 가능하면 화면을 한 번 눈으로 본다.
 5. 리포트 구성은 **중요한 순서**로 한다: A 무엇을 만드나(핵심 아이디어, 화면 지도, 플로우, 차별점, MVP) → B 지금 어디까지(남은 API, 결정, 데이터 필요 목록) → C 상세 설계 → D 부록. 읽는 사람이 A만 읽어도 무엇을 만드는지 알게 한다.
 

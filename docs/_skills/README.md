@@ -39,7 +39,7 @@ docs/_skills/feature-docs-a-to-z/SKILL.md 대로 feat4를 a-to-z로 정리해줘
 | 3 데이터·API | 필요한 데이터를 한 줄씩 적고 **API를 직접 조사**해 종결 상태를 부여한다. 서비스키 목록과 "남은 API" 표를 만든다 | 서비스키를 신청하고, 선택이 필요한 결정(대체 방식 등)을 한다 |
 | 4 설계 | 스키마(근거 등급), 서버 워크플로우, 구조·ADR, 추적표 | 결정 대기 항목을 확정한다 |
 | 5 PRD | 위 결정을 기능별 PRD 한 장으로 묶는다 | 수용 조건을 검토한다 |
-| 6 리포트 | `report.json`을 만들고 시각화 HTML을 생성한다. 포털 카드와 README를 갱신한다 | `./docs/view.sh`로 열어 본다 |
+| 6 리포트 | `report.json`을 만들고 시각화 HTML을 생성한다. 포털 카드와 README를 갱신한다 | `./docs/_scripts/view.sh`로 열어 본다 |
 
 ### 결과물 (기능 `featN-<slug>` 기준)
 
@@ -76,7 +76,7 @@ python3 docs/_skills/feature-docs-a-to-z/scripts/build_report.py report.json \
 
 - `report.json`의 구조와 섹션 종류: [report-schema.md](feature-docs-a-to-z/references/report-schema.md)
 - 모든 섹션을 쓰는 작은 예시(가상의 서비스): [report.example.json](feature-docs-a-to-z/assets/report.example.json). 이 파일로 생성기가 어떤 모양을 만드는지 먼저 볼 수 있습니다.
-- 새 리포트를 만들면 `docs/index.html` 포털에 카드를 추가합니다 (`check_docs.py`가 빠진 카드를 경고).
+- 새 리포트를 만들면 `docs/resources/index.html` 포털에 카드를 추가합니다 (`check_docs.py`가 빠진 카드를 경고).
 
 ### 알아 둘 것
 
@@ -130,8 +130,8 @@ python3 docs/_skills/feature-api-discovery/scripts/fetch_portal_spec.py \
   --out docs/featN-<slug>/evidence/raw/YYYY-MM-DD_data-go-kr --expect 청년정책 15143273
 
 # 리포트 보기
-./docs/view.sh            # 문서 포털
-./docs/view.sh latest     # 가장 최근 리포트
+./docs/_scripts/view.sh            # 문서 포털
+./docs/_scripts/view.sh latest     # 가장 최근 리포트
 ```
 
 ## Claude Code에서 자동으로 쓰이게 하려면

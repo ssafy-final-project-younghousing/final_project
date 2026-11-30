@@ -2,9 +2,21 @@
 
 청년 주거 안심 AI 비서 프로젝트 문서. 현재는 Feature 1·2 담당 범위만 정리돼 있습니다. 문서 규칙은 [CONVENTIONS.md](CONVENTIONS.md).
 
-## 가장 먼저 볼 것
+## 화면으로 보기 (Feature 1·2 설계 리포트)
 
-**[설계 리포트 v0.1](feat1-feat2-integration/reports/2026-11-30_v0.1_feat1-2-design/index.html)** (브라우저로 열기, 다이어그램은 인터넷 연결 필요)
+설계 리포트는 HTML 한 장입니다. **▶ [설계 리포트 열기](feat1-feat2-integration/reports/2026-11-30_v0.1_feat1-2-design/index.html)**
+
+Git 웹 화면(GitLab·GitHub)에서는 HTML 파일이 소스 코드로 보이고 실행되지 않습니다. 아래 중 하나로 여세요.
+
+| 방법 | 어떻게 |
+|---|---|
+| **한 줄 실행 (권장)** | 저장소 루트에서 `./docs/view.sh` → 로컬 서버가 켜지고 **문서 포털**(`docs/index.html`)이 브라우저에 열립니다. 카드를 누르면 리포트가 열립니다. 종료는 `Ctrl-C` |
+| 리포트로 바로 | `./docs/view.sh latest` (가장 최근 리포트로 바로 이동) |
+| 파일 직접 열기 | `open feat1-feat2-integration/reports/2026-11-30_v0.1_feat1-2-design/index.html` (macOS) |
+| VS Code | `docs/index.html`을 열고 **Live Server** 확장으로 실행 |
+| 팀원에게 링크로 공유 | 웹 주소가 필요하면 Pages 같은 호스팅이 필요합니다 (아직 설정하지 않음) |
+
+리포트의 폰트와 다이어그램은 인터넷에서 불러오므로 연결이 필요합니다. 새 리포트를 만드는 방법은 [_skills/README.md](_skills/README.md)에 있습니다.
 
 ## 구조
 
@@ -12,9 +24,11 @@
 
 ```
 docs/
+├── index.html                     문서 포털 (리포트 카드, ./docs/view.sh 로 열기)
+├── view.sh                        포털·리포트를 로컬 서버로 여는 스크립트
 ├── CONVENTIONS.md
 ├── _templates/                    새 문서 템플릿 (결정 로그, API 시트, 화면 정의서, 스키마 등)
-├── _skills/                       문서 정리·API 조사 스킬 (docs-organizer, feature-api-discovery)
+├── _skills/                       문서 스킬 (docs-organizer, feature-api-discovery, feature-docs-a-to-z)
 ├── feat1-market-expense/          Feature 1 · 주변 거래 비교 · 월 지출 분석
 ├── feat2-housing-support/         Feature 2 · 주거지원 매칭 · 최신 정책 관리
 └── feat1-feat2-integration/       두 기능에 걸치는 문서와 합본 리포트
@@ -40,7 +54,7 @@ docs/
 | 기능·화면·API·테이블 추적표 | [integration 추적표](feat1-feat2-integration/specs/2026-11-30_v0.1_traceability.md) |
 | 스키마 근거 대조표 (ERD 컬럼 출처) | [schema-evidence-map](feat1-feat2-integration/specs/2026-11-30_v0.1_schema-evidence-map.md) |
 | 새 문서 템플릿 | [_templates](_templates/README.md) |
-| 문서 정리·API 조사 스킬 | [_skills](_skills/README.md) |
+| 기능 문서를 처음부터 끝까지 만드는 스킬(a-to-z)과 사용법 | [_skills](_skills/README.md) |
 | 원본 기획서와 출처 | [references](feat1-feat2-integration/references/README.md) |
 
 ## ADR 전체 목록

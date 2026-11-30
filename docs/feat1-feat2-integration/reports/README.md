@@ -1,6 +1,6 @@
 # 통합 리포트 목록
 
-시점별 스냅샷입니다. 이전 버전은 지우지 않고 상태만 `superseded`로 바꿉니다. 규칙은 [CONVENTIONS](../../CONVENTIONS.md).
+시점별 스냅샷입니다. 이전 버전은 지우지 않고 상태만 `superseded`로 바꿉니다. 규칙은 [CONVENTIONS](../../CONVENTIONS.md). **보는 방법:** 저장소 루트에서 `./docs/view.sh latest` ([docs/README](../../README.md#화면으로-보기-feature-12-설계-리포트) 참고).
 
 | 버전 | 날짜 | 폴더 | 범위 | 상태 |
 |---|---|---|---|---|

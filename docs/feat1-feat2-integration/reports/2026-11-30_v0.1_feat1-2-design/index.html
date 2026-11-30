@@ -287,6 +287,54 @@ ol.steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
 .trow .fn b{display:block;margin-top:2px}
 .trow .dat{display:flex;flex-wrap:wrap;gap:6px}
 @media (max-width:900px){.trow{grid-template-columns:78px 1fr}.trow>*:nth-child(n+3){grid-column:2}.trow.th{display:none}}
+
+/* ---- 핵심 아이디어·화면 지도·내비 ---- */
+.nav .wrap{gap:18px}
+.nav ul#navlist{flex:1}
+.nav li a[data-part]{font-weight:500}
+.nav details.toc{position:relative;flex:none}
+.nav details.toc summary{list-style:none;cursor:pointer;padding:6px 14px;border-radius:980px;border:1px solid var(--line);font-size:.84rem;color:var(--fg);white-space:nowrap}
+.nav details.toc summary::-webkit-details-marker{display:none}
+.nav details.toc[open] summary{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.tocpanel{position:absolute;right:0;top:calc(100% + 10px);width:min(760px,92vw);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;box-shadow:0 18px 50px rgba(0,0,0,.18);max-height:70vh;overflow:auto}
+.tocpanel b{display:block;font-size:.8rem;color:var(--accent);margin-bottom:8px}
+.tocpanel a{display:block;padding:4px 0;font-size:.88rem;color:var(--fg)}
+@media (max-width:760px){.tocpanel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.part.ref{background:var(--bg2);color:var(--fg);border-block:1px solid var(--line)}
+.ideas{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.idea{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px 26px 22px;position:relative}
+.idea .num{display:block;font-size:3.2rem;font-weight:900;letter-spacing:-.05em;color:var(--accent);line-height:1;margin-bottom:10px}
+.idea h3{font-size:1.2rem;margin:0 0 10px;letter-spacing:-.02em}
+.idea p{margin:0 0 16px;color:var(--fg2);font-size:.95rem}
+.idea .where{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lab{display:inline-block;font-size:.7rem;letter-spacing:.08em;color:var(--fg2);font-weight:700;margin-right:4px}
+.smgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.smcard{display:block;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;color:var(--fg)}
+a.smcard:hover{text-decoration:none;border-color:var(--accent);box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.smcard.sys{background:var(--bg2);border-style:dashed}
+.mini{display:grid;gap:6px;align-content:start;height:132px;padding:12px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.smcard.sys .mini{background:var(--surface)}
+.mini .b{display:block;background:var(--line);border-radius:4px}
+.mini .b.acc{background:var(--accent)} .mini .b.accl{background:color-mix(in srgb,var(--accent) 30%,var(--line))}
+.mini .b.ok{background:var(--ok)} .mini .b.okl{background:color-mix(in srgb,var(--ok) 35%,var(--line))}
+.mini .b.warnl{background:color-mix(in srgb,var(--warn) 35%,var(--line))} .mini .b.badl{background:color-mix(in srgb,var(--bad) 30%,var(--line))}
+.mini.two{grid-template-columns:1.5fr 1fr;gap:10px}
+.mini.two .mp{position:relative;border-radius:8px;background:repeating-linear-gradient(135deg,var(--bg2),var(--bg2) 8px,var(--surface) 8px,var(--surface) 16px);border:1px solid var(--line)}
+.mini.two .mp .cl{position:absolute;border-radius:50%;background:color-mix(in srgb,var(--accent) 22%,transparent);border:1.5px solid var(--accent)}
+.mini.two .mp .pn{position:absolute;left:58%;top:70%;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.mini.two .side{display:grid;gap:6px;align-content:start}
+.mini.cols3{grid-template-columns:repeat(3,1fr);gap:8px}
+.mini.cols3>div{display:grid;gap:6px;align-content:start}
+.smt{display:flex;align-items:center;gap:8px;margin-top:14px}
+.smt .sid{font-size:.74rem;font-weight:700;color:var(--accent);letter-spacing:.08em}
+.smt b{font-size:1.05rem;letter-spacing:-.02em;flex:1}
+.smsub{margin:2px 0 12px;font-size:.84rem}
+.smf{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fchip{display:inline-block;padding:2px 10px;border-radius:980px;font-size:.74rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);white-space:nowrap}
+.fchip .mono{background:transparent;padding:0;font-size:.72rem}
+.fchip.p0{border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent);background:var(--accent-soft)}
+.fchip.p1{border-style:dashed;color:var(--fg)}
+.fchip.p2{color:var(--fg2);background:var(--bg2)}
 </style>
 </head>
 <body>
@@ -295,31 +343,12 @@ ol.steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
   <div class="wrap">
     <b>주거 안심 · F1·2</b>
     <ul id="navlist">
-      <li><a href="#summary">한눈에</a></li>
-      <li><a href="#map">기능→화면</a></li>
-      <li><a href="#screens">화면</a></li>
-      <li><a href="#diff">차별점</a></li>
-      <li><a href="#killer">킬러</a></li>
-      <li><a href="#flow">플로우</a></li>
-      <li class="sep" aria-hidden="true"></li>
-      <li><a href="#todo-api">남은 API</a></li>
-      <li><a href="#overview">결정</a></li>
-      <li><a href="#ledger">데이터</a></li>
-      <li class="sep" aria-hidden="true"></li>
-      <li><a href="#features">기능</a></li>
-      <li><a href="#usecases">유스케이스</a></li>
-      <li><a href="#workflow">워크플로우</a></li>
-      <li><a href="#api">API</a></li>
-      <li><a href="#arch">구조</a></li>
-      <li><a href="#consistency">정합성</a></li>
-      <li><a href="#trace">추적</a></li>
-      <li><a href="#schema">스키마</a></li>
-      <li><a href="#erd">ERD</a></li>
-      <li class="sep" aria-hidden="true"></li>
-      <li><a href="#wisdom">아이디어</a></li>
-      <li><a href="#mvp">MVP</a></li>
-      <li><a href="#open">합의</a></li>
+      <li><a href="#part-a" data-part="a">A 무엇을 만드나</a></li>
+      <li><a href="#part-b" data-part="b">B 지금 어디까지</a></li>
+      <li><a href="#part-c" data-part="c">C 상세 설계</a></li>
+      <li><a href="#part-d" data-part="d">D 부록</a></li>
     </ul>
+    <details class="toc"><summary>전체 목차</summary><div class="tocpanel"><div><b>A 무엇을 만드나</b><a href="#summary">한눈에 보기</a><a href="#screenmap">화면 지도</a><a href="#screens">화면·와이어프레임</a><a href="#flow">유저 플로우</a><a href="#diff">차별점</a><a href="#mvp">MVP</a></div><div><b>B 지금 어디까지</b><a href="#todo-api">남은 API</a><a href="#overview">결정 현황</a><a href="#ledger">데이터 필요 목록</a></div><div><b>C 상세 설계</b><a href="#map">기능→화면 상세</a><a href="#features">기능 상세</a><a href="#usecases">유스케이스</a><a href="#workflow">워크플로우</a><a href="#api">API 조사</a><a href="#arch">시스템 구조</a><a href="#consistency">정합성</a><a href="#trace">추적표</a><a href="#schema">스키마 지도</a><a href="#erd">ERD</a></div><div><b>D 부록</b><a href="#killer">아이디어 발굴</a><a href="#wisdom">핵심 아이디어</a><a href="#open">합의·열린 이슈</a></div></div></details>
   </div>
 </nav>
 
@@ -340,72 +369,56 @@ ol.steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
     </div>
     <p class="sub" style="margin-top:36px;font-size:.88rem">작성 2026-11-30 · 대상 Feature 1·2 담당 · 상태: 담당자·AI 논의로 정리한 초안, Feature 3·4 담당과의 합의 전</p>
     <div class="readguide"><span>읽는 순서</span>
-      <a href="#summary"><b>A</b> 무엇을 만드나</a><a href="#todo-api"><b>B</b> 지금 어디까지</a><a href="#features"><b>C</b> 어떻게 만드나</a><a href="#wisdom"><b>D</b> 마무리</a></div>
+      <a href="#part-a"><b>A</b> 무엇을 만드나</a><a href="#part-b"><b>B</b> 지금 어디까지</a><a href="#part-c"><b>C</b> 상세 설계</a><a href="#part-d"><b>D</b> 부록</a></div>
   </div>
 </header>
 
-<div class="part" id="part-a"><div class="wrap"><span class="pl">PART A</span><h2>무엇을 만드나</h2><p>기능, 화면, 다른 서비스와의 차이. 먼저 여기까지 읽으면 됩니다.</p></div></div>
+<div class="part" id="part-a"><div class="wrap"><span class="pl">PART A</span><h2>무엇을 만드나</h2><p>핵심 아이디어, 기능별 화면, 플로우, 차별점, MVP. 여기까지 읽으면 구현할 것이 보입니다.</p></div></div>
 <!-- SUMMARY-START -->
 <section id="summary" class="scene">
   <div class="wrap">
     <div class="sec-head">
       <p class="eyebrow">A1 · 한눈에 보기</p>
       <h2 class="h-lg">무엇을 만들고,<br>어떤 화면이 필요한가.</h2>
-      <p class="lead">청년이 계약 전에 <b>"이 집 월세가 적정한지, 지원을 받으면 실제 월 부담이 얼마인지"</b>를 한 흐름으로 확인하는 서비스입니다. 이번 담당은 <b>Feature 1(집을 보고 판단한다)</b>과 <b>Feature 2(받을 수 있는 지원을 찾는다)</b>입니다. 계약 등록·보증금 반환·법률 상담(Feature 3·4)에는 필요한 데이터만 넘깁니다.</p>
+      <p class="lead">청년이 계약 전에 <b>"이 집 월세가 적정한지, 지원을 받으면 실제 월 부담이 얼마인지"</b>를 한 흐름으로 확인하는 서비스입니다. 이번 담당은 <b>Feature 1(집을 보고 판단한다)</b>과 <b>Feature 2(받을 수 있는 지원을 찾는다)</b>입니다.</p>
     </div>
 
-    <div class="grid g2">
+    <h3 class="h-md" style="margin-bottom:16px">핵심 아이디어 3가지</h3>
+    <div class="ideas">
+      <div class="idea"><span class="num">1</span><h3>지원 반영 실부담</h3><p>월세·관리비·대출 이자에서 받을 수 있는 지원을 뺀 <b>실제 월 부담</b>. 집 비교와 정책 매칭이 만나는 유일한 지점입니다.</p><div class="where"><span class="lab">보이는 곳</span><span class="chip">S2 월 지출</span><span class="chip">S4 지원 목록</span></div></div>
+      <div class="idea"><span class="num">2</span><h3>근거 있는 판단 보류</h3><p>주변 실거래가 5건 미만이면 <b>"모르겠다"</b>고 말하고 이유와 건수를 보여 줍니다. 틀린 확신보다 정직한 보류가 신뢰를 만듭니다.</p><div class="where"><span class="lab">보이는 곳</span><span class="chip">S2 시세 패널</span><span class="chip">S3 비교</span></div></div>
+      <div class="idea"><span class="num">3</span><h3>정책 변경의 안전한 전환</h3><p>정책이 바뀌면 새 버전을 만들고, 규칙과 AI 색인이 <b>모두 준비된 뒤에만</b> 응답을 바꿉니다. 서로 다른 기준이 섞인 안내를 받지 않습니다.</p><div class="where"><span class="lab">보이는 곳</span><span class="chip">S5 정책 상세</span><span class="chip">화면 없음(시스템)</span></div></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:40px">
       <div class="card"><span class="kicker">FEATURE 1 · 집을 보고 판단한다</span><h3>사용자는 이렇게 씁니다</h3>
-        <ol class="steps"><li>지역(8곳)을 고르고 지도에서 동네 시세를 훑는다</li><li>주소를 검색해 <b>내 집 카드</b>를 만든다</li><li>내 월세가 <b>주변 실거래에서 어디쯤</b>인지 본다 (근거가 부족하면 판단 보류)</li><li><b>월 지출</b>을 계산한다 (월세·관리비·대출 이자·월 소득)</li><li>건물 정보, 후보 비교, AI 해설로 더 깊이 본다</li></ol></div>
+        <ol class="steps"><li>지역(8곳)을 고르고 지도에서 동네 시세를 훑는다</li><li>주소를 검색해 <b>내 집 카드</b>를 만든다</li><li>내 월세가 <b>주변 실거래에서 어디쯤</b>인지 본다</li><li><b>월 지출</b>을 계산한다 (월세·관리비·대출 이자·월 소득)</li><li>건물 정보, 후보 비교, AI 해설로 더 깊이 본다</li></ol></div>
       <div class="card"><span class="kicker">FEATURE 2 · 받을 수 있는 지원을 찾는다</span><h3>사용자는 이렇게 씁니다</h3>
-        <ol class="steps"><li>나이·희망 지역·가구·소득 구간을 <b>조금씩</b> 입력한다</li><li>내 조건에 맞는 지원을 <b>가능성 높음·확인 필요·해당 안 됨</b>으로 본다</li><li>정책 상세와 신청 링크를 확인하고, 궁금하면 AI에게 묻는다</li><li>원하면 직접 검색한다</li><li>정책이 바뀌어도 사용자는 항상 <b>최신이고 일관된</b> 안내를 본다</li></ol></div>
+        <ol class="steps"><li>나이·희망 지역·가구·소득 구간을 <b>조금씩</b> 입력한다</li><li>내 조건에 맞는 지원을 <b>가능성 높음·확인 필요·해당 안 됨</b>으로 본다</li><li>정책 상세와 신청 링크를 확인하고, 궁금하면 AI에게 묻는다</li><li>원하면 직접 검색한다</li><li>정책이 바뀌어도 항상 <b>최신이고 일관된</b> 안내를 본다</li></ol></div>
     </div>
-
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card" style="background:var(--accent-soft);border-color:transparent"><span class="kicker">두 기능이 만나는 곳</span><h3>지원 반영 실부담</h3>
-        <p style="margin:0">월 지출 화면에서 "지원 반영"을 켜면, 매칭된 정책의 예상 월 지원액을 빼서 <b>실제 월 부담</b>을 보여 줍니다. 집 비교와 정책 매칭이 한 화면에서 이어지는 지점입니다.</p></div>
-      <div class="card"><span class="kicker">넘겨주는 곳</span><h3>Feature 3·4</h3>
-        <p style="margin:0">내 집 카드는 계약 등록으로, 건축물 정보는 법률 상담으로 넘깁니다. 데이터 형식은 동료와 합의 후 확정합니다 (제안안 작성됨).</p></div>
-    </div>
-
-    <h3 class="h-md" style="margin:64px 0 18px">필요한 화면 6개</h3>
-    <div class="screens-chips">
-      <a href="#screens" class="sc"><b>S1</b> 프로필 입력<small>조금씩 묻는다</small></a>
-      <a href="#screens" class="sc"><b>S2</b> 지도 셸<small>시세 · 건물 · 월 지출 패널</small></a>
-      <a href="#screens" class="sc"><b>S3</b> 후보 비교<small>카드 2~3개 나란히</small></a>
-      <a href="#screens" class="sc"><b>S4</b> 지원 추천 목록<small>가능성 상태 배지</small></a>
-      <a href="#screens" class="sc"><b>S5</b> 정책 상세<small>원문 링크 · AI 질문</small></a>
-      <a href="#screens" class="sc"><b>S6</b> 직접 검색<small>필터 · 키워드</small></a>
-    </div>
-    <p class="sub" style="margin-top:12px;font-size:.9rem">지도 화면(S2)은 한 셸 안에서 패널만 바뀌고, 주거 지원은 별도 메뉴입니다. 관리자 화면은 P2입니다. 자세한 구성은 <a href="#screens">A3 화면과 와이어프레임</a>.</p>
-
-    <h3 class="h-md" style="margin:64px 0 18px">다른 서비스와 다른 점</h3>
-    <div class="grid g3">
-      <div class="card"><h3>호가가 아니라 실거래</h3><p class="sub" style="margin:0">내 월세가 주변 <b>실거래</b>에서 어디쯤인지 근거와 건수를 함께 보여 줍니다. 근거가 부족하면 판단을 보류합니다.</p></div>
-      <div class="card"><h3>집 비교와 지원이 한 흐름</h3><p class="sub" style="margin:0">매물 서비스와 정책 서비스가 따로인 곳을 <b>지원 반영 실부담</b> 하나로 잇습니다.</p></div>
-      <div class="card"><h3>모르면 모른다고 말한다</h3><p class="sub" style="margin:0">자격 판정은 3상태, 숫자는 서버가 계산하고 AI는 설명만 합니다. 정책은 준비된 뒤에만 새 버전으로 바뀝니다.</p></div>
-    </div>
-    <p class="sub" style="margin-top:14px;font-size:.9rem">비교 대상과 근거는 <a href="#diff">A4 차별점</a>에서 봅니다.</p>
+    <p class="sub" style="margin-top:18px">계약 등록·보증금 반환·법률 상담(Feature 3·4)에는 내 집 카드와 건축물 정보만 넘깁니다. 형식은 동료와 합의 후 확정합니다. 이어서 <a href="#screenmap"><b>기능별로 어떤 화면에서 쓰이는지</b></a> 보세요.</p>
   </div>
 </section>
 <!-- SUMMARY-END -->
 
-<!-- MAP-START -->
-<section id="map" class="scene alt-scene">
+<!-- SCREENMAP-START -->
+<section id="screenmap" class="scene alt-scene">
   <div class="wrap stack">
     <div class="sec-head" style="margin-bottom:0">
-      <p class="eyebrow">A2 · 기능에서 화면까지</p>
-      <h2 class="h-lg">Feature에서 화면과 데이터까지,<br>위에서 아래로.</h2>
-      <p class="lead">각 기능이 어느 화면에서 쓰이고, 사용자가 무엇을 하며, 어떤 데이터에 기대는지 한 줄로 이었습니다. <span class="badge b-p0">P0</span>는 MVP, <span class="badge b-p1">P1</span>은 그다음, <span class="badge b-p2">P2</span>는 확장입니다.</p>
+      <p class="eyebrow">A2 · 화면 지도</p>
+      <h2 class="h-lg">기능별로 어떤 화면에서<br>쓰이는지, 한눈에.</h2>
+      <p class="lead">화면 6개와, 화면 뒤에서 도는 기능입니다. 카드를 누르면 와이어프레임으로 이동합니다. 칩의 색은 우선순위입니다 (<span class="fchip p0">P0 MVP</span> <span class="fchip p1">P1</span> <span class="fchip p2">P2</span>).</p>
     </div>
-    <div class="card"><span class="kicker">FEATURE 1</span><h3>주변 거래 비교와 월 지출 분석</h3><div class="tree"><div class="trow th"><span>우선순위</span><span>기능</span><span>화면</span><span>사용자가 하는 일</span><span>쓰는 데이터</span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F1-1</span> <b>지역 지도 탐색</b></span><span class="scr"><span class="chip">S2 지도</span></span><span>8개 지역 중 하나를 고르고, 동 단위 클러스터로 동네 시세를 훑는다</span><span class="dat"><span class="src k-molit">국토부 전월세(집계)</span><span class="src k-kakao">카카오 지도</span></span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F1-2</span> <b>내 집 카드 등록</b></span><span class="scr"><span class="chip">S2 지도</span></span><span>주소를 검색해 건물을 확인하고 면적·보증금·월세를 입력한다. 로그인하면 저장</span><span class="dat"><span class="src k-kakao">카카오 주소</span><span class="src k-hub">건축HUB</span><span class="src k-code">법정동코드</span></span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F1-3</span> <b>주변 거래 비교</b></span><span class="scr"><span class="chip">S2 시세 패널</span></span><span>내 월세가 같은 동·비슷한 면적의 실거래에서 어디쯤인지 본다. 표본이 부족하면 "판단 보류"</span><span class="dat"><span class="src k-molit">국토부 전월세</span></span></div><div class="trow"><span><span class="badge b-p1">P1</span></span><span class="fn"><span class="mono">F1-4</span> <b>건물 정보</b></span><span class="scr"><span class="chip">S2 건물 패널</span></span><span>주용도·사용승인일·층수를 확인한다. 위반건축물은 "계약 전 확인" 안내로 대체(제안)</span><span class="dat"><span class="src k-hub">건축HUB</span></span></div><div class="trow"><span><span class="badge b-p1">P1</span></span><span class="fn"><span class="mono">F1-5</span> <b>후보 비교</b></span><span class="scr"><span class="chip">S3 후보 비교</span></span><span>저장한 집 2~3개를 월 실부담·시세 위치·건물 정보로 나란히 비교한다</span><span class="dat"><span class="sub">내부 데이터</span></span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F1-6</span> <b>월 지출 분석</b></span><span class="scr"><span class="chip">S2 월 지출 패널</span></span><span>월세·관리비·대출 이자·월 소득으로 총 월 주거비와 소득 대비 비율을 본다. 선택 항목은 더 자세히</span><span class="dat"><span class="sub">내부 계산</span></span></div><div class="trow"><span><span class="badge b-p1">P1</span></span><span class="fn"><span class="mono">F1-7</span> <b>AI 해설</b></span><span class="scr"><span class="chip">S2·S3 해설 박스</span></span><span>서버가 계산한 숫자를 근거로 장단점과 계약 전 확인 사항을 설명받는다</span><span class="dat"><span class="src k-llm">LLM</span></span></div></div></div>
-    <div class="card"><span class="kicker">FEATURE 2</span><h3>내 조건에 맞는 주거 지원 찾기</h3><div class="tree"><div class="trow th"><span>우선순위</span><span>기능</span><span>화면</span><span>사용자가 하는 일</span><span>쓰는 데이터</span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F2-1</span> <b>프로필 점진 입력</b></span><span class="scr"><span class="chip">S1 프로필</span></span><span>나이·희망 지역·가구 형태·소득 구간을 한 번에 하나씩 입력한다</span><span class="dat"><span class="src k-user">사용자 입력</span></span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F2-2</span> <b>정책 수집</b></span><span class="scr"><span class="chip">화면 없음 (시스템)</span></span><span>공공 API로 정책·모집공고를 모으고, 바뀐 것을 감지한다</span><span class="dat"><span class="src k-welfare">복지로</span><span class="src k-myhome">마이홈</span><span class="src k-youth">온통청년(보류)</span></span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F2-3</span> <b>조건 매칭</b></span><span class="scr"><span class="chip">S4 지원 추천 목록</span></span><span>내 조건에 맞는 정책을 "가능성 높음·확인 필요·해당 안 됨"으로 보고 분류별로 탐색한다</span><span class="dat"><span class="src k-welfare">복지로 코드표</span></span></div><div class="trow"><span><span class="badge b-p0">P0·P1</span></span><span class="fn"><span class="mono">F2-4</span> <b>정책 상세·AI 안내</b></span><span class="scr"><span class="chip">S5 정책 상세</span></span><span>대상·기간·신청 방법·원문 링크를 확인한다. 궁금한 점은 AI에게 묻는다(P1)</span><span class="dat"><span class="src k-welfare">복지로</span><span class="src k-llm">LLM</span></span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F2-5</span> <b>직접 검색</b></span><span class="scr"><span class="chip">S6 직접 검색</span></span><span>지역·분류·마감 여부로 직접 찾는다. 키워드 검색은 P1</span><span class="dat"><span class="src k-welfare">복지로</span><span class="src k-myhome">마이홈</span></span></div><div class="trow"><span><span class="badge b-p1">P1 앞</span></span><span class="fn"><span class="mono">F2-6</span> <b>버전·Outbox·색인 동기화</b></span><span class="scr"><span class="chip">화면 없음 (시스템)</span></span><span>정책이 바뀌면 새 버전을 만들고, 준비된 뒤에만 사용자 응답을 바꾼다. 준비 전에는 S5에 "업데이트 중"을 표시한다</span><span class="dat"><span class="sub">내부 데이터</span></span></div><div class="trow"><span><span class="badge b-p2">P2</span></span><span class="fn"><span class="mono">F2-x</span> <b>알림·관리자 승인·자연어 에이전트</b></span><span class="scr"><span class="chip">관리자 화면</span></span><span>나중에 붙일 기능. 구조만 열어 둔다</span><span class="dat"><span class="sub">내부 데이터</span></span></div></div></div>
-    <div class="card" style="background:var(--accent-soft);border-color:transparent"><span class="kicker">F1 × F2</span><h3>지원 반영 실부담</h3>
-      <div class="tree"><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">X-1</span> <b>지원 반영 실부담</b></span><span class="scr"><span class="chip">S2 월 지출 패널</span> → <span class="chip">S4 지원 추천 목록</span></span><span>월 지출에서 "지원 반영"을 켜면 매칭된 "가능성 높음" 정책의 예상 월 지원액을 빼서 실제 월 부담을 보여 준다. 프로필이 없으면 입력을 유도한다</span><span class="dat"><span class="sub">내부 계산</span></span></div></div></div>
-    <p class="sub" style="font-size:.9rem">기능이 어느 API·테이블에 기대는지의 매트릭스는 <a href="#trace">C7 추적</a>, 유스케이스 14개는 <a href="#usecases">C2</a>에 있습니다.</p>
+    <div class="smgrid"><a href="#screens" class="smcard"><div class="mini"><i class="b acc" style="width:38%;height:6px"></i><i class="b " style="width:78%;height:12px"></i><i class="b " style="width:100%;height:20px"></i><i class="b " style="width:100%;height:20px"></i><i class="b " style="width:100%;height:20px"></i></div><div class="smt"><span class="sid">S1</span><b>프로필 입력</b><span class="badge b-p0">P0</span></div><div class="sub smsub">한 번에 한 문항씩</div><div class="smf"><span class="lab">쓰이는 기능</span><span class="fchip p0"><span class="mono">F2-1</span> 프로필 점진 입력</span></div></a><a href="#screens" class="smcard"><div class="mini two"><div class="mp"><i class="cl" style="left:12%;top:22%;width:22px;height:22px"></i><i class="cl" style="left:42%;top:46%;width:30px;height:30px"></i><i class="cl" style="left:70%;top:18%;width:18px;height:18px"></i><i class="pn"></i></div><div class="side"><i class="b acc" style="width:100%;height:7px"></i><i class="b " style="width:70%;height:6px"></i><i class="b " style="width:100%;height:18px"></i><i class="b ok" style="width:100%;height:7px"></i><i class="b " style="width:85%;height:6px"></i></div></div><div class="smt"><span class="sid">S2</span><b>지도 셸</b><span class="badge b-p0">P0</span></div><div class="sub smsub">시세 · 건물 · 월 지출 패널</div><div class="smf"><span class="lab">쓰이는 기능</span><span class="fchip p0"><span class="mono">F1-1</span> 지도 탐색</span><span class="fchip p0"><span class="mono">F1-2</span> 내 집 카드</span><span class="fchip p0"><span class="mono">F1-3</span> 주변 비교</span><span class="fchip p1"><span class="mono">F1-4</span> 건물 정보</span><span class="fchip p0"><span class="mono">F1-6</span> 월 지출</span><span class="fchip p1"><span class="mono">F1-7</span> AI 해설</span><span class="fchip p0"><span class="mono">X-1</span> 지원 반영</span></div></a><a href="#screens" class="smcard"><div class="mini cols3"><div><i class="b " style="width:100%;height:12px"></i><i class="b " style="width:80%;height:7px"></i><i class="b " style="width:100%;height:7px"></i><i class="b " style="width:60%;height:7px"></i><i class="b " style="width:100%;height:7px"></i></div><div><i class="b " style="width:100%;height:12px"></i><i class="b " style="width:80%;height:7px"></i><i class="b " style="width:100%;height:7px"></i><i class="b " style="width:60%;height:7px"></i><i class="b " style="width:100%;height:7px"></i></div><div><i class="b " style="width:100%;height:12px"></i><i class="b " style="width:80%;height:7px"></i><i class="b " style="width:100%;height:7px"></i><i class="b " style="width:60%;height:7px"></i><i class="b " style="width:100%;height:7px"></i></div></div><div class="smt"><span class="sid">S3</span><b>후보 비교</b><span class="badge b-p1">P1</span></div><div class="sub smsub">카드 2~3개 나란히</div><div class="smf"><span class="lab">쓰이는 기능</span><span class="fchip p1"><span class="mono">F1-5</span> 후보 비교</span></div></a><a href="#screens" class="smcard"><div class="mini"><i class="b acc" style="width:60%;height:7px"></i><i class="b okl" style="width:100%;height:20px"></i><i class="b warnl" style="width:100%;height:20px"></i><i class="b badl" style="width:100%;height:20px"></i></div><div class="smt"><span class="sid">S4</span><b>지원 추천 목록</b><span class="badge b-p0">P0</span></div><div class="sub smsub">가능성 상태 배지</div><div class="smf"><span class="lab">쓰이는 기능</span><span class="fchip p0"><span class="mono">F2-3</span> 조건 매칭</span><span class="fchip p0"><span class="mono">X-1</span> 지원 반영</span></div></a><a href="#screens" class="smcard"><div class="mini"><i class="b " style="width:64%;height:12px"></i><i class="b " style="width:100%;height:6px"></i><i class="b " style="width:100%;height:6px"></i><i class="b acc" style="width:44%;height:12px"></i><i class="b " style="width:100%;height:22px"></i></div><div class="smt"><span class="sid">S5</span><b>정책 상세</b><span class="badge b-p0">P0</span></div><div class="sub smsub">원문 링크 · AI 질문</div><div class="smf"><span class="lab">쓰이는 기능</span><span class="fchip p0"><span class="mono">F2-4</span> 정책 상세·AI 안내</span><span class="fchip p1"><span class="mono">F2-6</span> "업데이트 중" 표시</span></div></a><a href="#screens" class="smcard"><div class="mini"><i class="b " style="width:100%;height:14px"></i><i class="b accl" style="width:56%;height:8px"></i><i class="b " style="width:100%;height:16px"></i><i class="b " style="width:100%;height:16px"></i><i class="b " style="width:100%;height:16px"></i></div><div class="smt"><span class="sid">S6</span><b>직접 검색</b><span class="badge b-p0">P0</span></div><div class="sub smsub">필터 · 키워드</div><div class="smf"><span class="lab">쓰이는 기능</span><span class="fchip p0"><span class="mono">F2-5</span> 직접 검색</span></div></a><div class="smcard sys"><div class="mini sys"><i class="b" style="width:30%;height:7px"></i><i class="b" style="width:100%;height:7px"></i><i class="b" style="width:70%;height:7px"></i></div><div class="smt"><span class="sid">화면 없음</span><b>시스템이 하는 일</b></div><div class="sub smsub">사용자는 보지 못하지만 필요한 것</div><div class="smf"><span class="lab">기능</span><span class="fchip p0"><span class="mono">B1</span> 실거래 수집·집계 배치</span><span class="fchip p0"><span class="mono">F2-2</span> 정책 수집</span><span class="fchip p1"><span class="mono">F2-6</span> 버전·Outbox·색인</span><span class="fchip p2"><span class="mono">F2-x</span> 관리자 승인(P2)</span></div></div></div>
+    <div>
+      <h3 class="h-md" style="margin-bottom:8px">기능 × 화면</h3>
+      <p class="sub" style="margin-bottom:12px">채워진 점은 그 화면이 기능의 주 무대, 빈 고리는 보조로 등장하는 화면입니다.</p>
+      <div class="mxkey"><span><i class="dot2 acc d"></i> 주 화면</span><span><i class="dot2 acc i"></i> 보조 화면</span></div>
+      <div class="tbl-wrap"><table class="tbl mx"><thead><tr><th>기능</th><th>우선<br>순위</th><th class="mh">S1<br>프로필</th><th class="mh">S2<br>지도 셸</th><th class="mh">S3<br>후보 비교</th><th class="mh">S4<br>지원 목록</th><th class="mh">S5<br>정책 상세</th><th class="mh">S6<br>직접 검색</th><th class="mh">화면 없음<br>(시스템)</th></tr></thead><tbody><tr><td class="rn"><span class="mono fid">F1-1</span> 지역 지도 탐색</td><td class="pri">P0</td><td class="c"></td><td class="c"><span class="dot2 acc d"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td class="rn"><span class="mono fid">F1-2</span> 내 집 카드 등록</td><td class="pri">P0</td><td class="c"></td><td class="c"><span class="dot2 acc d"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td class="rn"><span class="mono fid">F1-3</span> 주변 거래 비교</td><td class="pri">P0</td><td class="c"></td><td class="c"><span class="dot2 acc d"></span></td><td class="c"><span class="dot2 acc i"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td class="rn"><span class="mono fid">F1-4</span> 건물 정보</td><td class="pri">P1</td><td class="c"></td><td class="c"><span class="dot2 acc d"></span></td><td class="c"><span class="dot2 acc i"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td class="rn"><span class="mono fid">F1-5</span> 후보 비교</td><td class="pri">P1</td><td class="c"></td><td class="c"></td><td class="c"><span class="dot2 acc d"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td class="rn"><span class="mono fid">F1-6</span> 월 지출 분석</td><td class="pri">P0</td><td class="c"></td><td class="c"><span class="dot2 acc d"></span></td><td class="c"><span class="dot2 acc i"></span></td><td class="c"><span class="dot2 acc i"></span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td class="rn"><span class="mono fid">F1-7</span> AI 해설</td><td class="pri">P1</td><td class="c"></td><td class="c"><span class="dot2 acc d"></span></td><td class="c"><span class="dot2 acc i"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td class="rn"><span class="mono fid">F2-1</span> 프로필 점진 입력</td><td class="pri">P0</td><td class="c"><span class="dot2 acc d"></span></td><td class="c"><span class="dot2 acc i"></span></td><td class="c"></td><td class="c"><span class="dot2 acc i"></span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td class="rn"><span class="mono fid">F2-2</span> 정책 수집</td><td class="pri">P0</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot2 acc d"></span></td></tr><tr><td class="rn"><span class="mono fid">F2-3</span> 조건 매칭</td><td class="pri">P0</td><td class="c"></td><td class="c"><span class="dot2 acc i"></span></td><td class="c"></td><td class="c"><span class="dot2 acc d"></span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td class="rn"><span class="mono fid">F2-4</span> 정책 상세·AI 안내</td><td class="pri">P0</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot2 acc d"></span></td><td class="c"></td><td class="c"></td></tr><tr><td class="rn"><span class="mono fid">F2-5</span> 직접 검색</td><td class="pri">P0</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot2 acc d"></span></td><td class="c"></td></tr><tr><td class="rn"><span class="mono fid">F2-6</span> 버전·Outbox·색인</td><td class="pri">P1</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot2 acc i"></span></td><td class="c"></td><td class="c"><span class="dot2 acc d"></span></td></tr><tr><td class="rn"><span class="mono fid">X-1</span> 지원 반영 실부담</td><td class="pri">P0</td><td class="c"></td><td class="c"><span class="dot2 acc d"></span></td><td class="c"></td><td class="c"><span class="dot2 acc d"></span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td class="rn"><span class="mono fid">B1</span> 실거래 수집·집계 배치</td><td class="pri">P0</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot2 acc d"></span></td></tr></tbody></table></div>
+    </div>
   </div>
 </section>
-<!-- MAP-END -->
+<!-- SCREENMAP-END -->
 
 <!-- ========== 7. SCREENS ========== -->
 <section id="screens" class="scene">
@@ -641,108 +654,11 @@ flowchart LR
   </div>
 </section>
 
-<!-- DIFF-START -->
-<section id="diff" class="scene">
-  <div class="wrap stack">
-    <div class="sec-head" style="margin-bottom:0">
-      <p class="eyebrow">A4 · 다른 서비스와 무엇이 다른가</p>
-      <h2 class="h-lg">매물 서비스는 집을,<br>정책 서비스는 제도를 보여 준다.</h2>
-      <p class="lead">우리는 <b>"이 집, 계약해도 될까"</b>에 답합니다. 기존 서비스가 잘하는 것은 가져오고, 비어 있는 곳을 한 흐름으로 메웁니다.</p>
-    </div>
-    <div class="grid g2 two">
-      <div class="card"><span class="kicker">차별점 1</span><h3>호가가 아니라 실거래 기준 시세 위치</h3><p class="sub" style="margin:0">내 월세가 같은 동·비슷한 면적의 실거래에서 어디쯤인지 분포로 보여 주고, 사용한 범위·기간·건수를 함께 표시합니다. 근거가 부족하면 "판단 보류"와 이유를 보여 줍니다.</p></div>
-      <div class="card"><span class="kicker">차별점 2</span><h3>집 비교와 지원 정책을 한 흐름으로</h3><p class="sub" style="margin:0">월세·관리비·대출 이자에서 받을 수 있는 지원을 뺀 <b>지원 반영 실부담</b>을 같은 화면에서 봅니다. 후보 비교에서도 지원 적용 전후를 전환해 순위가 바뀌는지 봅니다.</p></div>
-      <div class="card"><span class="kicker">차별점 3</span><h3>모르면 모른다고 말하는 판정</h3><p class="sub" style="margin:0">자격은 조건별 3상태로 판정해 "하나 틀리면 전부 탈락"을 피하고, 아깝게 탈락한 이유도 보여 줍니다. 숫자는 서버가 계산하고 AI는 그 숫자를 설명만 하며, 근거 원문 링크를 붙입니다.</p></div>
-      <div class="card"><span class="kicker">차별점 4</span><h3>최신 정책이 섞이지 않는다</h3><p class="sub" style="margin:0">정책이 바뀌면 새 버전을 만들고, 규칙과 AI 색인이 모두 준비된 뒤에만 사용자 응답을 바꿉니다. 사용자는 서로 다른 기준이 섞인 안내를 받지 않습니다.</p></div>
-    </div>
-    <div>
-      <h3 class="h-md" style="margin-bottom:8px">기존 서비스와 비교</h3>
-      <p class="sub" style="margin-bottom:16px">직방·다방은 매물 호가 중심, 호갱노노는 아파트 시세 중심, 마이홈은 정책 안내 중심입니다. 어느 곳도 "내가 보는 집"과 "내가 받을 지원"을 이어 주지 않습니다.</p>
-      <div class="tbl-wrap"><table class="tbl" style="min-width:760px">
-        <thead><tr><th style="width:130px">서비스</th><th>잘하는 것</th><th>비어 있는 곳</th><th>우리가 취하는 것</th></tr></thead>
-        <tbody>
-          <tr><td>직방·다방</td><td>지도 기반 매물 검색, 세부 필터, 찜 기능</td><td>호가 중심. 실거래 기준 적정성 판단은 약함</td><td>찜 → 후보 비교 흐름</td></tr>
-          <tr><td>호갱노노</td><td>첫 화면이 지도, 평형·층별 시세와 추이 그래프</td><td>아파트 매매 중심, 월세·원룸은 약함</td><td>지도 우선 진입, 추이 시각화(P1 이후)</td></tr>
-          <tr><td>마이홈포털</td><td>자가진단 → 요건에 맞는 사업 → 신청 링크, 지역별 주거복지 지도, 정책 193개를 10종으로 단순화</td><td>집·월세 비교와 연결되지 않음</td><td>자가진단식 결과에서 바로 신청 링크, 정책 종류 단순화</td></tr>
-          <tr><td>청년몽땅정보통 등</td><td>지자체 청년정책 모음</td><td>"내 집 후보"와 무관</td><td>정책 API로 데이터만 활용</td></tr>
-          <tr style="background:var(--accent-soft)"><td><b>이 서비스</b></td><td colspan="3"><b>실거래 기준 시세 위치 + 지원 반영 실부담 + 근거를 밝히는 판정을 한 흐름으로.</b> 위 서비스들이 가진 입구(지도, 찜, 자가진단)는 가져오고, 비어 있는 연결을 우리가 맡는다</td></tr>
-        </tbody>
-      </table></div>
-      <p class="sub" style="margin-top:12px;font-size:.88rem">비교는 블로그·보도자료 기반(근거 등급 C)이라 서비스별 세부 기능은 앱을 직접 확인해야 합니다. 이 차별점이 어떻게 나왔는지는 다음 <a href="#killer">A5 킬러 기능</a>의 브레인스토밍에 있습니다.</p>
-    </div>
-  </div>
-</section>
-<!-- DIFF-END -->
-
-<!-- ========== 2. KILLER ========== -->
-<section id="killer" class="scene dark-scene">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">A5 · 킬러 기능</p>
-      <h2 class="h-lg">매물을 팔지 않는다.<br>판단의 근거를 판다.</h2>
-      <p class="lead" style="color:#a1a1a6">직방·다방은 매물, 호갱노노는 아파트 시세, 마이홈은 정책을 보여 줍니다. 세 가지를 한 사람의 "이 집, 계약해도 될까"라는 질문 하나로 묶는 곳은 비어 있습니다.</p>
-    </div>
-
-    <p class="pull">“이 월세, 주변 실거래에서 어디쯤이고,<br>지원을 받으면 내 통장에서 실제로 얼마가 나가지?”</p>
-
-    <h3 class="h-md" style="margin:72px 0 8px">브레인스토밍 월</h3>
-    <p class="sub" style="margin-bottom:22px">질문: <b style="color:var(--fg)">How might we</b> 청년이 계약 전에 "이 집 월세가 적정한지, 지원받으면 실부담이 얼마인지"를 5분 안에 알게 할 수 있을까? 24개 아이디어를 판단 없이 먼저 쏟아낸 결과입니다.</p>
-    <div class="wall">
-      <div class="w"><h4>WAVE 1 · 정석</h4><ol>
-        <li><i>1</i>내 월세의 주변 실거래 백분위 표시</li>
-        <li><i>2</i>지도 위 거래 마커와 면적 필터</li>
-        <li><i>3</i>월 지출 계산기 (월세+관리비+이자)</li>
-        <li><i>4</i>프로필 기반 정책 자가진단 목록</li>
-        <li><i>5</i>건축물대장 용도·위반 여부 배지</li>
-        <li><i>6</i>찜한 집 2~3개 나란히 비교</li></ol></div>
-      <div class="w"><h4>WAVE 2 · 뒤집기 (실패를 보장하려면?)</h4><ol>
-        <li><i>7</i>데이터가 부족하면 아무 판단도 하지 않는 "판단 보류"</li>
-        <li><i>8</i>보증금을 올리면 월세가 얼마나 줄어드는지 슬라이더</li>
-        <li><i>9</i>"왜 이 가격인가" 근거 카드 (면적·층·연식 보정)</li>
-        <li><i>10</i>시세보다 지나치게 낮으면 "주의" 안내 (단정하지 않음)</li>
-        <li><i>11</i>틀린 정보 제보 버튼</li>
-        <li><i>12</i>계산식을 펼쳐 보여 주는 투명 모드</li></ol></div>
-      <div class="w"><h4>WAVE 3 · 훔쳐오기</h4><ol>
-        <li><i>13</i>호갱노노식 월세 추이 그래프</li>
-        <li><i>14</i>마이홈식 자가진단 → 결과에서 신청 링크 바로 연결</li>
-        <li><i>15</i>토스식 "한 번에 하나만 묻기" 프로필</li>
-        <li><i>16</i>입력할수록 차오르는 정확도 게이지</li>
-        <li><i>17</i>항공권 알림처럼 "내 조건 공고가 뜨면" 알림</li>
-        <li><i>18</i>대출 시뮬레이터식 이자 슬라이더</li></ol></div>
-      <div class="w wild"><h4>WAVE 4 · 민망한 아이디어</h4><ol>
-        <li><i>19</i>"이 월세 = 라면 몇 개월치" 비유</li>
-        <li><i>20</i>AI 협상 스크립트 ("시세가 이러니 5만 원 깎아 보세요")</li>
-        <li><i>21</i>"이 공고 어제 바뀌었어요" 정책 변경 비교(diff)</li>
-        <li><i>22</i>친구·부모님에게 보내는 요약 카드</li>
-        <li><i>23</i>룸메이트 월세 N분할</li>
-        <li><i>24</i>졸업 시즌 지역별 이사 시뮬레이션</li></ol></div>
-    </div>
-
-    <h3 class="h-md" style="margin:56px 0 18px">수렴: 테마 5개와 상위 3개</h3>
-    <p class="sub" style="margin-bottom:20px"><b style="color:var(--fg)">테마</b> 판단의 근거(1·2·9·12) · 정직한 불확실성(7·10·11) · 실부담 변환(3·8·18) · 정책 연결(4·14·17·21) · 참여와 습관(15·16·22)</p>
-    <div class="top3">
-      <div class="t"><div><h3>지원 반영 실부담 월세 <span class="sub" style="font-weight:400;font-size:.9rem">#1 + #3 + #4</span></h3>
-        <p class="sub" style="margin:0">월세와 관리비, 대출 이자에 매칭된 지원 월액(예상)을 빼서 "실제 월 부담"을 보여 주고, 같은 화면에서 주변 시세 위치도 보여 줍니다. F1과 F2가 만나는 유일한 지점이라 서비스의 대표 화면이 됩니다.</p></div></div>
-      <div class="t"><div><h3>근거 있는 판단 보류 <span class="sub" style="font-weight:400;font-size:.9rem">#7</span></h3>
-        <p class="sub" style="margin:0">비교 건수가 5건 미만이면 "모르겠다"고 말하고 이유를 보여 줍니다. 금융·부동산에서 틀린 확신이 가장 비싸기 때문에, 이 정직함이 신뢰의 차별점이 됩니다. 구현도 간단합니다.</p></div></div>
-      <div class="t"><div><h3>정책 변경 비교와 안전한 전환 <span class="sub" style="font-weight:400;font-size:.9rem">#21 (민망한 아이디어에서 승격)</span></h3>
-        <p class="sub" style="margin:0">정책이 바뀌면 새 버전을 만들고, 규칙과 AI 색인이 모두 준비된 뒤에만 사용자 응답을 바꿉니다. 사용자에게는 "무엇이 바뀌었는지"가 보이고, 개발 쪽에서는 트랜잭션·멱등성·Outbox를 보여 주는 쇼케이스가 됩니다.</p></div></div>
-    </div>
-
-    <div class="grid g2" style="margin-top:28px">
-      <div class="card"><span class="kicker">THE SPARK</span><h3>#20 AI 협상 스크립트</h3>
-        <p class="sub">그대로는 법적·신뢰 리스크가 있어 만들지 않습니다. 가져올 핵심은 "시세 대비 설명을 한 문장으로 공유할 수 있게 만든다"입니다. 결과 화면의 요약 카드(#22)로 흡수합니다.</p></div>
-      <div class="card"><span class="kicker">FIRST ACTION · 48시간</span><h3>서울 1개 구, 1개월 샘플 호출</h3>
-        <p class="sub">활용신청 후 연립다세대·오피스텔·단독다가구 전월세를 한 달 치 호출해서 응답 필드, 건수, 지번 비공개 비율을 실측합니다. 이 수치가 비교 로직과 건물 매칭 가능성을 결정합니다.</p></div>
-    </div>
-  </div>
-</section>
-
 <!-- ========== 5. USER FLOW ========== -->
 <section id="flow" class="scene">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow">A6 · 유저 플로우</p>
+      <p class="eyebrow">A4 · 유저 플로우</p>
       <h2 class="h-lg">로그인 없이 시작해서,<br>저장할 때 로그인한다.</h2>
       <p class="lead">핵심 가치는 첫 입력 직후에 보입니다. 프로필과 선택 입력은 더 정확한 결과를 원할 때 열립니다.</p>
     </div>
@@ -805,7 +721,76 @@ flowchart TD
   </div>
 </section>
 
-<div class="part" id="part-b"><div class="wrap"><span class="pl">PART B</span><h2>지금 어디까지 왔나</h2><p>확정한 것, 결정을 기다리는 것, 아직 파악하지 못한 API.</p></div></div>
+<!-- DIFF-START -->
+<section id="diff" class="scene">
+  <div class="wrap stack">
+    <div class="sec-head" style="margin-bottom:0">
+      <p class="eyebrow">A5 · 다른 서비스와 무엇이 다른가</p>
+      <h2 class="h-lg">매물 서비스는 집을,<br>정책 서비스는 제도를 보여 준다.</h2>
+      <p class="lead">우리는 <b>"이 집, 계약해도 될까"</b>에 답합니다. 기존 서비스가 잘하는 것은 가져오고, 비어 있는 곳을 한 흐름으로 메웁니다.</p>
+    </div>
+    <div class="grid g2 two">
+      <div class="card"><span class="kicker">차별점 1</span><h3>호가가 아니라 실거래 기준 시세 위치</h3><p class="sub" style="margin:0">내 월세가 같은 동·비슷한 면적의 실거래에서 어디쯤인지 분포로 보여 주고, 사용한 범위·기간·건수를 함께 표시합니다. 근거가 부족하면 "판단 보류"와 이유를 보여 줍니다.</p></div>
+      <div class="card"><span class="kicker">차별점 2</span><h3>집 비교와 지원 정책을 한 흐름으로</h3><p class="sub" style="margin:0">월세·관리비·대출 이자에서 받을 수 있는 지원을 뺀 <b>지원 반영 실부담</b>을 같은 화면에서 봅니다. 후보 비교에서도 지원 적용 전후를 전환해 순위가 바뀌는지 봅니다.</p></div>
+      <div class="card"><span class="kicker">차별점 3</span><h3>모르면 모른다고 말하는 판정</h3><p class="sub" style="margin:0">자격은 조건별 3상태로 판정해 "하나 틀리면 전부 탈락"을 피하고, 아깝게 탈락한 이유도 보여 줍니다. 숫자는 서버가 계산하고 AI는 그 숫자를 설명만 하며, 근거 원문 링크를 붙입니다.</p></div>
+      <div class="card"><span class="kicker">차별점 4</span><h3>최신 정책이 섞이지 않는다</h3><p class="sub" style="margin:0">정책이 바뀌면 새 버전을 만들고, 규칙과 AI 색인이 모두 준비된 뒤에만 사용자 응답을 바꿉니다. 사용자는 서로 다른 기준이 섞인 안내를 받지 않습니다.</p></div>
+    </div>
+    <div>
+      <h3 class="h-md" style="margin-bottom:8px">기존 서비스와 비교</h3>
+      <p class="sub" style="margin-bottom:16px">직방·다방은 매물 호가 중심, 호갱노노는 아파트 시세 중심, 마이홈은 정책 안내 중심입니다. 어느 곳도 "내가 보는 집"과 "내가 받을 지원"을 이어 주지 않습니다.</p>
+      <div class="tbl-wrap"><table class="tbl" style="min-width:760px">
+        <thead><tr><th style="width:130px">서비스</th><th>잘하는 것</th><th>비어 있는 곳</th><th>우리가 취하는 것</th></tr></thead>
+        <tbody>
+          <tr><td>직방·다방</td><td>지도 기반 매물 검색, 세부 필터, 찜 기능</td><td>호가 중심. 실거래 기준 적정성 판단은 약함</td><td>찜 → 후보 비교 흐름</td></tr>
+          <tr><td>호갱노노</td><td>첫 화면이 지도, 평형·층별 시세와 추이 그래프</td><td>아파트 매매 중심, 월세·원룸은 약함</td><td>지도 우선 진입, 추이 시각화(P1 이후)</td></tr>
+          <tr><td>마이홈포털</td><td>자가진단 → 요건에 맞는 사업 → 신청 링크, 지역별 주거복지 지도, 정책 193개를 10종으로 단순화</td><td>집·월세 비교와 연결되지 않음</td><td>자가진단식 결과에서 바로 신청 링크, 정책 종류 단순화</td></tr>
+          <tr><td>청년몽땅정보통 등</td><td>지자체 청년정책 모음</td><td>"내 집 후보"와 무관</td><td>정책 API로 데이터만 활용</td></tr>
+          <tr style="background:var(--accent-soft)"><td><b>이 서비스</b></td><td colspan="3"><b>실거래 기준 시세 위치 + 지원 반영 실부담 + 근거를 밝히는 판정을 한 흐름으로.</b> 위 서비스들이 가진 입구(지도, 찜, 자가진단)는 가져오고, 비어 있는 연결을 우리가 맡는다</td></tr>
+        </tbody>
+      </table></div>
+      <p class="sub" style="margin-top:12px;font-size:.88rem">비교는 블로그·보도자료 기반(근거 등급 C)이라 서비스별 세부 기능은 앱을 직접 확인해야 합니다. 이 차별점이 어떻게 나왔는지는 <a href="#killer">아이디어 발굴 과정</a>의 브레인스토밍에 있습니다.</p>
+    </div>
+  </div>
+</section>
+<!-- DIFF-END -->
+
+<!-- ========== 13. MVP ========== -->
+<section id="mvp" class="scene">
+  <div class="wrap stack">
+    <div class="sec-head" style="margin-bottom:0">
+      <p class="eyebrow">A6 · MVP: 무엇부터 만드나</p>
+      <h2 class="h-lg">세로로 한 줄을 먼저 관통시킨다.</h2>
+      <p class="lead">P0는 "주소 입력 → 시세 위치 → 월 지출 → 지원 반영"을 처음부터 끝까지 한 번 통과시키는 최소 범위입니다.</p>
+    </div>
+
+    <div class="grid g3">
+      <div class="card"><span class="badge b-p0">P0</span><h3 style="margin-top:12px">처음부터 끝까지 한 번</h3>
+        <ul><li>실거래 배치(멱등 upsert) · 통계</li><li>지도 · 지역 선택 · 주소 검색</li><li>주변 거래 비교와 판단 보류</li><li>기본 월 지출 (필수 4항목)</li><li>정책 API 수집 · 목록 · 직접 필터</li><li>프로필 + 3상태 매칭</li><li>지원 반영 실부담</li></ul></div>
+      <div class="card"><span class="badge b-p1">P1</span><h3 style="margin-top:12px">쇼케이스와 깊이</h3>
+        <ul><li><b>정책 버전 관리 + Outbox + 색인 전환 (앞쪽)</b></li><li>건축물대장 연동과 건물 정보</li><li>AI 해설, 정책 RAG 질문</li><li>후보 2~3개 비교</li><li>건물 단위 마커(공공 좌표를 확보한 경우)</li></ul></div>
+      <div class="card"><span class="badge b-p2">P2</span><h3 style="margin-top:12px">확장</h3>
+        <ul><li>관리자 승인 화면, LLM 후보 발굴</li><li>자연어 에이전트</li><li>Redis 도입 (트리거 충족 시)</li><li>정책 변경 알림</li><li>아파트 전월세, 경기 등 지역 확장</li></ul></div>
+    </div>
+
+    <div>
+      <h3 class="h-md" style="margin-bottom:18px">먼저 확인할 스파이크</h3>
+      <div class="tbl-wrap"><table class="tbl" style="min-width:760px">
+        <thead><tr><th style="width:70px">ID</th><th>확인할 것</th><th>결정에 미치는 영향</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">S-1</td><td>연립다세대·오피스텔·단독다가구 전월세 1개월 샘플: <b>응답 필드</b>, 건수, 지번 비공개 비율, 동 단위 5건 이상 비율 (API 존재는 확인됨)</td><td>유형 구성, 비교 기준, 사다리 단계, 규모 가설</td></tr>
+          <tr><td class="mono">S-2</td><td>실거래 지번 ↔ 건축물대장 매칭률 (연립다세대·오피스텔만 가능)</td><td>건물 정보·후보 비교의 우선순위</td></tr>
+          <tr><td class="mono">S-3</td><td>조건 필드 구조화 정도는 <b>자유 텍스트로 확인(완료)</b>. 남은 것: 주거 분류 정책 건수, 온통청년 필드, LH 공고문조회 API(S-6)</td><td>규칙 입력 방식, 관리자 큐레이션 필요 범위</td></tr>
+          <tr><td class="mono">S-4</td><td>벡터 저장소 후보 비교(단일 컨테이너형 vs 임베디드), 임베딩 모델</td><td>P1 RAG 일정, AI 서비스 구성</td></tr>
+          <tr><td class="mono">S-7</td><td>복지로·마이홈 샘플: 청년+주거 필터 건수, 핵심 정책 포함, 금액 단위, 마이홈 공고에 LH 포함 여부</td><td>LH 제외 확정, 정책 수집 범위</td></tr>
+          <tr><td class="mono">S-8</td><td>동 대표 좌표·마커 좌표의 공공 출처 (행안부 주소·좌표 API 명세)</td><td>클러스터 위치, 건물 마커</td></tr>
+          <tr><td class="mono">S-9</td><td>법정 전월세 전환율 근거 (법령·한국은행 공시)</td><td>월세 환산 기능</td></tr>
+          <tr><td class="mono">S-5</td><td>카카오 약관 원문 확인과 데브톡 서면 문의(저장 범위). 쿼터는 공식 문서로 확인 완료</td><td>좌표 저장 범위, 주소 키 저장 방식</td></tr>
+        </tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<div class="part" id="part-b"><div class="wrap"><span class="pl">PART B</span><h2>지금 어디까지 왔나</h2><p>남은 API, 결정 현황, 데이터 필요 목록.</p></div></div>
 <!-- TODO-API-START -->
 <section id="todo-api" class="scene alt-scene" style="padding-block:clamp(48px,7vw,88px)">
   <div class="wrap">
@@ -915,12 +900,29 @@ flowchart TD
 </section>
 <!-- LEDGER-END -->
 
-<div class="part" id="part-c"><div class="wrap"><span class="pl">PART C</span><h2>어떻게 만드나</h2><p>기능 상세, 유스케이스, 서버 흐름, API, 구조, 정합성, 스키마.</p></div></div>
+<div class="part ref" id="part-c"><div class="wrap"><span class="pl">PART C</span><h2>상세 설계</h2><p>필요할 때 찾아보는 참고 자료입니다. 기능·유스케이스·서버 흐름·API·구조·정합성·스키마.</p></div></div>
+<!-- MAP-START -->
+<section id="map" class="scene alt-scene">
+  <div class="wrap stack">
+    <div class="sec-head" style="margin-bottom:0">
+      <p class="eyebrow">C1 · 기능에서 화면·데이터까지 (상세)</p>
+      <h2 class="h-lg">Feature에서 화면과 데이터까지,<br>위에서 아래로.</h2>
+      <p class="lead">기능마다 어느 화면에서 쓰이고, 사용자가 무엇을 하며, 어떤 데이터에 기대는지 한 줄로 이었습니다. <span class="badge b-p0">P0</span>는 MVP, <span class="badge b-p1">P1</span>은 그다음, <span class="badge b-p2">P2</span>는 확장입니다.</p>
+    </div>
+    <div class="card"><span class="kicker">FEATURE 1</span><h3>주변 거래 비교와 월 지출 분석</h3><div class="tree"><div class="trow th"><span>우선순위</span><span>기능</span><span>화면</span><span>사용자가 하는 일</span><span>쓰는 데이터</span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F1-1</span> <b>지역 지도 탐색</b></span><span class="scr"><span class="chip">S2 지도</span></span><span>8개 지역 중 하나를 고르고, 동 단위 클러스터로 동네 시세를 훑는다</span><span class="dat"><span class="src k-molit">국토부 전월세(집계)</span><span class="src k-kakao">카카오 지도</span></span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F1-2</span> <b>내 집 카드 등록</b></span><span class="scr"><span class="chip">S2 지도</span></span><span>주소를 검색해 건물을 확인하고 면적·보증금·월세를 입력한다. 로그인하면 저장</span><span class="dat"><span class="src k-kakao">카카오 주소</span><span class="src k-hub">건축HUB</span><span class="src k-code">법정동코드</span></span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F1-3</span> <b>주변 거래 비교</b></span><span class="scr"><span class="chip">S2 시세 패널</span></span><span>내 월세가 같은 동·비슷한 면적의 실거래에서 어디쯤인지 본다. 표본이 부족하면 "판단 보류"</span><span class="dat"><span class="src k-molit">국토부 전월세</span></span></div><div class="trow"><span><span class="badge b-p1">P1</span></span><span class="fn"><span class="mono">F1-4</span> <b>건물 정보</b></span><span class="scr"><span class="chip">S2 건물 패널</span></span><span>주용도·사용승인일·층수를 확인한다. 위반건축물은 "계약 전 확인" 안내로 대체(제안)</span><span class="dat"><span class="src k-hub">건축HUB</span></span></div><div class="trow"><span><span class="badge b-p1">P1</span></span><span class="fn"><span class="mono">F1-5</span> <b>후보 비교</b></span><span class="scr"><span class="chip">S3 후보 비교</span></span><span>저장한 집 2~3개를 월 실부담·시세 위치·건물 정보로 나란히 비교한다</span><span class="dat"><span class="sub">내부 데이터</span></span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F1-6</span> <b>월 지출 분석</b></span><span class="scr"><span class="chip">S2 월 지출 패널</span></span><span>월세·관리비·대출 이자·월 소득으로 총 월 주거비와 소득 대비 비율을 본다. 선택 항목은 더 자세히</span><span class="dat"><span class="sub">내부 계산</span></span></div><div class="trow"><span><span class="badge b-p1">P1</span></span><span class="fn"><span class="mono">F1-7</span> <b>AI 해설</b></span><span class="scr"><span class="chip">S2·S3 해설 박스</span></span><span>서버가 계산한 숫자를 근거로 장단점과 계약 전 확인 사항을 설명받는다</span><span class="dat"><span class="src k-llm">LLM</span></span></div></div></div>
+    <div class="card"><span class="kicker">FEATURE 2</span><h3>내 조건에 맞는 주거 지원 찾기</h3><div class="tree"><div class="trow th"><span>우선순위</span><span>기능</span><span>화면</span><span>사용자가 하는 일</span><span>쓰는 데이터</span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F2-1</span> <b>프로필 점진 입력</b></span><span class="scr"><span class="chip">S1 프로필</span></span><span>나이·희망 지역·가구 형태·소득 구간을 한 번에 하나씩 입력한다</span><span class="dat"><span class="src k-user">사용자 입력</span></span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F2-2</span> <b>정책 수집</b></span><span class="scr"><span class="chip">화면 없음 (시스템)</span></span><span>공공 API로 정책·모집공고를 모으고, 바뀐 것을 감지한다</span><span class="dat"><span class="src k-welfare">복지로</span><span class="src k-myhome">마이홈</span><span class="src k-youth">온통청년(보류)</span></span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F2-3</span> <b>조건 매칭</b></span><span class="scr"><span class="chip">S4 지원 추천 목록</span></span><span>내 조건에 맞는 정책을 "가능성 높음·확인 필요·해당 안 됨"으로 보고 분류별로 탐색한다</span><span class="dat"><span class="src k-welfare">복지로 코드표</span></span></div><div class="trow"><span><span class="badge b-p0">P0·P1</span></span><span class="fn"><span class="mono">F2-4</span> <b>정책 상세·AI 안내</b></span><span class="scr"><span class="chip">S5 정책 상세</span></span><span>대상·기간·신청 방법·원문 링크를 확인한다. 궁금한 점은 AI에게 묻는다(P1)</span><span class="dat"><span class="src k-welfare">복지로</span><span class="src k-llm">LLM</span></span></div><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">F2-5</span> <b>직접 검색</b></span><span class="scr"><span class="chip">S6 직접 검색</span></span><span>지역·분류·마감 여부로 직접 찾는다. 키워드 검색은 P1</span><span class="dat"><span class="src k-welfare">복지로</span><span class="src k-myhome">마이홈</span></span></div><div class="trow"><span><span class="badge b-p1">P1 앞</span></span><span class="fn"><span class="mono">F2-6</span> <b>버전·Outbox·색인 동기화</b></span><span class="scr"><span class="chip">화면 없음 (시스템)</span></span><span>정책이 바뀌면 새 버전을 만들고, 준비된 뒤에만 사용자 응답을 바꾼다. 준비 전에는 S5에 "업데이트 중"을 표시한다</span><span class="dat"><span class="sub">내부 데이터</span></span></div><div class="trow"><span><span class="badge b-p2">P2</span></span><span class="fn"><span class="mono">F2-x</span> <b>알림·관리자 승인·자연어 에이전트</b></span><span class="scr"><span class="chip">관리자 화면</span></span><span>나중에 붙일 기능. 구조만 열어 둔다</span><span class="dat"><span class="sub">내부 데이터</span></span></div></div></div>
+    <div class="card" style="background:var(--accent-soft);border-color:transparent"><span class="kicker">F1 × F2</span><h3>지원 반영 실부담</h3>
+      <div class="tree"><div class="trow"><span><span class="badge b-p0">P0</span></span><span class="fn"><span class="mono">X-1</span> <b>지원 반영 실부담</b></span><span class="scr"><span class="chip">S2 월 지출 패널</span> → <span class="chip">S4 지원 추천 목록</span></span><span>월 지출에서 "지원 반영"을 켜면 매칭된 "가능성 높음" 정책의 예상 월 지원액을 빼서 실제 월 부담을 보여 준다. 프로필이 없으면 입력을 유도한다</span><span class="dat"><span class="sub">내부 계산</span></span></div></div></div>
+    <p class="sub" style="font-size:.9rem">기능이 어느 API·테이블에 기대는지의 매트릭스는 <a href="#trace">추적 섹션</a>, 유스케이스 14개는 <a href="#usecases">유스케이스 섹션</a>에 있습니다.</p>
+  </div>
+</section>
+<!-- MAP-END -->
+
 <!-- ========== 3. FEATURES ========== -->
 <section id="features" class="scene">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow">C1 · 기능 상세와 관계</p>
+      <p class="eyebrow">C2 · 기능 상세와 관계</p>
       <h2 class="h-lg">기능은 17개,<br>MVP에는 9개만 들어갑니다.</h2>
       <p class="lead">두 기능은 "공유 프로필"과 "지원 월액(예상)" 두 곳에서 만납니다. 나머지는 서로 독립적으로 만들 수 있어서 병렬 개발이 가능합니다.</p>
     </div>
@@ -983,7 +985,7 @@ flowchart LR
 <section id="usecases" class="scene alt-scene">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow">C2 · 유스케이스</p>
+      <p class="eyebrow">C3 · 유스케이스</p>
       <h2 class="h-lg">누가, 언제, 무엇을 하고,<br>어디서 실패하는가.</h2>
       <p class="lead">정상 흐름뿐 아니라 실패 흐름까지 적었습니다. 항목을 눌러 펼쳐 보세요.</p>
     </div>
@@ -1096,7 +1098,7 @@ flowchart LR
 <section id="workflow" class="scene alt-scene">
   <div class="wrap stack">
     <div class="sec-head" style="margin-bottom:0">
-      <p class="eyebrow">C3 · 서버 워크플로우</p>
+      <p class="eyebrow">C4 · 서버 워크플로우</p>
       <h2 class="h-lg">화면 뒤에서<br>시스템은 이렇게 움직인다.</h2>
       <p class="lead">사용자 흐름이 아닌 서버 흐름입니다. 멱등성, 트랜잭션 경계, 실패 시 동작을 함께 표시했습니다.</p>
     </div>
@@ -1171,7 +1173,7 @@ flowchart LR
 
     <div>
       <h3 class="h-md" style="margin-bottom:8px">D. 정책 변경 감지부터 응답 전환까지</h3>
-      <p class="sub" style="margin-bottom:18px">정합성 쇼케이스의 중심 흐름입니다. 자세한 규칙은 <a href="#consistency">C6 트랜잭션과 정합성</a>에서 설명합니다.</p>
+      <p class="sub" style="margin-bottom:18px">정합성 쇼케이스의 중심 흐름입니다. 자세한 규칙은 <a href="#consistency">트랜잭션과 정합성 섹션</a>에서 설명합니다.</p>
       <div class="diagram"><pre class="mermaid">
 sequenceDiagram
   autonumber
@@ -1233,7 +1235,7 @@ flowchart LR
 <section id="api" class="scene alt-scene">
   <div class="wrap stack">
     <div class="sec-head" style="margin-bottom:0">
-      <p class="eyebrow">C4 · API 조사</p>
+      <p class="eyebrow">C5 · API 조사</p>
       <h2 class="h-lg">제공하는 것과<br>우리가 메워야 하는 것.</h2>
       <p class="lead">포털 상세 페이지의 요청 변수·응답 필드(내장 Swagger 포함)를 직접 읽어 확정했고, 아직 명세를 보지 못한 API는 맨 위 "아직 파악해야 할 API"에 따로 모았습니다. 값의 형식·결측·건수는 서비스키 샘플 호출 전입니다.</p>
     </div>
@@ -1289,7 +1291,7 @@ flowchart LR
 <section id="arch" class="scene">
   <div class="wrap stack">
     <div class="sec-head" style="margin-bottom:0">
-      <p class="eyebrow">C5 · 시스템 구조</p>
+      <p class="eyebrow">C6 · 시스템 구조</p>
       <h2 class="h-lg">나눌 만큼만 나눈다.<br>경계는 모듈로, 분리는 필요할 때.</h2>
       <p class="lead">저장소에는 아직 코드가 없어서, 기획서의 스택(React SPA, Spring Boot, MyBatis, MySQL 8.4, Python)과 이번 결정을 사실로 두고 구조를 제안합니다. 사실, 가정, 제안을 구분해 표시했습니다.</p>
     </div>
@@ -1412,7 +1414,7 @@ flowchart LR
 <section id="consistency" class="scene dark-scene">
   <div class="wrap stack">
     <div class="sec-head" style="margin-bottom:0">
-      <p class="eyebrow">C6 · 트랜잭션과 정합성</p>
+      <p class="eyebrow">C7 · 트랜잭션과 정합성</p>
       <h2 class="h-lg">"필요할 수 있는 기능"을<br>한 장에 모았다.</h2>
       <p class="lead" style="color:#a1a1a6">상세 설계는 구현 단계에서 파고들기로 했으므로, 여기서는 어떤 장치가 왜 필요한지와 대략의 모양만 적습니다.</p>
     </div>
@@ -1460,7 +1462,7 @@ stateDiagram-v2
 <section id="trace" class="scene">
   <div class="wrap stack">
     <div class="sec-head" style="margin-bottom:0">
-      <p class="eyebrow">C7 · 기능·화면·API 추적</p>
+      <p class="eyebrow">C8 · 기능·화면·API 추적</p>
       <h2 class="h-lg">어느 기능이 어느 화면에서,<br>어느 API와 테이블에 기대는가.</h2>
       <p class="lead">유스케이스를 중심에 두고 화면, 기능, 외부 API, 테이블을 한 번에 이어 봅니다. 외부 API에 직접 기대는 기능은 8개뿐이고, 나머지는 내부 데이터로 돕니다.</p>
     </div>
@@ -1477,7 +1479,7 @@ stateDiagram-v2
 <section id="schema" class="scene alt-scene">
   <div class="wrap stack">
     <div class="sec-head" style="margin-bottom:0">
-      <p class="eyebrow">C8 · 스키마 지도</p>
+      <p class="eyebrow">C9 · 스키마 지도</p>
       <h2 class="h-lg">API가 주는 컬럼은 일부,<br>나머지는 우리가 만든다.</h2>
       <p class="lead">테이블과 컬럼을 출처 색으로 나눴습니다. 어디까지가 외부 API 응답이고 어디부터가 우리가 책임지는 데이터인지 한눈에 보이도록 했습니다.</p>
     </div>
@@ -1496,7 +1498,7 @@ stateDiagram-v2
 <section id="erd" class="scene">
   <div class="wrap stack">
     <div class="sec-head" style="margin-bottom:0">
-      <p class="eyebrow">C9 · 임시 ERD</p>
+      <p class="eyebrow">C10 · 임시 ERD</p>
       <h2 class="h-lg">API가 주는 것과<br>우리가 더하는 것으로 나눈다.</h2>
       <p class="lead">Feature 1·2가 소유하는 테이블 초안입니다. 컬럼은 대표 항목만 적었고, 사용자·인증 테이블은 다른 담당과 합의가 필요해 참조만 표시했습니다.</p>
       <div class="note warn" style="margin-top:20px"><strong>이 ERD의 거래·건물·정책 컬럼은 포털 명세(Swagger)로 이름을 확정했습니다</strong>처음 만들 때는 응답 명세를 보기 전이라 추정이었고, 이후 명세를 확인해 컬럼 이름과 존재 여부를 고쳤습니다(위반건축물 컬럼 삭제, 단독/다가구에 없는 필드 표시, 마이홈 공고 테이블 추가). 값의 형식·결측·건수는 샘플 호출 전입니다. 컬럼별 근거는 <a href="../../specs/2026-11-30_v0.1_schema-evidence-map.md">스키마 근거 대조표</a>와 11-B 스키마 지도에 있습니다.</div>
@@ -1780,12 +1782,76 @@ erDiagram
   </div>
 </section>
 
-<div class="part" id="part-d"><div class="wrap"><span class="pl">PART D</span><h2>마무리</h2><p>핵심 아이디어, MVP와 우선순위, 합의가 필요한 것.</p></div></div>
+<div class="part ref" id="part-d"><div class="wrap"><span class="pl">PART D</span><h2>부록</h2><p>아이디어 발굴 과정, 핵심 아이디어 정리, 합의가 필요한 것.</p></div></div>
+<!-- ========== 2. KILLER ========== -->
+<section id="killer" class="scene dark-scene">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">D1 · 아이디어 발굴 과정</p>
+      <h2 class="h-lg">매물을 팔지 않는다.<br>판단의 근거를 판다.</h2>
+      <p class="lead" style="color:#a1a1a6">직방·다방은 매물, 호갱노노는 아파트 시세, 마이홈은 정책을 보여 줍니다. 세 가지를 한 사람의 "이 집, 계약해도 될까"라는 질문 하나로 묶는 곳은 비어 있습니다.</p>
+    </div>
+
+    <p class="pull">“이 월세, 주변 실거래에서 어디쯤이고,<br>지원을 받으면 내 통장에서 실제로 얼마가 나가지?”</p>
+
+    <h3 class="h-md" style="margin:72px 0 8px">브레인스토밍 월</h3>
+    <p class="sub" style="margin-bottom:22px">질문: <b style="color:var(--fg)">How might we</b> 청년이 계약 전에 "이 집 월세가 적정한지, 지원받으면 실부담이 얼마인지"를 5분 안에 알게 할 수 있을까? 24개 아이디어를 판단 없이 먼저 쏟아낸 결과입니다.</p>
+    <div class="wall">
+      <div class="w"><h4>WAVE 1 · 정석</h4><ol>
+        <li><i>1</i>내 월세의 주변 실거래 백분위 표시</li>
+        <li><i>2</i>지도 위 거래 마커와 면적 필터</li>
+        <li><i>3</i>월 지출 계산기 (월세+관리비+이자)</li>
+        <li><i>4</i>프로필 기반 정책 자가진단 목록</li>
+        <li><i>5</i>건축물대장 용도·위반 여부 배지</li>
+        <li><i>6</i>찜한 집 2~3개 나란히 비교</li></ol></div>
+      <div class="w"><h4>WAVE 2 · 뒤집기 (실패를 보장하려면?)</h4><ol>
+        <li><i>7</i>데이터가 부족하면 아무 판단도 하지 않는 "판단 보류"</li>
+        <li><i>8</i>보증금을 올리면 월세가 얼마나 줄어드는지 슬라이더</li>
+        <li><i>9</i>"왜 이 가격인가" 근거 카드 (면적·층·연식 보정)</li>
+        <li><i>10</i>시세보다 지나치게 낮으면 "주의" 안내 (단정하지 않음)</li>
+        <li><i>11</i>틀린 정보 제보 버튼</li>
+        <li><i>12</i>계산식을 펼쳐 보여 주는 투명 모드</li></ol></div>
+      <div class="w"><h4>WAVE 3 · 훔쳐오기</h4><ol>
+        <li><i>13</i>호갱노노식 월세 추이 그래프</li>
+        <li><i>14</i>마이홈식 자가진단 → 결과에서 신청 링크 바로 연결</li>
+        <li><i>15</i>토스식 "한 번에 하나만 묻기" 프로필</li>
+        <li><i>16</i>입력할수록 차오르는 정확도 게이지</li>
+        <li><i>17</i>항공권 알림처럼 "내 조건 공고가 뜨면" 알림</li>
+        <li><i>18</i>대출 시뮬레이터식 이자 슬라이더</li></ol></div>
+      <div class="w wild"><h4>WAVE 4 · 민망한 아이디어</h4><ol>
+        <li><i>19</i>"이 월세 = 라면 몇 개월치" 비유</li>
+        <li><i>20</i>AI 협상 스크립트 ("시세가 이러니 5만 원 깎아 보세요")</li>
+        <li><i>21</i>"이 공고 어제 바뀌었어요" 정책 변경 비교(diff)</li>
+        <li><i>22</i>친구·부모님에게 보내는 요약 카드</li>
+        <li><i>23</i>룸메이트 월세 N분할</li>
+        <li><i>24</i>졸업 시즌 지역별 이사 시뮬레이션</li></ol></div>
+    </div>
+
+    <h3 class="h-md" style="margin:56px 0 18px">수렴: 테마 5개와 상위 3개</h3>
+    <p class="sub" style="margin-bottom:20px"><b style="color:var(--fg)">테마</b> 판단의 근거(1·2·9·12) · 정직한 불확실성(7·10·11) · 실부담 변환(3·8·18) · 정책 연결(4·14·17·21) · 참여와 습관(15·16·22)</p>
+    <div class="top3">
+      <div class="t"><div><h3>지원 반영 실부담 월세 <span class="sub" style="font-weight:400;font-size:.9rem">#1 + #3 + #4</span></h3>
+        <p class="sub" style="margin:0">월세와 관리비, 대출 이자에 매칭된 지원 월액(예상)을 빼서 "실제 월 부담"을 보여 주고, 같은 화면에서 주변 시세 위치도 보여 줍니다. F1과 F2가 만나는 유일한 지점이라 서비스의 대표 화면이 됩니다.</p></div></div>
+      <div class="t"><div><h3>근거 있는 판단 보류 <span class="sub" style="font-weight:400;font-size:.9rem">#7</span></h3>
+        <p class="sub" style="margin:0">비교 건수가 5건 미만이면 "모르겠다"고 말하고 이유를 보여 줍니다. 금융·부동산에서 틀린 확신이 가장 비싸기 때문에, 이 정직함이 신뢰의 차별점이 됩니다. 구현도 간단합니다.</p></div></div>
+      <div class="t"><div><h3>정책 변경 비교와 안전한 전환 <span class="sub" style="font-weight:400;font-size:.9rem">#21 (민망한 아이디어에서 승격)</span></h3>
+        <p class="sub" style="margin:0">정책이 바뀌면 새 버전을 만들고, 규칙과 AI 색인이 모두 준비된 뒤에만 사용자 응답을 바꿉니다. 사용자에게는 "무엇이 바뀌었는지"가 보이고, 개발 쪽에서는 트랜잭션·멱등성·Outbox를 보여 주는 쇼케이스가 됩니다.</p></div></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:28px">
+      <div class="card"><span class="kicker">THE SPARK</span><h3>#20 AI 협상 스크립트</h3>
+        <p class="sub">그대로는 법적·신뢰 리스크가 있어 만들지 않습니다. 가져올 핵심은 "시세 대비 설명을 한 문장으로 공유할 수 있게 만든다"입니다. 결과 화면의 요약 카드(#22)로 흡수합니다.</p></div>
+      <div class="card"><span class="kicker">FIRST ACTION · 48시간</span><h3>서울 1개 구, 1개월 샘플 호출</h3>
+        <p class="sub">활용신청 후 연립다세대·오피스텔·단독다가구 전월세를 한 달 치 호출해서 응답 필드, 건수, 지번 비공개 비율을 실측합니다. 이 수치가 비교 로직과 건물 매칭 가능성을 결정합니다.</p></div>
+    </div>
+  </div>
+</section>
+
 <!-- ========== 12. WISDOM ========== -->
 <section id="wisdom" class="scene alt-scene">
   <div class="wrap stack">
     <div class="sec-head" style="margin-bottom:0">
-      <p class="eyebrow">D1 · 핵심 아이디어</p>
+      <p class="eyebrow">D2 · 핵심 아이디어</p>
       <h2 class="h-lg">기능마다 남는 한 문장.</h2>
       <p class="lead">논의와 조사에서 건진 아이디어, 통찰, 팀의 결정 문장, 그리고 바로 실행할 일을 기능 단위로 압축했습니다.</p>
     </div>
@@ -1856,42 +1922,6 @@ erDiagram
   </div>
 </section>
 
-<!-- ========== 13. MVP ========== -->
-<section id="mvp" class="scene">
-  <div class="wrap stack">
-    <div class="sec-head" style="margin-bottom:0">
-      <p class="eyebrow">D2 · MVP와 우선순위</p>
-      <h2 class="h-lg">세로로 한 줄을 먼저 관통시킨다.</h2>
-      <p class="lead">P0는 "주소 입력 → 시세 위치 → 월 지출 → 지원 반영"을 처음부터 끝까지 한 번 통과시키는 최소 범위입니다.</p>
-    </div>
-
-    <div class="grid g3">
-      <div class="card"><span class="badge b-p0">P0</span><h3 style="margin-top:12px">처음부터 끝까지 한 번</h3>
-        <ul><li>실거래 배치(멱등 upsert) · 통계</li><li>지도 · 지역 선택 · 주소 검색</li><li>주변 거래 비교와 판단 보류</li><li>기본 월 지출 (필수 4항목)</li><li>정책 API 수집 · 목록 · 직접 필터</li><li>프로필 + 3상태 매칭</li><li>지원 반영 실부담</li></ul></div>
-      <div class="card"><span class="badge b-p1">P1</span><h3 style="margin-top:12px">쇼케이스와 깊이</h3>
-        <ul><li><b>정책 버전 관리 + Outbox + 색인 전환 (앞쪽)</b></li><li>건축물대장 연동과 건물 정보</li><li>AI 해설, 정책 RAG 질문</li><li>후보 2~3개 비교</li><li>건물 단위 마커(공공 좌표를 확보한 경우)</li></ul></div>
-      <div class="card"><span class="badge b-p2">P2</span><h3 style="margin-top:12px">확장</h3>
-        <ul><li>관리자 승인 화면, LLM 후보 발굴</li><li>자연어 에이전트</li><li>Redis 도입 (트리거 충족 시)</li><li>정책 변경 알림</li><li>아파트 전월세, 경기 등 지역 확장</li></ul></div>
-    </div>
-
-    <div>
-      <h3 class="h-md" style="margin-bottom:18px">먼저 확인할 스파이크</h3>
-      <div class="tbl-wrap"><table class="tbl" style="min-width:760px">
-        <thead><tr><th style="width:70px">ID</th><th>확인할 것</th><th>결정에 미치는 영향</th></tr></thead>
-        <tbody>
-          <tr><td class="mono">S-1</td><td>연립다세대·오피스텔·단독다가구 전월세 1개월 샘플: <b>응답 필드</b>, 건수, 지번 비공개 비율, 동 단위 5건 이상 비율 (API 존재는 확인됨)</td><td>유형 구성, 비교 기준, 사다리 단계, 규모 가설</td></tr>
-          <tr><td class="mono">S-2</td><td>실거래 지번 ↔ 건축물대장 매칭률 (연립다세대·오피스텔만 가능)</td><td>건물 정보·후보 비교의 우선순위</td></tr>
-          <tr><td class="mono">S-3</td><td>조건 필드 구조화 정도는 <b>자유 텍스트로 확인(완료)</b>. 남은 것: 주거 분류 정책 건수, 온통청년 필드, LH 공고문조회 API(S-6)</td><td>규칙 입력 방식, 관리자 큐레이션 필요 범위</td></tr>
-          <tr><td class="mono">S-4</td><td>벡터 저장소 후보 비교(단일 컨테이너형 vs 임베디드), 임베딩 모델</td><td>P1 RAG 일정, AI 서비스 구성</td></tr>
-          <tr><td class="mono">S-7</td><td>복지로·마이홈 샘플: 청년+주거 필터 건수, 핵심 정책 포함, 금액 단위, 마이홈 공고에 LH 포함 여부</td><td>LH 제외 확정, 정책 수집 범위</td></tr>
-          <tr><td class="mono">S-8</td><td>동 대표 좌표·마커 좌표의 공공 출처 (행안부 주소·좌표 API 명세)</td><td>클러스터 위치, 건물 마커</td></tr>
-          <tr><td class="mono">S-9</td><td>법정 전월세 전환율 근거 (법령·한국은행 공시)</td><td>월세 환산 기능</td></tr>
-          <tr><td class="mono">S-5</td><td>카카오 약관 원문 확인과 데브톡 서면 문의(저장 범위). 쿼터는 공식 문서로 확인 완료</td><td>좌표 저장 범위, 주소 키 저장 방식</td></tr>
-        </tbody></table></div>
-    </div>
-  </div>
-</section>
-
 <!-- ========== 14. OPEN ========== -->
 <section id="open" class="scene alt-scene">
   <div class="wrap stack">
@@ -1942,25 +1972,20 @@ erDiagram
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>
 (function(){
-  /* 목차 하이라이트 */
-  var links=[].slice.call(document.querySelectorAll('#navlist a'));
-  var map={}; links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
-  if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){
-      es.forEach(function(e){
-        if(e.isIntersecting){
-          links.forEach(function(a){a.classList.remove('on')});
-          var a=map[e.target.id];
-          if(a){
-            a.classList.add('on');
-            /* 메뉴 줄만 가로로 맞춘다. scrollIntoView는 페이지 세로 스크롤까지 건드려 스크롤이 끊긴다 */
-            var ul=document.getElementById('navlist');
-            ul.scrollLeft=a.offsetLeft-(ul.clientWidth-a.offsetWidth)/2;
-          }
-        }
-      });
-    },{rootMargin:'-45% 0px -50% 0px'});
-    Object.keys(map).forEach(function(id){var s=document.getElementById(id); if(s) io.observe(s)});
+  /* 목차: 현재 위치의 묶음(A~D)을 강조하고, 전체 목차를 닫는다 */
+  var tabs=[].slice.call(document.querySelectorAll('#navlist a[data-part]'));
+  var parts=['a','b','c','d'].map(function(k){return document.getElementById('part-'+k)}).filter(Boolean);
+  function mark(){
+    var y=window.scrollY+140, cur=null;
+    parts.forEach(function(p){ if(p.offsetTop<=y) cur=p.id.replace('part-',''); });
+    tabs.forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-part')===cur); });
+  }
+  window.addEventListener('scroll',mark,{passive:true}); mark();
+  var toc=document.querySelector('details.toc');
+  if(toc){
+    toc.addEventListener('click',function(e){ if(e.target.tagName==='A') toc.removeAttribute('open'); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') toc.removeAttribute('open'); });
+    document.addEventListener('click',function(e){ if(toc.hasAttribute('open') && !toc.contains(e.target)) toc.removeAttribute('open'); });
   }
   /* 다이어그램 테마 */
   try{

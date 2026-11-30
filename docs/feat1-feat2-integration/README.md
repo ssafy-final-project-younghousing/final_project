@@ -13,7 +13,6 @@
 
 | 종류 | 위치 | 최신 |
 |---|---|---|
-| 통합 PRD | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_prd.md) |
 | 통합 결정 로그 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_decision-log.md) |
 | 통합 데이터 필요 목록 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_data-need-ledger.md) |
 | 기능·화면·컴포넌트·유스케이스 연결표 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_screen-component-map.md) |

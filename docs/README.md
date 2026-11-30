@@ -88,6 +88,8 @@ docs/
 
 | 보고 싶은 것 | 위치 |
 |---|---|
+| **Feature 1 PRD (주거비·시세)** | [feat1 PRD v0.1](feat1-market-expense/specs/2026-11-30_v0.1_prd.md) |
+| **Feature 2 PRD (주거지원 정책)** | [feat2 PRD v0.1](feat2-housing-support/specs/2026-11-30_v0.1_prd.md) |
 | Feature 1 | [feat1-market-expense/](feat1-market-expense/README.md) |
 | Feature 2 | [feat2-housing-support/](feat2-housing-support/README.md) |
 | 두 기능의 접점, 통합 결정 | [feat1-feat2-integration/](feat1-feat2-integration/README.md) |

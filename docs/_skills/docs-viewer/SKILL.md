@@ -9,7 +9,7 @@ description: 프로젝트 문서 포털이나 설계 리포트(HTML)를 브라�
 
 ## 하는 일
 
-1. 저장소 루트(`docs/`가 있는 폴더)에서 실행한다. `docs/_scripts/view.sh`가 없으면 "문서 도구가 들어 있는 브랜치를 먼저 받아야 해요(`git checkout feature/feat1-2-api-research-docs` 또는 master 최신화)"라고 알려 주고 멈춘다.
+1. 저장소 루트(`docs/`가 있는 폴더)에서 실행한다. `docs/_scripts/view.sh`가 없으면 "문서 도구가 들어 있는 브랜치를 먼저 받아야 해요(`git checkout develop && git pull`)"라고 알려 주고 멈춘다.
 2. 사용자의 요청에 맞게 고른다.
 
 | 사용자가 원하는 것 | 실행 |

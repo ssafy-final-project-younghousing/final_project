@@ -88,7 +88,7 @@
 - HTML 리포트는 Git 웹 화면에서 실행되지 않는다. `./docs/_scripts/view.sh`(포털) 또는 `./docs/_scripts/view.sh latest`(최근 리포트)로 로컬에서 연다.
 - 포털은 `resources/manifest.json`을 읽어 그린다. 문서·리포트를 추가하거나 이름·제목을 바꾸면 `python3 docs/_scripts/build_index.py`로 목록을 갱신하고 함께 커밋한다. `check_docs.py`가 오래된 목록을 경고한다.
 - md 문서는 포털에서 `viewer.html`이 웹 페이지로 보여 준다. 로컬 서버가 필요하므로 `view.sh`로 연다.
-- 기능별 PRD는 `<기능>/specs/YYYY-MM-DD_vX.Y_prd.md`에 두고 `_templates/prd.md`를 쓴다. PRD는 결정을 새로 만드는 곳이 아니라 이미 정한 결정을 모으는 곳이다.
+- 기능별 PRD는 `<기능>/YYYY-MM-DD_vX.Y_prd.md`처럼 기능 폴더 바로 아래에 날짜와 버전을 붙여 두고 `_templates/prd.md`를 쓴다 (변경·마이그레이션 이력 추적). PRD는 결정을 새로 만드는 곳이 아니라 이미 정한 결정을 모으는 곳이다.
 
 ## 새 문서를 넣을 때
 

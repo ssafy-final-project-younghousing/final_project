@@ -66,6 +66,19 @@ def main():
         readme = os.path.join(base, 'README.md')
         rt = read(readme) if os.path.exists(readme) else ''
         groups = []
+        prd_items = []
+        for f in sorted(os.listdir(base)):
+            if f.endswith('_prd.md') or f == 'prd.md':
+                p = os.path.join(base, f)
+                pt = read(p)
+                prd_items.append({
+                    'path': os.path.relpath(p, root).replace(os.sep, '/'),
+                    'title': title_of(pt, 'PRD'),
+                    'status': field(pt, '상태'),
+                    'version': field(pt, '버전')
+                })
+        if prd_items:
+            groups.append({'name': 'prd', 'label': 'PRD', 'items': prd_items})
         for g, label in GROUPS:
             items = md_items(os.path.join(base, g), root)
             if items:

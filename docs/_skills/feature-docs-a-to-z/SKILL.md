@@ -29,7 +29,7 @@ description: 기능(Feature)을 기획 단계에서 처음부터 끝까지 문�
 | 2 기능·화면 | 기능 목록(P0~P2), 유스케이스, 대표 시나리오, 화면·컴포넌트, 차별점 | `brainstorming` 스킬(킬러 아이디어), `spec-usecase`·`spec-screen` 템플릿, 경쟁 조사는 evidence로 | specs(유스케이스·화면), evidence(경쟁 조사) | 모든 기능이 화면 또는 "화면 없음"에 연결됨 |
 | 3 데이터·API | 필요한 데이터를 한 줄씩 적고 종결 상태를 부여 | **feature-api-discovery 스킬** | 데이터 필요 목록, API 시트·카탈로그, 서비스키 목록, 스파이크, "남은 API" 표 | 모든 항목이 제공-A / 제공-? / 미제공→대안 / 미확인 중 하나 |
 | 4 설계 | 스키마(근거 등급 포함), 서버 워크플로우, 구조·ADR, 추적표 | `spec-schema`·`adr` 템플릿 | specs(스키마·추적), adr | 컬럼마다 출처(API/사용자/계산/운영)와 근거 등급 |
-| 5 PRD | 위 결정을 기능별 PRD 한 장으로 묶는다 | `_templates/prd.md` | `<기능>/specs/..._prd.md` | 수용 조건이 측정 가능하고 열린 질문이 담당과 함께 적힘 |
+| 5 PRD | 위 결정을 기능별 PRD 한 장으로 묶는다 (기능 루트에 날짜·버전 명시) | `_templates/prd.md` | `<기능>/YYYY-MM-DD_vX.Y_prd.md` | 수용 조건이 측정 가능하고 열린 질문이 담당과 함께 적힘 |
 | 6 리포트 | 시각화 HTML 생성 | `scripts/build_report.py`, `references/report-schema.md` | `reports/<날짜_vX.Y_slug>/index.html` + README + 포털 목록 갱신 | 헤드리스 렌더 오류 0, 모든 앵커 존재, `check_docs.py` 오류 0 |
 
 단계 번호는 순서이지만 되돌아가도 된다. 예를 들어 3단계에서 API가 안 주는 데이터가 나오면 2단계의 기능 범위나 1단계 결정으로 돌아가 사용자에게 다시 묻는다.

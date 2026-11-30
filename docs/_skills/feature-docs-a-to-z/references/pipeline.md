@@ -17,7 +17,7 @@
 | 4 | 스키마·근거 대조표 | `specs/..._schema-<slug>.md` | `spec-schema` | 컬럼 출처와 근거 등급 |
 | 4 | 설계 결정 | `adr/NNNN-<slug>.md` | `adr` | 번호는 전체에서 하나의 번호열 |
 | 4 | 추적표 | `specs/..._traceability.md` | - | 기능×화면×API×테이블 |
-| 5 | **PRD** | `specs/YYYY-MM-DD_v0.1_prd.md` | `prd` | 위 결정을 한 장으로 |
+| 5 | **PRD** | `featN-<slug>/YYYY-MM-DD_v0.1_prd.md` (기능 루트) | `prd` | 위 결정을 한 장으로 (날짜·버전 명시) |
 | 6 | HTML 리포트 | `reports/YYYY-MM-DD_vX.Y_<slug>/index.html` | - | `build_report.py` |
 | 6 | 리포트 README | `reports/<버전폴더>/README.md` | `report-readme` | 구성·한계·변경 기록 |
 

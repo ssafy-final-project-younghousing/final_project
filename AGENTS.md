@@ -1,0 +1,107 @@
+# AGENTS.md
+
+청년 주거 안심 AI 비서 프로젝트의 모든 AI 어시스턴트(AGY, Claude, Codex, Gemini, Cline 등)와 개발자가 준수하는 공통 운영 규칙입니다.
+
+---
+
+## 1. 브랜치 전략: develop 중심 (간소화한 Git Flow)
+
+작업 브랜치는 `develop`으로 모으고, 릴리스할 때만 `master`로 올립니다.
+
+```text
+[master]  ────────────────────────────────────────────────►  (릴리스만)
+   ▲                                                           
+   │ (릴리스 시 머지 + 태그)                                    
+[develop] ────────────────────────────────────────────────►  (통합 브랜치)
+   ▲
+   └── [feature/*, fix/*, hotfix/*, docs/*] ───(PR & Review)
+```
+
+### 브랜치 및 커밋 네이밍 규칙
+*혼선을 방지하기 위해 브랜치 접두사는 줄임말(`feat/`) 대신 **풀네임(`feature/`)**으로 통일합니다.*
+
+- **통합 브랜치**: `develop`. 모든 일상 작업 브랜치는 `develop`에서 분기하고 `develop`으로 PR을 보냅니다.
+- **릴리스 브랜치**: `master`. 릴리스 시에만 `develop`에서 머지하며, `v0.1.0` 형식의 시맨틱 버전 태그를 발행합니다.
+- **작업 브랜치 접두사 (`develop`에서 분기)**:
+  - `feature/<기능명>`: 새 기능 개발 (예: `feature/feat1-market-expense`) — *`feat/` 금지, `feature/` 사용*
+  - `fix/<버그명>`: 일반 버그 수정 (예: `fix/kakao-address-null`)
+  - `hotfix/<이슈명>`: 통합 브랜치 장애 또는 릴리스 긴급 패치 (예: `hotfix/calc-overflow`)
+  - `docs/<문서명>`: 기획/설계/API 문서 및 가이드 작업 (예: `docs/feat1-2-planning`)
+  - `refactor/<리팩토링명>`: 기능 변경 없는 코드/구조 개선 (예: `refactor/redis-caching`)
+- **커밋 메시지 규칙 (Conventional Commits)**:
+  - `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `chore:` 접두사를 사용하며 한글로 명확히 작성합니다.
+
+---
+
+## 2. 작업 추적 및 PR 작성 정책 (Work Tracking & PR Template)
+
+> **핵심 원칙: 작업마다 기계적으로 Issue 생성을 강제하지 않으며(선택 사항), PR 생성 시에는 반드시 공식 템플릿에 따라 구현 내역과 검증 결과를 구체적으로 정리합니다.**
+
+### Issue 생성은 선택 사항 (Optional)
+- **단일 PR 완결 작업**: PR 하나에 변경 범위, 검증 내역, 완료 조건이 충분히 담길 수 있는 일상 작업은 **별도 Issue 생성 없이 바로 브랜치 생성 및 PR로 직행**합니다.
+- **사후 이슈 생성 금지**: 이미 코드가 완성되었거나 PR을 올리는 시점에 형식에 맞추려고 뒤늦게 이슈를 발행하지 않습니다.
+- **이슈 생성을 권장하는 경우**:
+  - 여러 PR에 걸쳐 진행되는 대규모 기능 개발(Epic 단위).
+  - 설계 방향, 아키텍처 결정, 데이터 계약 등 팀원 간 사전 토론과 합의가 필요한 경우.
+  - 추후 독립적으로 추적해야 하는 알려진 버그나 기술 부채.
+
+### 공식 PR 및 이슈 템플릿 준수 의무화
+프로젝트 루트의 공식 템플릿을 준수합니다:
+- **PR / MR 템플릿**: `.gitlab/merge_request_templates/default.md` 및 `.github/pull_request_template.md`
+- **Issue 템플릿**: `.gitlab/issue_templates/` 및 `.github/ISSUE_TEMPLATE/`
+
+### AI 어시스턴트 필수 행동 지침 (PR 올리기 전/요청 시)
+개발자가 **"PR 올려줘"**, **"PR 생성해줘"**라고 요청하거나 PR을 발행할 때, 에이전트는 다음 절차를 반드시 수행해야 합니다:
+1. **사전 검증 확인**:
+   - 문서 작업인 경우: `python3 docs/_skills/docs-organizer/scripts/check_docs.py docs` 점검 통과 (오류 0개) 및 `build_index.py` 갱신 여부 확인.
+   - 코드 작업인 경우: 로컬 빌드 및 단위 테스트 정상 통과 여부 확인.
+2. **구체적인 구현 내역 정리 (공식 템플릿 준수)**:
+   - PR 본문을 단순 한 줄로 때우지 않고, **공식 PR 템플릿 양식에 맞춰 이번 작업에서 구현한 기능, 변경된 API/DB/UI, 검증 증빙, 관련 문서 링크를 빠짐없이 꼼꼼히 정리**하여 제공합니다.
+3. **머지(Merge) 정책**:
+   - `develop`, `master` 브랜치로의 직접 푸시는 금지하며 반드시 PR을 통해 머지합니다.
+   - 머지 시에는 히스토리가 보존되도록 **`--no-ff` (No Fast-Forward)** 머지 전략을 사용합니다.
+   - 머지 완료 후 작업 브랜치는 삭제합니다.
+
+---
+
+## 3. 로컬 캡처 및 기록 관리 (Local Capture Rules)
+
+작업 도중 발생하는 즉석 아이디어나 세션 컨텍스트는 외부 Issue 대신 아래 마크다운 파일에 즉시 기록합니다. 로컬 전용 파일은 `.gitignore`에 등록되어 있어 커밋되지 않으며, 각자의 작업 폴더에서만 관리합니다.
+
+| 파일 | 역할 | 저장소 | 라이프사이클 및 수명주기 |
+|---|---|---|---|
+| `handoff.md` | 현재 세션 인수인계 메모 | 로컬 전용 (gitignore) | **닫힌 수명주기**: 진행 중인 작업, 다음 액션, 열린 리스크를 기록. PR 완료 또는 머지 시 해당 블록을 즉시 삭제하여 stale 상태 방지. |
+| `improvements.md` | 미분류 아이디어 Inbox | 로컬 전용 (gitignore) | 작업 중 떠오른 아이디어나 개선점을 가볍게 수집. 필요 시 추후 선별(Triage)하여 반영. |
+| `project-roadmap.md` | 마일스톤 및 비전 | 로컬 전용 (gitignore) | 프로젝트의 거시적 목표와 진행 단계만 관리하며 세부 TODO를 누적하지 않음. |
+| `changelog.md` | 사람용 변경 요약 | **커밋 대상** | 사용자/개발자가 읽을 수 있는 의미 있는 변경 내역을 **역연대순(최신 날짜가 맨 위)**으로 누적 기록. |
+
+> 팀이 함께 봐야 하는 합의 사항(예: Feature 3·4 데이터 계약)은 위 로컬 파일이 아니라 `docs/`의 문서로 남깁니다.
+
+---
+
+## 4. 기술 스택 및 모듈 경계
+
+- **Frontend**: React SPA
+- **Backend**: Spring Boot 3.x, Java 21, MyBatis, MySQL 8.4
+- **AI / RAG**: Python (FastAPI / vLLM / LangChain / Chroma or pgvector)
+- **외부 API 연동 원칙**:
+  - 공공데이터(실거래가, 건축HUB, 마이홈, 복지로, 법제처 등)는 런타임 실시간 호출을 최소화하고, 배치 및 캐싱, 사전 임베딩(Pre-indexing)을 우선 고려합니다.
+  - 데이터의 출처와 Swagger 명세는 `docs/` 하위의 evidence 문서로 근거를 보존합니다.
+
+---
+
+## 5. 문서 및 설계 자산 구조 (`docs/`)
+
+- 상세 설계, 결정 로그, API 카탈로그, ERD 근거는 `docs/` 내의 체계적인 디렉토리를 따릅니다. 이름·머리말·버전·근거 등급 규칙은 `docs/CONVENTIONS.md`가 기준입니다.
+  - `docs/feat1-market-expense/`: Feature 1 (실거래가 비교, 건물정보, 월 지출 계산)
+  - `docs/feat2-housing-support/`: Feature 2 (주거지원 정책 매칭, 복지로/마이홈 연동)
+  - `docs/feat1-feat2-integration/`: 통합 데이터 계약, 핸드오프, 리포트
+- 도구 폴더(`_` 시작)는 문서가 아니라 문서를 만드는 도구입니다.
+  - `docs/_templates/`: 문서 템플릿 (결정 로그, API 시트, 화면 정의서, 스키마, PRD 등)
+  - `docs/_skills/`: 문서 스킬 (`docs-organizer`, `feature-api-discovery`, `feature-docs-a-to-z`)
+  - `docs/_scripts/`: `view.sh`(포털 열기), `build_index.py`(포털 목록 생성), `a-to-z.sh`(새 기능 문서화 시작)
+  - `docs/resources/`: 문서 포털(`index.html`), md 뷰어(`viewer.html`), 목록(`manifest.json`, 자동 생성)
+- 문서 뷰어 실행: 루트에서 `./docs/_scripts/view.sh` 실행 시 로컬 포털 제공. 설계 리포트와 기능별 문서를 웹 화면으로 볼 수 있습니다.
+- 새 기능 문서화: `./docs/_scripts/a-to-z.sh feat3-<slug> "설명"` 또는 `feature-docs-a-to-z` 스킬. 질문(grill-me)부터 PRD, HTML 리포트까지 같은 형식으로 만듭니다.
+- 문서를 추가·이름 변경한 뒤에는 `python3 docs/_skills/docs-organizer/scripts/check_docs.py docs`로 점검하고(오류 0), `python3 docs/_scripts/build_index.py`로 포털 목록을 갱신해 함께 커밋합니다.
+- 사실·가정·제안을 구분하고, 서비스키와 개인정보는 문서·커밋에 남기지 않습니다.

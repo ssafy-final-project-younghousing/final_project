@@ -5,8 +5,10 @@
 
 ## 2026-11-30
 
-- **프로젝트 운영 하네스 및 GitHub Flow 정책 수립**
-  - `AGENTS.md`로 GitHub Flow(`master` 중심 브랜치 전략)와 Issue 선택적 생성 원칙 수립.
+- **프로젝트 운영 하네스 및 브랜치/PR 정책 수립**
+  - `AGENTS.md`에 develop 중심 Git Flow 전략, `feature/` 접두사 통일, Issue 선택적 생성 원칙 수립.
+  - 공식 PR/MR 템플릿(`.gitlab/merge_request_templates/`, `.github/pull_request_template.md`) 및 이슈 템플릿(`.gitlab/issue_templates/`, `.github/ISSUE_TEMPLATE/`) 추가.
+  - PR 생성 시 공식 템플릿을 준수하여 구체적 구현 내역과 검증 결과를 정리하도록 AI 및 개발자 지침 명시.
   - 다중 에이전트 엔트리 파일(`CODEX.md`, `CLAUDE.md`, `GEMINI.md`, `CLINE.md`) 추가.
   - 세션·아이디어 관리용 로컬 파일(`handoff.md`, `improvements.md`, `project-roadmap.md`)은 `.gitignore`로 제외.
 - **Feature 1·2 설계와 API 근거 문서 정리** (`docs/`)

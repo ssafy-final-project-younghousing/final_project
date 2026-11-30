@@ -26,7 +26,7 @@
 - 해당 폴더 `README.md`의 "문서 지도"
 - 하위 폴더 `README.md` 표 (`evidence/`, `adr/`, `reports/`)
 - `docs/README.md`의 ADR 전체 목록, 새 기능 폴더
-- 새 리포트는 `docs/resources/index.html` 포털 카드
+- 포털 목록은 `python3 docs/_scripts/build_index.py`가 자동으로 만든다 (새 문서·리포트를 추가한 뒤 실행)
 
 ## 점검
 

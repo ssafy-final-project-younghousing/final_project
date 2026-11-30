@@ -30,7 +30,7 @@ description: 기능(Feature)을 기획 단계에서 처음부터 끝까지 문�
 | 3 데이터·API | 필요한 데이터를 한 줄씩 적고 종결 상태를 부여 | **feature-api-discovery 스킬** | 데이터 필요 목록, API 시트·카탈로그, 서비스키 목록, 스파이크, "남은 API" 표 | 모든 항목이 제공-A / 제공-? / 미제공→대안 / 미확인 중 하나 |
 | 4 설계 | 스키마(근거 등급 포함), 서버 워크플로우, 구조·ADR, 추적표 | `spec-schema`·`adr` 템플릿 | specs(스키마·추적), adr | 컬럼마다 출처(API/사용자/계산/운영)와 근거 등급 |
 | 5 PRD | 위 결정을 기능별 PRD 한 장으로 묶는다 | `_templates/prd.md` | `<기능>/specs/..._prd.md` | 수용 조건이 측정 가능하고 열린 질문이 담당과 함께 적힘 |
-| 6 리포트 | 시각화 HTML 생성 | `scripts/build_report.py`, `references/report-schema.md` | `reports/<날짜_vX.Y_slug>/index.html` + README + 포털 카드 | 헤드리스 렌더 오류 0, 모든 앵커 존재, `check_docs.py` 오류 0 |
+| 6 리포트 | 시각화 HTML 생성 | `scripts/build_report.py`, `references/report-schema.md` | `reports/<날짜_vX.Y_slug>/index.html` + README + 포털 목록 갱신 | 헤드리스 렌더 오류 0, 모든 앵커 존재, `check_docs.py` 오류 0 |
 
 단계 번호는 순서이지만 되돌아가도 된다. 예를 들어 3단계에서 API가 안 주는 데이터가 나오면 2단계의 기능 범위나 1단계 결정으로 돌아가 사용자에게 다시 묻는다.
 
@@ -59,7 +59,7 @@ grill-me 스킬(설치되어 있으면 `/grill-me`)을 호출해서 그 절차�
 
 1. 위 문서들의 내용을 `report.json`으로 옮긴다. 구조와 섹션 종류는 `references/report-schema.md`, 예시는 `assets/report.example.json`. 문서에 없는 내용을 지어내서 채우지 않는다. 빈 곳은 "확인 필요"로 드러낸다.
 2. `python3 docs/_skills/feature-docs-a-to-z/scripts/build_report.py <report.json> --validate-only`로 데이터를 검증한 뒤, `--out docs/<기능>/reports/<날짜_vX.Y_slug>/index.html`로 만든다.
-3. 리포트 폴더 README(`_templates/report-readme.md`)를 쓰고, `reports/README.md` 표와 `docs/resources/index.html` 포털 카드에 추가한다.
+3. 리포트 폴더 README(`_templates/report-readme.md`)를 쓰고, `reports/README.md` 표에 추가한 뒤 `python3 docs/_scripts/build_index.py`로 포털 목록을 갱신한다.
 4. 헤드리스 Chrome 등으로 렌더링해 다이어그램 오류와 끊어진 앵커가 없는지 확인한다. 가능하면 화면을 한 번 눈으로 본다.
 5. 리포트 구성은 **중요한 순서**로 한다: A 무엇을 만드나(핵심 아이디어, 화면 지도, 플로우, 차별점, MVP) → B 지금 어디까지(남은 API, 결정, 데이터 필요 목록) → C 상세 설계 → D 부록. 읽는 사람이 A만 읽어도 무엇을 만드는지 알게 한다.
 

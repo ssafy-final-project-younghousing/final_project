@@ -39,7 +39,7 @@ docs/_skills/feature-docs-a-to-z/SKILL.md 대로 feat4를 a-to-z로 정리해줘
 | 3 데이터·API | 필요한 데이터를 한 줄씩 적고 **API를 직접 조사**해 종결 상태를 부여한다. 서비스키 목록과 "남은 API" 표를 만든다 | 서비스키를 신청하고, 선택이 필요한 결정(대체 방식 등)을 한다 |
 | 4 설계 | 스키마(근거 등급), 서버 워크플로우, 구조·ADR, 추적표 | 결정 대기 항목을 확정한다 |
 | 5 PRD | 위 결정을 기능별 PRD 한 장으로 묶는다 | 수용 조건을 검토한다 |
-| 6 리포트 | `report.json`을 만들고 시각화 HTML을 생성한다. 포털 카드와 README를 갱신한다 | `./docs/_scripts/view.sh`로 열어 본다 |
+| 6 리포트 | `report.json`을 만들고 시각화 HTML을 생성한다. README와 포털 목록(`build_index.py`)을 갱신한다 | `./docs/_scripts/view.sh`로 열어 본다 |
 
 ### 결과물 (기능 `featN-<slug>` 기준)
 
@@ -76,7 +76,7 @@ python3 docs/_skills/feature-docs-a-to-z/scripts/build_report.py report.json \
 
 - `report.json`의 구조와 섹션 종류: [report-schema.md](feature-docs-a-to-z/references/report-schema.md)
 - 모든 섹션을 쓰는 작은 예시(가상의 서비스): [report.example.json](feature-docs-a-to-z/assets/report.example.json). 이 파일로 생성기가 어떤 모양을 만드는지 먼저 볼 수 있습니다.
-- 새 리포트를 만들면 `docs/resources/index.html` 포털에 카드를 추가합니다 (`check_docs.py`가 빠진 카드를 경고).
+- 문서나 리포트를 추가·이름 변경하면 `python3 docs/_scripts/build_index.py`로 포털 목록을 갱신합니다 (`view.sh`는 자동 실행, `check_docs.py`가 오래된 목록을 경고).
 
 ### 알아 둘 것
 
@@ -110,7 +110,7 @@ _skills/
 └── docs-organizer/
     ├── SKILL.md
     ├── references/recipes.md
-    ├── scripts/check_docs.py            구조·이름·머리말·링크·포털 카드·서비스키 점검
+    ├── scripts/check_docs.py            구조·이름·머리말·링크·포털 목록·서비스키 점검
     ├── scripts/scaffold_feature.py      새 기능 폴더 생성
     └── evals/evals.json
 ```
@@ -130,7 +130,8 @@ python3 docs/_skills/feature-api-discovery/scripts/fetch_portal_spec.py \
   --out docs/featN-<slug>/evidence/raw/YYYY-MM-DD_data-go-kr --expect 청년정책 15143273
 
 # 리포트 보기
-./docs/_scripts/view.sh            # 문서 포털
+./docs/_scripts/view.sh            # 문서 포털 (목록 갱신 포함)
+./docs/_scripts/a-to-z.sh feat3-<slug> "설명"   # 새 기능 문서화 시작
 ./docs/_scripts/view.sh latest     # 가장 최근 리포트
 ```
 

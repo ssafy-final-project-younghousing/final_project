@@ -1,0 +1,294 @@
+{
+ "modules": [
+  {
+   "id": "feat1-feat2-integration",
+   "title": "Feature 1·2 통합",
+   "readme": "feat1-feat2-integration/README.md",
+   "status": "draft",
+   "groups": [
+    {
+     "name": "specs",
+     "label": "스펙",
+     "items": [
+      {
+       "path": "feat1-feat2-integration/specs/2026-11-30_v0.1_data-need-ledger.md",
+       "title": "Feature 1·2 통합 데이터 필요 목록",
+       "status": "draft",
+       "version": "v0.1"
+      },
+      {
+       "path": "feat1-feat2-integration/specs/2026-11-30_v0.1_decision-log.md",
+       "title": "Feature 1·2 통합 결정 로그",
+       "status": "draft",
+       "version": "v0.1"
+      },
+      {
+       "path": "feat1-feat2-integration/specs/2026-11-30_v0.1_handoff-to-feat3-4.md",
+       "title": "Feature 1·2 → Feature 3·4 데이터 계약 (합의용 제안안)",
+       "status": "draft",
+       "version": "v0.1"
+      },
+      {
+       "path": "feat1-feat2-integration/specs/2026-11-30_v0.1_integration-points.md",
+       "title": "Feature 1·2 접점",
+       "status": "draft",
+       "version": "v0.1"
+      },
+      {
+       "path": "feat1-feat2-integration/specs/2026-11-30_v0.1_schema-evidence-map.md",
+       "title": "스키마 근거 대조표 (ERD 컬럼이 어디서 왔는가)",
+       "status": "draft",
+       "version": "v0.1"
+      },
+      {
+       "path": "feat1-feat2-integration/specs/2026-11-30_v0.1_screen-component-map.md",
+       "title": "기능 · 화면 · 컴포넌트 · 유스케이스 연결표",
+       "status": "draft",
+       "version": "v0.1"
+      },
+      {
+       "path": "feat1-feat2-integration/specs/2026-11-30_v0.1_traceability.md",
+       "title": "Feature 1·2 통합 추적표 · 기능 ↔ 화면 ↔ API ↔ 테이블",
+       "status": "draft",
+       "version": "v0.1"
+      }
+     ]
+    },
+    {
+     "name": "evidence",
+     "label": "조사 근거",
+     "items": [
+      {
+       "path": "feat1-feat2-integration/evidence/2026-11-30_gap-sources-survey.md",
+       "title": "빈틈 6개 후보 소스 조사 (2026-11-30)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "adr",
+     "label": "설계 결정",
+     "items": [
+      {
+       "path": "feat1-feat2-integration/adr/0001-modular-monolith-with-python-ai.md",
+       "title": "ADR-0001 모듈러 모놀리스 + Python AI 서비스",
+       "status": "draft",
+       "version": ""
+      },
+      {
+       "path": "feat1-feat2-integration/adr/0004-defer-redis.md",
+       "title": "ADR-0004 Redis 보류, 사전 집계 + 로컬 캐시",
+       "status": "draft",
+       "version": ""
+      }
+     ]
+    }
+   ],
+   "reports": [
+    "feat1-feat2-integration/reports/2026-11-30_v0.1_feat1-2-design/index.html"
+   ]
+  },
+  {
+   "id": "feat1-market-expense",
+   "title": "Feature 1 · 주변 거래 비교와 월 지출 분석",
+   "readme": "feat1-market-expense/README.md",
+   "status": "draft",
+   "groups": [
+    {
+     "name": "specs",
+     "label": "스펙",
+     "items": [
+      {
+       "path": "feat1-market-expense/specs/2026-11-30_v0.1_api-catalog.md",
+       "title": "Feature 1 외부 API 카탈로그",
+       "status": "draft",
+       "version": "v0.1"
+      },
+      {
+       "path": "feat1-market-expense/specs/2026-11-30_v0.1_data-need-ledger.md",
+       "title": "Feature 1 데이터 필요 목록",
+       "status": "draft",
+       "version": "v0.1"
+      },
+      {
+       "path": "feat1-market-expense/specs/2026-11-30_v0.1_decision-log.md",
+       "title": "Feature 1 결정 로그 · 주변 거래 비교와 월 지출 분석",
+       "status": "draft",
+       "version": "v0.1"
+      },
+      {
+       "path": "feat1-market-expense/specs/2026-11-30_v0.1_traceability.md",
+       "title": "Feature 1 추적표 · 기능 ↔ 화면 ↔ API ↔ 테이블",
+       "status": "draft",
+       "version": "v0.1"
+      }
+     ]
+    },
+    {
+     "name": "evidence",
+     "label": "조사 근거",
+     "items": [
+      {
+       "path": "feat1-market-expense/evidence/2026-11-30_competitor-research.md",
+       "title": "Feature 1 유사 서비스 조사 (2026-11-30)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "feat1-market-expense/evidence/2026-11-30_data-go-kr-api-survey.md",
+       "title": "Feature 1 API 조사 (2026-11-30)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "feat1-market-expense/evidence/2026-11-30_data-go-kr-spec-fetch.md",
+       "title": "Feature 1 데이터포털 명세 직접 확인 (2026-11-30)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "feat1-market-expense/evidence/2026-11-30_data-go-kr-swagger-fields.md",
+       "title": "Feature 1 응답 필드 확인: 포털 내장 Swagger (2026-11-30)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "feat1-market-expense/evidence/2026-11-30_kakao-official-docs.md",
+       "title": "카카오 공식 문서 확인 (2026-11-30)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    }
+   ],
+   "reports": []
+  },
+  {
+   "id": "feat2-housing-support",
+   "title": "Feature 2 · 내 조건에 맞는 주거 지원 찾기",
+   "readme": "feat2-housing-support/README.md",
+   "status": "draft",
+   "groups": [
+    {
+     "name": "specs",
+     "label": "스펙",
+     "items": [
+      {
+       "path": "feat2-housing-support/specs/2026-11-30_v0.1_api-catalog.md",
+       "title": "Feature 2 외부 API 카탈로그",
+       "status": "draft",
+       "version": "v0.1"
+      },
+      {
+       "path": "feat2-housing-support/specs/2026-11-30_v0.1_data-need-ledger.md",
+       "title": "Feature 2 데이터 필요 목록",
+       "status": "draft",
+       "version": "v0.1"
+      },
+      {
+       "path": "feat2-housing-support/specs/2026-11-30_v0.1_decision-log.md",
+       "title": "Feature 2 결정 로그 · 주거 지원과 정책 관리",
+       "status": "draft",
+       "version": "v0.1"
+      },
+      {
+       "path": "feat2-housing-support/specs/2026-11-30_v0.1_traceability.md",
+       "title": "Feature 2 추적표 · 기능 ↔ 화면 ↔ API ↔ 테이블",
+       "status": "draft",
+       "version": "v0.1"
+      }
+     ]
+    },
+    {
+     "name": "evidence",
+     "label": "조사 근거",
+     "items": [
+      {
+       "path": "feat2-housing-support/evidence/2026-11-30_competitor-research.md",
+       "title": "Feature 2 유사 서비스 조사 (2026-11-30)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "feat2-housing-support/evidence/2026-11-30_data-go-kr-api-survey.md",
+       "title": "Feature 2 API 조사 (2026-11-30)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "feat2-housing-support/evidence/2026-11-30_data-go-kr-spec-fetch.md",
+       "title": "Feature 2 데이터포털 명세 직접 확인 (2026-11-30)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "feat2-housing-support/evidence/2026-11-30_data-go-kr-swagger-fields.md",
+       "title": "Feature 2 응답 필드·식별자 확인: 포털 내장 Swagger와 코드표 (2026-11-30)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "feat2-housing-support/evidence/2026-11-30_welfare-code-tables.md",
+       "title": "복지로 코드표·활용가이드 확보 (2026-11-30)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "adr",
+     "label": "설계 결정",
+     "items": [
+      {
+       "path": "feat2-housing-support/adr/0002-mysql-outbox-polling.md",
+       "title": "ADR-0002 MySQL 기반 Outbox와 폴링 발행",
+       "status": "draft",
+       "version": ""
+      },
+      {
+       "path": "feat2-housing-support/adr/0003-policy-version-activation-gate.md",
+       "title": "ADR-0003 정책 활성 전환은 게이트 + CAS",
+       "status": "draft",
+       "version": ""
+      }
+     ]
+    }
+   ],
+   "reports": []
+  }
+ ],
+ "reports": [
+  {
+   "title": "Feature 1·2 설계 리포트 v0.1",
+   "path": "feat1-feat2-integration/reports/2026-11-30_v0.1_feat1-2-design/index.html",
+   "readme": "feat1-feat2-integration/reports/2026-11-30_v0.1_feat1-2-design/README.md",
+   "module": "feat1-feat2-integration",
+   "version": "0.1",
+   "status": "draft",
+   "date": "2026-11-30"
+  }
+ ],
+ "tools": [
+  {
+   "path": "README.md",
+   "label": "문서 소개",
+   "desc": "docs 폴더 구조와 보는 방법"
+  },
+  {
+   "path": "CONVENTIONS.md",
+   "label": "문서 규칙",
+   "desc": "이름·머리말·버전·근거 등급"
+  },
+  {
+   "path": "_templates/README.md",
+   "label": "문서 템플릿",
+   "desc": "결정 로그, API 시트, 화면 정의서, 스키마, PRD 등"
+  },
+  {
+   "path": "_skills/README.md",
+   "label": "문서 스킬과 사용법",
+   "desc": "기능 문서를 처음부터 끝까지 만드는 a-to-z"
+  }
+ ]
+}

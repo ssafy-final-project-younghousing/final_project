@@ -35,7 +35,7 @@
 | `_templates/` | 문서 템플릿 |
 | `_skills/` | 문서 스킬(절차와 스크립트) |
 | `_scripts/` | 도구 스크립트 (`view.sh` 등 문서를 보거나 다루는 것) |
-| `resources/` | 문서를 보기 위한 정적 리소스 (문서 포털 `index.html`) |
+| `resources/` | 문서를 보기 위한 리소스 (`index.html` 포털, `viewer.html` md 뷰어, `manifest.json` 문서 목록: `build_index.py`가 생성) |
 
 `_templates/`, `_skills/`, `_scripts/`는 문서가 아니라 문서를 만들거나 다루는 도구라서 `_`를 붙인다. 기능 폴더(`feat...`)와 섞이지 않고, 파일 탐색기에서 한곳에 모인다. `resources/`는 웹으로 보여 주는 쪽이라 `_`를 붙이지 않는다. `check_docs.py`는 `feat`로 시작하는 폴더만 기능 모듈로 점검한다. GitHub Pages(Jekyll)로 올릴 때는 `_` 폴더가 사이트에서 빠지므로 필요하면 `docs/.nojekyll`을 둔다.
 
@@ -86,7 +86,8 @@
 ## 리포트 보기와 문서 포털
 
 - HTML 리포트는 Git 웹 화면에서 실행되지 않는다. `./docs/_scripts/view.sh`(포털) 또는 `./docs/_scripts/view.sh latest`(최근 리포트)로 로컬에서 연다.
-- 새 리포트 폴더(`reports/<날짜_vX.Y_slug>/index.html`)를 만들면 **`docs/resources/index.html` 포털에 카드를 추가**한다. `check_docs.py`가 빠진 카드를 경고한다.
+- 포털은 `resources/manifest.json`을 읽어 그린다. 문서·리포트를 추가하거나 이름·제목을 바꾸면 `python3 docs/_scripts/build_index.py`로 목록을 갱신하고 함께 커밋한다. `check_docs.py`가 오래된 목록을 경고한다.
+- md 문서는 포털에서 `viewer.html`이 웹 페이지로 보여 준다. 로컬 서버가 필요하므로 `view.sh`로 연다.
 - 기능별 PRD는 `<기능>/specs/YYYY-MM-DD_vX.Y_prd.md`에 두고 `_templates/prd.md`를 쓴다. PRD는 결정을 새로 만드는 곳이 아니라 이미 정한 결정을 모으는 곳이다.
 
 ## 새 문서를 넣을 때

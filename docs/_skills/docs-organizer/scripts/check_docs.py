@@ -4,7 +4,7 @@
 사용: python3 check_docs.py [docs 경로]    (기본: 현재 위치에서 위로 올라가며 docs 폴더 탐색)
 종료 코드: 오류가 있으면 1, 경고만 있으면 0.
 오류: 끊어진 링크, 필수 하위 폴더 누락, 파일 이름 규칙 위반, 종류별 필수 머리말 누락/잘못된 상태, 서비스키로 보이는 문자열
-경고: 폴더 README에서 링크되지 않은 문서(고아), 같은 slug의 구버전이 superseded가 아님, 포털(docs/resources/index.html)에 카드가 없는 리포트
+경고: 폴더 README에서 링크되지 않은 문서(고아), 같은 slug의 구버전이 superseded가 아님, 포털 목록(resources/manifest.json)이 최신이 아님
 """
 import os
 import re
@@ -117,18 +117,23 @@ def main():
                     if "superseded" not in st:
                         warns.append("%s/specs/%s: 더 새 버전이 있는데 superseded가 아님" % (m, it[2]))
 
-    # 리포트가 문서 포털(docs/resources/index.html)에 카드로 연결돼 있는지
-    portal_path = os.path.join(root, "resources", "index.html")
-    portal = read(portal_path) if os.path.exists(portal_path) else ""
-    for m in modules:
-        rd = os.path.join(root, m, "reports")
-        if not os.path.isdir(rd):
-            continue
-        for f in sorted(os.listdir(rd)):
-            if os.path.exists(os.path.join(rd, f, "index.html")):
-                rel = "%s/reports/%s/index.html" % (m, f)
-                if rel not in portal:
-                    warns.append("%s: docs/resources/index.html 포털에 카드가 없음" % rel)
+    # 문서 포털 목록(resources/manifest.json)이 현재 폴더 상태와 같은지
+    mpath = os.path.join(root, "resources", "manifest.json")
+    bi = os.path.join(root, "_scripts", "build_index.py")
+    if os.path.exists(bi):
+        import subprocess, tempfile, shutil
+        tmp = tempfile.mkdtemp()
+        try:
+            shutil.copytree(root, os.path.join(tmp, "d"), ignore=shutil.ignore_patterns(".git", "node_modules"))
+            subprocess.run([sys.executable, "-I", bi, os.path.join(tmp, "d")], capture_output=True)
+            fresh = read(os.path.join(tmp, "d", "resources", "manifest.json"))
+        except Exception:
+            fresh = None
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        cur = read(mpath) if os.path.exists(mpath) else ""
+        if fresh is not None and fresh != cur:
+            warns.append("docs/resources/manifest.json이 최신이 아님: python3 docs/_scripts/build_index.py 실행")
 
     # 전체 파일: 링크, 비밀 문자열
     for dp, dn, fn in os.walk(root):
@@ -137,6 +142,8 @@ def main():
         for f in fn:
             if not f.endswith((".md", ".html")):
                 continue
+            if dp == os.path.join(root, "resources"):
+                continue  # 포털·뷰어는 목록을 스크립트로 그려서 정적 링크 점검 대상이 아님
             fp = os.path.join(dp, f)
             rel = os.path.relpath(fp, root)
             t = read(fp)

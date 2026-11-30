@@ -31,7 +31,7 @@ docs/는 기능(모듈) 폴더마다 같은 구조(`README.md`, `specs/`, `evide
 | 설계 결정(ADR) | `<기능>/adr/NNNN-<slug>.md` | adr | 번호는 `docs/README.md` ADR 표의 다음 번호 |
 | 기능 정의·API·화면·스키마 | `<기능>/specs/YYYY-MM-DD_vX.Y_<slug>.md` | spec-* | 새 버전 규칙은 아래 |
 | 팀 간 합의 | `<통합>/specs/..._contract-<상대>.md` | spec-contract | 합의 전에는 `draft`, 합의일·참석자 기록 |
-| 리포트·발표 자료 | `<기능>/reports/YYYY-MM-DD_vX.Y_<slug>/` | report-readme | 이전 버전 폴더는 지우지 않는다. **`docs/resources/index.html` 포털에 카드를 추가** |
+| 리포트·발표 자료 | `<기능>/reports/YYYY-MM-DD_vX.Y_<slug>/` | report-readme | 이전 버전 폴더는 지우지 않는다. 추가한 뒤 `python3 docs/_scripts/build_index.py`로 포털 목록 갱신 |
 | 기능 하나를 처음부터 끝까지 문서화 | (여러 폴더) | - | **`feature-docs-a-to-z` 스킬**을 쓴다 |
 | 새 기능 | `scripts/scaffold_feature.py` | feature-readme | 만든 뒤 `docs/README.md` 표에 추가 |
 

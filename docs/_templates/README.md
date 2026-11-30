@@ -10,6 +10,7 @@
 | [spec-usecase.md](spec-usecase.md) | `<기능>/specs/` | `YYYY-MM-DD_vX.Y_usecase-<slug>.md` |
 | [spec-screen.md](spec-screen.md) | `<기능>/specs/` | `YYYY-MM-DD_vX.Y_screen-<화면ID>.md` (화면 정의서) |
 | [spec-schema.md](spec-schema.md) | `<기능>/specs/` | `YYYY-MM-DD_vX.Y_schema-<slug>.md` (테이블 정의, ERD) |
+| [prd.md](prd.md) | `<기능>/specs/` | `YYYY-MM-DD_vX.Y_prd.md` (기능별 PRD) |
 | [spec-contract.md](spec-contract.md) | `<통합>/specs/` | `YYYY-MM-DD_vX.Y_contract-<상대>.md` (기능 사이·팀 사이 합의) |
 | [evidence-note.md](evidence-note.md) | `<기능>/evidence/` | `YYYY-MM-DD_<slug>.md` |
 | [adr.md](adr.md) | `<기능>/adr/` | `NNNN-<slug>.md` |

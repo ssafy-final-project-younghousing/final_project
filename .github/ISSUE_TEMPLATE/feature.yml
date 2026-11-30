@@ -1,0 +1,27 @@
+name: 기능 제안 (Feature)
+description: 새로운 기능이나 요구사항을 제안합니다.
+title: "[Feat] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: 🎯 기능 목적 (Context & Goal)
+      description: 어떤 사용자의 어떤 문제를 해결하기 위한 기능인지 기술합니다.
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: 📋 요구사항 및 세부 작업 (Tasks)
+      description: 구체적인 작업 체크리스트를 작성합니다.
+      value: |
+        - [ ] 핵심 세부 작업 1
+        - [ ] 핵심 세부 작업 2
+  - type: textarea
+    id: criteria
+    attributes:
+      label: ✅ 수용 조건 (Acceptance Criteria)
+      description: 기능이 완료되었다고 판단할 수 있는 조건을 기술합니다.
+    validations:
+      required: true

@@ -1,4 +1,5 @@
-# 문서 포털을 GitLab Pages로 배포한다. 기본 브랜치(master)에 합쳐질 때만 실행된다.
+# 문서 포털을 GitLab Pages로 배포한다.
+# [임시] 배포 확인을 위해 이 작업 브랜치에서도 실행한다. 확인 뒤 기본 브랜치 전용 rules로 되돌린다.
 # 주소는 배포 후 GitLab > Deploy > Pages에서 확인한다.
 pages:
   image: python:3.12-alpine
@@ -13,3 +14,4 @@ pages:
       - public
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == "feature/feat1-2-api-research-docs"

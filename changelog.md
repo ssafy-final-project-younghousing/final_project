@@ -21,3 +21,4 @@
 - **문서 도구 추가**
   - 문서 스킬 3종: `docs-organizer`, `feature-api-discovery`, `feature-docs-a-to-z`와 PRD 템플릿.
   - 문서 포털(`docs/resources/index.html`)과 md 뷰어(`viewer.html`), 목록 생성(`build_index.py`), 실행 스크립트(`view.sh`, `a-to-z.sh`).
+- **CI/CD 파이프라인 비활성화**: SSAFY GitLab 러너(Runner) 미지원으로 인한 팬딩 방지를 위해 `.gitlab-ci.yml` 제거. 로컬 뷰어(`view.sh`) 전용으로 운용.

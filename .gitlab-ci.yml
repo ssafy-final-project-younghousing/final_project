@@ -1,0 +1,15 @@
+# 문서 포털을 GitLab Pages로 배포한다. 기본 브랜치(master)에 합쳐질 때만 실행된다.
+# 주소는 배포 후 GitLab > Deploy > Pages에서 확인한다.
+pages:
+  image: python:3.12-alpine
+  stage: deploy
+  script:
+    - python3 docs/_scripts/build_index.py
+    - mkdir -p public
+    - cp -R docs/. public/
+    - echo '<meta http-equiv="refresh" content="0; url=resources/index.html">' > public/index.html
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

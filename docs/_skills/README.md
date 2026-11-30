@@ -5,10 +5,11 @@
 | 스킬 | 언제 쓰나 | 한 줄 요약 |
 |---|---|---|
 | [**feature-docs-a-to-z**](feature-docs-a-to-z/SKILL.md) | 기능 하나를 처음부터 끝까지 문서화하고 시각화 리포트까지 만들 때 | grill-me로 결정 → 기능·화면 → 데이터·API 확정 → 설계 → PRD → HTML 리포트 |
+| [docs-viewer](docs-viewer/SKILL.md) | "리포트 열어줘", "문서 보여줘"처럼 문서를 웹 화면으로 보고 싶을 때 | AI가 `view.sh`를 대신 실행해 브라우저로 연다 |
 | [feature-api-discovery](feature-api-discovery/SKILL.md) | 스키마·ERD 전에 기능이 쓸 API와 데이터를 확정할 때 | 데이터 필요 목록 → 포털 명세 직접 확인 → 모든 항목을 4개 종결 상태로 |
 | [docs-organizer](docs-organizer/SKILL.md) | 문서 하나를 추가·이동·갱신·점검할 때 | 요청을 폴더·템플릿으로 분류 → 작성 → 색인 갱신 → `check_docs.py` |
 
-`feature-docs-a-to-z`가 나머지 둘을 단계 안에서 불러 씁니다. 처음부터 끝까지 필요하면 a-to-z, 일부만 필요하면 나머지를 직접 쓰세요.
+`feature-docs-a-to-z`가 api-discovery와 docs-organizer를 단계 안에서 불러 씁니다. 처음부터 끝까지 필요하면 a-to-z, 일부만 필요하면 해당 스킬을 직접 쓰세요. `docs-viewer`는 문서를 만드는 스킬이 아니라 보여 주기만 합니다.
 
 ---
 

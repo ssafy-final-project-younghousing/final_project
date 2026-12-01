@@ -4,7 +4,7 @@
 |---|---|
 | 상태 | draft |
 | 작성일 | 2026-11-30 |
-| 갱신일 | 2026-11-30 |
+| 갱신일 | 2026-12-01 |
 | 근거 | [API 조사](evidence/2026-11-30_data-go-kr-api-survey.md), [경쟁 서비스 조사](evidence/2026-11-30_competitor-research.md) |
 
 기획서 기준: 관심 주택 등록과 AI 주거비 분석 (주변 거래 비교·건물 정보, 월 지출 계산·AI 분석).
@@ -13,7 +13,7 @@
 
 | 종류 | 위치 | 최신 |
 |---|---|---|
-| PRD (요구사항 정의서) | [2026-11-30_v0.1_prd.md](2026-11-30_v0.1_prd.md) | [v0.1 2026-11-30](2026-11-30_v0.1_prd.md) |
+| PRD (요구사항 정의서) | [specs/](specs/) | [v0.2 2026-12-01](specs/2026-12-01_v0.2_prd.md) |
 | 결정 로그 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_decision-log.md) |
 | API 카탈로그 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_api-catalog.md) |
 | 데이터 필요 목록 (종결 상태) | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_data-need-ledger.md) |
@@ -46,3 +46,5 @@
 ## 다른 기능과의 접점
 
 [Feature 1·2 접점](../feat1-feat2-integration/specs/2026-11-30_v0.1_integration-points.md), [Feature 3·4로 넘기는 데이터](../feat1-feat2-integration/specs/2026-12-01_v0.2_handoff-to-feat3-4.md)
+
+이전 버전(superseded): [PRD v0.1](specs/2026-11-30_v0.1_prd.md)

@@ -115,18 +115,6 @@
    "status": "draft",
    "groups": [
     {
-     "name": "prd",
-     "label": "PRD",
-     "items": [
-      {
-       "path": "feat1-market-expense/2026-11-30_v0.1_prd.md",
-       "title": "PRD · Feature 1 (관심 주택 등록과 AI 주거비 분석)",
-       "status": "draft",
-       "version": "v0.1"
-      }
-     ]
-    },
-    {
      "name": "specs",
      "label": "스펙",
      "items": [
@@ -149,10 +137,22 @@
        "version": "v0.1"
       },
       {
+       "path": "feat1-market-expense/specs/2026-11-30_v0.1_prd.md",
+       "title": "PRD · Feature 1 (관심 주택 등록과 AI 주거비 분석)",
+       "status": "superseded → [v0.2](2026-12-01_v0.2_prd.md)",
+       "version": "v0.1"
+      },
+      {
        "path": "feat1-market-expense/specs/2026-11-30_v0.1_traceability.md",
        "title": "Feature 1 추적표 · 기능 ↔ 화면 ↔ API ↔ 테이블",
        "status": "draft",
        "version": "v0.1"
+      },
+      {
+       "path": "feat1-market-expense/specs/2026-12-01_v0.2_prd.md",
+       "title": "PRD · Feature 1 (주변 거래 비교와 월 지출 분석)",
+       "status": "draft",
+       "version": "v0.2"
       }
      ]
     },
@@ -202,18 +202,6 @@
    "status": "draft",
    "groups": [
     {
-     "name": "prd",
-     "label": "PRD",
-     "items": [
-      {
-       "path": "feat2-housing-support/2026-11-30_v0.1_prd.md",
-       "title": "PRD · Feature 2 (내 조건에 맞는 주거 지원 찾기)",
-       "status": "draft",
-       "version": "v0.1"
-      }
-     ]
-    },
-    {
      "name": "specs",
      "label": "스펙",
      "items": [
@@ -236,10 +224,22 @@
        "version": "v0.1"
       },
       {
+       "path": "feat2-housing-support/specs/2026-11-30_v0.1_prd.md",
+       "title": "PRD · Feature 2 (내 조건에 맞는 주거 지원 찾기)",
+       "status": "superseded → [v0.2](2026-12-01_v0.2_prd.md)",
+       "version": "v0.1"
+      },
+      {
        "path": "feat2-housing-support/specs/2026-11-30_v0.1_traceability.md",
        "title": "Feature 2 추적표 · 기능 ↔ 화면 ↔ API ↔ 테이블",
        "status": "draft",
        "version": "v0.1"
+      },
+      {
+       "path": "feat2-housing-support/specs/2026-12-01_v0.2_prd.md",
+       "title": "PRD · Feature 2 (내 조건에 맞는 주거 지원 찾기)",
+       "status": "draft",
+       "version": "v0.2"
       }
      ]
     },

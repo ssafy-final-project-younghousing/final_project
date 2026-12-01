@@ -4,7 +4,7 @@
 |---|---|
 | 상태 | draft |
 | 작성일 | 2026-11-30 |
-| 갱신일 | 2026-11-30 |
+| 갱신일 | 2026-12-01 |
 | 근거 | [API 조사](evidence/2026-11-30_data-go-kr-api-survey.md), [경쟁 서비스 조사](evidence/2026-11-30_competitor-research.md) |
 
 기획서 기준: 조건별 매칭·AI 안내, 최신 정책 정보 제공(변경 감지, 이력 관리, 색인 동기화).
@@ -13,7 +13,7 @@
 
 | 종류 | 위치 | 최신 |
 |---|---|---|
-| PRD (요구사항 정의서) | [2026-11-30_v0.1_prd.md](2026-11-30_v0.1_prd.md) | [v0.1 2026-11-30](2026-11-30_v0.1_prd.md) |
+| PRD (요구사항 정의서) | [specs/](specs/) | [v0.2 2026-12-01](specs/2026-12-01_v0.2_prd.md) |
 | 결정 로그 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_decision-log.md) |
 | API 카탈로그 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_api-catalog.md) |
 | 데이터 필요 목록 (종결 상태) | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_data-need-ledger.md) |
@@ -48,3 +48,5 @@
 ## 다른 기능과의 접점
 
 [Feature 1·2 접점](../feat1-feat2-integration/specs/2026-11-30_v0.1_integration-points.md)
+
+이전 버전(superseded): [PRD v0.1](specs/2026-11-30_v0.1_prd.md)

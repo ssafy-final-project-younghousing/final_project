@@ -88,8 +88,8 @@ docs/
 
 | 보고 싶은 것 | 위치 |
 |---|---|
-| **Feature 1 PRD (주거비·시세)** | [feat1 PRD v0.1](feat1-market-expense/2026-11-30_v0.1_prd.md) |
-| **Feature 2 PRD (주거지원 정책)** | [feat2 PRD v0.1](feat2-housing-support/2026-11-30_v0.1_prd.md) |
+| **Feature 1 PRD (주거비·시세)** | [feat1 PRD v0.2](feat1-market-expense/specs/2026-12-01_v0.2_prd.md) |
+| **Feature 2 PRD (주거지원 정책)** | [feat2 PRD v0.2](feat2-housing-support/specs/2026-12-01_v0.2_prd.md) |
 | Feature 1 | [feat1-market-expense/](feat1-market-expense/README.md) |
 | Feature 2 | [feat2-housing-support/](feat2-housing-support/README.md) |
 | 두 기능의 접점, 통합 결정 | [feat1-feat2-integration/](feat1-feat2-integration/README.md) |
@@ -122,7 +122,7 @@ docs/
 
 ## 아직 없는 것
 
-- Feature 1·2의 **PRD** (템플릿은 [_templates/prd.md](_templates/prd.md), `feature-docs-a-to-z`로 만듭니다)
+- Feature 1·2 PRD의 **확정**: 두 PRD는 v0.2 초안이고, 결정 대기 항목(각 PRD 11·12장)이 정해져야 확정됩니다
 - 화면 정의서 상세, 정식 ERD(DDL), 규칙 엔진 상세 설계
 - API 샘플 호출 결과 (서비스키 신청 후)
 

@@ -15,7 +15,7 @@
 
 `view.sh`는 문서 목록을 새로 만들고(`build_index.py`), 로컬 서버를 켜서 포털을 엽니다. 포털에는 설계 리포트, 기능별 문서(스펙·조사 근거·설계 결정, 제목 검색 가능), 문서 규칙·템플릿·스킬이 있고, 문서를 누르면 `viewer.html`이 md를 웹 페이지로 그려 줍니다. 문서 안의 링크는 서로 이어집니다.
 
-설계 리포트는 HTML 한 장이고 **▶ [Feature 1·2 설계 리포트](feat1-feat2-integration/reports/2026-11-30_v0.1_feat1-2-design/index.html)**입니다. Git 웹 화면(GitLab·GitHub)에서는 HTML이 소스 코드로 보이고 실행되지 않으므로 아래 방법으로 엽니다.
+설계 리포트는 HTML 한 장이고 **▶ [Feature 1·2 설계 리포트](feat1-feat2-integration/reports/2026-12-01_v0.2_feat1-2-design/index.html)**입니다. Git 웹 화면(GitLab·GitHub)에서는 HTML이 소스 코드로 보이고 실행되지 않으므로 아래 방법으로 엽니다.
 
 ```bash
 ./docs/_scripts/view.sh            # 문서 포털 (docs/resources/index.html) 열기
@@ -27,7 +27,7 @@
 | 상황 | 방법 |
 |---|---|
 | 스크립트를 쓸 수 없을 때 (Windows 등) | `python3 docs/_scripts/build_index.py && python3 -m http.server 8000 --directory docs` 실행 후 브라우저에서 `http://localhost:8000/resources/index.html` |
-| 서버 없이 리포트 한 장만 열고 싶을 때 (포털·문서 뷰어는 서버가 필요) | `open docs/feat1-feat2-integration/reports/2026-11-30_v0.1_feat1-2-design/index.html` (macOS) |
+| 서버 없이 리포트 한 장만 열고 싶을 때 (포털·문서 뷰어는 서버가 필요) | `open docs/feat1-feat2-integration/reports/2026-12-01_v0.2_feat1-2-design/index.html` (macOS) |
 | VS Code | `docs/resources/index.html`을 열고 **Live Server** 확장으로 실행 |
 | 팀원에게 웹 링크로 공유 | Pages 같은 호스팅이 필요합니다 (아직 설정하지 않음) |
 
@@ -93,11 +93,12 @@ docs/
 | Feature 1 | [feat1-market-expense/](feat1-market-expense/README.md) |
 | Feature 2 | [feat2-housing-support/](feat2-housing-support/README.md) |
 | 두 기능의 접점, 통합 결정 | [feat1-feat2-integration/](feat1-feat2-integration/README.md) |
-| 동료와 합의할 Feature 3·4 데이터 계약 | [handoff v0.1](feat1-feat2-integration/specs/2026-11-30_v0.1_handoff-to-feat3-4.md) |
+| 동료와 합의할 Feature 3·4 데이터 계약 | [handoff v0.2](feat1-feat2-integration/specs/2026-12-01_v0.2_handoff-to-feat3-4.md) |
 | 데이터 필요 목록 (API 조사 완료 기준) | [통합 목록](feat1-feat2-integration/specs/2026-11-30_v0.1_data-need-ledger.md) |
 | 기능·화면·컴포넌트·유스케이스 연결표 | [연결표](feat1-feat2-integration/specs/2026-11-30_v0.1_screen-component-map.md) |
 | 기능·화면·API·테이블 추적표 | [통합 추적표](feat1-feat2-integration/specs/2026-11-30_v0.1_traceability.md) |
 | 스키마 근거 대조표 (ERD 컬럼 출처) | [schema-evidence-map](feat1-feat2-integration/specs/2026-11-30_v0.1_schema-evidence-map.md) |
+| 사용자 입력과 개인정보 정책 (제안) | [user-input-spec v0.1](feat1-feat2-integration/specs/2026-12-01_v0.1_user-input-spec.md) |
 | 원본 기획서와 출처 | [references](feat1-feat2-integration/references/README.md) |
 
 **도구**

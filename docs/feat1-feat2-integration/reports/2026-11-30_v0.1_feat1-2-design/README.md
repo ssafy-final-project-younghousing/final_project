@@ -2,7 +2,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 상태 | draft |
+| 상태 | superseded → [v0.2](../2026-12-01_v0.2_feat1-2-design/README.md) |
 | 작성일 | 2026-11-30 |
 | 이전 버전 | 없음 |
 | 근거 | [F1 API 조사](../../../feat1-market-expense/evidence/2026-11-30_data-go-kr-api-survey.md), [F2 API 조사](../../../feat2-housing-support/evidence/2026-11-30_data-go-kr-api-survey.md), [F1 경쟁 서비스](../../../feat1-market-expense/evidence/2026-11-30_competitor-research.md), [F2 경쟁 서비스](../../../feat2-housing-support/evidence/2026-11-30_competitor-research.md), [기획서](../../references/README.md) |

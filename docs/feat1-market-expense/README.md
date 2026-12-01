@@ -45,4 +45,4 @@
 
 ## 다른 기능과의 접점
 
-[Feature 1·2 접점](../feat1-feat2-integration/specs/2026-11-30_v0.1_integration-points.md), [Feature 3·4로 넘기는 데이터](../feat1-feat2-integration/specs/2026-11-30_v0.1_handoff-to-feat3-4.md)
+[Feature 1·2 접점](../feat1-feat2-integration/specs/2026-11-30_v0.1_integration-points.md), [Feature 3·4로 넘기는 데이터](../feat1-feat2-integration/specs/2026-12-01_v0.2_handoff-to-feat3-4.md)

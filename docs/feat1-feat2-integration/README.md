@@ -6,22 +6,25 @@
 |---|---|
 | 상태 | draft |
 | 작성일 | 2026-11-30 |
-| 갱신일 | 2026-11-30 |
+| 갱신일 | 2026-12-01 |
 | 근거 | [기획서](references/README.md) |
 
 ## 문서 지도 (현재 최신)
 
 | 종류 | 위치 | 최신 |
 |---|---|---|
-| 통합 결정 로그 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_decision-log.md) |
+| 통합 결정 로그 | [specs/](specs/) | [v0.2 2026-12-01](specs/2026-12-01_v0.2_decision-log.md) |
 | 통합 데이터 필요 목록 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_data-need-ledger.md) |
 | 기능·화면·컴포넌트·유스케이스 연결표 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_screen-component-map.md) |
 | 통합 추적표 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_traceability.md) |
 | 스키마 근거 대조표 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_schema-evidence-map.md) |
 | 기능 접점 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_integration-points.md) |
-| Feature 3·4 합의안 | [specs/](specs/) | [v0.1 2026-11-30](specs/2026-11-30_v0.1_handoff-to-feat3-4.md) (합의 전) |
-| 리포트 | [reports/](reports/README.md) | [v0.1 설계 리포트](reports/2026-11-30_v0.1_feat1-2-design/index.html) |
+| Feature 3·4 합의안 | [specs/](specs/) | [v0.2 2026-12-01](specs/2026-12-01_v0.2_handoff-to-feat3-4.md) (합의 전) |
+| 사용자 입력과 개인정보 정책 | [specs/](specs/) | [v0.1 2026-12-01](specs/2026-12-01_v0.1_user-input-spec.md) (제안) |
+| 리포트 | [reports/](reports/README.md) | [v0.2 설계 리포트](reports/2026-12-01_v0.2_feat1-2-design/index.html) |
 | 설계 결정(ADR) | [adr/](adr/README.md) | [0001](adr/0001-modular-monolith-with-python-ai.md), [0004](adr/0004-defer-redis.md) |
 | 참고 자료 | [references/](references/README.md) | 원본 기획서, 외부 링크 |
+
+이전 버전(superseded): [결정 로그 v0.1](specs/2026-11-30_v0.1_decision-log.md), [Feature 3·4 합의안 v0.1](specs/2026-11-30_v0.1_handoff-to-feat3-4.md)
 
 기능별 문서: [Feature 1](../feat1-market-expense/README.md) · [Feature 2](../feat2-housing-support/README.md)

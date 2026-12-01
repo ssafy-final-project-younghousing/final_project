@@ -19,13 +19,13 @@
       {
        "path": "feat1-feat2-integration/specs/2026-11-30_v0.1_decision-log.md",
        "title": "Feature 1·2 통합 결정 로그",
-       "status": "draft",
+       "status": "superseded → [v0.2](2026-12-01_v0.2_decision-log.md)",
        "version": "v0.1"
       },
       {
        "path": "feat1-feat2-integration/specs/2026-11-30_v0.1_handoff-to-feat3-4.md",
        "title": "Feature 1·2 → Feature 3·4 데이터 계약 (합의용 제안안)",
-       "status": "draft",
+       "status": "superseded → [v0.2](2026-12-01_v0.2_handoff-to-feat3-4.md)",
        "version": "v0.1"
       },
       {
@@ -51,6 +51,24 @@
        "title": "Feature 1·2 통합 추적표 · 기능 ↔ 화면 ↔ API ↔ 테이블",
        "status": "draft",
        "version": "v0.1"
+      },
+      {
+       "path": "feat1-feat2-integration/specs/2026-12-01_v0.1_user-input-spec.md",
+       "title": "사용자 입력과 개인정보 정책 (제안)",
+       "status": "draft",
+       "version": "v0.1"
+      },
+      {
+       "path": "feat1-feat2-integration/specs/2026-12-01_v0.2_decision-log.md",
+       "title": "Feature 1·2 통합 결정 로그",
+       "status": "draft",
+       "version": "v0.2"
+      },
+      {
+       "path": "feat1-feat2-integration/specs/2026-12-01_v0.2_handoff-to-feat3-4.md",
+       "title": "Feature 1·2 → Feature 3·4 데이터 계약 (합의용 제안안)",
+       "status": "draft",
+       "version": "v0.2"
       }
      ]
     },
@@ -86,7 +104,8 @@
     }
    ],
    "reports": [
-    "feat1-feat2-integration/reports/2026-11-30_v0.1_feat1-2-design/index.html"
+    "feat1-feat2-integration/reports/2026-11-30_v0.1_feat1-2-design/index.html",
+    "feat1-feat2-integration/reports/2026-12-01_v0.2_feat1-2-design/index.html"
    ]
   },
   {
@@ -284,12 +303,21 @@
  ],
  "reports": [
   {
+   "title": "Feature 1·2 설계 리포트 v0.2",
+   "path": "feat1-feat2-integration/reports/2026-12-01_v0.2_feat1-2-design/index.html",
+   "readme": "feat1-feat2-integration/reports/2026-12-01_v0.2_feat1-2-design/README.md",
+   "module": "feat1-feat2-integration",
+   "version": "0.2",
+   "status": "draft",
+   "date": "2026-12-01"
+  },
+  {
    "title": "Feature 1·2 설계 리포트 v0.1",
    "path": "feat1-feat2-integration/reports/2026-11-30_v0.1_feat1-2-design/index.html",
    "readme": "feat1-feat2-integration/reports/2026-11-30_v0.1_feat1-2-design/README.md",
    "module": "feat1-feat2-integration",
    "version": "0.1",
-   "status": "draft",
+   "status": "superseded → [v0.2](../2026-12-01_v0.2_feat1-2-design/README.md)",
    "date": "2026-11-30"
   }
  ],

@@ -5,6 +5,7 @@
 - 기능 폴더(featN-...)마다 README, specs, evidence, adr, references, reports의 md 문서와 리포트(index.html)를 모은다.
 - 제목은 각 문서의 첫 '# ' 줄, 상태·버전은 머리말 표(`| 상태 | draft |`)에서 읽는다.
 - evidence/raw/ 같은 받은 원본은 목록에 넣지 않는다.
+- 리포트가 있는 기능 폴더에는 `report-latest.html`(최신 리포트로 이동하는 고정 이름 파일)도 만든다.
 - 결과는 날짜 같은 흔들리는 값 없이 항상 같은 순서로 쓴다 (불필요한 diff를 막기 위해).
 view.sh와 Pages 배포가 실행 직전에 이 스크립트를 부른다. 문서를 추가·이름 변경한 뒤에도 직접 실행하면 된다.
 """
@@ -98,6 +99,14 @@ def main():
                            'date': f[:10]}
                     reports.append(rep)
                     ritems.append(rep)
+        if ritems:  # 기능 폴더 맨 위에서 최신 리포트로 바로 가는 고정 이름 파일
+            latest = sorted(ritems, key=lambda r: r['date'])[-1]['path'].split('/', 1)[1]
+            page = ('<!doctype html><html lang="ko"><meta charset="utf-8"><title>최신 설계 리포트</title>'
+                    '<meta http-equiv="refresh" content="0; url=%s"><p><a href="%s">최신 설계 리포트 열기</a></p></html>\n' % (latest, latest))
+            dest_p = os.path.join(base, 'report-latest.html')
+            if not os.path.exists(dest_p) or read(dest_p) != page:
+                with open(dest_p, 'w', encoding='utf-8') as f:
+                    f.write(page)
         modules.append({'id': m, 'title': title_of(rt, m), 'readme': os.path.relpath(readme, root).replace(os.sep, '/') if rt else '',
                         'status': field(rt, '상태'), 'groups': groups, 'reports': [r['path'] for r in ritems]})
     tools = [{'path': p, 'label': l, 'desc': d} for p, l, d in TOOLS if os.path.exists(os.path.join(root, p))]

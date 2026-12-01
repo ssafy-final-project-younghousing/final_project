@@ -1,5 +1,14 @@
 # Feature 1·2 통합
 
+> ### ▶ 설계 리포트 보기
+> 리포트는 HTML 한 장이라 **이 미리보기 화면에서는 소스로 보입니다.** 아래 중 편한 방법으로 브라우저에서 여세요.
+>
+> 1. **파일 탐색기·Finder에서 더블클릭:** 이 폴더의 [`report-latest.html`](report-latest.html) (최신 리포트로 자동 이동)
+> 2. **AI에게 말하기:** "docs/_skills/docs-viewer/SKILL.md 읽고 그대로 해서 설계 리포트 열어줘"
+> 3. **터미널:** 저장소 루트에서 `./docs/_scripts/view.sh latest`
+>
+> 직접 파일: [최신 v0.2](reports/2026-12-01_v0.2_feat1-2-design/index.html) · 목록: [reports/](reports/README.md)
+
 두 기능에 걸치는 문서와, 한 기능으로 나눌 수 없는 합본 문서를 둡니다. 나중에 Feature 3·4와의 접점도 여기에 모읍니다.
 
 | 항목 | 값 |

@@ -96,6 +96,9 @@
   - `docs/domains/housing/features/feat1-market-expense/`: Feature 1 (실거래가 비교, 월 지출 계산)
   - `docs/domains/housing/features/feat2-housing-support/`: Feature 2 (주거지원 정책 매칭, 복지로 연동)
   - `docs/domains/housing/features/feat1-feat2-integration/`: Feature 1·2 최종 통합 PRD, 화면·워크플로우·ERD
+  - `docs/domains/housing/features/feat3-lease-schedule/`: Feature 3 (실제 계약 등록, 계약 이력, 입주 체크, 만료 알림)
+  - `docs/domains/housing/features/feat4-deposit-refund-ai/`: Feature 4 (보증금 반환 기록, 법령·판례 RAG AI 상담)
+  - `docs/domains/housing/features/feat3-feat4-integration/`: Feature 3·4 공통 규칙(경로·키·멱등·단위·소유권), 화면 지도, 10테이블 관계, MVP 전체 시나리오. 개발자 B 원본 자료는 `evidence/raw/`에 보관
   - `docs/_legacy/`: 기존 v0.1/v0.2 조사·ADR·리포트 원본 보관소 (활성 문서 아님)
 - 도구 폴더(`_` 시작)는 문서가 아니라 문서를 만드는 도구입니다.
   - `docs/_templates/`: 문서 템플릿 (결정 로그, API 시트, 화면 정의서, 스키마, PRD 등)

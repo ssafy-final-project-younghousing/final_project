@@ -1,0 +1,946 @@
+{
+  "eyebrow": "FEATURE 4 / REFUND · CONSULTATION · LAW RAG · CITATION",
+  "status": "초안 · 팀 합의 전 · 미구현",
+  "title": "보증금 반환 관리와 AI 법률 상담",
+  "subtitle": "반환금을 기록하면 서버가 미반환액을 계산하고, 같은 계약 정보로 법령·판례 근거가 있는 상담 결과를 보여 줍니다.",
+  "packagePath": "docs/domains/housing/features/feat4-deposit-refund-ai",
+  "sourceRef": "2026-12-07 개발자 B 원본 (초기기능서·화면정의서·워크플로우·ERD)",
+  "speakerNotes": [
+    "법제처 API 응답과 AI Hub 데이터 이용 조건은 아직 확인하지 않았습니다(G-5, G-6). 법적 확정 판단은 제공하지 않습니다."
+  ],
+  "narrative": {
+    "intro": [
+      "보증금 일부를 못 받은 청년은 얼마가 남았는지, 어디까지 보호되는지, 무엇부터 해야 하는지 알기 어렵습니다. ==금액은 Spring이 계산하고, AI는 판단과 설명만 맡습니다.=="
+    ],
+    "problem": [
+      "사실이 부족한데 결론을 내리거나, 없는 조문·판례를 근거로 보여 주면 사용자가 잘못 행동할 수 있습니다."
+    ],
+    "users": [
+      "내 계약 상세(B-03)에서 반환금을 기록(B-07)하고, 상담을 시작(B-08)해 추가 질문(B-09)에 답한 뒤 결과(B-10)를 확인합니다."
+    ],
+    "features": [
+      "반환금·미반환액, 상담 시작, 추가 질문, 법령·판례 RAG와 출처 확인, 상담 결과를 2순위 MVP로, 파인튜닝 효과 검증을 3순위로 둡니다."
+    ],
+    "scope": [
+      "반환·상담·분석·인용 5개 테이블, 내부 API 4개, 법제처 API 2개가 범위입니다. 법적 확정 판단과 배당 회수액 산정은 하지 않습니다."
+    ],
+    "arch": [
+      "입력을 확정해 DB 트랜잭션을 끝낸 뒤 법제처·AI를 호출하고, 결과와 인용은 한 트랜잭션으로 저장합니다."
+    ],
+    "risk": [
+      "인용은 source_chunk 원문과 일치할 때만 표시하고, 모르는 사실은 '추가 확인 필요'로 남깁니다."
+    ],
+    "plan": [
+      "Feature 3 WAVE-8 뒤에 WAVE-9(2순위 상담 MVP), 그 뒤 WAVE-10에서 파인튜닝 효과를 검증합니다."
+    ],
+    "outro": [
+      "모든 내용은 개발자 B의 구현 전 설계안을 정리한 것입니다. OQ-09~OQ-13과 게이트 G-5·G-6을 먼저 확인합니다."
+    ]
+  },
+  "features": [
+    {
+      "id": "F4-FEAT-01",
+      "name": "반환금 기록·미반환액",
+      "does": "입금일·금액을 기록하고 남은 보증금을 보여 줍니다.",
+      "how": "미반환액 = 현재 deposit − SUM(refund.amount), UNIQUE(lease_id, request_key).",
+      "solves": "같은 입금을 재전송해도 잔액이 같습니다.",
+      "evidence": "REQ-25 / DEC-28·29",
+      "status": "[초안 · 미구현]"
+    },
+    {
+      "id": "F4-FEAT-02",
+      "name": "상담 시작",
+      "does": "저장된 계약·반환·입주 체크를 불러옵니다.",
+      "how": "퇴거일·등기 권리·보증 가입만 facts로 보완합니다.",
+      "solves": "주소·보증금을 다시 묻지 않습니다.",
+      "evidence": "REQ-26 / DEC-30",
+      "status": "[초안 · 미구현]"
+    },
+    {
+      "id": "F4-FEAT-03",
+      "name": "추가 질문",
+      "does": "결론에 필요한데 빠진 사실만 하나씩 묻습니다.",
+      "how": "답변은 facts에 반영하고 revision을 올립니다.",
+      "solves": "사실이 부족할 때 단정하지 않습니다.",
+      "evidence": "REQ-27 / DEC-34",
+      "status": "[초안 · 미구현]"
+    },
+    {
+      "id": "F4-FEAT-04",
+      "name": "법령·판례 RAG",
+      "does": "사건 시점 법령과 유사 판례를 찾습니다.",
+      "how": "법제처 lsHistory → eflawjosub, 판례 목록·본문, HUG 안내.",
+      "solves": "근거 원문을 함께 보여 줍니다.",
+      "evidence": "REQ-29 / DEC-35 · G-5",
+      "status": "[초안 · 명세 미확인]"
+    },
+    {
+      "id": "F4-FEAT-05",
+      "name": "상담 결과",
+      "does": "3종 판단과 회수 절차·근거를 보여 줍니다.",
+      "how": "원문과 일치하는 인용만 표시, 결과와 인용 한 트랜잭션 저장.",
+      "solves": "없는 근거를 보여 주지 않습니다.",
+      "evidence": "REQ-28 / DEC-31·32",
+      "status": "[초안 · 미구현]"
+    },
+    {
+      "id": "F4-FEAT-06",
+      "name": "상담 모델 파인튜닝",
+      "does": "쟁점을 찾고 사실에 따라 답하는 형식을 익힙니다.",
+      "how": "Qwen3-8B QLoRA 4비트, AI Hub 71723 우선, 사건 단위 분리.",
+      "solves": "질문 누락과 근거 없는 결론을 줄입니다.",
+      "evidence": "REQ-29 / DEC-36 · G-6",
+      "status": "[초안 · 3순위]"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "내부 REST API",
+      "value": 4,
+      "unit": "개",
+      "decimals": 0,
+      "delta": "기능서 명세 2 + 연결 제안 2",
+      "note": "/api 접두사 없음 (DEC-38)",
+      "badge": "[설계안]",
+      "tone": "accent",
+      "barPct": 100
+    },
+    {
+      "label": "Feature 4 테이블",
+      "value": 5,
+      "unit": "개",
+      "decimals": 0,
+      "delta": "refund · consultation_case · ai_analysis · source_chunk · analysis_citation",
+      "note": "보완 컬럼 source_chunk.content",
+      "badge": "[설계안]",
+      "tone": "ok",
+      "barPct": 100
+    },
+    {
+      "label": "외부 API",
+      "value": 2,
+      "unit": "개",
+      "decimals": 0,
+      "delta": "법제처 lawSearch · lawService",
+      "note": "실호출 미확인 · G-5",
+      "badge": "[미확인]",
+      "tone": "warn",
+      "barPct": 40
+    }
+  ],
+  "asIs": {
+    "badge": "AS-IS",
+    "title": "남은 보증금과 보호 범위를 혼자 판단합니다",
+    "summary": "계산·법령·절차를 따로 찾습니다."
+  },
+  "toBe": {
+    "badge": "TO-BE",
+    "title": "계약 정보로 근거 있는 상담을 받습니다",
+    "summary": "서버 계산 잔액 + 원문 일치 인용 + 3종 판단."
+  },
+  "customerJourney": {
+    "title": "반환금 기록에서 근거 있는 상담 결과까지",
+    "subtitle": "B-07 → B-08 → B-09 → B-10",
+    "personas": [
+      {
+        "name": "보증금을 일부 못 받은 청년",
+        "segment": "Primary",
+        "context": "4,800만 원 중 4,000만 원만 돌려받음",
+        "pain": "남은 금액·보호 범위·절차를 모름",
+        "relief": "미반환액, 3종 판단, 회수 절차와 근거 원문",
+        "features": [
+          "F4-FEAT-01",
+          "F4-FEAT-02",
+          "F4-FEAT-03",
+          "F4-FEAT-04",
+          "F4-FEAT-05"
+        ]
+      }
+    ],
+    "journeySteps": [
+      {
+        "stage": "반환금 기록",
+        "featureId": "F4-FEAT-01",
+        "beforePain": "잔액 직접 계산",
+        "afterRelief": "서버 계산 미반환액",
+        "whyExists": "금액 정확성"
+      },
+      {
+        "stage": "상담 시작",
+        "featureId": "F4-FEAT-02",
+        "beforePain": "정보 반복 입력",
+        "afterRelief": "계약 값 자동 반영",
+        "whyExists": "입력 부담 감소"
+      },
+      {
+        "stage": "추가 질문",
+        "featureId": "F4-FEAT-03",
+        "beforePain": "무엇이 필요한지 모름",
+        "afterRelief": "빠진 사실만 질문",
+        "whyExists": "섣부른 결론 방지"
+      },
+      {
+        "stage": "상담 결과",
+        "featureId": "F4-FEAT-05",
+        "beforePain": "근거 없는 조언",
+        "afterRelief": "원문 일치 인용",
+        "whyExists": "신뢰"
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "id": "DEC-28",
+      "topic": "미반환액 계산",
+      "chosen": "deposit − SUM(refund.amount), 서버만 계산",
+      "status": "[초안]"
+    },
+    {
+      "id": "DEC-29",
+      "topic": "반환금 중복 방지",
+      "chosen": "UNIQUE(lease_id, request_key), 같은 본문 200 / 다른 본문 409",
+      "status": "[초안]"
+    },
+    {
+      "id": "DEC-30",
+      "topic": "트랜잭션 경계",
+      "chosen": "입력 확정 후 TX 종료 → 외부 호출 → 결과+인용 한 TX",
+      "status": "[초안]"
+    },
+    {
+      "id": "DEC-31",
+      "topic": "판단 3종",
+      "chosen": "청구 가능 / 청구가 어려움 / 추가 확인 필요",
+      "status": "[초안]"
+    },
+    {
+      "id": "DEC-32",
+      "topic": "인용 검증",
+      "chosen": "source_chunk.content 원문과 일치할 때만 표시",
+      "status": "[초안]"
+    },
+    {
+      "id": "DEC-33",
+      "topic": "분석 스냅샷",
+      "chosen": "case_revision + input_snapshot + lease_version_id",
+      "status": "[초안]"
+    },
+    {
+      "id": "DEC-34",
+      "topic": "추가 질문",
+      "chosen": "빠진 사실만 하나씩, 모름 → 추가 확인 필요",
+      "status": "[초안]"
+    },
+    {
+      "id": "DEC-35",
+      "topic": "RAG 출처",
+      "chosen": "법제처 연혁→조문, 판례, HUG 안내",
+      "status": "[초안 · G-5]"
+    },
+    {
+      "id": "DEC-36",
+      "topic": "파인튜닝",
+      "chosen": "Qwen3-8B QLoRA 4비트, 사건 단위 분리",
+      "status": "[초안 · G-6]"
+    }
+  ],
+  "states": [
+    {
+      "badge": "청구 가능",
+      "tone": "ok",
+      "metric": "result",
+      "title": "확인된 사실과 근거로 청구 가능",
+      "desc": "회수 절차·준비 서류 안내"
+    },
+    {
+      "badge": "청구가 어려움",
+      "tone": "danger",
+      "metric": "result",
+      "title": "청구에 장애가 있음",
+      "desc": "판례와의 차이 설명"
+    },
+    {
+      "badge": "추가 확인 필요",
+      "tone": "warn",
+      "metric": "result",
+      "title": "사실·근거 부족",
+      "desc": "필요한 자료 먼저 안내"
+    },
+    {
+      "badge": "QUESTIONS",
+      "tone": "accent",
+      "metric": "B-09",
+      "title": "추가 질문 중",
+      "desc": "빠진 사실만 하나씩"
+    }
+  ],
+  "useCases": [
+    {
+      "id": "UC-10",
+      "actor": "청년",
+      "flow": "입금일·금액 기록",
+      "outcome": "누적 반환액·미반환액"
+    },
+    {
+      "id": "UC-11",
+      "actor": "청년",
+      "flow": "상담 시작 → 추가 질문 답변",
+      "outcome": "facts 보완 · revision 증가"
+    },
+    {
+      "id": "UC-12",
+      "actor": "청년",
+      "flow": "상담 결과 확인",
+      "outcome": "3종 판단 + 원문 인용 + 회수 절차"
+    }
+  ],
+  "inScope": [
+    "반환금 기록·미반환액",
+    "상담 시작·추가 질문",
+    "법령·판례 RAG",
+    "원문 일치 인용",
+    "3종 판단·회수 절차",
+    "파인튜닝 효과 검증 (3순위)"
+  ],
+  "outOfScope": [
+    "법적 확정 판단·소송 대리",
+    "배당 회수 예상액 산정",
+    "등기부·반환보증 가입 자동 조회",
+    "내용증명·지급명령 서류 자동 작성"
+  ],
+  "c4Nodes": [
+    {
+      "id": "ui",
+      "title": "React SPA",
+      "sub": "B-07~B-10",
+      "x": 30,
+      "y": 82,
+      "w": 180,
+      "h": 84,
+      "proposed": false
+    },
+    {
+      "id": "app",
+      "title": "Spring Boot",
+      "sub": "refund · consultation",
+      "x": 320,
+      "y": 82,
+      "w": 230,
+      "h": 84,
+      "proposed": false
+    },
+    {
+      "id": "db",
+      "title": "MySQL 8.4",
+      "sub": "refund · case · analysis · citation",
+      "x": 660,
+      "y": 30,
+      "w": 260,
+      "h": 76,
+      "proposed": false
+    },
+    {
+      "id": "ai",
+      "title": "Python 상담 에이전트",
+      "sub": "법령·판례 RAG + 파인튜닝 모델",
+      "x": 660,
+      "y": 140,
+      "w": 260,
+      "h": 76,
+      "proposed": false
+    },
+    {
+      "id": "law",
+      "title": "법제처 Open API",
+      "sub": "lawSearch · lawService",
+      "x": 660,
+      "y": 250,
+      "w": 260,
+      "h": 64,
+      "proposed": true
+    }
+  ],
+  "c4Edges": [
+    {
+      "from": "ui",
+      "to": "app",
+      "label": "4 REST Endpoints"
+    },
+    {
+      "from": "app",
+      "to": "db",
+      "label": "MyBatis · TX"
+    },
+    {
+      "from": "app",
+      "to": "ai",
+      "label": "상담 요청 (TX 밖)"
+    },
+    {
+      "from": "ai",
+      "to": "law",
+      "label": "연혁·조문 조회"
+    }
+  ],
+  "sequenceSteps": [
+    {
+      "title": "반환금 기록",
+      "boundary": "TX",
+      "guard": "UNIQUE(lease_id, request_key)",
+      "detail": "refund 저장 후 누적 반환액·미반환액 계산",
+      "activeNodes": [
+        "ui",
+        "app",
+        "db"
+      ],
+      "activeEdge": 1
+    },
+    {
+      "title": "상담 입력 확정",
+      "boundary": "TX 종료",
+      "guard": "facts 확정",
+      "detail": "계약·반환·입주 체크 반영 + facts 저장 후 트랜잭션 종료",
+      "activeNodes": [
+        "app",
+        "db"
+      ],
+      "activeEdge": 1
+    },
+    {
+      "title": "RAG·판단",
+      "boundary": "TX 밖",
+      "guard": "원문 일치",
+      "detail": "법제처 조문·판례 검색 → 사실관계 비교 → 판단·회수 절차 작성",
+      "activeNodes": [
+        "app",
+        "ai",
+        "law"
+      ],
+      "activeEdge": 2
+    },
+    {
+      "title": "결과 저장",
+      "boundary": "TX",
+      "guard": "결과+인용 한 TX",
+      "detail": "ai_analysis와 analysis_citation을 함께 저장",
+      "activeNodes": [
+        "app",
+        "db"
+      ],
+      "activeEdge": 1
+    }
+  ],
+  "contracts": [
+    {
+      "id": "contract-01",
+      "name": "Refund",
+      "kind": "REST",
+      "fields": "paid_on,amount,request_key → refund_id,total_refunded,remaining",
+      "guarantee": "서버 계산 · 멱등",
+      "errorRule": "400 · 404 · 409",
+      "detail": "POST /leases/{id}/refunds",
+      "status": "[기능서 명세]"
+    },
+    {
+      "id": "contract-02",
+      "name": "Consultation",
+      "kind": "REST/AI",
+      "fields": "facts → case_id,status,questions | result,citations",
+      "guarantee": "TX 밖 외부 호출",
+      "errorRule": "400 · 404 · 409",
+      "detail": "POST /leases/{id}/consultations",
+      "status": "[기능서 명세]"
+    },
+    {
+      "id": "contract-03",
+      "name": "법제처 DRF",
+      "kind": "External",
+      "fields": "OC,target=lsHistory|eflawjosub,MST,efYd,JO",
+      "guarantee": "OC 서버 관리",
+      "errorRule": "미정의",
+      "detail": "www.law.go.kr",
+      "status": "[명세 미확인 · G-5]"
+    }
+  ],
+  "erdSchema": {
+    "tables": [
+      {
+        "name": "lease",
+        "domain": "F3ref",
+        "domainLabel": "Feature 3 (참조)",
+        "summary": "계약 · revision 동시 수정 확인 · 논리 삭제",
+        "columns": [
+          {
+            "name": "lease_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "PK"
+            ],
+            "core": true
+          },
+          {
+            "name": "home_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "FK"
+            ],
+            "core": true
+          },
+          {
+            "name": "revision",
+            "type": "INT",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "deleted_at",
+            "type": "DATETIME",
+            "nullable": true,
+            "keys": [],
+            "core": true
+          }
+        ]
+      },
+      {
+        "name": "lease_version",
+        "domain": "F3ref",
+        "domainLabel": "Feature 3 (참조)",
+        "summary": "최초·갱신 조건 한 건씩 · UNIQUE(lease_id, version_no)",
+        "columns": [
+          {
+            "name": "lease_version_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "PK"
+            ],
+            "core": true
+          },
+          {
+            "name": "lease_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "FK"
+            ],
+            "core": true
+          },
+          {
+            "name": "version_no",
+            "type": "INT",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "deposit",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "monthly_rent",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "start_date",
+            "type": "DATE",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "end_date",
+            "type": "DATE",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          }
+        ]
+      },
+      {
+        "name": "refund",
+        "domain": "F4",
+        "domainLabel": "Feature 4",
+        "summary": "입금 한 건당 한 행 · UNIQUE(lease_id, request_key)",
+        "columns": [
+          {
+            "name": "refund_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "PK"
+            ],
+            "core": true
+          },
+          {
+            "name": "lease_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "FK"
+            ],
+            "core": true
+          },
+          {
+            "name": "amount",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "paid_on",
+            "type": "DATE",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "request_key",
+            "type": "VARCHAR",
+            "nullable": false,
+            "keys": [
+              "UK"
+            ],
+            "core": true
+          }
+        ]
+      },
+      {
+        "name": "consultation_case",
+        "domain": "F4",
+        "domainLabel": "Feature 4",
+        "summary": "상담 사건 · facts(퇴거일·등기 권리·보증 가입)",
+        "columns": [
+          {
+            "name": "case_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "PK"
+            ],
+            "core": true
+          },
+          {
+            "name": "lease_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "FK"
+            ],
+            "core": true
+          },
+          {
+            "name": "revision",
+            "type": "INT",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "facts",
+            "type": "JSON",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          }
+        ]
+      },
+      {
+        "name": "ai_analysis",
+        "domain": "F4",
+        "domainLabel": "Feature 4",
+        "summary": "AI 분석 · 당시 사실과 잔액 스냅샷",
+        "columns": [
+          {
+            "name": "analysis_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "PK"
+            ],
+            "core": true
+          },
+          {
+            "name": "case_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "FK"
+            ],
+            "core": true
+          },
+          {
+            "name": "lease_version_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "FK"
+            ],
+            "core": true
+          },
+          {
+            "name": "case_revision",
+            "type": "INT",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "input_snapshot",
+            "type": "JSON",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "result",
+            "type": "JSON",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          }
+        ]
+      },
+      {
+        "name": "source_chunk",
+        "domain": "F4",
+        "domainLabel": "Feature 4",
+        "summary": "법령·기관 자료 조각 · 인용 대조 본문",
+        "columns": [
+          {
+            "name": "chunk_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "PK"
+            ],
+            "core": true
+          },
+          {
+            "name": "source_version",
+            "type": "VARCHAR",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "locator",
+            "type": "VARCHAR",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "source_url",
+            "type": "VARCHAR",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "content",
+            "type": "TEXT",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          }
+        ]
+      },
+      {
+        "name": "analysis_citation",
+        "domain": "F4",
+        "domainLabel": "Feature 4",
+        "summary": "답변 인용 · 결과와 원문 조각 연결",
+        "columns": [
+          {
+            "name": "analysis_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "PK",
+              "FK"
+            ],
+            "core": true
+          },
+          {
+            "name": "chunk_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "PK",
+              "FK"
+            ],
+            "core": true
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "lease",
+        "fromColumn": "lease_id",
+        "to": "refund",
+        "toColumn": "lease_id",
+        "kind": "fk",
+        "cardinality": "1:N",
+        "label": "refund.lease_id → lease.lease_id"
+      },
+      {
+        "from": "lease",
+        "fromColumn": "lease_id",
+        "to": "consultation_case",
+        "toColumn": "lease_id",
+        "kind": "fk",
+        "cardinality": "1:N",
+        "label": "consultation_case.lease_id → lease.lease_id"
+      },
+      {
+        "from": "consultation_case",
+        "fromColumn": "case_id",
+        "to": "ai_analysis",
+        "toColumn": "case_id",
+        "kind": "fk",
+        "cardinality": "1:N",
+        "label": "ai_analysis.case_id → consultation_case.case_id"
+      },
+      {
+        "from": "lease_version",
+        "fromColumn": "lease_version_id",
+        "to": "ai_analysis",
+        "toColumn": "lease_version_id",
+        "kind": "fk",
+        "cardinality": "1:N",
+        "label": "ai_analysis.lease_version_id → lease_version.lease_version_id"
+      },
+      {
+        "from": "ai_analysis",
+        "fromColumn": "analysis_id",
+        "to": "analysis_citation",
+        "toColumn": "analysis_id",
+        "kind": "fk",
+        "cardinality": "1:N",
+        "label": "analysis_citation.analysis_id → ai_analysis.analysis_id"
+      },
+      {
+        "from": "source_chunk",
+        "fromColumn": "chunk_id",
+        "to": "analysis_citation",
+        "toColumn": "chunk_id",
+        "kind": "fk",
+        "cardinality": "1:N",
+        "label": "analysis_citation.chunk_id → source_chunk.chunk_id"
+      }
+    ]
+  },
+  "failures": [
+    {
+      "id": "FAIL-16",
+      "title": "반환금 중복 기록",
+      "risk": "미반환액이 잘못 줄어듦",
+      "defense": "UNIQUE(lease_id, request_key)",
+      "status": "[설계]"
+    },
+    {
+      "id": "FAIL-17",
+      "title": "외부 API·AI 장애",
+      "risk": "긴 TX · 입력 롤백",
+      "defense": "입력 확정 후 TX 종료, 그 뒤 호출",
+      "status": "[설계]"
+    },
+    {
+      "id": "FAIL-18",
+      "title": "근거 없는 인용",
+      "risk": "없는 조문·판례 표시",
+      "defense": "source_chunk 원문 대조 후 표시",
+      "status": "[설계]"
+    },
+    {
+      "id": "FAIL-19",
+      "title": "사실 부족에도 단정",
+      "risk": "잘못된 청구 안내",
+      "defense": "추가 질문 · 추가 확인 필요 · 확정 판단 미제공",
+      "status": "[설계]"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-25",
+      "priority": "P0",
+      "title": "반환금·미반환액·멱등",
+      "verify": "unit + integration"
+    },
+    {
+      "id": "REQ-26",
+      "priority": "P0",
+      "title": "상담 시작·facts 보완",
+      "verify": "integration"
+    },
+    {
+      "id": "REQ-27",
+      "priority": "P0",
+      "title": "추가 질문·모름 처리",
+      "verify": "integration + AI 평가"
+    },
+    {
+      "id": "REQ-28",
+      "priority": "P0",
+      "title": "결과·원문 일치 인용",
+      "verify": "contract + AI 평가"
+    },
+    {
+      "id": "REQ-29",
+      "priority": "P1",
+      "title": "RAG 적재·파인튜닝 평가",
+      "verify": "평가 세트"
+    }
+  ],
+  "waves": [
+    {
+      "id": "WAVE-9",
+      "lane": "w1",
+      "title": "2순위 · 상담 MVP",
+      "status": "[설계]",
+      "reqs": "REQ-25~28",
+      "x": 40,
+      "y": 80,
+      "w": 220,
+      "h": 72,
+      "dependsOn": [],
+      "modules": [
+        "refund",
+        "consultation",
+        "ai-agent"
+      ],
+      "gate": "F3 WAVE-8 · G-5 · OQ-09/11",
+      "rollback": "feature off"
+    },
+    {
+      "id": "WAVE-10",
+      "lane": "w1",
+      "title": "3순위 · 튜닝 효과 검증",
+      "status": "[설계]",
+      "reqs": "REQ-29",
+      "x": 340,
+      "y": 80,
+      "w": 220,
+      "h": 72,
+      "dependsOn": [
+        "WAVE-9"
+      ],
+      "modules": [
+        "ai-train"
+      ],
+      "gate": "G-6",
+      "rollback": "base model 유지"
+    }
+  ]
+}

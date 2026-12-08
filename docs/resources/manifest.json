@@ -404,6 +404,369 @@
    "reports": [
     "domains/housing/features/feat2-housing-support/prd.html"
    ]
+  },
+  {
+   "id": "feat3-feat4-integration",
+   "title": "Feature 3·4 통합 · 계약 관리와 보증금 반환 AI 상담 (`feat3-feat4-integration`)",
+   "readme": "domains/housing/features/feat3-feat4-integration/README.md",
+   "status": "",
+   "groups": [
+    {
+     "name": "prd",
+     "label": "PRD",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/prd.md",
+       "title": "PRD: Feature 3·4 통합 · 계약 관리와 보증금 반환 AI 상담",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "reasoning",
+     "label": "의사결정",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/reasoning/decision-log.md",
+       "title": "Decision Log · Feature 3·4 통합 (`feat3-feat4-integration`)",
+       "status": "agreed`",
+       "version": "1.0.0"
+      }
+     ]
+    },
+    {
+     "name": "evidence",
+     "label": "조사 근거",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/evidence/2026-12-08_developer-b-source-review.md",
+       "title": "개발자 B 기능 3·4 원본 설계 자료 검토 (2026-12-08)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/evidence/baseline-and-metrics.md",
+       "title": "Evidence & Baseline Metrics · Feature 3·4 통합",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "experience",
+     "label": "UX·흐름",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/experience/screen-map-and-journey.md",
+       "title": "Feature 3·4 화면 지도와 전체 여정 (`B-01` ~ `B-10`)",
+       "status": "review",
+       "version": "1.0.0"
+      }
+     ]
+    },
+    {
+     "name": "contracts",
+     "label": "API·ERD 계약",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/contracts/api-and-data-contracts.md",
+       "title": "Technical Contracts · Feature 3·4 공통 규칙과 API 카탈로그 (10 REST Endpoints)",
+       "status": "review",
+       "version": "1.0.0"
+      },
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/contracts/erd-overview.md",
+       "title": "Feature 3·4 ERD 전체 관계 (10테이블 + Feature 1 `home_card`)",
+       "status": "review",
+       "version": "1.0.0"
+      }
+     ]
+    },
+    {
+     "name": "quality",
+     "label": "품질·검증",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/quality/task-success-and-test-plan.md",
+       "title": "Task Success & Test Plan · Feature 3·4 통합 (`REQ-30` ~ `REQ-31`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "delivery",
+     "label": "구현 계획",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/delivery/implementation-waves.md",
+       "title": "Implementation Waves · Feature 3·4 통합 (`WAVE-8` ~ `WAVE-10`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "references",
+     "label": "참고 자료",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/references/context-and-links.md",
+       "title": "Codebase Context & References · Feature 3·4 통합",
+       "status": "",
+       "version": ""
+      }
+     ]
+    }
+   ],
+   "reports": [
+    "domains/housing/features/feat3-feat4-integration/prd.html"
+   ]
+  },
+  {
+   "id": "feat3-lease-schedule",
+   "title": "Feature 3 · 실제 계약 등록과 일정 관리 (`feat3-lease-schedule`)",
+   "readme": "domains/housing/features/feat3-lease-schedule/README.md",
+   "status": "",
+   "groups": [
+    {
+     "name": "prd",
+     "label": "PRD",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/prd.md",
+       "title": "PRD: Feature 3 · 실제 계약 등록과 일정 관리",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "reasoning",
+     "label": "의사결정",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/reasoning/decision-log.md",
+       "title": "Decision Log · Feature 3 (`feat3-lease-schedule`)",
+       "status": "draft",
+       "version": "0.1.0"
+      }
+     ]
+    },
+    {
+     "name": "evidence",
+     "label": "조사 근거",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/evidence/baseline-and-metrics.md",
+       "title": "Evidence & Baseline Metrics · Feature 3",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "experience",
+     "label": "UX·흐름",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/experience/screen-definition.md",
+       "title": "Feature 3 화면 정의서 (`B-01` ~ `B-06`)",
+       "status": "draft",
+       "version": "0.1.0"
+      },
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/experience/user-workflow.md",
+       "title": "Feature 3 사용자 워크플로우 · 계약 관리",
+       "status": "draft",
+       "version": "0.1.0"
+      }
+     ]
+    },
+    {
+     "name": "contracts",
+     "label": "API·ERD 계약",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/contracts/api-and-data-contracts.md",
+       "title": "Technical Contracts · Feature 3 (`feat3-lease-schedule`, 6 REST Endpoints)",
+       "status": "draft",
+       "version": "0.1.0"
+      },
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/contracts/lease-erd.md",
+       "title": "Feature 3 ERD · 계약·이력·입주 체크·알림 (MySQL 8.4)",
+       "status": "draft",
+       "version": "0.1.0"
+      }
+     ]
+    },
+    {
+     "name": "quality",
+     "label": "품질·검증",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/quality/task-success-and-test-plan.md",
+       "title": "Task Success & Test Plan · Feature 3 (`REQ-19` ~ `REQ-24`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "delivery",
+     "label": "구현 계획",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/delivery/implementation-waves.md",
+       "title": "Implementation Waves · Feature 3 (`WAVE-8`, `WAVE-10`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "references",
+     "label": "참고 자료",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/references/context-and-links.md",
+       "title": "Codebase Context & References · Feature 3",
+       "status": "",
+       "version": ""
+      }
+     ]
+    }
+   ],
+   "reports": [
+    "domains/housing/features/feat3-lease-schedule/prd.html"
+   ]
+  },
+  {
+   "id": "feat4-deposit-refund-ai",
+   "title": "Feature 4 · 보증금 반환 관리와 AI 법률 상담 (`feat4-deposit-refund-ai`)",
+   "readme": "domains/housing/features/feat4-deposit-refund-ai/README.md",
+   "status": "",
+   "groups": [
+    {
+     "name": "prd",
+     "label": "PRD",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/prd.md",
+       "title": "PRD: Feature 4 · 보증금 반환 관리와 AI 법률 상담",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "reasoning",
+     "label": "의사결정",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/reasoning/decision-log.md",
+       "title": "Decision Log · Feature 4 (`feat4-deposit-refund-ai`)",
+       "status": "draft",
+       "version": "0.1.0"
+      }
+     ]
+    },
+    {
+     "name": "evidence",
+     "label": "조사 근거",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/evidence/baseline-and-metrics.md",
+       "title": "Evidence & Baseline Metrics · Feature 4",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "experience",
+     "label": "UX·흐름",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/experience/screen-definition.md",
+       "title": "Feature 4 화면 정의서 (`B-07` ~ `B-10`)",
+       "status": "draft",
+       "version": "0.1.0"
+      },
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/experience/user-workflow.md",
+       "title": "Feature 4 사용자 워크플로우 · 보증금 미반환 상담",
+       "status": "draft",
+       "version": "0.1.0"
+      }
+     ]
+    },
+    {
+     "name": "contracts",
+     "label": "API·ERD 계약",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/contracts/ai-rag-and-tuning.md",
+       "title": "Feature 4 AI 상담 · RAG와 파인튜닝 계획",
+       "status": "draft",
+       "version": "0.1.0"
+      },
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/contracts/api-and-data-contracts.md",
+       "title": "Technical Contracts · Feature 4 (`feat4-deposit-refund-ai`, 4 REST Endpoints + 법제처 API)",
+       "status": "draft",
+       "version": "0.1.0"
+      },
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/contracts/consultation-erd.md",
+       "title": "Feature 4 ERD · 반환·상담·분석·인용 (MySQL 8.4)",
+       "status": "draft",
+       "version": "0.1.0"
+      }
+     ]
+    },
+    {
+     "name": "quality",
+     "label": "품질·검증",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/quality/task-success-and-test-plan.md",
+       "title": "Task Success & Test Plan · Feature 4 (`REQ-25` ~ `REQ-29`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "delivery",
+     "label": "구현 계획",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/delivery/implementation-waves.md",
+       "title": "Implementation Waves · Feature 4 (`WAVE-9`, `WAVE-10`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "references",
+     "label": "참고 자료",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/references/context-and-links.md",
+       "title": "Codebase Context & References · Feature 4",
+       "status": "",
+       "version": ""
+      }
+     ]
+    }
+   ],
+   "reports": [
+    "domains/housing/features/feat4-deposit-refund-ai/prd.html"
+   ]
   }
  ],
  "reports": [
@@ -430,6 +793,33 @@
    "path": "domains/housing/features/feat2-housing-support/prd.html",
    "readme": "",
    "module": "feat2-housing-support",
+   "version": "MVP",
+   "status": "",
+   "date": "2026-12-08"
+  },
+  {
+   "title": "계약 관리와 보증금 반환 AI 상담 통합 — Report",
+   "path": "domains/housing/features/feat3-feat4-integration/prd.html",
+   "readme": "",
+   "module": "feat3-feat4-integration",
+   "version": "MVP",
+   "status": "",
+   "date": "2026-12-08"
+  },
+  {
+   "title": "실제 계약 등록과 일정 관리 — Report",
+   "path": "domains/housing/features/feat3-lease-schedule/prd.html",
+   "readme": "",
+   "module": "feat3-lease-schedule",
+   "version": "MVP",
+   "status": "",
+   "date": "2026-12-08"
+  },
+  {
+   "title": "보증금 반환 관리와 AI 법률 상담 — Report",
+   "path": "domains/housing/features/feat4-deposit-refund-ai/prd.html",
+   "readme": "",
+   "module": "feat4-deposit-refund-ai",
    "version": "MVP",
    "status": "",
    "date": "2026-12-08"

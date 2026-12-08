@@ -7,8 +7,8 @@
 
 ## 핵심 진입점
 
-1. **통합 PRD & 인터랙티브 시각화**: [Feature 1·2 통합 PRD](domains/housing/features/feat1-feat2-integration/prd.md) · [통합 HTML 보고서 (17테이블 ERD · 8화면 · 14기능)](domains/housing/features/feat1-feat2-integration/prd.html)
-2. **개별 기능 패키지**: [Feature 1 · 주거비·건물·AI](domains/housing/features/feat1-market-expense/README.md) · [Feature 2 · 주거지원·모집공고·RAG](domains/housing/features/feat2-housing-support/README.md)
+1. **통합 PRD & 인터랙티브 시각화**: [Feature 1·2 통합 PRD](domains/housing/features/feat1-feat2-integration/prd.md) · [통합 HTML 보고서 (17테이블 ERD · 8화면 · 14기능)](domains/housing/features/feat1-feat2-integration/prd.html) · [Feature 3·4 통합 PRD](domains/housing/features/feat3-feat4-integration/prd.md) · [Feature 3·4 HTML (10테이블 · 10화면 · API 10개)](domains/housing/features/feat3-feat4-integration/prd.html)
+2. **개별 기능 패키지**: [Feature 1 · 주거비·건물·AI](domains/housing/features/feat1-market-expense/README.md) · [Feature 2 · 주거지원·모집공고·RAG](domains/housing/features/feat2-housing-support/README.md) · [Feature 3 · 계약 등록·일정 관리](domains/housing/features/feat3-lease-schedule/README.md) (`draft`) · [Feature 4 · 보증금 반환 AI 상담](domains/housing/features/feat4-deposit-refund-ai/README.md) (`draft`)
 3. **공통 아키텍처·보안·운영 기둥**:
    - [시스템 아키텍처 (모듈러 모놀리스 · Outbox RAG · CAS)](architecture/system-architecture.md)
    - [보안 · 신뢰성 · 10대 장애 시나리오 · 테스트 전략](engineering/security-reliability-testing.md)
@@ -32,6 +32,10 @@
 | **백엔드 설계 감사 리포트 (`backend-prd-reviewer`)** | [2026-12-08_backend-prd-review.md](domains/housing/features/feat1-feat2-integration/evidence/2026-12-08_backend-prd-review.md) |
 | **8화면 정의서 (`S-01`~`S-08`)** | [screen-definition.md](domains/housing/features/feat1-feat2-integration/experience/screen-definition.md) |
 | **Feature 3 전달 계약 (`HousingContext v1.1.0`)** | [feat3-handoff.md](domains/housing/features/feat1-feat2-integration/contracts/feat3-handoff.md) |
+| **Feature 3·4 원본 설계 자료 검토 (개발자 B, 2026-12-07 원본 7건)** | [2026-12-08_developer-b-source-review.md](domains/housing/features/feat3-feat4-integration/evidence/2026-12-08_developer-b-source-review.md) |
+| **Feature 3·4 화면 (`B-01`~`B-10`)** | [화면 지도·MVP 전체 시나리오](domains/housing/features/feat3-feat4-integration/experience/screen-map-and-journey.md) · [Feature 3 화면](domains/housing/features/feat3-lease-schedule/experience/screen-definition.md) · [Feature 4 화면](domains/housing/features/feat4-deposit-refund-ai/experience/screen-definition.md) |
+| **Feature 3·4 ERD (10테이블, 논리)** | [erd-overview.md](domains/housing/features/feat3-feat4-integration/contracts/erd-overview.md) · [lease-erd.md](domains/housing/features/feat3-lease-schedule/contracts/lease-erd.md) · [consultation-erd.md](domains/housing/features/feat4-deposit-refund-ai/contracts/consultation-erd.md) |
+| **Feature 3·4 공통 규칙 (`DEC-37`~`DEC-41`: 경로·키·멱등·단위·소유권)** | [api-and-data-contracts.md](domains/housing/features/feat3-feat4-integration/contracts/api-and-data-contracts.md) · [decision-log.md](domains/housing/features/feat3-feat4-integration/reasoning/decision-log.md) |
 
 ## 점검 및 재생성 명령
 

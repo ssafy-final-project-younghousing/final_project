@@ -131,6 +131,12 @@
        "version": "1.4.0"
       },
       {
+       "path": "domains/housing/features/feat1-feat2-integration/contracts/feat3-feat4-api-handoff.md",
+       "title": "Feature 3·4 API 및 데이터 전달 명세",
+       "status": "",
+       "version": ""
+      },
+      {
        "path": "domains/housing/features/feat1-feat2-integration/contracts/feat3-handoff.md",
        "title": "Feature 3 전달 데이터 계약 · HousingContext v1.1.0",
        "status": "review`",

@@ -3,6 +3,12 @@
 사람이 읽을 수 있는 프로젝트의 의미 있는 변경 기록입니다.
 항상 **최신 날짜 항목이 맨 위(역연대순)**에 오도록 작성합니다.
 
+## 2026-12-08 · Feature 1·2·3·4 통합 PRD와 handoff 계약 확정
+
+- `feat1234.prd.md`로 집 탐색(F1)·정책 매칭(F2)·계약 관리(F3)·보증금 반환 상담(F4)을 하나의 발표 흐름으로 묶고, 전환 경계를 `home_card.id → lease.home_id` 논리 참조로 고정했다.
+- `contracts/feat3-feat4-api-handoff.md`로 home-cards·buildings·policies·notices API 전달 계약을 정본화하고 HousingContext v1.1.0 envelope을 정의했다.
+- `청년주거안심AI비서PRD.html` 탭형 통합 PRD와 생성 스크립트를 추가하고, 동건 원본 패키지 파일명의 다운로드 접미사를 정리해 끊어진 링크 34건을 해소했다(`check_docs.py` 오류 0).
+
 ## 2026-12-08 · Feature 1·2 화면 흐름 및 와이어프레임 개선
 
 - 홈의 집 탐색·정책 추천 분기를 User Flow로 표시하고 지도 등록을 `S-02A` 드로어로 분리했다. 경쟁 서비스 근거, 화면 간격, 육각형 지도 클러스터, 코드 범례를 정본 문서와 `prd.html`에 반영했다.

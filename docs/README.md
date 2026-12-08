@@ -32,7 +32,6 @@
 | **백엔드 설계 감사 리포트 (`backend-prd-reviewer`)** | [2026-12-08_backend-prd-review.md](domains/housing/features/feat1-feat2-integration/evidence/2026-12-08_backend-prd-review.md) |
 | **8화면 정의서 (`S-01`~`S-08`)** | [screen-definition.md](domains/housing/features/feat1-feat2-integration/experience/screen-definition.md) |
 | **Feature 3 전달 계약 (`HousingContext v1.1.0`)** | [feat3-handoff.md](domains/housing/features/feat1-feat2-integration/contracts/feat3-handoff.md) |
-| **구버전 조사·ADR 보관소** | [_legacy/](_legacy/) |
 
 ## 점검 및 재생성 명령
 

@@ -13,4 +13,3 @@
 - 국토교통부 마이홈포털 공공주택 모집공고: `15108420` (참고 코드표 `15108420_code-table_260701.txt`)
 - 행정안전부 법정동코드: `15077871`
 - Kakao Local REST API & Maps Web JS SDK: [카카오 로컬 개발 가이드](https://developers.kakao.com/docs/latest/ko/local/dev-guide)
-- 구버전 보존 기록: [`docs/_legacy/`](../../../../../_legacy/) (아카이브 전용, 활성 계약 아님)

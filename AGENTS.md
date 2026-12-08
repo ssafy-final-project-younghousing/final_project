@@ -26,7 +26,7 @@
   - `feature/<기능명>`: 새 기능 개발 (예: `feature/feat1-market-expense`) — *`feat/` 금지, `feature/` 사용*
   - `fix/<버그명>`: 일반 버그 수정 (예: `fix/kakao-address-null`)
   - `hotfix/<이슈명>`: 통합 브랜치 장애 또는 릴리스 긴급 패치 (예: `hotfix/calc-overflow`)
-  - `docs/<문서명>`: 기획/설계/API 문서 및 가이드 작업 (예: `docs/feat1-2-planning`)
+  - `docs/<문서명>`: 기획/설계/API 문서 및 가이드 작업 (예: `docs/domains/housing/features/feat1-feat2-integration`)
   - `refactor/<리팩토링명>`: 기능 변경 없는 코드/구조 개선 (예: `refactor/redis-caching`)
 - **커밋 메시지 규칙 (Conventional Commits)**:
   - `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `chore:` 접두사를 사용하며 한글로 명확히 작성합니다.
@@ -83,7 +83,7 @@
 
 - **Frontend**: React SPA
 - **Backend**: Spring Boot 3.x, Java 21, MyBatis, MySQL 8.4
-- **AI / RAG**: Python (FastAPI / vLLM / LangChain / Chroma or pgvector)
+- **AI / RAG**: Python (FastAPI / vLLM / LangChain / Chroma)
 - **외부 API 연동 원칙**:
   - 공공데이터(실거래가, 건축HUB, 마이홈, 복지로, 법제처 등)는 런타임 실시간 호출을 최소화하고, 배치 및 캐싱, 사전 임베딩(Pre-indexing)을 우선 고려합니다.
   - 데이터의 출처와 Swagger 명세는 `docs/` 하위의 evidence 문서로 근거를 보존합니다.
@@ -93,9 +93,10 @@
 ## 5. 문서 및 설계 자산 구조 (`docs/`)
 
 - 상세 설계, 결정 로그, API 카탈로그, ERD 근거는 `docs/` 내의 체계적인 디렉토리를 따릅니다. 이름·머리말·버전·근거 등급 규칙은 `docs/CONVENTIONS.md`가 기준입니다.
-  - `docs/feat1-market-expense/`: Feature 1 (실거래가 비교, 건물정보, 월 지출 계산)
-  - `docs/feat2-housing-support/`: Feature 2 (주거지원 정책 매칭, 복지로/마이홈 연동)
-  - `docs/feat1-feat2-integration/`: 통합 데이터 계약, 핸드오프, 리포트
+  - `docs/domains/housing/features/feat1-market-expense/`: Feature 1 (실거래가 비교, 월 지출 계산)
+  - `docs/domains/housing/features/feat2-housing-support/`: Feature 2 (주거지원 정책 매칭, 복지로 연동)
+  - `docs/domains/housing/features/feat1-feat2-integration/`: Feature 1·2 최종 통합 PRD, 화면·워크플로우·ERD
+  - `docs/_legacy/`: 기존 v0.1/v0.2 조사·ADR·리포트 원본 보관소 (활성 문서 아님)
 - 도구 폴더(`_` 시작)는 문서가 아니라 문서를 만드는 도구입니다.
   - `docs/_templates/`: 문서 템플릿 (결정 로그, API 시트, 화면 정의서, 스키마, PRD 등)
   - `docs/_skills/`: 문서 스킬 (`docs-organizer`, `feature-api-discovery`, `feature-docs-a-to-z`)

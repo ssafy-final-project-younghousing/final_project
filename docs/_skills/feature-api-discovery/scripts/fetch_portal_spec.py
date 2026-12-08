@@ -6,7 +6,7 @@
 
 사용 예
   python3 fetch_portal_spec.py --search "마이홈 모집공고"        # 포털 검색으로 후보 식별자·제목 찾기 (웹 검색이 못 찾는 것도 나온다)
-  python3 fetch_portal_spec.py --out docs/feat2-housing-support/evidence/raw/2026-11-30_data-go-kr 15108347 15143273
+  python3 fetch_portal_spec.py --out docs/domains/housing/features/feat2-housing-support/evidence/raw/2026-11-30_data-go-kr 15108347 15143273
   python3 fetch_portal_spec.py --out /tmp/x --expect 청년정책 15171410     # 이름이 다르면 경고
 
 두 곳을 읽는다.

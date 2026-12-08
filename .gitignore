@@ -3,3 +3,8 @@
 /handoff.md
 /project-roadmap.md
 /improvements.md
+
+# Local API credentials
+.env
+.env.*
+!.env.example

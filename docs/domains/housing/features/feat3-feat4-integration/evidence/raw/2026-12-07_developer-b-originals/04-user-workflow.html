@@ -1,0 +1,328 @@
+<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사용자 워크플로우 | 청년 주거 안심 AI 비서</title><style>
+:root{--g9:#0f3d27;--g8:#14643e;--g7:#1d7a4d;--g6:#2f8f5f;--g2:#d9ecdf;--g1:#eef6f0;--bg:#f5f7f4;--ink:#17221c;--mute:#55675b;--line:#d5e0d7;--amber:#a86206;--amber-bg:#fff4dc;--blue:#245f96;--blue-bg:#e6f0fa;--red:#a33a2c;--red-bg:#fbe9e6;--gray-bg:#eef0ee}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.65 Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:var(--g8)}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .in{max-width:1180px;margin:auto;padding:10px clamp(14px,3vw,40px);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;color:var(--g8);font-size:14px;letter-spacing:-.01em;white-space:nowrap}
+.docs{display:flex;gap:4px;flex-wrap:wrap}
+.docs a{padding:5px 11px;border-radius:999px;text-decoration:none;font-size:14px;color:var(--mute);font-weight:600}
+.docs a.on{background:var(--g8);color:#fff}
+.docs a:not(.on):hover{background:var(--g1);color:var(--g8)}
+.subnav{max-width:1180px;margin:auto;padding:0 clamp(14px,3vw,40px) 9px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.subnav a{flex:none;font-size:13px;padding:3px 10px;border:1px solid var(--line);border-radius:6px;text-decoration:none;background:#fff;color:var(--ink)}
+.subnav a:hover{border-color:var(--g6);color:var(--g8)}
+main{max-width:1180px;margin:auto;padding:34px clamp(14px,3vw,40px) 80px}
+header.hero{padding:6px 0 18px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.12em;color:var(--g7);text-transform:uppercase}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.15;letter-spacing:-.04em;margin:.15em 0 .3em}
+.lead{font-size:17px;color:#33463a;max-width:820px;margin:0}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--g1);color:var(--g8);border:1px solid var(--g2);white-space:nowrap}
+.chip.spec{background:var(--g1);color:var(--g8);border-color:#b9d9c4}
+.chip.prop{background:var(--amber-bg);color:var(--amber);border-color:#f0d9a8}
+.chip.add{background:var(--blue-bg);color:var(--blue);border-color:#c3d9ef}
+.chip.gray{background:var(--gray-bg);color:#555;border-color:#dcdfdc}
+.chip.red{background:var(--red-bg);color:var(--red);border-color:#efc9c2}
+h2{font-size:25px;letter-spacing:-.03em;margin:46px 0 6px;display:flex;align-items:baseline;gap:10px}
+h2 .num{font-size:14px;color:var(--g7);font-weight:800;letter-spacing:.05em}
+h2+p.desc{margin-top:0}
+p.desc{color:var(--mute);margin:4px 0 16px;max-width:860px}
+h3{font-size:18px;margin:0;letter-spacing:-.02em}
+h4{font-size:13px;margin:18px 0 6px;color:var(--g7);letter-spacing:.06em;font-weight:800}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.4vw,24px);margin:14px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:24px;letter-spacing:-.03em;color:var(--g9)}
+.kpi span{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e3ebe5;vertical-align:top}
+th{background:var(--g1);color:var(--g9);font-weight:700;font-size:13px;white-space:nowrap}
+tbody tr:hover td{background:#fafcfa}
+.tscroll{overflow-x:auto}
+.tscroll table{min-width:620px}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+code{background:#f1f5f2;border:1px solid #e1e9e3;border-radius:4px;padding:0 4px}
+.method{display:inline-block;font:800 11.5px/1 ui-monospace,Menlo,Consolas,monospace;padding:4px 6px;border-radius:4px;color:#fff;margin-right:6px;vertical-align:1px}
+.GET{background:#2c6aa6}.POST{background:#1d7a4d}.PUT{background:#9b6a0b}.DELETE{background:#a33a2c}.PATCH{background:#6b4aa0}
+.note{border-left:4px solid var(--g6);background:var(--g1);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:14.5px}
+.note.warn{border-color:#d08a1e;background:var(--amber-bg)}
+.note.info{border-color:#3a7bbd;background:var(--blue-bg)}
+ul.tight{margin:4px 0;padding-left:20px}ul.tight li{margin:2px 0}
+figure.dia{margin:14px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden}
+figure.dia .tool{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid #e6ede8;background:#fbfdfb;flex-wrap:wrap}
+figure.dia .tool span{font-size:13px;color:var(--mute)}
+figure.dia .tool .zoom{display:flex;gap:4px}
+figure.dia button{font:600 12.5px/1 Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;padding:5px 10px;border:1px solid #c7d8cc;background:#fff;border-radius:6px;cursor:pointer;color:var(--g8)}
+figure.dia button[aria-pressed=true],figure.dia button:hover{background:var(--g2)}
+figure.dia .canvas{overflow:auto;padding:18px;max-height:none}
+figure.dia svg{display:block;margin:auto;height:auto;width:min(100%,var(--nat));}
+figure.dia figcaption{font-size:13px;color:var(--mute);padding:0 16px 12px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid #9bb8a6}
+:focus-visible{outline:3px solid #3776a2;outline-offset:2px}
+footer{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+@media print{.topbar,figure.dia .tool{display:none}body{background:#fff}main{padding:0}.panel,figure.dia,section.screen,.step{break-inside:avoid}figure.dia svg{width:100%!important}}
+
+.cards{display:grid;gap:14px}
+.sc{background:#fff;border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:250px minmax(0,1fr);overflow:hidden}
+@media(max-width:780px){.sc{grid-template-columns:1fr}}
+.sc .mk{background:#f4f8f5;border-right:1px solid #e3ebe5;padding:16px}
+.sc .bd{padding:16px 20px}
+.sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.sid{font:800 12.5px ui-monospace,Menlo,monospace;color:#fff;background:var(--g8);padding:3px 7px;border-radius:5px}
+.sh h3{font-size:18px;margin-right:auto}
+.one{margin:2px 0 10px;color:#33463a}
+.phone{background:#fff;border:1px solid #cfdcd2;border-radius:16px;overflow:hidden;box-shadow:0 4px 12px rgba(20,50,30,.07)}
+.pt{font-size:13px;font-weight:800;padding:9px 12px;border-bottom:1px solid #e3ebe5;text-align:center}
+.pr{display:flex;justify-content:space-between;gap:8px;padding:7px 12px;font-size:12.5px;border-bottom:1px dashed #e0e8e2}
+.pr span{color:#6a7b70}.pr b{text-align:right}
+.pr.in b{border:1px solid #c6d6ca;border-radius:5px;padding:0 6px;font-weight:600}
+.pr.hi b{color:var(--g8);font-size:14.5px}.pr.wa b{color:var(--amber)}
+.pb{display:flex;gap:5px;flex-wrap:wrap;padding:9px 12px}
+.pb span{flex:1 1 auto;text-align:center;font-size:12px;font-weight:700;padding:6px 8px;border-radius:6px;background:var(--g8);color:#fff}
+.pb span+span{background:#fff;color:var(--g8);border:1px solid #b8cfc0}
+.kv{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 10px;font-size:14px;margin:0}
+.kv dt{color:var(--g7);font-weight:800;font-size:12.5px;padding-top:2px}
+.kv dd{margin:0}
+.kv ul{margin:0;padding-left:17px}
+.api1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.api1 code{background:none;border:0;font-weight:700;color:var(--g9)}
+.res{font-size:13px;color:var(--mute)}
+.fl{display:flex;flex-wrap:wrap;gap:5px}
+.fl span{font-size:12.5px;background:var(--g1);border:1px solid var(--g2);border-radius:5px;padding:1px 7px}
+.fl span i{font-style:normal;color:var(--mute)}
+.go a,.go span{font:700 12.5px ui-monospace,Menlo,monospace;text-decoration:none;color:var(--g8);border:1px solid #c7d8cc;border-radius:5px;padding:1px 7px;margin-right:4px;white-space:nowrap}
+.go small{font-family:Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;color:var(--mute);font-weight:500;margin-right:3px}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;counter-reset:p}
+.pipe div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;position:relative}
+.pipe div::before{counter-increment:p;content:counter(p);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--g8);color:#fff;font-weight:800;font-size:12px;margin-bottom:5px}
+.pipe b{display:block}.pipe span{color:var(--mute);font-size:12.5px}
+.verd{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.verd div{border-radius:12px;padding:12px 14px;border:1px solid}
+.verd b{display:block;font-size:16px}.verd span{font-size:13.5px}
+.v1{background:#eaf6ee;border-color:#a9d3b6!important}.v1 b{color:#1d7a4d}
+.v2{background:var(--red-bg);border-color:#efc9c2!important}.v2 b{color:var(--red)}
+.v3{background:var(--amber-bg);border-color:#f0d9a8!important}.v3 b{color:var(--amber)}
+.tc table td:first-child,.tc table th:first-child{white-space:nowrap}
+.k{display:inline-block;font:800 10.5px/1 ui-monospace,Menlo,monospace;padding:3px 5px;border-radius:4px;margin-right:3px;color:#fff}
+.k-PK{background:#b07a00}.k-FK{background:#2f639a}
+.tdef{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tdef h3{font-size:15px;display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.tdef h3 code{background:none;border:0;font-size:15px;color:var(--g9)}
+.tdef h3 span{font-size:12.5px;color:var(--mute);font-weight:600}
+.tdef table{font-size:13px;margin-top:6px}.tdef td{padding:4px 6px}
+.tdef td.t{color:#6b7a70;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.tdef .nt{font-size:12.5px;color:var(--mute);margin:6px 0 0}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}
+</style></head><body>
+<div class="topbar"><div class="in"><span class="brand">청년 주거 안심 AI 비서 · 개발자 B</span></div>
+<nav class="subnav" aria-label="이 문서 목차"><a href="#f3">기능 3 계약 관리</a><a href="#f4">기능 4 상담</a><a href="#agent">AI 처리 순서</a><a href="#scenario">대표 시나리오</a><a href="#tx">트랜잭션</a></nav></div>
+<main><header class="hero"><div class="eyebrow">Developer B · User Flow</div><h1>사용자 워크플로우</h1><p class="lead">두 기능은 ‘내 계약 상세’에서 연결됩니다. 선택한 계약 ID를 유지하므로 상담할 때 주소와 보증금을 다시 입력하지 않습니다.</p></header>
+
+<h2 id="f3"><span class="num">01</span>기능 3 · 계약 관리</h2>
+<p class="desc">집 카드 → 계약 등록 → 내 계약 상세 → 전입신고·확정일자 확인. 갱신·삭제는 상세에서 시작합니다.</p>
+<figure class="dia" data-nat="1099" style="--nat:1099px"><div class="tool"><span>계약 관리 흐름 · 확대하면 좌우로 스크롤할 수 있습니다.</span><div class="zoom"><button type="button" data-z="fit" aria-pressed="true">맞춤</button><button type="button" data-z="150" aria-pressed="false">150%</button><button type="button" data-z="200" aria-pressed="false">200%</button></div></div><div class="canvas"><svg aria-label="계약 관리 흐름" role="img"
+ viewBox="0.00 0.00 824.80 198.80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 184.4)">
+<g id="node1" class="node">
+<path fill="#eef6f0" stroke="#7fa98d" stroke-width="1.2" d="M54,-105C54,-105 12,-105 12,-105 6,-105 0,-99 0,-93 0,-93 0,-77 0,-77 0,-71 6,-65 12,-65 12,-65 54,-65 54,-65 60,-65 66,-71 66,-77 66,-77 66,-93 66,-93 66,-99 60,-105 54,-105"/>
+<text text-anchor="middle" x="33" y="-88.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">B&#45;01</text>
+<text text-anchor="middle" x="33" y="-74.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">집 카드</text>
+</g>
+<g id="node2" class="node">
+<polygon fill="#fff4cf" stroke="#c9a54a" stroke-width="1.2" points="132,-113 99,-85 132,-57 165,-85 132,-113"/>
+<text text-anchor="middle" x="132" y="-88.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">계약</text>
+<text text-anchor="middle" x="132" y="-75.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">있음?</text>
+</g>
+<g id="edge1" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M66.03,-85C74.06,-85 82.77,-85 91.13,-85"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="91.17,-87.63 98.67,-85 91.17,-82.38 91.17,-87.63"/>
+</g>
+<g id="node3" class="node">
+<path fill="#eef6f0" stroke="#7fa98d" stroke-width="1.2" d="M285,-142C285,-142 231,-142 231,-142 225,-142 219,-136 219,-130 219,-130 219,-114 219,-114 219,-108 225,-102 231,-102 231,-102 285,-102 285,-102 291,-102 297,-108 297,-114 297,-114 297,-130 297,-130 297,-136 291,-142 285,-142"/>
+<text text-anchor="middle" x="258" y="-125.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">B&#45;02</text>
+<text text-anchor="middle" x="258" y="-111.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">계약 등록</text>
+</g>
+<g id="edge2" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M156.91,-92.13C172.32,-96.73 192.85,-102.86 211.31,-108.37"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="210.59,-110.89 218.53,-110.52 212.09,-105.86 210.59,-110.89"/>
+<text text-anchor="middle" x="192" y="-108.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#33533f">없음</text>
+</g>
+<g id="node4" class="node">
+<path fill="#d4ebdc" stroke="#1d7a4d" stroke-width="2.2" d="M432,-105C432,-105 363,-105 363,-105 357,-105 351,-99 351,-93 351,-93 351,-77 351,-77 351,-71 357,-65 363,-65 363,-65 432,-65 432,-65 438,-65 444,-71 444,-77 444,-77 444,-93 444,-93 444,-99 438,-105 432,-105"/>
+<text text-anchor="middle" x="397.5" y="-88.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">B&#45;03</text>
+<text text-anchor="middle" x="397.5" y="-74.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">내 계약 상세</text>
+</g>
+<g id="edge3" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M161.23,-81.71C177.99,-79.92 199.68,-77.9 219,-77 253.63,-75.39 262.36,-75.61 297,-77 312.04,-77.6 328.33,-78.72 343.29,-79.93"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="343.28,-82.56 350.98,-80.57 343.72,-77.33 343.28,-82.56"/>
+<text text-anchor="middle" x="258" y="-80.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#33533f">있음</text>
+</g>
+<g id="edge4" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M297.3,-111.69C311.51,-107.87 327.88,-103.46 343.18,-99.35"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="344.03,-101.84 350.6,-97.35 342.67,-96.77 344.03,-101.84"/>
+<text text-anchor="middle" x="324" y="-109.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#33533f">저장</text>
+</g>
+<g id="node5" class="node">
+<path fill="#eef6f0" stroke="#7fa98d" stroke-width="1.2" d="M662,-170C662,-170 556,-170 556,-170 550,-170 544,-164 544,-158 544,-158 544,-142 544,-142 544,-136 550,-130 556,-130 556,-130 662,-130 662,-130 668,-130 674,-136 674,-142 674,-142 674,-158 674,-158 674,-164 668,-170 662,-170"/>
+<text text-anchor="middle" x="609" y="-153.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">B&#45;04 입주 체크</text>
+<text text-anchor="middle" x="609" y="-139.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">전입신고·확정일자</text>
+</g>
+<g id="edge5" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M444.22,-91.6C478.39,-100.36 525,-114.78 559.76,-127.32"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="559.05,-129.85 566.99,-129.96 560.85,-124.92 559.05,-129.85"/>
+</g>
+<g id="node6" class="node">
+<path fill="#f1f2f1" stroke="#7fa98d" stroke-width="1.2" d="M651,-105C651,-105 567,-105 567,-105 561,-105 555,-99 555,-93 555,-93 555,-77 555,-77 555,-71 561,-65 567,-65 567,-65 651,-65 651,-65 657,-65 663,-71 663,-77 663,-77 663,-93 663,-93 663,-99 657,-105 651,-105"/>
+<text text-anchor="middle" x="609" y="-88.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">B&#45;05 계약 갱신</text>
+<text text-anchor="middle" x="609" y="-74.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">새 조건 입력</text>
+</g>
+<g id="edge6" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M444.22,-85C474.42,-85 514.35,-85 547.22,-85"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="547.48,-87.63 554.98,-85 547.48,-82.38 547.48,-87.63"/>
+</g>
+<g id="node7" class="node">
+<path fill="#eef6f0" stroke="#7fa98d" stroke-width="1.2" d="M651,-40C651,-40 567,-40 567,-40 561,-40 555,-34 555,-28 555,-28 555,-12 555,-12 555,-6 561,0 567,0 567,0 651,0 651,0 657,0 663,-6 663,-12 663,-12 663,-28 663,-28 663,-34 657,-40 651,-40"/>
+<text text-anchor="middle" x="609" y="-23.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">B&#45;06 계약 삭제</text>
+<text text-anchor="middle" x="609" y="-9.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">대상 확인</text>
+</g>
+<g id="edge7" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M444.22,-70.82C474.55,-61.4 514.69,-48.95 547.64,-38.73"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="548.6,-41.18 554.98,-36.45 547.04,-36.16 548.6,-41.18"/>
+</g>
+<g id="edge8" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" stroke-dasharray="5,2" d="M543.65,-139.11C511.81,-130.35 474.09,-118.38 445.08,-107.72"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="445.85,-105.2 437.91,-105.04 444.01,-110.12 445.85,-105.2"/>
+</g>
+<g id="edge9" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" stroke-dasharray="5,2" d="M554.95,-70.58C546.02,-68.67 536.79,-67.03 528,-66 497.98,-62.48 489.88,-61.49 460,-66 457.24,-66.42 454.44,-66.93 451.62,-67.52"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="450.87,-65 444.16,-69.25 452.06,-70.12 450.87,-65"/>
+<text text-anchor="middle" x="494" y="-69.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#33533f">갱신 이력 확인</text>
+</g>
+<g id="node8" class="node">
+<path fill="#ffffff" stroke="#7fa98d" stroke-width="1.2" stroke-dasharray="5,2" d="M784,-38C784,-38 740,-38 740,-38 734,-38 728,-32 728,-26 728,-26 728,-14 728,-14 728,-8 734,-2 740,-2 740,-2 784,-2 784,-2 790,-2 796,-8 796,-14 796,-14 796,-26 796,-26 796,-32 790,-38 784,-38"/>
+<text text-anchor="middle" x="762" y="-17.2" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.00" fill="#17221c">계약 목록</text>
+</g>
+<g id="edge10" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M663.24,-20C681.94,-20 702.64,-20 720.17,-20"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="720.47,-22.63 727.97,-20 720.47,-17.38 720.47,-22.63"/>
+<text text-anchor="middle" x="701" y="-23.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#33533f">삭제</text>
+</g>
+</g>
+</svg>
+</div></figure>
+
+<h2 id="f4"><span class="num">02</span>기능 4 · 보증금 미반환 상담</h2>
+<p class="desc">반환금 기록 → 미반환액 확인 → 상담 시작 → 추가 사실 입력 → 법령·판례 기반 판단 → 회수 절차와 근거 확인.</p>
+<figure class="dia" data-nat="1203" style="--nat:1203px"><div class="tool"><span>상담 흐름 · 확대하면 좌우로 스크롤할 수 있습니다.</span><div class="zoom"><button type="button" data-z="fit" aria-pressed="true">맞춤</button><button type="button" data-z="150" aria-pressed="false">150%</button><button type="button" data-z="200" aria-pressed="false">200%</button></div></div><div class="canvas"><svg aria-label="상담 흐름" role="img"
+ viewBox="0.00 0.00 902.80 131.80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 117.4)">
+<g id="node1" class="node">
+<path fill="#d4ebdc" stroke="#1d7a4d" stroke-width="2.2" d="M81,-66C81,-66 12,-66 12,-66 6,-66 0,-60 0,-54 0,-54 0,-38 0,-38 0,-32 6,-26 12,-26 12,-26 81,-26 81,-26 87,-26 93,-32 93,-38 93,-38 93,-54 93,-54 93,-60 87,-66 81,-66"/>
+<text text-anchor="middle" x="46.5" y="-49.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">B&#45;03</text>
+<text text-anchor="middle" x="46.5" y="-35.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">내 계약 상세</text>
+</g>
+<g id="node2" class="node">
+<path fill="#eef6f0" stroke="#7fa98d" stroke-width="1.2" d="M263,-103C263,-103 197,-103 197,-103 191,-103 185,-97 185,-91 185,-91 185,-75 185,-75 185,-69 191,-63 197,-63 197,-63 263,-63 263,-63 269,-63 275,-69 275,-75 275,-75 275,-91 275,-91 275,-97 269,-103 263,-103"/>
+<text text-anchor="middle" x="230" y="-86.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">B&#45;07</text>
+<text text-anchor="middle" x="230" y="-72.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">반환금 기록</text>
+</g>
+<g id="edge1" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M93.3,-55.34C118.82,-60.54 150.68,-67.03 177.12,-72.42"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="176.91,-75.06 184.78,-73.99 177.96,-69.92 176.91,-75.06"/>
+<text text-anchor="middle" x="139" y="-72.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#33533f">입금일·금액</text>
+</g>
+<g id="node3" class="node">
+<path fill="#eaf1fa" stroke="#7fa98d" stroke-width="1.2" d="M439,-66C439,-66 385,-66 385,-66 379,-66 373,-60 373,-54 373,-54 373,-38 373,-38 373,-32 379,-26 385,-26 385,-26 439,-26 439,-26 445,-26 451,-32 451,-38 451,-38 451,-54 451,-54 451,-60 445,-66 439,-66"/>
+<text text-anchor="middle" x="412" y="-49.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">B&#45;08</text>
+<text text-anchor="middle" x="412" y="-35.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">상담 시작</text>
+</g>
+<g id="edge3" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" stroke-dasharray="5,2" d="M93.3,-42.67C120.03,-40.89 154.41,-38.89 185,-38 224.98,-36.84 235.02,-36.83 275,-38 305.12,-38.89 338.95,-40.87 365.34,-42.64"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="365.26,-45.27 372.92,-43.16 365.62,-40.03 365.26,-45.27"/>
+<text text-anchor="middle" x="230" y="-41.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#33533f">바로 상담</text>
+</g>
+<g id="edge2" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M275.03,-73.95C302.43,-68.32 337.6,-61.09 365.31,-55.39"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="366.09,-57.91 372.91,-53.83 365.03,-52.77 366.09,-57.91"/>
+<text text-anchor="middle" x="324" y="-72.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#33533f">미반환액 확인</text>
+</g>
+<g id="node4" class="node">
+<polygon fill="#fff4cf" stroke="#c9a54a" stroke-width="1.2" points="535,-74 484,-46 535,-18 586,-46 535,-74"/>
+<text text-anchor="middle" x="535" y="-49.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">필요 사실</text>
+<text text-anchor="middle" x="535" y="-36.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">충분?</text>
+</g>
+<g id="edge4" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M451.29,-46C459.24,-46 467.78,-46 476.26,-46"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="476.5,-48.63 484,-46 476.5,-43.38 476.5,-48.63"/>
+</g>
+<g id="node5" class="node">
+<path fill="#eaf1fa" stroke="#7fa98d" stroke-width="1.2" d="M742,-103C742,-103 688,-103 688,-103 682,-103 676,-97 676,-91 676,-91 676,-75 676,-75 676,-69 682,-63 688,-63 688,-63 742,-63 742,-63 748,-63 754,-69 754,-75 754,-75 754,-91 754,-91 754,-97 748,-103 742,-103"/>
+<text text-anchor="middle" x="715" y="-86.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">B&#45;09</text>
+<text text-anchor="middle" x="715" y="-72.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">추가 질문</text>
+</g>
+<g id="edge5" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M572.45,-53.58C600.2,-59.35 638.58,-67.32 668.38,-73.52"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="667.88,-76.09 675.75,-75.05 668.94,-70.95 667.88,-76.09"/>
+<text text-anchor="middle" x="626.5" y="-71.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#33533f">부족</text>
+</g>
+<g id="node6" class="node">
+<path fill="#ffffff" stroke="#7fa98d" stroke-width="1.2" stroke-dasharray="5,2" d="M751,-38C751,-38 679,-38 679,-38 673,-38 667,-32 667,-26 667,-26 667,-14 667,-14 667,-8 673,-2 679,-2 679,-2 751,-2 751,-2 757,-2 763,-8 763,-14 763,-14 763,-26 763,-26 763,-32 757,-38 751,-38"/>
+<text text-anchor="middle" x="715" y="-23.2" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.00" fill="#17221c">법령·판례 RAG</text>
+<text text-anchor="middle" x="715" y="-11.2" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.00" fill="#17221c">+ 파인튜닝 모델</text>
+</g>
+<g id="edge7" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M573.29,-38.85C582.64,-37.16 592.68,-35.43 602,-34 620.56,-31.16 640.91,-28.48 659.12,-26.24"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="659.65,-28.82 666.78,-25.31 659.02,-23.61 659.65,-28.82"/>
+<text text-anchor="middle" x="626.5" y="-37.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#33533f">충분</text>
+</g>
+<g id="edge6" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M679.04,-62.87C674.6,-59.31 670.43,-55.34 667,-51 654.62,-35.32 667.45,-20.34 651,-9 624.05,9.57 587.22,-8.25 562.58,-24.99"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="560.9,-22.96 556.28,-29.43 563.92,-27.26 560.9,-22.96"/>
+<text text-anchor="middle" x="626.5" y="-12.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#33533f">답변·모름</text>
+</g>
+<g id="node7" class="node">
+<path fill="#eaf1fa" stroke="#7fa98d" stroke-width="1.2" d="M862,-40C862,-40 808,-40 808,-40 802,-40 796,-34 796,-28 796,-28 796,-12 796,-12 796,-6 802,0 808,0 808,0 862,0 862,0 868,0 874,-6 874,-12 874,-12 874,-28 874,-28 874,-34 868,-40 862,-40"/>
+<text text-anchor="middle" x="835" y="-23.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">B&#45;10</text>
+<text text-anchor="middle" x="835" y="-9.6" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="13.00" fill="#17221c">상담 결과</text>
+</g>
+<g id="edge8" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M763.32,-20C771.48,-20 779.95,-20 788.08,-20"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="788.24,-22.63 795.74,-20 788.24,-17.38 788.24,-22.63"/>
+</g>
+</g>
+</svg>
+</div></figure>
+
+<h2 id="agent"><span class="num">03</span>AI 상담 에이전트 처리 순서</h2>
+<p class="desc">금액은 Spring이 계산하고, AI는 판단과 설명만 맡습니다.</p>
+<div class="pipe"><div><b>계약·반환 내역 조회</b><span>Spring Boot</span></div><div><b>미반환액 계산</b><span>Spring Boot</span></div><div><b>부족한 정보 질문</b><span>AI 에이전트</span></div><div><b>법령+판례 RAG 검색</b><span>법령 RAG · 판례 RAG</span></div><div><b>사실관계 비교</b><span>파인튜닝 모델</span></div><div><b>청구 가능성·근거·회수 절차 작성</b><span>파인튜닝 모델</span></div><div><b>근거와 함께 표시</b><span>출처 확인 → 화면</span></div></div>
+<h4>판단 결과 3종</h4>
+<div class="verd"><div class="v1"><b>청구 가능</b><span>확인된 사실과 근거로 청구가 가능하다고 판단</span></div>
+<div class="v2"><b>청구가 어려움</b><span>확인된 사실과 근거로 볼 때 청구에 장애가 있음</span></div>
+<div class="v3"><b>추가 확인 필요</b><span>결론에 필요한 사실이나 근거가 부족함</span></div></div>
+
+<h2 id="scenario"><span class="num">04</span>대표 시나리오</h2>
+<p class="desc">계약 한 건을 등록한 사용자가 부분 반환을 기록하고 근거 있는 상담 결과를 확인하는 MVP 경로입니다.</p>
+<div class="panel tscroll tc"><table><thead><tr><th>화면</th><th>사용자 행동 · 결과</th><th>API</th></tr></thead><tbody><tr><td><a href='01_화면정의서.html#B-02'><b>B-02</b></a></td><td>보증금 4,800만 · 월세 0 · 2025-01-01 ~ 2026-12-31 등록</td><td class='mono'>POST /leases → 201</td></tr><tr><td><a href='01_화면정의서.html#B-04'><b>B-04</b></a></td><td>전입신고·확정일자 2025-01-02 확인</td><td class='mono'>PUT /leases/{id}/checks/{type} → 200</td></tr><tr><td><a href='01_화면정의서.html#B-07'><b>B-07</b></a></td><td>2026-12-20 4,000만 원 입금 기록</td><td class='mono'>POST /refunds → 201 · remaining 8,000,000</td></tr><tr><td><a href='01_화면정의서.html#B-08'><b>B-08</b></a></td><td>퇴거일 입력, 등기 권리·보증 가입 ‘모름’</td><td class='mono'>POST /consultations → 201 · questions</td></tr><tr><td><a href='01_화면정의서.html#B-09'><b>B-09</b></a></td><td>선순위 근저당 설정일 → 모름</td><td class='mono'>POST /answers → 200 · result</td></tr><tr><td><a href='01_화면정의서.html#B-10'><b>B-10</b></a></td><td>추가 확인 필요 · 미반환 800만 원 · 다음 행동: 등기사항증명서 확인</td><td class='mono'>GET /consultations/{id} → 200</td></tr></tbody></table></div>
+
+<h2 id="tx"><span class="num">05</span>트랜잭션과 동시 요청</h2>
+<div class="panel tscroll tc"><table><thead><tr><th>상황</th><th>처리 방식</th></tr></thead><tbody><tr><td><b>계약 등록</b></td><td>계약 + 첫 계약 이력을 함께 저장</td></tr><tr><td><b>계약 갱신</b></td><td>새 이력 저장 · 기존 알림 취소 · 새 알림 등록을 한 트랜잭션으로</td></tr><tr><td><b>동시 수정</b></td><td>계약 revision을 확인해 먼저 반영된 수정이 있으면 409</td></tr><tr><td><b>반환금 중복</b></td><td>(lease_id, request_key) 고유. 같은 요청은 한 번만 기록</td></tr><tr><td><b>계약 삭제</b></td><td>논리 삭제 + 대기 중인 알림 취소</td></tr><tr><td><b>AI 상담</b></td><td>입력을 확정하고 트랜잭션을 끝낸 뒤 외부 API·AI 호출</td></tr><tr><td><b>결과 저장</b></td><td>AI 답변과 인용 근거를 한 트랜잭션으로 저장</td></tr></tbody></table></div>
+
+<footer>개발자 B · 기능 3 계약·일정 관리 · 기능 4 보증금 반환 AI 상담 · 기준 문서: final_project_초기기능서 · 금액은 원 단위 정수, 날짜는 YYYY-MM-DD · API는 구현 전 설계안입니다.</footer>
+</main><script>
+document.querySelectorAll('figure.dia').forEach(f=>{
+  const svg=f.querySelector('svg');if(!svg)return;
+  const nat=parseFloat(f.dataset.nat||800);
+  f.querySelectorAll('[data-z]').forEach(b=>b.addEventListener('click',()=>{
+    const z=b.dataset.z;
+    if(z==='fit'){svg.style.width='';svg.style.minWidth='';}
+    else{svg.style.width=(nat*Number(z)/100)+'px';svg.style.minWidth=(nat*Number(z)/100)+'px';}
+    f.querySelectorAll('[data-z]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  }));
+});
+</script></body></html>

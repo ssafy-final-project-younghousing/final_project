@@ -9,6 +9,7 @@
 import os
 import re
 import sys
+from html.parser import HTMLParser
 
 CANONICAL_SUBS = ["reasoning", "evidence", "experience", "contracts", "quality", "delivery", "references"]
 LEGACY_SUBS = ["specs", "evidence", "references", "reports", "adr"]
@@ -19,6 +20,16 @@ ADR_RE = re.compile(r"^\d{4}-[a-z0-9][a-z0-9-]*\.md$")
 REPORT_RE = re.compile(r"^\d{4}-\d{2}-\d{2}_v\d+\.\d+_[a-z0-9][a-z0-9-]*$")
 KEY_RE = re.compile(r"(?i)(servicekey|service_key|authkey|apikey)\s*[=:]\s*[A-Za-z0-9%+/=_-]{24,}")
 LINK_RE = re.compile(r"\]\(([^)#:\s]+?)(?:#[^)]*)?\)|href=\"([^\"#:]+?)(?:#[^\"]*)?\"")
+
+
+class HtmlLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"a", "link"}:
+            self.links.extend(value for key, value in attrs if key == "href" and value)
 
 
 def find_docs(start):
@@ -176,8 +187,14 @@ def main():
             if f.endswith(".md"):  # 코드 블록·인라인 코드 속 예시는 링크로 보지 않는다
                 scan = re.sub(r"```.*?```", "", scan, flags=re.S)
                 scan = re.sub(r"`[^`\n]*`", "", scan)
-            for a, b in LINK_RE.findall(scan):
-                l = a or b
+            if f.endswith(".html"):
+                parser = HtmlLinks()
+                parser.feed(scan)
+                links = parser.links
+            else:
+                links = [a or b for a, b in LINK_RE.findall(scan)]
+            for l in links:
+                l = l.split("#", 1)[0].split("?", 1)[0]
                 if not l or l.startswith(("http", "mailto")):
                     continue
                 if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(fp), l))):

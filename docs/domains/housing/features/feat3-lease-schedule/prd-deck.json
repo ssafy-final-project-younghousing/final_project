@@ -1,0 +1,734 @@
+{
+  "eyebrow": "FEATURE 3 / LEASE · VERSION · MOVE-IN · REMINDER",
+  "status": "초안 · 팀 합의 전 · 미구현",
+  "title": "실제 계약 등록과 일정 관리",
+  "subtitle": "집 카드에서 계약을 등록하고, 조건은 이력으로, 입주 절차는 확인 날짜로 남깁니다. 계약 상세가 보증금 상담의 출발점입니다.",
+  "packagePath": "docs/domains/housing/features/feat3-lease-schedule",
+  "sourceRef": "2026-12-07 개발자 B 원본 (초기기능서·화면정의서·워크플로우·ERD)",
+  "speakerNotes": [
+    "공통 규칙 DEC-37~41 확정: 집 카드 키 home_id, 경로 /leases, 멱등 키 request_key, 금액 원 단위, 소유권은 F1·F2 정본(auth_user_id, 타인 404)."
+  ],
+  "narrative": {
+    "intro": [
+      "청년이 실제 계약을 맺으면 보증금·기간, 전입신고·확정일자 날짜를 한 곳에 남겨야 갱신과 퇴거 때 다시 찾지 않습니다. ==계약은 lease, 조건은 lease_version에 한 건씩 저장하고 revision으로 동시 수정을 막습니다.=="
+    ],
+    "problem": [
+      "계약 정보가 흩어져 있으면 보증금 상담 때마다 주소·보증금·날짜를 다시 입력해야 하고, 갱신 중 알림이 옛 만료일로 발송될 수 있습니다."
+    ],
+    "users": [
+      "집 카드(B-01)에서 계약을 등록(B-02)하고, 내 계약 상세(B-03)에서 입주 체크(B-04)·삭제(B-06)·갱신(B-05)으로 이동합니다."
+    ],
+    "features": [
+      "집 카드 연결, 계약 등록, 계약 상세, 입주 체크, 계약 삭제를 1순위로, 갱신 이력과 만료 알림을 3순위로 둡니다."
+    ],
+    "scope": [
+      "계약·이력·입주 체크·알림 4개 테이블과 내부 API 6개가 범위입니다. 계약서 원문 보관, 전자계약, 등기부 자동 조회는 하지 않습니다."
+    ],
+    "arch": [
+      "계약 등록은 lease와 첫 lease_version을 한 트랜잭션으로, 갱신은 새 이력·알림 취소·알림 등록을 한 트랜잭션으로 저장합니다."
+    ],
+    "risk": [
+      "동시 수정은 revision 조건부 UPDATE로 409를 돌려주고, 삭제는 논리 삭제와 대기 알림 취소를 함께 처리합니다."
+    ],
+    "plan": [
+      "WAVE-8(1순위 계약 MVP)을 먼저 하고, 상담 흐름(WAVE-9)을 검증한 뒤 WAVE-10에서 갱신과 알림을 붙입니다."
+    ],
+    "outro": [
+      "모든 내용은 개발자 B의 구현 전 설계안을 정리한 것입니다. 공통 규칙 DEC-37~41은 확정했고, 남은 질문은 OQ-06~OQ-08입니다."
+    ]
+  },
+  "features": [
+    {
+      "id": "F3-FEAT-01",
+      "name": "집 카드 계약 연결",
+      "does": "저장한 집의 계약 유무를 확인합니다.",
+      "how": "GET /homes/{id}/leases로 없으면 등록, 있으면 상세로 보냅니다.",
+      "solves": "제시 보증금과 실제 보증금을 섞지 않습니다.",
+      "evidence": "REQ-19 / DEC-25",
+      "status": "[초안 · 미구현]"
+    },
+    {
+      "id": "F3-FEAT-02",
+      "name": "계약 등록",
+      "does": "보증금·월세·기간을 저장합니다.",
+      "how": "POST /leases가 lease와 첫 lease_version을 한 트랜잭션으로 만듭니다.",
+      "solves": "이력 없는 계약이 생기지 않습니다.",
+      "evidence": "REQ-20 / DEC-21",
+      "status": "[초안 · 미구현]"
+    },
+    {
+      "id": "F3-FEAT-03",
+      "name": "내 계약 상세",
+      "does": "현재 조건·이력·입주 체크·반환·미반환액을 한 화면에 보여 줍니다.",
+      "how": "GET /leases/{id}, 현재 조건은 가장 큰 version_no입니다.",
+      "solves": "상담 때 다시 입력하지 않습니다.",
+      "evidence": "REQ-21",
+      "status": "[초안 · 미구현]"
+    },
+    {
+      "id": "F3-FEAT-04",
+      "name": "입주 체크",
+      "does": "전입신고·확정일자를 확인한 날짜로 기록합니다.",
+      "how": "PUT /leases/{id}/checks/{type}, 항목 하나가 한 행입니다.",
+      "solves": "상담 facts로 자동 반영됩니다.",
+      "evidence": "REQ-22 / DEC-24",
+      "status": "[초안 · 미구현]"
+    },
+    {
+      "id": "F3-FEAT-05",
+      "name": "계약 삭제",
+      "does": "계약을 목록에서 숨깁니다.",
+      "how": "deleted_at 논리 삭제와 대기 알림 취소를 함께 처리합니다.",
+      "solves": "숨긴 계약에 알림이 가지 않습니다.",
+      "evidence": "REQ-23 / DEC-23",
+      "status": "[초안 · 미구현]"
+    },
+    {
+      "id": "F3-FEAT-06",
+      "name": "계약 갱신 이력",
+      "does": "새 조건을 이력으로 추가합니다.",
+      "how": "revision을 확인하고 새 lease_version을 저장합니다.",
+      "solves": "이전 계약 조건을 잃지 않습니다.",
+      "evidence": "REQ-24 / DEC-22",
+      "status": "[초안 · 3순위]"
+    },
+    {
+      "id": "F3-FEAT-07",
+      "name": "만료 알림",
+      "does": "만료 일정 알림을 예약·취소·발송합니다.",
+      "how": "reminder를 lease_version_id에 연결합니다.",
+      "solves": "만료일이 바뀌어도 일정이 어긋나지 않습니다.",
+      "evidence": "REQ-24 / DEC-26",
+      "status": "[초안 · 3순위]"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "내부 REST API",
+      "value": 6,
+      "unit": "개",
+      "decimals": 0,
+      "delta": "기능서 명세 2 + 연결 제안 4",
+      "note": "/api 접두사 없음 (DEC-38)",
+      "badge": "[설계안]",
+      "tone": "accent",
+      "barPct": 100
+    },
+    {
+      "label": "Feature 3 테이블",
+      "value": 4,
+      "unit": "개",
+      "decimals": 0,
+      "delta": "lease · lease_version · move_in_check · reminder",
+      "note": "보완 컬럼 deleted_at",
+      "badge": "[설계안]",
+      "tone": "ok",
+      "barPct": 100
+    },
+    {
+      "label": "화면",
+      "value": 6,
+      "unit": "개",
+      "decimals": 0,
+      "delta": "B-01 ~ B-06",
+      "note": "1순위 5 · 3순위 1",
+      "badge": "[설계안]",
+      "tone": "accent",
+      "barPct": 100
+    }
+  ],
+  "asIs": {
+    "badge": "AS-IS",
+    "title": "계약 정보가 흩어져 상담 때마다 다시 입력합니다",
+    "summary": "보증금·기간·확인 날짜를 따로 보관합니다."
+  },
+  "toBe": {
+    "badge": "TO-BE",
+    "title": "한 번 등록한 계약을 상담까지 이어 씁니다",
+    "summary": "다시 열어도 보증금·기간·확인 날짜가 유지됩니다."
+  },
+  "customerJourney": {
+    "title": "집 카드에서 계약 상세까지",
+    "subtitle": "B-01 → B-02 → B-03 → B-04",
+    "personas": [
+      {
+        "name": "첫 계약을 맺은 청년",
+        "segment": "Primary",
+        "context": "관심 주택을 실제로 계약함",
+        "pain": "계약 조건·입주 절차 날짜를 따로 관리",
+        "relief": "계약 상세 한 곳에서 조건·이력·체크 확인",
+        "features": [
+          "F3-FEAT-01",
+          "F3-FEAT-02",
+          "F3-FEAT-03",
+          "F3-FEAT-04",
+          "F3-FEAT-05"
+        ]
+      }
+    ],
+    "journeySteps": [
+      {
+        "stage": "집 카드",
+        "featureId": "F3-FEAT-01",
+        "beforePain": "계약 여부 확인 어려움",
+        "afterRelief": "등록/상세 자동 분기",
+        "whyExists": "진입점 통일"
+      },
+      {
+        "stage": "계약 등록",
+        "featureId": "F3-FEAT-02",
+        "beforePain": "조건 따로 보관",
+        "afterRelief": "계약 + 첫 이력 저장",
+        "whyExists": "상담 입력 재사용"
+      },
+      {
+        "stage": "입주 체크",
+        "featureId": "F3-FEAT-04",
+        "beforePain": "확정일자 날짜 분실",
+        "afterRelief": "확인 날짜 기록",
+        "whyExists": "보호 요건 근거"
+      },
+      {
+        "stage": "갱신·알림",
+        "featureId": "F3-FEAT-06",
+        "beforePain": "옛 조건 덮어씀",
+        "afterRelief": "이력 보존 + 알림 교체",
+        "whyExists": "정합성"
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "id": "DEC-21",
+      "topic": "계약과 이력 분리",
+      "chosen": "lease + lease_version, 현재 조건 = 최대 version_no",
+      "status": "[초안]"
+    },
+    {
+      "id": "DEC-22",
+      "topic": "동시 수정",
+      "chosen": "revision 조건부 UPDATE, 0행이면 409",
+      "status": "[초안]"
+    },
+    {
+      "id": "DEC-23",
+      "topic": "계약 삭제",
+      "chosen": "deleted_at 논리 삭제 + 대기 알림 취소",
+      "status": "[초안]"
+    },
+    {
+      "id": "DEC-24",
+      "topic": "입주 체크",
+      "chosen": "항목 하나가 한 행, 상담 facts 자동 반영",
+      "status": "[초안]"
+    },
+    {
+      "id": "DEC-25",
+      "topic": "보증금 구분",
+      "chosen": "제시 보증금(A)과 실제 보증금 분리",
+      "status": "[초안]"
+    },
+    {
+      "id": "DEC-26",
+      "topic": "갱신과 알림",
+      "chosen": "새 이력·알림 취소·알림 등록 한 트랜잭션",
+      "status": "[초안 · 3순위]"
+    },
+    {
+      "id": "DEC-27",
+      "topic": "구현 순서",
+      "chosen": "계약 MVP 먼저, 갱신·알림은 후속",
+      "status": "[초안]"
+    }
+  ],
+  "states": [
+    {
+      "badge": "NO LEASE",
+      "tone": "accent",
+      "metric": "B-01",
+      "title": "계약 등록 전",
+      "desc": "계약 등록 화면으로 이동"
+    },
+    {
+      "badge": "ACTIVE",
+      "tone": "ok",
+      "metric": "B-03",
+      "title": "계약 있음",
+      "desc": "현재 조건 = 최대 version_no"
+    },
+    {
+      "badge": "409",
+      "tone": "warn",
+      "metric": "revision",
+      "title": "동시 수정 충돌",
+      "desc": "최신 내용 재조회"
+    },
+    {
+      "badge": "DELETED",
+      "tone": "danger",
+      "metric": "deleted_at",
+      "title": "논리 삭제",
+      "desc": "목록에서 숨김 · 알림 취소"
+    }
+  ],
+  "useCases": [
+    {
+      "id": "UC-07",
+      "actor": "청년",
+      "flow": "집 카드에서 계약 등록",
+      "outcome": "lease + 첫 이력 저장"
+    },
+    {
+      "id": "UC-08",
+      "actor": "청년",
+      "flow": "전입신고·확정일자 확인",
+      "outcome": "move_in_check 기록"
+    },
+    {
+      "id": "UC-09",
+      "actor": "청년",
+      "flow": "계약 갱신 또는 삭제",
+      "outcome": "이력 추가 또는 논리 삭제 + 알림 교체"
+    }
+  ],
+  "inScope": [
+    "집 카드 계약 연결",
+    "계약 등록·상세",
+    "입주 체크",
+    "계약 논리 삭제",
+    "갱신 이력 (3순위)",
+    "만료 알림 (3순위)"
+  ],
+  "outOfScope": [
+    "계약서 원문 보관·OCR",
+    "전자계약",
+    "등기부 자동 조회",
+    "알림 외부 채널 확정 (OQ-07)"
+  ],
+  "c4Nodes": [
+    {
+      "id": "ui",
+      "title": "React SPA",
+      "sub": "B-01~B-06",
+      "x": 30,
+      "y": 82,
+      "w": 180,
+      "h": 84,
+      "proposed": false
+    },
+    {
+      "id": "app",
+      "title": "Spring Boot",
+      "sub": "lease · reminder",
+      "x": 320,
+      "y": 82,
+      "w": 230,
+      "h": 84,
+      "proposed": false
+    },
+    {
+      "id": "db",
+      "title": "MySQL 8.4",
+      "sub": "lease* · move_in_check · reminder",
+      "x": 660,
+      "y": 82,
+      "w": 260,
+      "h": 84,
+      "proposed": false
+    }
+  ],
+  "c4Edges": [
+    {
+      "from": "ui",
+      "to": "app",
+      "label": "6 REST Endpoints"
+    },
+    {
+      "from": "app",
+      "to": "db",
+      "label": "MyBatis · revision"
+    }
+  ],
+  "sequenceSteps": [
+    {
+      "title": "계약 등록",
+      "boundary": "TX",
+      "guard": "end_date >= start_date",
+      "detail": "lease + lease_version(version_no=1)을 한 트랜잭션으로 저장",
+      "activeNodes": [
+        "ui",
+        "app",
+        "db"
+      ],
+      "activeEdge": 1
+    },
+    {
+      "title": "입주 체크",
+      "boundary": "TX",
+      "guard": "항목당 한 행",
+      "detail": "check_type별 confirmed_date 저장",
+      "activeNodes": [
+        "app",
+        "db"
+      ],
+      "activeEdge": 1
+    },
+    {
+      "title": "갱신 (후속)",
+      "boundary": "TX",
+      "guard": "revision 일치",
+      "detail": "새 이력 + 기존 알림 취소 + 새 알림 등록, 불일치 시 409",
+      "activeNodes": [
+        "app",
+        "db"
+      ],
+      "activeEdge": 1
+    }
+  ],
+  "contracts": [
+    {
+      "id": "contract-01",
+      "name": "Lease",
+      "kind": "REST",
+      "fields": "home_id,deposit,monthly_rent,start_date,end_date,revision",
+      "guarantee": "계약 + 첫 이력 한 TX",
+      "errorRule": "400 · 404 · 409",
+      "detail": "POST /leases",
+      "status": "[기능서 명세]"
+    },
+    {
+      "id": "contract-02",
+      "name": "MoveInCheck",
+      "kind": "REST",
+      "fields": "check_type,confirmed_date",
+      "guarantee": "항목당 한 행",
+      "errorRule": "400 · 404",
+      "detail": "PUT /leases/{id}/checks/{type}",
+      "status": "[연결 제안]"
+    },
+    {
+      "id": "contract-03",
+      "name": "HousingContext v1.1.0",
+      "kind": "Handoff",
+      "fields": "homeCardRef,policyRefs,housingNoticeRefs",
+      "guarantee": "서버 재검증",
+      "errorRule": "CONTEXT_EXPIRED 등",
+      "detail": "Feature 1·2 → 3 (OQ-06)",
+      "status": "[F1·F2 정본]"
+    }
+  ],
+  "erdSchema": {
+    "tables": [
+      {
+        "name": "lease",
+        "domain": "F3",
+        "domainLabel": "Feature 3",
+        "summary": "계약 · revision 동시 수정 확인 · 논리 삭제",
+        "columns": [
+          {
+            "name": "lease_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "PK"
+            ],
+            "core": true
+          },
+          {
+            "name": "home_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "FK"
+            ],
+            "core": true
+          },
+          {
+            "name": "revision",
+            "type": "INT",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "deleted_at",
+            "type": "DATETIME",
+            "nullable": true,
+            "keys": [],
+            "core": true
+          }
+        ]
+      },
+      {
+        "name": "lease_version",
+        "domain": "F3",
+        "domainLabel": "Feature 3",
+        "summary": "최초·갱신 조건 한 건씩 · UNIQUE(lease_id, version_no)",
+        "columns": [
+          {
+            "name": "lease_version_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "PK"
+            ],
+            "core": true
+          },
+          {
+            "name": "lease_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "FK"
+            ],
+            "core": true
+          },
+          {
+            "name": "version_no",
+            "type": "INT",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "deposit",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "monthly_rent",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "start_date",
+            "type": "DATE",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "end_date",
+            "type": "DATE",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          }
+        ]
+      },
+      {
+        "name": "move_in_check",
+        "domain": "F3",
+        "domainLabel": "Feature 3",
+        "summary": "입주 체크 · 항목 하나가 한 행",
+        "columns": [
+          {
+            "name": "check_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "PK"
+            ],
+            "core": true
+          },
+          {
+            "name": "lease_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "FK"
+            ],
+            "core": true
+          },
+          {
+            "name": "check_type",
+            "type": "VARCHAR",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "confirmed_date",
+            "type": "DATE",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          }
+        ]
+      },
+      {
+        "name": "reminder",
+        "domain": "F3",
+        "domainLabel": "Feature 3",
+        "summary": "알림 일정 · 대기·발송·취소 (3순위)",
+        "columns": [
+          {
+            "name": "reminder_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "PK"
+            ],
+            "core": true
+          },
+          {
+            "name": "lease_version_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "keys": [
+              "FK"
+            ],
+            "core": true
+          },
+          {
+            "name": "due_at",
+            "type": "DATETIME",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          },
+          {
+            "name": "status",
+            "type": "VARCHAR",
+            "nullable": false,
+            "keys": [],
+            "core": true
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "lease",
+        "fromColumn": "lease_id",
+        "to": "lease_version",
+        "toColumn": "lease_id",
+        "kind": "fk",
+        "cardinality": "1:N",
+        "label": "lease_version.lease_id → lease.lease_id"
+      },
+      {
+        "from": "lease",
+        "fromColumn": "lease_id",
+        "to": "move_in_check",
+        "toColumn": "lease_id",
+        "kind": "fk",
+        "cardinality": "1:N",
+        "label": "move_in_check.lease_id → lease.lease_id"
+      },
+      {
+        "from": "lease_version",
+        "fromColumn": "lease_version_id",
+        "to": "reminder",
+        "toColumn": "lease_version_id",
+        "kind": "fk",
+        "cardinality": "1:N",
+        "label": "reminder.lease_version_id → lease_version.lease_version_id"
+      }
+    ]
+  },
+  "failures": [
+    {
+      "id": "FAIL-13",
+      "title": "동시 수정 덮어쓰기",
+      "risk": "먼저 반영된 갱신 손실",
+      "defense": "revision 조건부 UPDATE → 409",
+      "status": "[설계]"
+    },
+    {
+      "id": "FAIL-14",
+      "title": "갱신 중 알림 불일치",
+      "risk": "옛 만료일 알림 발송",
+      "defense": "이력·알림 취소·등록 한 TX",
+      "status": "[설계]"
+    },
+    {
+      "id": "FAIL-15",
+      "title": "삭제된 계약 알림",
+      "risk": "숨긴 계약에 알림",
+      "defense": "논리 삭제 + 대기 알림 취소 한 TX",
+      "status": "[설계]"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-19",
+      "priority": "P0",
+      "title": "집 카드 계약 연결",
+      "verify": "integration"
+    },
+    {
+      "id": "REQ-20",
+      "priority": "P0",
+      "title": "계약 + 첫 이력 등록",
+      "verify": "unit + integration"
+    },
+    {
+      "id": "REQ-21",
+      "priority": "P0",
+      "title": "계약 상세·재조회 유지",
+      "verify": "integration + E2E"
+    },
+    {
+      "id": "REQ-22",
+      "priority": "P0",
+      "title": "입주 체크",
+      "verify": "integration"
+    },
+    {
+      "id": "REQ-23",
+      "priority": "P0",
+      "title": "논리 삭제 + 알림 취소",
+      "verify": "integration"
+    },
+    {
+      "id": "REQ-24",
+      "priority": "P2",
+      "title": "갱신 이력 + 알림",
+      "verify": "integration + 동시성"
+    }
+  ],
+  "waves": [
+    {
+      "id": "WAVE-8",
+      "lane": "w1",
+      "title": "1순위 · 계약 MVP",
+      "status": "[설계]",
+      "reqs": "REQ-19~23",
+      "x": 40,
+      "y": 80,
+      "w": 220,
+      "h": 72,
+      "dependsOn": [],
+      "modules": [
+        "lease"
+      ],
+      "gate": "DEC-37~41 확정",
+      "rollback": "migration down"
+    },
+    {
+      "id": "WAVE-10",
+      "lane": "w1",
+      "title": "3순위 · 갱신·알림",
+      "status": "[설계]",
+      "reqs": "REQ-24",
+      "x": 340,
+      "y": 80,
+      "w": 220,
+      "h": 72,
+      "dependsOn": [
+        "WAVE-8"
+      ],
+      "modules": [
+        "lease",
+        "reminder"
+      ],
+      "gate": "OQ-07 합의",
+      "rollback": "feature off"
+    }
+  ]
+}

@@ -24,7 +24,23 @@
 
 ## 📖 문서 및 설계 리포트 보기
 
-프로젝트의 모든 상세 설계 문서, API 근거표, 화면 정의서, 데이터 모델은 `docs/` 디렉토리에 관리됩니다. 완성된 HTML은 파일을 브라우저에서 직접 열어 확인합니다.
+발표와 전체 서비스 이해에는 [통합 PRD HTML](docs/청년주거안심AI비서PRD.html)을 먼저 확인합니다. 이 문서 하나에 Feature 1~4의 화면 구성, 사용자 워크플로우, 전체 통합 ERD, Feature 간 handoff 흐름이 정리되어 있습니다.
+
+화면 정의서, 사용자 워크플로우, ERD의 역할은 다음과 같습니다.
+
+- **화면 정의서**: 사용자가 보는 화면, 입력 항목, 버튼, 상태와 화면별 기능
+- **사용자 워크플로우**: 사용자가 화면을 어떤 순서로 이동하고 기능을 사용하는지
+- **ERD**: 화면과 워크플로우에서 발생한 데이터를 어떤 테이블에 저장하고 연결하는지
+
+발표 대본은 [Feature 1~4 발표 대본](docs/feature1-4-presentation-script.md)을 참고합니다. 개별 기능의 상세 근거와 계약 문서는 `docs/` 하위 기능 패키지에서 확인할 수 있습니다.
+
+### 통합 문서 바로가기
+
+* **통합 PRD HTML (발표 기준)**: [docs/청년주거안심AI비서PRD.html](docs/청년주거안심AI비서PRD.html)
+* **Feature 3·4 화면 정의서**: [01_화면정의서.html](docs/domains/housing/features/feat3-feat4-integration/feat3-feat4/01_화면정의서.html)
+* **Feature 3·4 사용자 워크플로우**: [02_사용자_워크플로우.html](docs/domains/housing/features/feat3-feat4-integration/feat3-feat4/02_사용자_워크플로우.html)
+* **Feature 3·4 MySQL ERD**: [03_MySQL_ERD.html](docs/domains/housing/features/feat3-feat4-integration/feat3-feat4/03_MySQL_ERD.html)
+* **문서 포털 안내**: [docs/README.md](docs/README.md)
 
 * **Feature 1 PRD (주거비 분석)**: [docs/domains/housing/features/feat1-market-expense/prd.html](docs/domains/housing/features/feat1-market-expense/prd.html)
 * **Feature 2 PRD (주거지원 정책)**: [docs/domains/housing/features/feat2-housing-support/prd.html](docs/domains/housing/features/feat2-housing-support/prd.html)

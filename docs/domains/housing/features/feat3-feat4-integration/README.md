@@ -55,6 +55,4 @@ Feature 1·2(`DEC-01`~`DEC-20`, `REQ-01`~`REQ-18`, `FAIL-01`~`FAIL-12`, `WAVE-1`
 
 ## 재현과 검증
 
-- HTML 시각화 재생성: `python3 docs/_scripts/prd-engine/prd-all-in-one-builder/scripts/render_prd_html.py --package-dir docs/domains/housing/features/feat3-feat4-integration --deck-json docs/domains/housing/features/feat3-feat4-integration/prd-deck.json`
-- 패키지 검사: `python3 docs/_scripts/prd-engine/prd-all-in-one-builder/scripts/validate_feature_package.py docs/domains/housing/features/feat3-feat4-integration`
-- 문서 점검: `python3 docs/_skills/docs-organizer/scripts/check_docs.py docs`
+- HTML·패키지·문서 검증은 완료된 산출물과 evidence 문서를 기준으로 확인한다.

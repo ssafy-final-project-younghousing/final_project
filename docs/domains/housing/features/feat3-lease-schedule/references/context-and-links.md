@@ -12,7 +12,7 @@
 | MySQL ERD (10개 테이블) | [`05-mysql-erd.html`](../../feat3-feat4-integration/evidence/raw/2026-12-07_developer-b-originals/05-mysql-erd.html) |
 | 설계요약 (이전 안) | [`06-design-summary-earlier.pdf`](../../feat3-feat4-integration/evidence/raw/2026-12-07_developer-b-originals/06-design-summary-earlier.pdf) |
 
-HTML 원본은 브라우저에서 바로 열린다. 저장소 루트에서 `./docs/_scripts/view.sh`로 포털을 띄운 뒤 경로로 열어도 된다.
+HTML 원본은 브라우저에서 파일을 직접 열어 확인한다.
 
 ## 프로젝트 안의 관련 문서
 

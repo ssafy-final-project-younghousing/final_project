@@ -30,7 +30,5 @@
 
 ## 재현과 검증
 
-- 외부 API 전수 검증 재실행: `python3 docs/_scripts/verify_housing_api_fields.py --month 202610 --output docs/domains/housing/features/feat1-feat2-integration/evidence/2026-12-08_external-api-full-audit.json`
-- HTML 시각화 재생성: `python3 docs/_scripts/prd-engine/prd-all-in-one-builder/scripts/render_prd_html.py --package-dir docs/domains/housing/features/feat1-feat2-integration --deck-json docs/domains/housing/features/feat1-feat2-integration/prd-deck.json --react`
-- 패키지·문서 무결성 점검: `python3 docs/_skills/docs-organizer/scripts/check_docs.py docs`
+- 외부 API 감사·HTML 시각화·문서 무결성 검증은 완료된 evidence와 HTML 결과물을 기준으로 확인한다.
 - 모든 체크표시는 **설계 문서 작성 완료**를 뜻하며 애플리케이션 구현·운영 DB 마이그레이션은 `WAVE-1`~`7`에서 수행한다. API 10종의 설계용 표본 검증과 남은 단위·커버리지 확인은 [전수 감사 문서](./evidence/2026-12-08_external-api-full-audit.md)에서 관리한다.

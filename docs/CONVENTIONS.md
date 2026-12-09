@@ -33,11 +33,9 @@
 | 폴더 | 역할 |
 |---|---|
 | `_templates/` | 문서 템플릿 |
-| `_skills/` | 문서 스킬(절차와 스크립트) |
-| `_scripts/` | 도구 스크립트 (`view.sh` 등 문서를 보거나 다루는 것) |
-| `resources/` | 문서를 보기 위한 리소스 (`index.html` 포털, `viewer.html` md 뷰어, `manifest.json` 문서 목록: `build_index.py`가 생성) |
+| `resources/` | 기존 문서 포털·뷰어 결과물 (`index.html`, `viewer.html`, `manifest.json`) |
 
-`_templates/`, `_skills/`, `_scripts/`는 문서가 아니라 문서를 만들거나 다루는 도구라서 `_`를 붙인다. 기능 폴더(`feat...`)와 섞이지 않고, 파일 탐색기에서 한곳에 모인다. `resources/`는 웹으로 보여 주는 쪽이라 `_`를 붙이지 않는다. `check_docs.py`는 `feat`로 시작하는 폴더만 기능 모듈로 점검한다. GitHub Pages(Jekyll)로 올릴 때는 `_` 폴더가 사이트에서 빠지므로 필요하면 `docs/.nojekyll`을 둔다.
+문서 생성 도구와 내부 스킬 폴더는 제거되었다. 현재 `docs/`에는 문서 원본과 이미 생성된 결과물만 보관한다.
 
 ## 문서 머리말
 
@@ -73,10 +71,6 @@
 
 새 문서는 [`_templates/`](_templates/README.md)의 템플릿을 복사해서 시작합니다. 종류: 기능 README, 결정 로그, API 시트, 유스케이스, 화면 정의서, 스키마, 계약(팀 간 합의), 조사 기록, ADR, 리포트 README.
 
-## 스킬
-
-문서를 정리하거나 API를 조사할 때는 [`_skills/`](_skills/README.md)의 스킬을 따릅니다. `docs-organizer`는 이 규칙대로 문서를 놓고 `check_docs.py`로 점검하고, `feature-api-discovery`는 기획 단계에서 기능이 쓸 API와 데이터의 모호함을 없앱니다. 규칙이 바뀌면 이 문서와 템플릿, `check_docs.py`를 같이 고칩니다.
-
 ## 원본 보관과 정정
 
 - 포털 페이지, 샘플 응답처럼 받은 그대로의 자료는 `evidence/raw/YYYY-MM-DD_<slug>/`에 둔다. 개인정보와 서비스키가 들어 있지 않은지 확인한 뒤 저장한다.
@@ -85,9 +79,9 @@
 
 ## 리포트 보기와 문서 포털
 
-- HTML 리포트는 Git 웹 화면에서 실행되지 않는다. `./docs/_scripts/view.sh`(포털) 또는 `./docs/_scripts/view.sh latest`(최근 리포트)로 로컬에서 연다.
-- 포털은 `resources/manifest.json`을 읽어 그린다. 문서·리포트를 추가하거나 이름·제목을 바꾸면 `python3 docs/_scripts/build_index.py`로 목록을 갱신하고 함께 커밋한다. `check_docs.py`가 오래된 목록을 경고한다.
-- md 문서는 포털에서 `viewer.html`이 웹 페이지로 보여 준다. 로컬 서버가 필요하므로 `view.sh`로 연다.
+- HTML 리포트는 완성된 파일을 브라우저에서 직접 연다.
+- 기존 `resources/` 포털과 manifest는 보관하지만, 자동 갱신 도구는 제공하지 않는다.
+- Markdown 문서는 저장소의 원본 파일로 확인한다.
 - 기능별 PRD는 `<기능>/YYYY-MM-DD_vX.Y_prd.md`처럼 기능 폴더 바로 아래에 날짜와 버전을 붙여 두고 `_templates/prd.md`를 쓴다 (변경·마이그레이션 이력 추적). PRD는 결정을 새로 만드는 곳이 아니라 이미 정한 결정을 모으는 곳이다.
 
 ## 새 문서를 넣을 때

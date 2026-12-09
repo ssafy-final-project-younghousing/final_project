@@ -39,7 +39,7 @@ blockquote{margin:1em 0;padding:.2em 1em;border-left:4px solid var(--line);color
   var doc=new URLSearchParams(location.search).get('doc')||'';
   function norm(p){var a=[];p.split('/').forEach(function(s){if(s==='..')a.pop();else if(s&&s!=='.')a.push(s)});return a.join('/')}
   function slug(t){return t.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s/g,'-')}
-  function fail(m){out.innerHTML='<div class="err"><b>문서를 열 수 없습니다.</b><p>'+m+'</p><p>포털에서 다시 선택하거나, 터미널에서 <code>./docs/_scripts/view.sh</code>로 열어 주세요. (파일을 더블클릭해 연 경우에는 보이지 않습니다)</p></div>'}
+  function fail(m){out.innerHTML='<div class="err"><b>문서를 열 수 없습니다.</b><p>'+m+'</p><p>문서 포털에서 다시 선택하거나 저장소의 HTML·Markdown 파일을 직접 열어 주세요.</p></div>'}
   if(!/^[\w가-힣.\-\/ ]+\.md$/.test(doc)||doc.indexOf('..')===0){fail('문서 경로가 올바르지 않습니다: '+doc.replace(/</g,'&lt;'));return}
   doc=norm(doc);
   document.getElementById('path').textContent=doc;

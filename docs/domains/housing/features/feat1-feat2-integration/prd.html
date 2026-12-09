@@ -1826,7 +1826,7 @@ function rpInitErds(view){
     };
 
     const computeInitialLayout=()=>{
-      const padX=22,padTop=44,padBot=20,gapX=42,gapY=22,domGap=42;
+      const padX=22,padTop=44,padBot=20,gapX=54,gapY=48,domGap=54;
       let cursorX=18,cursorY=18,rowMaxH=0,colCount=0;
       const maxDomCols=domainsList.length>=3?2:Math.max(1,domainsList.length);
       domainsList.forEach(d=>{
@@ -2310,7 +2310,7 @@ function rpInitErds(view){
     modeBtns.forEach(btn=>btn.addEventListener('click',()=>{
       root.dataset.mode=btn.dataset.erdMode||'core';
       modeBtns.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-      requestAnimationFrame(drawEdges);
+      computeInitialLayout();fitToView();drawEdges();
     }));
     domainBtns.forEach(btn=>btn.addEventListener('click',()=>{
       domainFilter=btn.dataset.erdDomainFilter||'all';
@@ -2351,10 +2351,14 @@ function rpInitErds(view){
       syncFocus();fitToView();
     });
 
+    let layoutPending=!!stage&&stage.clientWidth===0;
     computeInitialLayout();
     syncFocus();
     requestAnimationFrame(()=>{fitToView(false);drawEdges();});
-    if('ResizeObserver'in window&&stage)new ResizeObserver(()=>requestAnimationFrame(drawEdges)).observe(stage);
+    if('ResizeObserver'in window&&stage)new ResizeObserver(()=>requestAnimationFrame(()=>{
+      if(layoutPending&&stage.clientWidth>0){computeInitialLayout();layoutPending=false;fitToView(false);}
+      drawEdges();
+    })).observe(stage);
   });
 }
 

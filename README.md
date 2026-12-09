@@ -1,5 +1,7 @@
 # 청년 주거 안심 AI 비서
 
+> **발표 자료:** [Feature 1~4 통합 PDF — 화면 정의서·사용자 워크플로우·ERD](output/pdf/housing-safe-presentation-complete.pdf)
+
 > 첫 독립을 준비하는 대학생과 사회초년생을 위한 원스톱 주거 안심 관리 및 법률·정책 AI 비서 서비스
 
 ---

@@ -37,7 +37,7 @@ ul{margin:0;padding-left:20px}li{margin:3px 0}
 <h1>청년 주거 안심 AI 비서 · 문서 포털</h1>
 <p class="sub">리포트부터 보고, 필요한 기능 문서를 눌러 웹 화면으로 읽습니다. 목록은 docs 폴더에서 자동으로 만들어집니다.</p>
 <div id="app"><p>불러오는 중…</p></div>
-<p class="note">문서를 추가·이름 변경했다면 <code>python3 docs/_scripts/build_index.py</code>로 목록을 갱신합니다 (<code>view.sh</code>는 자동 실행).</p>
+<p class="note">완성된 HTML과 Markdown 문서를 목록에서 직접 열어 봅니다.</p>
 </main>
 <script>
 (function(){
@@ -83,7 +83,7 @@ ul{margin:0;padding-left:20px}li{margin:3px 0}
   }
   window.addEventListener('hashchange',function(){var el=document.getElementById(location.hash.slice(1));if(el&&el.tagName==='DETAILS'){el.open=true}});
   fetch('manifest.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){data=d;render('')})
-   .catch(function(){app.innerHTML='<div class="err"><b>목록(manifest.json)을 불러오지 못했습니다.</b><p>파일을 직접 열면 브라우저가 막습니다. 저장소 루트에서 <code>./docs/_scripts/view.sh</code>를 실행하세요.</p></div>'});
+   .catch(function(){app.innerHTML='<div class="err"><b>목록(manifest.json)을 불러오지 못했습니다.</b><p>통합 PRD HTML 또는 필요한 Markdown 파일을 직접 열어 주세요.</p></div>'});
 })();
 </script>
 </body>

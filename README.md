@@ -24,15 +24,7 @@
 
 ## 📖 문서 및 설계 리포트 보기
 
-프로젝트의 모든 상세 설계 문서, API 근거표, 화면 정의서, 데이터 모델은 `docs/` 디렉토리에 관리되며, 내장 웹 포털을 통해 브라우저에서 편리하게 열람할 수 있습니다.
-
-```bash
-# 로컬 문서 포털 열기 (Python 3 필요)
-./docs/_scripts/view.sh
-
-# 가장 최근 설계 리포트 바로 열기
-./docs/_scripts/view.sh latest
-```
+프로젝트의 모든 상세 설계 문서, API 근거표, 화면 정의서, 데이터 모델은 `docs/` 디렉토리에 관리됩니다. 완성된 HTML은 파일을 브라우저에서 직접 열어 확인합니다.
 
 * **Feature 1 PRD (주거비 분석)**: [docs/domains/housing/features/feat1-market-expense/prd.html](docs/domains/housing/features/feat1-market-expense/prd.html)
 * **Feature 2 PRD (주거지원 정책)**: [docs/domains/housing/features/feat2-housing-support/prd.html](docs/domains/housing/features/feat2-housing-support/prd.html)

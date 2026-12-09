@@ -53,7 +53,7 @@
 ### AI 어시스턴트 필수 행동 지침 (PR 올리기 전/요청 시)
 개발자가 **"PR 올려줘"**, **"PR 생성해줘"**라고 요청하거나 PR을 발행할 때, 에이전트는 다음 절차를 반드시 수행해야 합니다:
 1. **사전 검증 확인**:
-   - 문서 작업인 경우: `python3 docs/_skills/docs-organizer/scripts/check_docs.py docs` 점검 통과 (오류 0개) 및 `build_index.py` 갱신 여부 확인.
+   - 문서 작업인 경우: 활성 Markdown·HTML 링크와 변경 파일을 수동 점검.
    - 코드 작업인 경우: 로컬 빌드 및 단위 테스트 정상 통과 여부 확인.
 2. **구체적인 구현 내역 정리 (공식 템플릿 준수)**:
    - PR 본문을 단순 한 줄로 때우지 않고, **공식 PR 템플릿 양식에 맞춰 이번 작업에서 구현한 기능, 변경된 API/DB/UI, 검증 증빙, 관련 문서 링크를 빠짐없이 꼼꼼히 정리**하여 제공합니다.
@@ -100,12 +100,8 @@
   - `docs/domains/housing/features/feat4-deposit-refund-ai/`: Feature 4 (보증금 반환 기록, 법령·판례 RAG AI 상담)
   - `docs/domains/housing/features/feat3-feat4-integration/`: Feature 3·4 공통 규칙(경로·키·멱등·단위·소유권), 화면 지도, 10테이블 관계, MVP 전체 시나리오. 개발자 B 원본 자료는 `evidence/raw/`에 보관
   - `docs/_legacy/`: 기존 v0.1/v0.2 조사·ADR·리포트 원본 보관소 (활성 문서 아님)
-- 도구 폴더(`_` 시작)는 문서가 아니라 문서를 만드는 도구입니다.
+- 현재 문서 생성 도구 폴더(`docs/_scripts`, `docs/_skills`)는 제거되었으며, 완성된 문서와 HTML 결과물만 보관합니다.
   - `docs/_templates/`: 문서 템플릿 (결정 로그, API 시트, 화면 정의서, 스키마, PRD 등)
-  - `docs/_skills/`: 문서 스킬 (`docs-organizer`, `feature-api-discovery`, `feature-docs-a-to-z`)
-  - `docs/_scripts/`: `view.sh`(포털 열기), `build_index.py`(포털 목록 생성), `a-to-z.sh`(새 기능 문서화 시작)
-  - `docs/resources/`: 문서 포털(`index.html`), md 뷰어(`viewer.html`), 목록(`manifest.json`, 자동 생성)
-- 문서 뷰어 실행: 루트에서 `./docs/_scripts/view.sh` 실행 시 로컬 포털 제공. 설계 리포트와 기능별 문서를 웹 화면으로 볼 수 있습니다.
-- 새 기능 문서화: `./docs/_scripts/a-to-z.sh feat3-<slug> "설명"` 또는 `feature-docs-a-to-z` 스킬. 질문(grill-me)부터 PRD, HTML 리포트까지 같은 형식으로 만듭니다.
-- 문서를 추가·이름 변경한 뒤에는 `python3 docs/_skills/docs-organizer/scripts/check_docs.py docs`로 점검하고(오류 0), `python3 docs/_scripts/build_index.py`로 포털 목록을 갱신해 함께 커밋합니다.
+  - `docs/resources/`: 기존 문서 포털·뷰어 결과물
+- 통합 PRD HTML은 `docs/청년주거안심AI비서PRD.html`을 브라우저에서 직접 엽니다.
 - 사실·가정·제안을 구분하고, 서비스키와 개인정보는 문서·커밋에 남기지 않습니다.

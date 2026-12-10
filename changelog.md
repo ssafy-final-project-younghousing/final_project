@@ -1,0 +1,63 @@
+# changelog.md
+
+사람이 읽을 수 있는 프로젝트의 의미 있는 변경 기록입니다.
+항상 **최신 날짜 항목이 맨 위(역연대순)**에 오도록 작성합니다.
+
+## 2026-12-09 · Feature 1~4 통합 발표 PDF 정리
+
+- 화면 정의서, 사용자 워크플로우, Feature별·전체 ERD를 하나의 발표 PDF로 묶고 README 최상단에서 바로 열 수 있게 했다.
+- `output/pdf/`의 중간 산출 PDF를 제거해 최종 통합 PDF만 남겼다.
+
+## 2026-12-08 · Feature 1·2·3·4 통합 PRD와 handoff 계약 확정
+
+- `feat1234.prd.md`로 집 탐색(F1)·정책 매칭(F2)·계약 관리(F3)·보증금 반환 상담(F4)을 하나의 발표 흐름으로 묶고, 전환 경계를 `home_card.id → lease.home_id` 논리 참조로 고정했다.
+- `contracts/feat3-feat4-api-handoff.md`로 home-cards·buildings·policies·notices API 전달 계약을 정본화하고 HousingContext v1.1.0 envelope을 정의했다.
+- `청년주거안심AI비서PRD.html` 탭형 통합 PRD와 생성 스크립트를 추가하고, 동건 원본 패키지 파일명의 다운로드 접미사를 정리해 끊어진 링크 34건을 해소했다(`check_docs.py` 오류 0).
+
+## 2026-12-08 · Feature 1·2 화면 흐름 및 와이어프레임 개선
+
+- 홈의 집 탐색·정책 추천 분기를 User Flow로 표시하고 지도 등록을 `S-02A` 드로어로 분리했다. 경쟁 서비스 근거, 화면 간격, 육각형 지도 클러스터, 코드 범례를 정본 문서와 `prd.html`에 반영했다.
+
+## 2026-12-08 · Feature 1·2 10개 외부 API 전수 감사 · 17테이블 DDL · 3대 기둥 정합 완료
+
+- **10개 외부 API 실측/Swagger 전수 감사**: `.env` 인증키 기반 공공 API 4종 + Kakao Local 3종(`address`/`keyword`/`coord2regioncode`) 총 13개 표본 HTTP 200 검증, 전남광주 개편 코드(`12210`~`12330`) 실증 및 구버전 오진 정정, 미신청 5종(`15134735`, `15108420`, `15126472`, `15126474`, `15077871`) Wave 1 1-click 게이트 분리.
+- **17테이블 MySQL 8.4 DDL (`V1`~`V6`) · 24+4 API 계약 정본**: 건축물대장(`building_ledger`), 4종 실거래(`lease_type` 분리 · `SINGLE_FAMILY` 동 전체 분포), 대출금·금리 월지출(`expense_analysis`), 다중 관심지역 프로필(`preferred_regions_json`) 및 `region_sido IS NULL` 전국 매칭, 복지로 이종 XML(`15108347` vs `15090532` 36건<=37/일), 마이홈 공고(`active_snapshot_json`/`pending_snapshot_json` 격리), `Outbox SKIP LOCKED(+5m) → Chroma(/data/chroma) → 단조 active_version_no CAS + RETIRE_INDEX` 완성.
+- **엔지니어링 3대 기둥 (`architecture/`·`engineering/`·`infrastructure/`) 신설 및 보완**: Bearer JWT·CSRF/CORS·프록시 신뢰 경계·탈퇴 파기, `ai-gateway` PII 마스킹 + 본문 파싱 `AiNumericGuard`, `ingest_run.active_source` 락 + Batch→Web `/internal/v1/cache/evict` + 30s 워터마크, Python FastAPI JSON 로그/`/metrics`, Chroma/Flyway 런북 완비.
+- **CI/CD 및 브랜치 정책 정정**: 초기 `.gitlab-ci.yml` 폐기 이후 현재 정본 CI/CD 파이프라인은 GitHub Actions (`.github/workflows/`)이며, `AGENTS.md` 기준 `develop` 중심 간소화 Git Flow를 따름.
+- **구버전 증거 정리 및 시각화 재검증**: 중복/오진 12-07~08 증거 9건 삭제, `feat1-feat2-integration` · `feat1` · `feat2` `prd.html` 재생성 및 Chrome DevTools 검증(`smallComputedCount=0`, 콘솔 오류 0), `check_docs.py` 오류/경고 0 통과.
+- **`backend-prd-reviewer` 4차 최종 감사 통과 (`94 / 100 · READY TO IMPLEMENT`, `P0` 0 · `P1` 0)**: 1차(`68점`)→2차(`83점`)→3차(`88점`) 지적 사항(Outbox CAS·Sweeper `SET` 순서·`REBUILD_INDEX`·`housing_notice` `is_active`/13종 스칼라·`rent_stat` `3/6/12/24`·ErrorCode/`PROVIDER_FAILED` `503` 단일화)을 전량 해소하고 [`2026-12-08_backend-prd-review.md`](docs/domains/housing/features/feat1-feat2-integration/evidence/2026-12-08_backend-prd-review.md) 발행.
+
+## 2026-12-07 · F1/F2 기능별 상세 설계 보완
+
+- 채택 10개 기능의 입력·결과·예외 30장면과 후속 흐름, API·저장·외부 필드 매핑을 통합 PRD에 반영.
+- 필수 공공 API 4개 발급 안내, Kakao 인증 실패 상태, 키·원본 오류를 출력하지 않는 목록→상세 검증 도구 추가.
+
+## 2026-12-07
+
+- 통합 PRD의 기능 채택/미구현 상태를 구분하고 최소 참조 통합·실패 격리를 명시.
+- 실제 FK를 구분한 ERD, 한 섹션의 가로 스크롤 7화면, F3 전달 계약과 그림 추가.
+- 주소 지역 식별자, 정책 활성 버전 복합 FK, 프로필 생략·버전 고정 조회·서버 주소 검색 계약 보완.
+- 외부 API 28개 작업의 키 없는 검증 기록 추가. 인증 데이터 호출 성공은 미검증.
+- 저장소 내부 HTML 생성 엔진과 브라우저 캡처 증빙 추가.
+
+## 2026-11-30
+
+- **프로젝트 운영 하네스 및 브랜치/PR 정책 수립**
+  - `AGENTS.md`에 develop 중심 Git Flow 전략, `feature/` 접두사 통일, Issue 선택적 생성 원칙 수립.
+  - 공식 PR/MR 템플릿(`.gitlab/merge_request_templates/`, `.github/pull_request_template.md`) 및 이슈 템플릿(`.gitlab/issue_templates/`, `.github/ISSUE_TEMPLATE/`) 추가.
+  - PR 생성 시 공식 템플릿을 준수하여 구체적 구현 내역과 검증 결과를 정리하도록 AI 및 개발자 지침 명시.
+  - 다중 에이전트 엔트리 파일(`CODEX.md`, `CLAUDE.md`, `GEMINI.md`, `CLINE.md`) 추가.
+  - 세션·아이디어 관리용 로컬 파일(`handoff.md`, `improvements.md`, `project-roadmap.md`)은 `.gitignore`로 제외.
+- **Feature 1·2 설계와 API 근거 문서 정리** (`docs/`)
+  - **Feature별 버전 명시 PRD v0.1 작성 (`YYYY-MM-DD_vX.Y_prd.md`)**:
+    - [Feature 1 PRD](docs/_legacy/feat1-market-expense/specs/2026-11-30_v0.1_prd.md): 관심 주택 등록, 실거래가 백분위 비교, 건축물대장 매칭, 월 지출 계산 및 AI 해설.
+    - [Feature 2 PRD](docs/_legacy/feat2-housing-support/specs/2026-11-30_v0.1_prd.md): 점진적 프로필 입력, 복지로/마이홈 정책 수집, 3단계 조건 매칭, Outbox/RAG 색인 게이트.
+    - 기획 변경 및 마이그레이션 이력 추적을 위해 기능 루트에 날짜와 버전을 명시하는 규칙으로 통일하고, `CONVENTIONS.md` 및 `feature-docs-a-to-z` 스킬과 포털 인덱서(`build_index.py`)에 반영.
+  - 국토교통부 실거래가, 건축물대장, 복지로, 마이홈 등 공공 API 명세를 확인하고 근거를 보관.
+  - 데이터 필요 목록(55개 항목), 스키마 근거 대조표, 추적표, 결정 로그, ADR 0001~0004 작성.
+  - Feature 3·4 연계용 데이터 계약 제안서(`handoff-to-feat3-4`) 작성.
+  - 설계 리포트(HTML) 작성.
+- **문서 도구 추가**
+  - 문서 스킬 3종: `docs-organizer`, `feature-api-discovery`, `feature-docs-a-to-z`와 PRD 템플릿.
+  - 문서 포털(`docs/resources/index.html`)과 md 뷰어(`viewer.html`), 목록 생성(`build_index.py`), 실행 스크립트(`view.sh`, `a-to-z.sh`).
+- **CI/CD 파이프라인 비활성화**: SSAFY GitLab 러너(Runner) 미지원으로 인한 팬딩 방지를 위해 `.gitlab-ci.yml` 제거. 로컬 뷰어(`view.sh`) 전용으로 운용.

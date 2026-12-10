@@ -1,0 +1,446 @@
+<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MySQL ERD | 청년 주거 안심 AI 비서</title><style>
+:root{--g9:#0f3d27;--g8:#14643e;--g7:#1d7a4d;--g6:#2f8f5f;--g2:#d9ecdf;--g1:#eef6f0;--bg:#f5f7f4;--ink:#17221c;--mute:#55675b;--line:#d5e0d7;--amber:#a86206;--amber-bg:#fff4dc;--blue:#245f96;--blue-bg:#e6f0fa;--red:#a33a2c;--red-bg:#fbe9e6;--gray-bg:#eef0ee}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.65 Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:var(--g8)}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .in{max-width:1180px;margin:auto;padding:10px clamp(14px,3vw,40px);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;color:var(--g8);font-size:14px;letter-spacing:-.01em;white-space:nowrap}
+.docs{display:flex;gap:4px;flex-wrap:wrap}
+.docs a{padding:5px 11px;border-radius:999px;text-decoration:none;font-size:14px;color:var(--mute);font-weight:600}
+.docs a.on{background:var(--g8);color:#fff}
+.docs a:not(.on):hover{background:var(--g1);color:var(--g8)}
+.subnav{max-width:1180px;margin:auto;padding:0 clamp(14px,3vw,40px) 9px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.subnav a{flex:none;font-size:13px;padding:3px 10px;border:1px solid var(--line);border-radius:6px;text-decoration:none;background:#fff;color:var(--ink)}
+.subnav a:hover{border-color:var(--g6);color:var(--g8)}
+main{max-width:1180px;margin:auto;padding:34px clamp(14px,3vw,40px) 80px}
+header.hero{padding:6px 0 18px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.12em;color:var(--g7);text-transform:uppercase}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.15;letter-spacing:-.04em;margin:.15em 0 .3em}
+.lead{font-size:17px;color:#33463a;max-width:820px;margin:0}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--g1);color:var(--g8);border:1px solid var(--g2);white-space:nowrap}
+.chip.spec{background:var(--g1);color:var(--g8);border-color:#b9d9c4}
+.chip.prop{background:var(--amber-bg);color:var(--amber);border-color:#f0d9a8}
+.chip.add{background:var(--blue-bg);color:var(--blue);border-color:#c3d9ef}
+.chip.gray{background:var(--gray-bg);color:#555;border-color:#dcdfdc}
+.chip.red{background:var(--red-bg);color:var(--red);border-color:#efc9c2}
+h2{font-size:25px;letter-spacing:-.03em;margin:46px 0 6px;display:flex;align-items:baseline;gap:10px}
+h2 .num{font-size:14px;color:var(--g7);font-weight:800;letter-spacing:.05em}
+h2+p.desc{margin-top:0}
+p.desc{color:var(--mute);margin:4px 0 16px;max-width:860px}
+h3{font-size:18px;margin:0;letter-spacing:-.02em}
+h4{font-size:13px;margin:18px 0 6px;color:var(--g7);letter-spacing:.06em;font-weight:800}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.4vw,24px);margin:14px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:24px;letter-spacing:-.03em;color:var(--g9)}
+.kpi span{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e3ebe5;vertical-align:top}
+th{background:var(--g1);color:var(--g9);font-weight:700;font-size:13px;white-space:nowrap}
+tbody tr:hover td{background:#fafcfa}
+.tscroll{overflow-x:auto}
+.tscroll table{min-width:620px}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+code{background:#f1f5f2;border:1px solid #e1e9e3;border-radius:4px;padding:0 4px}
+.method{display:inline-block;font:800 11.5px/1 ui-monospace,Menlo,Consolas,monospace;padding:4px 6px;border-radius:4px;color:#fff;margin-right:6px;vertical-align:1px}
+.GET{background:#2c6aa6}.POST{background:#1d7a4d}.PUT{background:#9b6a0b}.DELETE{background:#a33a2c}.PATCH{background:#6b4aa0}
+.note{border-left:4px solid var(--g6);background:var(--g1);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:14.5px}
+.note.warn{border-color:#d08a1e;background:var(--amber-bg)}
+.note.info{border-color:#3a7bbd;background:var(--blue-bg)}
+ul.tight{margin:4px 0;padding-left:20px}ul.tight li{margin:2px 0}
+figure.dia{margin:14px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden}
+figure.dia .tool{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid #e6ede8;background:#fbfdfb;flex-wrap:wrap}
+figure.dia .tool span{font-size:13px;color:var(--mute)}
+figure.dia .tool .zoom{display:flex;gap:4px}
+figure.dia button{font:600 12.5px/1 Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;padding:5px 10px;border:1px solid #c7d8cc;background:#fff;border-radius:6px;cursor:pointer;color:var(--g8)}
+figure.dia button[aria-pressed=true],figure.dia button:hover{background:var(--g2)}
+figure.dia .canvas{overflow:auto;padding:18px;max-height:none}
+figure.dia svg{display:block;margin:auto;height:auto;width:min(100%,var(--nat));}
+figure.dia figcaption{font-size:13px;color:var(--mute);padding:0 16px 12px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid #9bb8a6}
+:focus-visible{outline:3px solid #3776a2;outline-offset:2px}
+footer{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+@media print{.topbar,figure.dia .tool{display:none}body{background:#fff}main{padding:0}.panel,figure.dia,section.screen,.step{break-inside:avoid}figure.dia svg{width:100%!important}}
+
+.cards{display:grid;gap:14px}
+.sc{background:#fff;border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:250px minmax(0,1fr);overflow:hidden}
+@media(max-width:780px){.sc{grid-template-columns:1fr}}
+.sc .mk{background:#f4f8f5;border-right:1px solid #e3ebe5;padding:16px}
+.sc .bd{padding:16px 20px}
+.sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.sid{font:800 12.5px ui-monospace,Menlo,monospace;color:#fff;background:var(--g8);padding:3px 7px;border-radius:5px}
+.sh h3{font-size:18px;margin-right:auto}
+.one{margin:2px 0 10px;color:#33463a}
+.phone{background:#fff;border:1px solid #cfdcd2;border-radius:16px;overflow:hidden;box-shadow:0 4px 12px rgba(20,50,30,.07)}
+.pt{font-size:13px;font-weight:800;padding:9px 12px;border-bottom:1px solid #e3ebe5;text-align:center}
+.pr{display:flex;justify-content:space-between;gap:8px;padding:7px 12px;font-size:12.5px;border-bottom:1px dashed #e0e8e2}
+.pr span{color:#6a7b70}.pr b{text-align:right}
+.pr.in b{border:1px solid #c6d6ca;border-radius:5px;padding:0 6px;font-weight:600}
+.pr.hi b{color:var(--g8);font-size:14.5px}.pr.wa b{color:var(--amber)}
+.pb{display:flex;gap:5px;flex-wrap:wrap;padding:9px 12px}
+.pb span{flex:1 1 auto;text-align:center;font-size:12px;font-weight:700;padding:6px 8px;border-radius:6px;background:var(--g8);color:#fff}
+.pb span+span{background:#fff;color:var(--g8);border:1px solid #b8cfc0}
+.kv{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 10px;font-size:14px;margin:0}
+.kv dt{color:var(--g7);font-weight:800;font-size:12.5px;padding-top:2px}
+.kv dd{margin:0}
+.kv ul{margin:0;padding-left:17px}
+.api1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.api1 code{background:none;border:0;font-weight:700;color:var(--g9)}
+.res{font-size:13px;color:var(--mute)}
+.fl{display:flex;flex-wrap:wrap;gap:5px}
+.fl span{font-size:12.5px;background:var(--g1);border:1px solid var(--g2);border-radius:5px;padding:1px 7px}
+.fl span i{font-style:normal;color:var(--mute)}
+.go a,.go span{font:700 12.5px ui-monospace,Menlo,monospace;text-decoration:none;color:var(--g8);border:1px solid #c7d8cc;border-radius:5px;padding:1px 7px;margin-right:4px;white-space:nowrap}
+.go small{font-family:Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;color:var(--mute);font-weight:500;margin-right:3px}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;counter-reset:p}
+.pipe div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;position:relative}
+.pipe div::before{counter-increment:p;content:counter(p);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--g8);color:#fff;font-weight:800;font-size:12px;margin-bottom:5px}
+.pipe b{display:block}.pipe span{color:var(--mute);font-size:12.5px}
+.verd{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.verd div{border-radius:12px;padding:12px 14px;border:1px solid}
+.verd b{display:block;font-size:16px}.verd span{font-size:13.5px}
+.v1{background:#eaf6ee;border-color:#a9d3b6!important}.v1 b{color:#1d7a4d}
+.v2{background:var(--red-bg);border-color:#efc9c2!important}.v2 b{color:var(--red)}
+.v3{background:var(--amber-bg);border-color:#f0d9a8!important}.v3 b{color:var(--amber)}
+.tc table td:first-child,.tc table th:first-child{white-space:nowrap}
+.k{display:inline-block;font:800 10.5px/1 ui-monospace,Menlo,monospace;padding:3px 5px;border-radius:4px;margin-right:3px;color:#fff}
+.k-PK{background:#b07a00}.k-FK{background:#2f639a}
+.tdef{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tdef h3{font-size:15px;display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.tdef h3 code{background:none;border:0;font-size:15px;color:var(--g9)}
+.tdef h3 span{font-size:12.5px;color:var(--mute);font-weight:600}
+.tdef table{font-size:13px;margin-top:6px}.tdef td{padding:4px 6px}
+.tdef td.t{color:#6b7a70;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.tdef .nt{font-size:12.5px;color:var(--mute);margin:6px 0 0}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}
+</style></head><body>
+<div class="topbar"><div class="in"><span class="brand">청년 주거 안심 AI 비서 · 개발자 B</span></div>
+<nav class="subnav" aria-label="이 문서 목차"><a href="#diagram">관계도</a><a href="#map">기능별 매핑</a><a href="#tables">테이블 정의</a><a href="#rules">제약</a></nav></div>
+<main><header class="hero"><div class="eyebrow">Developer B · Data Model</div><h1>MySQL ERD</h1><p class="lead">계약·반환 내역과 상담 근거를 연결하는 10개 테이블입니다. MySQL 8.4 기준입니다.</p></header>
+
+<h2 id="diagram"><span class="num">01</span>관계도</h2>
+<p class="desc">집 카드(A) → 계약 → 계약 이력이 뼈대입니다. 반환·입주 체크·상담은 계약에, 알림과 AI 분석의 기준 계약은 계약 이력에 연결됩니다.</p>
+<div class="legend"><span><i style="background:#7b857e"></i>A 담당</span><span><i style="background:#1d7a4d"></i>기능 3 계약·일정 · 반환</span><span><i style="background:#2f639a"></i>기능 4 상담·인용</span><span><b>*</b> 보완 컬럼</span></div>
+<figure class="dia" data-nat="1016" style="--nat:1016px"><div class="tool"><span>MySQL 논리 ERD · 확대하면 좌우로 스크롤할 수 있습니다.</span><div class="zoom"><button type="button" data-z="fit" aria-pressed="true">맞춤</button><button type="button" data-z="150" aria-pressed="false">150%</button><button type="button" data-z="200" aria-pressed="false">200%</button></div></div><div class="canvas"><svg aria-label="MySQL 논리 ERD" role="img"
+ viewBox="0.00 0.00 762.30 673.80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 659.4)">
+<g id="node1" class="node">
+<polygon fill="white" stroke="transparent" points="301,-605 301,-645 425,-645 425,-605 301,-605"/>
+<polygon fill="#7b857e" stroke="transparent" points="302,-625 302,-644 424,-644 424,-625 302,-625"/>
+<text text-anchor="start" x="305" y="-632.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="white">home</text>
+<text text-anchor="start" x="339" y="-632.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="white">  집 카드 · A 담당 </text>
+<text text-anchor="start" x="305" y="-614.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#b07a00">PK</text>
+<text text-anchor="start" x="330" y="-613.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="#17221c">home_id</text>
+<text text-anchor="start" x="391" y="-613.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<polygon fill="none" stroke="#a9b1ab" points="301,-605 301,-645 425,-645 425,-605 301,-605"/>
+</g>
+<g id="node2" class="node">
+<polygon fill="white" stroke="transparent" points="294,-468 294,-565 432,-565 432,-468 294,-468"/>
+<polygon fill="#1d7a4d" stroke="transparent" points="295,-544.5 295,-563.5 431,-563.5 431,-544.5 295,-544.5"/>
+<text text-anchor="start" x="298" y="-552.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="white">lease</text>
+<text text-anchor="start" x="329" y="-552.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="white">  계약 </text>
+<text text-anchor="start" x="298" y="-533.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#b07a00">PK</text>
+<text text-anchor="start" x="317" y="-533.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="#17221c">lease_id</text>
+<text text-anchor="start" x="387" y="-532.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="298" y="-514.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#2f639a">FK</text>
+<text text-anchor="start" x="317" y="-513.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">home_id</text>
+<text text-anchor="start" x="387" y="-513.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="298" y="-495.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="317" y="-494.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">revision</text>
+<text text-anchor="start" x="387" y="-494.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">int </text>
+<text text-anchor="start" x="298" y="-476.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="317" y="-475.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">deleted_at*</text>
+<text text-anchor="start" x="387" y="-475.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">datetime </text>
+<polygon fill="none" stroke="#7fa98d" points="294,-468 294,-565 432,-565 432,-468 294,-468"/>
+</g>
+<g id="edge1" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M363,-600.63C363,-594.52 363,-587.62 363,-580.49"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="367.25,-604.11 358.75,-604.11 358.75,-602.41 367.25,-602.41 367.25,-604.11"/>
+<polyline fill="none" stroke="#4d7c60" stroke-width="1.2" points="363,-604.96 363,-600.71 "/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="363,-573.68 366.82,-565.18 363,-569.43 363,-565.18 363,-565.18 363,-565.18 363,-569.43 359.18,-565.18 363,-573.68 363,-573.68"/>
+<ellipse fill="none" stroke="#4d7c60" stroke-width="1.2" cx="363" cy="-577.08" rx="3.4" ry="3.4"/>
+<text text-anchor="middle" x="340" y="-588.73" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="10.50" fill="#33533f"> 계약 등록 </text>
+</g>
+<g id="node3" class="node">
+<polygon fill="white" stroke="transparent" points="2.5,-274 2.5,-428 161.5,-428 161.5,-274 2.5,-274"/>
+<polygon fill="#1d7a4d" stroke="transparent" points="4,-408 4,-427 161,-427 161,-408 4,-408"/>
+<text text-anchor="start" x="7" y="-415.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="white">lease_version</text>
+<text text-anchor="start" x="88" y="-415.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="white">  계약 이력 </text>
+<text text-anchor="start" x="7" y="-397.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#b07a00">PK</text>
+<text text-anchor="start" x="26" y="-396.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="#17221c">lease_version_id</text>
+<text text-anchor="start" x="131" y="-396.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="7" y="-378.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#2f639a">FK</text>
+<text text-anchor="start" x="26" y="-376.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">lease_id</text>
+<text text-anchor="start" x="131" y="-377.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="7" y="-359.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="26" y="-357.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">version_no</text>
+<text text-anchor="start" x="131" y="-358.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">int </text>
+<text text-anchor="start" x="7" y="-340.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="26" y="-338.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">deposit</text>
+<text text-anchor="start" x="131" y="-339.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="7" y="-321.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="26" y="-319.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">monthly_rent</text>
+<text text-anchor="start" x="131" y="-320.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="7" y="-302.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="26" y="-300.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">start_date</text>
+<text text-anchor="start" x="131" y="-301.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">date </text>
+<text text-anchor="start" x="7" y="-283.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="26" y="-281.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">end_date</text>
+<text text-anchor="start" x="131" y="-282.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">date </text>
+<polygon fill="none" stroke="#7fa98d" points="2.5,-274 2.5,-428 161.5,-428 161.5,-274 2.5,-274"/>
+</g>
+<g id="edge2" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M289.96,-487.56C256.19,-473.38 215.87,-454.68 172.68,-428.04"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="294.79,-484.97 291.51,-492.81 289.94,-492.15 293.22,-484.31 294.79,-484.97"/>
+<polyline fill="none" stroke="#4d7c60" stroke-width="1.2" points="293.93,-489.21 290.01,-487.58 "/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="168.83,-425.62 163.67,-417.86 165.23,-423.36 161.63,-421.09 161.63,-421.09 161.63,-421.09 165.23,-423.36 159.6,-424.33 168.83,-425.62 168.83,-425.62"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="167.28,-429.67 171.81,-422.47 173.25,-423.38 168.72,-430.57 167.28,-429.67"/>
+<polyline fill="none" stroke="#4d7c60" stroke-width="1.2" points="168.83,-425.62 172.43,-427.88 "/>
+<text text-anchor="middle" x="201" y="-461.61" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="10.50" fill="#33533f"> 최초·갱신 </text>
+</g>
+<g id="node4" class="node">
+<polygon fill="white" stroke="transparent" points="183.5,-302.5 183.5,-399.5 364.5,-399.5 364.5,-302.5 183.5,-302.5"/>
+<polygon fill="#1d7a4d" stroke="transparent" points="185,-379 185,-398 364,-398 364,-379 185,-379"/>
+<text text-anchor="start" x="188" y="-386.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="white">move_in_check</text>
+<text text-anchor="start" x="278" y="-386.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="white">  입주 체크리스트 </text>
+<text text-anchor="start" x="188" y="-368.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#b07a00">PK</text>
+<text text-anchor="start" x="225" y="-367.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="#17221c">check_id</text>
+<text text-anchor="start" x="325" y="-367.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="188" y="-349.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#2f639a">FK</text>
+<text text-anchor="start" x="225" y="-347.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">lease_id</text>
+<text text-anchor="start" x="325" y="-348.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="188" y="-330.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="225" y="-328.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">check_type</text>
+<text text-anchor="start" x="325" y="-329.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">string </text>
+<text text-anchor="start" x="188" y="-311.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="225" y="-309.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">confirmed_date</text>
+<text text-anchor="start" x="325" y="-310.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">date </text>
+<polygon fill="none" stroke="#7fa98d" points="183.5,-302.5 183.5,-399.5 364.5,-399.5 364.5,-302.5 183.5,-302.5"/>
+</g>
+<g id="edge3" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M334.94,-463.95C326.17,-447.84 316.4,-429.9 307.31,-413.19"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="340.34,-464.99 332.88,-469.05 332.07,-467.56 339.53,-463.5 340.34,-464.99"/>
+<polyline fill="none" stroke="#4d7c60" stroke-width="1.2" points="337.02,-467.77 334.99,-464.04 "/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="303.92,-406.97 303.22,-397.68 301.89,-403.24 299.86,-399.51 299.86,-399.51 299.86,-399.51 301.89,-403.24 296.5,-401.34 303.92,-406.97 303.92,-406.97"/>
+<ellipse fill="none" stroke="#4d7c60" stroke-width="1.2" cx="305.55" cy="-409.96" rx="3.4" ry="3.4"/>
+<text text-anchor="middle" x="295.39" y="-437.16" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="10.50" fill="#33533f"> 입주 절차 </text>
+</g>
+<g id="node5" class="node">
+<polygon fill="white" stroke="transparent" points="386.5,-293 386.5,-409 519.5,-409 519.5,-293 386.5,-293"/>
+<polygon fill="#1d7a4d" stroke="transparent" points="388,-389 388,-408 519,-408 519,-389 388,-389"/>
+<text text-anchor="start" x="391" y="-396.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="white">refund</text>
+<text text-anchor="start" x="431" y="-396.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="white">  보증금 반환 기록 </text>
+<text text-anchor="start" x="391" y="-378.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#b07a00">PK</text>
+<text text-anchor="start" x="413" y="-377.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="#17221c">refund_id</text>
+<text text-anchor="start" x="487" y="-377.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="391" y="-359.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#2f639a">FK</text>
+<text text-anchor="start" x="413" y="-357.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">lease_id</text>
+<text text-anchor="start" x="487" y="-358.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="391" y="-340.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="413" y="-338.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">amount</text>
+<text text-anchor="start" x="487" y="-339.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="391" y="-321.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="413" y="-319.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">paid_on</text>
+<text text-anchor="start" x="487" y="-320.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">date </text>
+<text text-anchor="start" x="391" y="-302.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="413" y="-300.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">request_key</text>
+<text text-anchor="start" x="487" y="-301.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">string </text>
+<polygon fill="none" stroke="#7fa98d" points="386.5,-293 386.5,-409 519.5,-409 519.5,-293 386.5,-293"/>
+</g>
+<g id="edge4" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M391.43,-463.85C398.63,-450.78 406.48,-436.51 414.1,-422.68"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="393.41,-469.07 385.96,-464.98 386.78,-463.49 394.23,-467.59 393.41,-469.07"/>
+<polyline fill="none" stroke="#4d7c60" stroke-width="1.2" points="389.27,-467.77 391.32,-464.05 "/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="417.5,-416.49 424.95,-410.89 419.55,-412.77 421.6,-409.05 421.6,-409.05 421.6,-409.05 419.55,-412.77 418.25,-407.2 417.5,-416.49 417.5,-416.49"/>
+<ellipse fill="none" stroke="#4d7c60" stroke-width="1.2" cx="415.86" cy="-419.47" rx="3.4" ry="3.4"/>
+<text text-anchor="middle" x="388.29" y="-442.27" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="10.50" fill="#33533f"> 반환금 </text>
+</g>
+<g id="node7" class="node">
+<polygon fill="white" stroke="transparent" points="542,-302.5 542,-399.5 708,-399.5 708,-302.5 542,-302.5"/>
+<polygon fill="#2f639a" stroke="transparent" points="543,-379 543,-398 707,-398 707,-379 543,-379"/>
+<text text-anchor="start" x="546" y="-386.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="white">consultation_case</text>
+<text text-anchor="start" x="652" y="-386.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="white">  상담 사건 </text>
+<text text-anchor="start" x="546" y="-368.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#b07a00">PK</text>
+<text text-anchor="start" x="595" y="-367.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="#17221c">case_id</text>
+<text text-anchor="start" x="661" y="-367.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="546" y="-349.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#2f639a">FK</text>
+<text text-anchor="start" x="595" y="-347.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">lease_id</text>
+<text text-anchor="start" x="661" y="-348.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="546" y="-330.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="595" y="-328.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">revision</text>
+<text text-anchor="start" x="661" y="-329.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">int </text>
+<text text-anchor="start" x="546" y="-311.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="595" y="-309.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">facts</text>
+<text text-anchor="start" x="661" y="-310.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">json </text>
+<polygon fill="none" stroke="#86a6c8" points="542,-302.5 542,-399.5 708,-399.5 708,-302.5 542,-302.5"/>
+</g>
+<g id="edge5" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M436.22,-481.36C466.35,-466.29 501.12,-447.58 531,-428 539.89,-422.18 548.94,-415.68 557.74,-409.01"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="434.85,-486.79 431.06,-479.18 432.58,-478.42 436.37,-486.03 434.85,-486.79"/>
+<polyline fill="none" stroke="#4d7c60" stroke-width="1.2" points="432.19,-483.36 436,-481.47 "/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="563.26,-404.73 572.32,-402.54 566.61,-402.12 569.97,-399.52 569.97,-399.52 569.97,-399.52 566.61,-402.12 567.62,-396.49 563.26,-404.73 563.26,-404.73"/>
+<ellipse fill="none" stroke="#4d7c60" stroke-width="1.2" cx="560.57" cy="-406.81" rx="3.4" ry="3.4"/>
+<text text-anchor="middle" x="480.35" y="-448.74" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="10.50" fill="#33533f"> 상담 시작 </text>
+</g>
+<g id="node6" class="node">
+<polygon fill="white" stroke="transparent" points="0,-118 0,-215 164,-215 164,-118 0,-118"/>
+<polygon fill="#1d7a4d" stroke="transparent" points="1,-194.5 1,-213.5 163,-213.5 163,-194.5 1,-194.5"/>
+<text text-anchor="start" x="4" y="-202.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="white">reminder</text>
+<text text-anchor="start" x="59" y="-202.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="white">  알림 일정 </text>
+<text text-anchor="start" x="4" y="-183.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#b07a00">PK</text>
+<text text-anchor="start" x="23" y="-183.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="#17221c">reminder_id</text>
+<text text-anchor="start" x="119" y="-182.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="4" y="-164.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#2f639a">FK</text>
+<text text-anchor="start" x="23" y="-163.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">lease_version_id</text>
+<text text-anchor="start" x="119" y="-163.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="4" y="-145.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="23" y="-144.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">due_at</text>
+<text text-anchor="start" x="119" y="-144.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">datetime </text>
+<text text-anchor="start" x="4" y="-126.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="23" y="-125.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">status</text>
+<text text-anchor="start" x="119" y="-125.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">string </text>
+<polygon fill="none" stroke="#7fa98d" points="0,-118 0,-215 164,-215 164,-118 0,-118"/>
+</g>
+<g id="edge6" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M82,-269.23C82,-256.21 82,-242.91 82,-230.39"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="86.25,-273.08 77.75,-273.07 77.75,-271.37 86.25,-271.38 86.25,-273.08"/>
+<polyline fill="none" stroke="#4d7c60" stroke-width="1.2" points="82,-273.93 82,-269.68 "/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="82,-223.54 85.83,-215.04 82,-219.29 82,-215.04 82,-215.04 82,-215.04 82,-219.29 78.17,-215.04 82,-223.54 82,-223.54"/>
+<ellipse fill="none" stroke="#4d7c60" stroke-width="1.2" cx="82" cy="-226.94" rx="3.4" ry="3.4"/>
+<text text-anchor="middle" x="59" y="-247.74" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="10.50" fill="#33533f"> 만료 알림 </text>
+</g>
+<g id="node8" class="node">
+<polygon fill="white" stroke="transparent" points="368,-99 368,-234 518,-234 518,-99 368,-99"/>
+<polygon fill="#2f639a" stroke="transparent" points="369,-213.5 369,-232.5 517,-232.5 517,-213.5 369,-213.5"/>
+<text text-anchor="start" x="372" y="-221.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="white">ai_analysis</text>
+<text text-anchor="start" x="437" y="-221.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="white">  AI 분석 결과 </text>
+<text text-anchor="start" x="372" y="-202.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#b07a00">PK</text>
+<text text-anchor="start" x="391" y="-202.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="#17221c">analysis_id</text>
+<text text-anchor="start" x="487" y="-201.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="372" y="-183.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#2f639a">FK</text>
+<text text-anchor="start" x="391" y="-182.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">case_id</text>
+<text text-anchor="start" x="487" y="-182.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="372" y="-164.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#2f639a">FK</text>
+<text text-anchor="start" x="391" y="-163.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">lease_version_id</text>
+<text text-anchor="start" x="487" y="-163.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="372" y="-145.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="391" y="-144.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">case_revision</text>
+<text text-anchor="start" x="487" y="-144.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">int </text>
+<text text-anchor="start" x="372" y="-126.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="391" y="-125.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">input_snapshot</text>
+<text text-anchor="start" x="487" y="-125.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">json </text>
+<text text-anchor="start" x="372" y="-107.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="391" y="-106.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">result</text>
+<text text-anchor="start" x="487" y="-106.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">json </text>
+<polygon fill="none" stroke="#86a6c8" points="368,-99 368,-234 518,-234 518,-99 368,-99"/>
+</g>
+<g id="edge7" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M165.58,-277.97C167.72,-276.6 169.86,-275.28 172,-274 228.97,-240.02 298.74,-212.89 353.21,-194.52"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="164.78,-283.58 160.13,-276.46 161.55,-275.53 166.2,-282.65 164.78,-283.58"/>
+<polyline fill="none" stroke="#4d7c60" stroke-width="1.2" points="161.74,-280.49 165.3,-278.16 "/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="359.72,-192.36 368.99,-193.32 363.76,-191.03 367.79,-189.69 367.79,-189.69 367.79,-189.69 363.76,-191.03 366.59,-186.06 359.72,-192.36 359.72,-192.36"/>
+<ellipse fill="none" stroke="#4d7c60" stroke-width="1.2" cx="356.5" cy="-193.43" rx="3.4" ry="3.4"/>
+<text text-anchor="middle" x="229.63" y="-231.97" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="10.50" fill="#33533f"> 분석 기준 계약 </text>
+</g>
+<g id="edge8" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M573.76,-298.62C557.29,-282.1 538.64,-263.41 520.71,-245.42"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="579.59,-298.45 573.57,-304.45 572.37,-303.25 578.39,-297.24 579.59,-298.45"/>
+<polyline fill="none" stroke="#4d7c60" stroke-width="1.2" points="577.18,-302.05 574.18,-299.04 "/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="515.66,-240.36 512.36,-231.64 512.66,-237.35 509.66,-234.34 509.66,-234.34 509.66,-234.34 512.66,-237.35 506.95,-237.04 515.66,-240.36 515.66,-240.36"/>
+<ellipse fill="none" stroke="#4d7c60" stroke-width="1.2" cx="518.06" cy="-242.77" rx="3.4" ry="3.4"/>
+<text text-anchor="middle" x="520.15" y="-271.52" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="10.50" fill="#33533f"> 상담 분석 </text>
+</g>
+<g id="node10" class="node">
+<polygon fill="white" stroke="transparent" points="460.5,0 460.5,-59 619.5,-59 619.5,0 460.5,0"/>
+<polygon fill="#2f639a" stroke="transparent" points="462,-38.5 462,-57.5 619,-57.5 619,-38.5 462,-38.5"/>
+<text text-anchor="start" x="465" y="-46.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="white">analysis_citation</text>
+<text text-anchor="start" x="564" y="-46.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="white">  답변 인용 </text>
+<text text-anchor="start" x="465" y="-27.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#8a4f9e">PK/FK</text>
+<text text-anchor="start" x="508" y="-27.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="#17221c">analysis_id</text>
+<text text-anchor="start" x="584" y="-26.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="465" y="-8.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#8a4f9e">PK/FK</text>
+<text text-anchor="start" x="508" y="-8.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="#17221c">chunk_id</text>
+<text text-anchor="start" x="584" y="-7.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<polygon fill="none" stroke="#86a6c8" points="460.5,0 460.5,-59 619.5,-59 619.5,0 460.5,0"/>
+</g>
+<g id="edge9" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M493.52,-95.2C499.31,-87.13 505.06,-79.12 510.45,-71.63"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="494.88,-100.58 487.98,-95.62 488.97,-94.24 495.87,-99.2 494.88,-100.58"/>
+<polyline fill="none" stroke="#4d7c60" stroke-width="1.2" points="490.93,-98.79 493.41,-95.34 "/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="514.43,-66.09 522.49,-61.42 516.91,-62.64 519.39,-59.19 519.39,-59.19 519.39,-59.19 516.91,-62.64 516.28,-56.96 514.43,-66.09 514.43,-66.09"/>
+<ellipse fill="none" stroke="#4d7c60" stroke-width="1.2" cx="512.44" cy="-68.85" rx="3.4" ry="3.4"/>
+<text text-anchor="middle" x="482.04" y="-82.75" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="10.50" fill="#33533f"> 답변 근거 </text>
+</g>
+<g id="node9" class="node">
+<polygon fill="white" stroke="transparent" points="540.5,-108.5 540.5,-224.5 733.5,-224.5 733.5,-108.5 540.5,-108.5"/>
+<polygon fill="#2f639a" stroke="transparent" points="542,-204.5 542,-223.5 733,-223.5 733,-204.5 542,-204.5"/>
+<text text-anchor="start" x="545" y="-212.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="white">source_chunk</text>
+<text text-anchor="start" x="627" y="-212.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="white">  법령·기관 자료 조각 </text>
+<text text-anchor="start" x="545" y="-193.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#b07a00">PK</text>
+<text text-anchor="start" x="590" y="-193.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="11.50" fill="#17221c">chunk_id</text>
+<text text-anchor="start" x="689" y="-192.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">bigint </text>
+<text text-anchor="start" x="545" y="-174.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="590" y="-173.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">source_version</text>
+<text text-anchor="start" x="689" y="-173.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">string </text>
+<text text-anchor="start" x="545" y="-155.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="590" y="-154.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">locator</text>
+<text text-anchor="start" x="689" y="-154.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">string </text>
+<text text-anchor="start" x="545" y="-136.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="590" y="-135.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">source_url</text>
+<text text-anchor="start" x="689" y="-135.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">string </text>
+<text text-anchor="start" x="545" y="-117.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="bold" font-size="9.00" fill="#000000"> </text>
+<text text-anchor="start" x="590" y="-116.3" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="11.50" fill="#17221c">content*</text>
+<text text-anchor="start" x="689" y="-116.8" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="9.00" fill="#7b8a80">text </text>
+<polygon fill="none" stroke="#86a6c8" points="540.5,-108.5 540.5,-224.5 733.5,-224.5 733.5,-108.5 540.5,-108.5"/>
+</g>
+<g id="edge10" class="edge">
+<path fill="none" stroke="#4d7c60" stroke-width="1.2" d="M593.28,-104.66C585.27,-93.51 577.08,-82.11 569.6,-71.7"/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="598.82,-105.08 591.92,-110.04 590.92,-108.66 597.83,-103.7 598.82,-105.08"/>
+<polyline fill="none" stroke="#4d7c60" stroke-width="1.2" points="595.86,-108.25 593.38,-104.8 "/>
+<polygon fill="#4d7c60" stroke="#4d7c60" stroke-width="1.2" points="565.53,-66.04 563.68,-56.9 563.05,-62.59 560.57,-59.14 560.57,-59.14 560.57,-59.14 563.05,-62.59 557.47,-61.37 565.53,-66.04 565.53,-66.04"/>
+<ellipse fill="none" stroke="#4d7c60" stroke-width="1.2" cx="567.52" cy="-68.8" rx="3.4" ry="3.4"/>
+<text text-anchor="middle" x="555.08" y="-87.1" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="10.50" fill="#33533f"> 원문 인용 </text>
+</g>
+</g>
+</svg>
+</div><figcaption>┤ 1 · ○&lt; 0..N · ┼&lt; 1..N · PK 기본키 · FK 외래키</figcaption></figure>
+
+<h2 id="map"><span class="num">02</span>기능별 매핑</h2>
+<div class="panel tscroll tc"><table><thead><tr><th>기능</th><th>테이블</th><th>기준</th></tr></thead><tbody>
+<tr><td><b>③ 계약·일정</b></td><td class="mono">lease · lease_version · move_in_check · reminder</td><td>계약은 home_id 참조. 최초·갱신 조건은 이력에 한 건씩. 입주 체크는 lease_id, 알림은 lease_version_id로 연결</td></tr>
+<tr><td><b>④ 반환·사실 확인</b></td><td class="mono">refund · consultation_case</td><td>입금 한 건당 한 행. 상담 사건은 퇴거일·등기상 권리·보증 가입 여부를 facts로 보관</td></tr>
+<tr><td><b>④ 결과·인용</b></td><td class="mono">ai_analysis · analysis_citation · source_chunk</td><td>분석은 case_id와 lease_version_id를 함께 참조. case_revision·input_snapshot으로 당시 사실과 잔액 보존. 인용은 analysis_id + chunk_id</td></tr>
+</tbody></table></div>
+
+<h2 id="tables"><span class="num">03</span>테이블 정의</h2>
+<p class="desc">초기기능서 ERD의 컬럼을 그대로 따랐습니다. 구현에 꼭 필요한 컬럼 2개만 <span class="chip add">보완</span>으로 추가했습니다.</p>
+<div class="tgrid"><div class="tdef" id="t-home" style="border-top:4px solid #7b857e"><h3><code>home</code><span>집 카드 · A 담당</span></h3><table><tbody><tr><td><span class="k k-PK">PK</span></td><td class='mono'><b>home_id</b></td><td class='t'>bigint</td><td></td></tr></tbody></table><p class="nt">A 소유. 계약이 home_id를 참조</p></div><div class="tdef" id="t-lease" style="border-top:4px solid #1d7a4d"><h3><code>lease</code><span>계약</span></h3><table><tbody><tr><td><span class="k k-PK">PK</span></td><td class='mono'><b>lease_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td><span class="k k-FK">FK</span></td><td class='mono'><b>home_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td></td><td class='mono'><b>revision</b></td><td class='t'>int</td><td>동시 수정 확인용</td></tr><tr><td></td><td class='mono'><b>deleted_at</b> <span class="chip add">보완</span></td><td class='t'>datetime</td><td>논리 삭제 시각</td></tr></tbody></table></div><div class="tdef" id="t-lease_version" style="border-top:4px solid #1d7a4d"><h3><code>lease_version</code><span>계약 이력</span></h3><table><tbody><tr><td><span class="k k-PK">PK</span></td><td class='mono'><b>lease_version_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td><span class="k k-FK">FK</span></td><td class='mono'><b>lease_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td></td><td class='mono'><b>version_no</b></td><td class='t'>int</td><td>계약별 이력 번호</td></tr><tr><td></td><td class='mono'><b>deposit</b></td><td class='t'>bigint</td><td>실제 보증금 (원)</td></tr><tr><td></td><td class='mono'><b>monthly_rent</b></td><td class='t'>bigint</td><td>월세 (원)</td></tr><tr><td></td><td class='mono'><b>start_date</b></td><td class='t'>date</td><td></td></tr><tr><td></td><td class='mono'><b>end_date</b></td><td class='t'>date</td><td></td></tr></tbody></table><p class="nt">최초·갱신 조건을 한 건씩 저장</p></div><div class="tdef" id="t-move_in_check" style="border-top:4px solid #1d7a4d"><h3><code>move_in_check</code><span>입주 체크리스트</span></h3><table><tbody><tr><td><span class="k k-PK">PK</span></td><td class='mono'><b>check_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td><span class="k k-FK">FK</span></td><td class='mono'><b>lease_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td></td><td class='mono'><b>check_type</b></td><td class='t'>string</td><td>전입신고·확정일자 등</td></tr><tr><td></td><td class='mono'><b>confirmed_date</b></td><td class='t'>date</td><td>확인한 날짜</td></tr></tbody></table></div><div class="tdef" id="t-refund" style="border-top:4px solid #1d7a4d"><h3><code>refund</code><span>보증금 반환 기록</span></h3><table><tbody><tr><td><span class="k k-PK">PK</span></td><td class='mono'><b>refund_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td><span class="k k-FK">FK</span></td><td class='mono'><b>lease_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td></td><td class='mono'><b>amount</b></td><td class='t'>bigint</td><td>반환받은 금액 (원)</td></tr><tr><td></td><td class='mono'><b>paid_on</b></td><td class='t'>date</td><td>반환받은 날짜</td></tr><tr><td></td><td class='mono'><b>request_key</b></td><td class='t'>string</td><td>중복 요청 식별</td></tr></tbody></table><p class="nt">입금 한 건당 한 행 · UNIQUE (lease_id, request_key)</p></div><div class="tdef" id="t-reminder" style="border-top:4px solid #1d7a4d"><h3><code>reminder</code><span>알림 일정</span></h3><table><tbody><tr><td><span class="k k-PK">PK</span></td><td class='mono'><b>reminder_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td><span class="k k-FK">FK</span></td><td class='mono'><b>lease_version_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td></td><td class='mono'><b>due_at</b></td><td class='t'>datetime</td><td>알림 예정 시각</td></tr><tr><td></td><td class='mono'><b>status</b></td><td class='t'>string</td><td>대기·발송·취소</td></tr></tbody></table><p class="nt">3순위 · 후속</p></div><div class="tdef" id="t-consultation_case" style="border-top:4px solid #2f639a"><h3><code>consultation_case</code><span>상담 사건</span></h3><table><tbody><tr><td><span class="k k-PK">PK</span></td><td class='mono'><b>case_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td><span class="k k-FK">FK</span></td><td class='mono'><b>lease_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td></td><td class='mono'><b>revision</b></td><td class='t'>int</td><td>사실관계 변경 번호</td></tr><tr><td></td><td class='mono'><b>facts</b></td><td class='t'>json</td><td>퇴거일·등기 권리·보증 가입 등</td></tr></tbody></table></div><div class="tdef" id="t-ai_analysis" style="border-top:4px solid #2f639a"><h3><code>ai_analysis</code><span>AI 분석 결과</span></h3><table><tbody><tr><td><span class="k k-PK">PK</span></td><td class='mono'><b>analysis_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td><span class="k k-FK">FK</span></td><td class='mono'><b>case_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td><span class="k k-FK">FK</span></td><td class='mono'><b>lease_version_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td></td><td class='mono'><b>case_revision</b></td><td class='t'>int</td><td>분석 당시 사건 버전</td></tr><tr><td></td><td class='mono'><b>input_snapshot</b></td><td class='t'>json</td><td>당시 잔액과 확인한 사실</td></tr><tr><td></td><td class='mono'><b>result</b></td><td class='t'>json</td><td>판단·보호 조건·회수 절차·추가 질문</td></tr></tbody></table></div><div class="tdef" id="t-source_chunk" style="border-top:4px solid #2f639a"><h3><code>source_chunk</code><span>법령·기관 자료 조각</span></h3><table><tbody><tr><td><span class="k k-PK">PK</span></td><td class='mono'><b>chunk_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td></td><td class='mono'><b>source_version</b></td><td class='t'>string</td><td>법령 시행일 또는 자료 버전</td></tr><tr><td></td><td class='mono'><b>locator</b></td><td class='t'>string</td><td>조문 번호 또는 페이지</td></tr><tr><td></td><td class='mono'><b>source_url</b></td><td class='t'>string</td><td>원문 링크</td></tr><tr><td></td><td class='mono'><b>content</b> <span class="chip add">보완</span></td><td class='t'>text</td><td>검색할 본문</td></tr></tbody></table></div><div class="tdef" id="t-analysis_citation" style="border-top:4px solid #2f639a"><h3><code>analysis_citation</code><span>답변 인용</span></h3><table><tbody><tr><td><span class="k k-PK">PK</span><span class="k k-FK">FK</span></td><td class='mono'><b>analysis_id</b></td><td class='t'>bigint</td><td></td></tr><tr><td><span class="k k-PK">PK</span><span class="k k-FK">FK</span></td><td class='mono'><b>chunk_id</b></td><td class='t'>bigint</td><td></td></tr></tbody></table><p class="nt">결과와 원문 조각을 연결</p></div></div>
+
+<h2 id="rules"><span class="num">04</span>제약과 정합성</h2>
+<div class="panel tscroll tc"><table><thead><tr><th>대상</th><th>규칙</th></tr></thead><tbody>
+<tr><td class="mono">refund</td><td>UNIQUE (lease_id, request_key). 같은 키·같은 본문은 200 + 기존 결과, 다른 본문은 409</td></tr>
+<tr><td class="mono">lease.revision</td><td>갱신·반환 때 조건부 UPDATE. 영향 행 0이면 409</td></tr>
+<tr><td class="mono">lease_version</td><td>UNIQUE (lease_id, version_no). 현재 조건 = 가장 큰 version_no</td></tr>
+<tr><td class="mono">미반환액</td><td>현재 deposit − SUM(refund.amount). 서버만 계산 (48,000,000 − 40,000,000 = 8,000,000)</td></tr>
+<tr><td class="mono">ai_analysis</td><td>답변과 analysis_citation을 한 트랜잭션으로 저장</td></tr>
+<tr><td class="mono">보완 컬럼</td><td><code>lease.deleted_at</code>: 기능서의 ‘논리 삭제’ 구현 · <code>source_chunk.content</code>: RAG 검색과 인용 대조에 쓸 본문</td></tr>
+</tbody></table></div>
+
+<footer>개발자 B · 기능 3 계약·일정 관리 · 기능 4 보증금 반환 AI 상담 · 기준 문서: final_project_초기기능서 · 금액은 원 단위 정수, 날짜는 YYYY-MM-DD · API는 구현 전 설계안입니다.</footer>
+</main><script>
+document.querySelectorAll('figure.dia').forEach(f=>{
+  const svg=f.querySelector('svg');if(!svg)return;
+  const nat=parseFloat(f.dataset.nat||800);
+  f.querySelectorAll('[data-z]').forEach(b=>b.addEventListener('click',()=>{
+    const z=b.dataset.z;
+    if(z==='fit'){svg.style.width='';svg.style.minWidth='';}
+    else{svg.style.width=(nat*Number(z)/100)+'px';svg.style.minWidth=(nat*Number(z)/100)+'px';}
+    f.querySelectorAll('[data-z]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  }));
+});
+</script></body></html>

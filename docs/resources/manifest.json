@@ -1,0 +1,856 @@
+{
+ "modules": [
+  {
+   "id": "feat1-feat2-integration",
+   "title": "Feature 1·2 통합 PRD · 주거비 분석·주거지원 AI 비서 (`feat1-feat2-integration`)",
+   "readme": "domains/housing/features/feat1-feat2-integration/README.md",
+   "status": "",
+   "groups": [
+    {
+     "name": "prd",
+     "label": "PRD",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/prd.md",
+       "title": "PRD: Feature 1·2 통합 · 청년 주거 안심 AI 비서",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "reasoning",
+     "label": "의사결정",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/reasoning/decision-log.md",
+       "title": "통합 PRD 결정 로그 · Feature 1·2 (`DEC-01` ~ `DEC-20`)",
+       "status": "review`",
+       "version": "1.0.0"
+      }
+     ]
+    },
+    {
+     "name": "evidence",
+     "label": "조사 근거",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/evidence/2026-12-08_backend-prd-review.md",
+       "title": "Feature 1·2 백엔드 사전 구현 설계 4차 검증 감사 리포트 (`backend-prd-reviewer`)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/evidence/2026-12-08_external-api-full-audit.md",
+       "title": "Feature 1·2 전체 외부 API 전수 조사 및 기획서 대비 데이터 갭 감사 (2026-12-08)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/evidence/2026-12-08_housing-ux-benchmark.md",
+       "title": "주거 탐색 UX 벤치마크와 화면 결정 (2026-12-08)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/evidence/2026-12-08_integrity-and-browser-validation.md",
+       "title": "통합 PRD 브라우저 렌더링 · 인터랙션 · 무결성 검증 (2026-12-08 최종 재검증)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/evidence/2026-12-08_measurement-evidence-policy.md",
+       "title": "PRD 수치 근거 모드 정책 (2026-12-08)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/evidence/2026-12-08_wireframe-erd-refresh.md",
+       "title": "와이어프레임·ERD 재생성 검증 (2026-12-08)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/evidence/baseline-and-metrics.md",
+       "title": "Evidence & Baseline Metrics · Feature 1·2",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "experience",
+     "label": "UX·흐름",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/experience/feature-journeys.md",
+       "title": "채택 14개 기능별 세부 UX·흐름·추적 계약 (42장면)",
+       "status": "review` · 14개 채택 기능 · 42개 세부 장면 · 애플리케이션 미구현",
+       "version": ""
+      },
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/experience/scenarios-and-wireframes.md",
+       "title": "사용자 사용 장면과 사전 진입 2화면·핵심 8화면 웹 와이어프레임",
+       "status": "review`",
+       "version": "1.0.0"
+      },
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/experience/screen-api-traceability.md",
+       "title": "화면별 API · 테이블 추적표 (사전 진입 `S-00A`·`S-00B` + 핵심 `S-01` ~ `S-08`)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/experience/screen-definition.md",
+       "title": "화면 정의서 · Feature 1·2 (사전 진입 `S-00A`·`S-00B` + 핵심 `S-01` ~ `S-08`)",
+       "status": "review",
+       "version": "1.0.0"
+      },
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/experience/user-workflow.md",
+       "title": "사용자 워크플로우 & 트랜잭션 파이프라인 · Feature 1·2",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/experience/visual-plan.md",
+       "title": "시각화 계획과 실행 근거 · Feature 1·2",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "contracts",
+     "label": "API·ERD 계약",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/contracts/api-and-data-contracts.md",
+       "title": "API · Data Contracts · Feature 1·2 (24 REST Endpoints + 4 Internal APIs)",
+       "status": "review",
+       "version": "1.4.0"
+      },
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/contracts/feat3-feat4-api-handoff.md",
+       "title": "Feature 3·4 API 및 데이터 전달 명세",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/contracts/feat3-handoff.md",
+       "title": "Feature 3 전달 데이터 계약 · HousingContext v1.1.0",
+       "status": "review`",
+       "version": "1.1.0"
+      },
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/contracts/mvp-erd.md",
+       "title": "ERD & MySQL 8.4 DDL 정본 · Feature 1·2 (17 Tables)",
+       "status": "review",
+       "version": "1.3.0"
+      },
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/contracts/user-input-and-boundaries.md",
+       "title": "사용자 입력·데이터 출처·서비스 경계 계약",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "quality",
+     "label": "품질·검증",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/quality/task-success-and-test-plan.md",
+       "title": "요구사항 추적 및 검증 계획 · Feature 1·2 (`REQ-01` ~ `REQ-18`)",
+       "status": "review`",
+       "version": "1.0.0"
+      }
+     ]
+    },
+    {
+     "name": "delivery",
+     "label": "구현 계획",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/delivery/implementation-waves.md",
+       "title": "독립 구현 Wave 계획 · Feature 1·2 (`WAVE-1` ~ `WAVE-7`)",
+       "status": "review`",
+       "version": "1.0.0"
+      }
+     ]
+    },
+    {
+     "name": "references",
+     "label": "참고 자료",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-feat2-integration/references/context-and-links.md",
+       "title": "Codebase Context & External References · Feature 1·2",
+       "status": "",
+       "version": ""
+      }
+     ]
+    }
+   ],
+   "reports": [
+    "domains/housing/features/feat1-feat2-integration/prd.html"
+   ]
+  },
+  {
+   "id": "feat1-market-expense",
+   "title": "Feature 1 · 주변 거래 비교 · 건물 정보 · 월 지출 AI (`feat1-market-expense`)",
+   "readme": "domains/housing/features/feat1-market-expense/README.md",
+   "status": "",
+   "groups": [
+    {
+     "name": "prd",
+     "label": "PRD",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-market-expense/prd.md",
+       "title": "PRD: Feature 1 · 관심 주택 등록과 AI 주거비 분석",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "reasoning",
+     "label": "의사결정",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-market-expense/reasoning/decision-log.md",
+       "title": "Decision Log · Feature 1 (`feat1-market-expense`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "evidence",
+     "label": "조사 근거",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-market-expense/evidence/baseline-and-metrics.md",
+       "title": "Evidence & Baseline Metrics · Feature 1",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "experience",
+     "label": "UX·흐름",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-market-expense/experience/scenarios-and-wireframes.md",
+       "title": "Feature 1 화면 및 시나리오 (`S-02` ~ `S-04`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "contracts",
+     "label": "API·ERD 계약",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-market-expense/contracts/api-and-data-contracts.md",
+       "title": "Technical Contracts · Feature 1 (`feat1-market-expense`, 14 REST Endpoints)",
+       "status": "review",
+       "version": "1.2.0"
+      }
+     ]
+    },
+    {
+     "name": "quality",
+     "label": "품질·검증",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-market-expense/quality/task-success-and-test-plan.md",
+       "title": "Task Success & Test Plan · Feature 1 (`REQ-01` ~ `REQ-07`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "delivery",
+     "label": "구현 계획",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-market-expense/delivery/implementation-waves.md",
+       "title": "Implementation Waves · Feature 1 (`WAVE-1` ~ `WAVE-3`, `WAVE-6` ~ `WAVE-7`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "references",
+     "label": "참고 자료",
+     "items": [
+      {
+       "path": "domains/housing/features/feat1-market-expense/references/context-and-links.md",
+       "title": "Codebase Context & References · Feature 1",
+       "status": "",
+       "version": ""
+      }
+     ]
+    }
+   ],
+   "reports": [
+    "domains/housing/features/feat1-market-expense/prd.html"
+   ]
+  },
+  {
+   "id": "feat2-housing-support",
+   "title": "Feature 2 · 내 조건에 맞는 주거 지원 · 모집공고 AI (`feat2-housing-support`)",
+   "readme": "domains/housing/features/feat2-housing-support/README.md",
+   "status": "",
+   "groups": [
+    {
+     "name": "prd",
+     "label": "PRD",
+     "items": [
+      {
+       "path": "domains/housing/features/feat2-housing-support/prd.md",
+       "title": "PRD: Feature 2 · 내 조건에 맞는 주거 지원 찾기 및 AI 안내",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "reasoning",
+     "label": "의사결정",
+     "items": [
+      {
+       "path": "domains/housing/features/feat2-housing-support/reasoning/decision-log.md",
+       "title": "Decision Log · Feature 2 (`feat2-housing-support`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "evidence",
+     "label": "조사 근거",
+     "items": [
+      {
+       "path": "domains/housing/features/feat2-housing-support/evidence/baseline-and-metrics.md",
+       "title": "Evidence & Baseline Metrics · Feature 2",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "experience",
+     "label": "UX·흐름",
+     "items": [
+      {
+       "path": "domains/housing/features/feat2-housing-support/experience/scenarios-and-wireframes.md",
+       "title": "Feature 2 화면 및 시나리오 (`S-05` ~ `S-08`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "contracts",
+     "label": "API·ERD 계약",
+     "items": [
+      {
+       "path": "domains/housing/features/feat2-housing-support/contracts/api-and-data-contracts.md",
+       "title": "Technical Contracts · Feature 2 (`feat2-housing-support`, 10 REST Endpoints)",
+       "status": "review",
+       "version": "1.2.0"
+      }
+     ]
+    },
+    {
+     "name": "quality",
+     "label": "품질·검증",
+     "items": [
+      {
+       "path": "domains/housing/features/feat2-housing-support/quality/task-success-and-test-plan.md",
+       "title": "Task Success & Test Plan · Feature 2 (`REQ-08` ~ `REQ-14`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "delivery",
+     "label": "구현 계획",
+     "items": [
+      {
+       "path": "domains/housing/features/feat2-housing-support/delivery/implementation-waves.md",
+       "title": "Implementation Waves · Feature 2 (`WAVE-1`, `WAVE-4` ~ `WAVE-7`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "references",
+     "label": "참고 자료",
+     "items": [
+      {
+       "path": "domains/housing/features/feat2-housing-support/references/context-and-links.md",
+       "title": "Codebase Context & References · Feature 2",
+       "status": "",
+       "version": ""
+      }
+     ]
+    }
+   ],
+   "reports": [
+    "domains/housing/features/feat2-housing-support/prd.html"
+   ]
+  },
+  {
+   "id": "feat3-feat4-integration",
+   "title": "Feature 3·4 통합 · 계약 관리와 보증금 반환 AI 상담 (`feat3-feat4-integration`)",
+   "readme": "domains/housing/features/feat3-feat4-integration/README.md",
+   "status": "",
+   "groups": [
+    {
+     "name": "prd",
+     "label": "PRD",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/prd.md",
+       "title": "PRD: Feature 3·4 통합 · 계약 관리와 보증금 반환 AI 상담",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "reasoning",
+     "label": "의사결정",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/reasoning/decision-log.md",
+       "title": "Decision Log · Feature 3·4 통합 (`feat3-feat4-integration`)",
+       "status": "agreed`",
+       "version": "1.0.0"
+      }
+     ]
+    },
+    {
+     "name": "evidence",
+     "label": "조사 근거",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/evidence/2026-12-08_developer-b-source-review.md",
+       "title": "개발자 B 기능 3·4 원본 설계 자료 검토 (2026-12-08)",
+       "status": "",
+       "version": ""
+      },
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/evidence/baseline-and-metrics.md",
+       "title": "Evidence & Baseline Metrics · Feature 3·4 통합",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "experience",
+     "label": "UX·흐름",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/experience/screen-map-and-journey.md",
+       "title": "Feature 3·4 화면 지도와 전체 여정 (`B-01` ~ `B-10`)",
+       "status": "review",
+       "version": "1.0.0"
+      }
+     ]
+    },
+    {
+     "name": "contracts",
+     "label": "API·ERD 계약",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/contracts/api-and-data-contracts.md",
+       "title": "Technical Contracts · Feature 3·4 공통 규칙과 API 카탈로그 (10 REST Endpoints)",
+       "status": "review",
+       "version": "1.0.0"
+      },
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/contracts/erd-overview.md",
+       "title": "Feature 3·4 ERD 전체 관계 (10테이블 + Feature 1 `home_card`)",
+       "status": "review",
+       "version": "1.0.0"
+      }
+     ]
+    },
+    {
+     "name": "quality",
+     "label": "품질·검증",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/quality/task-success-and-test-plan.md",
+       "title": "Task Success & Test Plan · Feature 3·4 통합 (`REQ-30` ~ `REQ-31`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "delivery",
+     "label": "구현 계획",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/delivery/implementation-waves.md",
+       "title": "Implementation Waves · Feature 3·4 통합 (`WAVE-8` ~ `WAVE-10`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "references",
+     "label": "참고 자료",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-feat4-integration/references/context-and-links.md",
+       "title": "Codebase Context & References · Feature 3·4 통합",
+       "status": "",
+       "version": ""
+      }
+     ]
+    }
+   ],
+   "reports": [
+    "domains/housing/features/feat3-feat4-integration/prd.html"
+   ]
+  },
+  {
+   "id": "feat3-lease-schedule",
+   "title": "Feature 3 · 실제 계약 등록과 일정 관리 (`feat3-lease-schedule`)",
+   "readme": "domains/housing/features/feat3-lease-schedule/README.md",
+   "status": "",
+   "groups": [
+    {
+     "name": "prd",
+     "label": "PRD",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/prd.md",
+       "title": "PRD: Feature 3 · 실제 계약 등록과 일정 관리",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "reasoning",
+     "label": "의사결정",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/reasoning/decision-log.md",
+       "title": "Decision Log · Feature 3 (`feat3-lease-schedule`)",
+       "status": "draft",
+       "version": "0.1.0"
+      }
+     ]
+    },
+    {
+     "name": "evidence",
+     "label": "조사 근거",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/evidence/baseline-and-metrics.md",
+       "title": "Evidence & Baseline Metrics · Feature 3",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "experience",
+     "label": "UX·흐름",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/experience/screen-definition.md",
+       "title": "Feature 3 화면 정의서 (`B-01` ~ `B-06`)",
+       "status": "draft",
+       "version": "0.1.0"
+      },
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/experience/user-workflow.md",
+       "title": "Feature 3 사용자 워크플로우 · 계약 관리",
+       "status": "draft",
+       "version": "0.1.0"
+      }
+     ]
+    },
+    {
+     "name": "contracts",
+     "label": "API·ERD 계약",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/contracts/api-and-data-contracts.md",
+       "title": "Technical Contracts · Feature 3 (`feat3-lease-schedule`, 6 REST Endpoints)",
+       "status": "draft",
+       "version": "0.1.0"
+      },
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/contracts/lease-erd.md",
+       "title": "Feature 3 ERD · 계약·이력·입주 체크·알림 (MySQL 8.4)",
+       "status": "draft",
+       "version": "0.1.0"
+      }
+     ]
+    },
+    {
+     "name": "quality",
+     "label": "품질·검증",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/quality/task-success-and-test-plan.md",
+       "title": "Task Success & Test Plan · Feature 3 (`REQ-19` ~ `REQ-24`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "delivery",
+     "label": "구현 계획",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/delivery/implementation-waves.md",
+       "title": "Implementation Waves · Feature 3 (`WAVE-8`, `WAVE-10`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "references",
+     "label": "참고 자료",
+     "items": [
+      {
+       "path": "domains/housing/features/feat3-lease-schedule/references/context-and-links.md",
+       "title": "Codebase Context & References · Feature 3",
+       "status": "",
+       "version": ""
+      }
+     ]
+    }
+   ],
+   "reports": [
+    "domains/housing/features/feat3-lease-schedule/prd.html"
+   ]
+  },
+  {
+   "id": "feat4-deposit-refund-ai",
+   "title": "Feature 4 · 보증금 반환 관리와 AI 법률 상담 (`feat4-deposit-refund-ai`)",
+   "readme": "domains/housing/features/feat4-deposit-refund-ai/README.md",
+   "status": "",
+   "groups": [
+    {
+     "name": "prd",
+     "label": "PRD",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/prd.md",
+       "title": "PRD: Feature 4 · 보증금 반환 관리와 AI 법률 상담",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "reasoning",
+     "label": "의사결정",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/reasoning/decision-log.md",
+       "title": "Decision Log · Feature 4 (`feat4-deposit-refund-ai`)",
+       "status": "draft",
+       "version": "0.1.0"
+      }
+     ]
+    },
+    {
+     "name": "evidence",
+     "label": "조사 근거",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/evidence/baseline-and-metrics.md",
+       "title": "Evidence & Baseline Metrics · Feature 4",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "experience",
+     "label": "UX·흐름",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/experience/screen-definition.md",
+       "title": "Feature 4 화면 정의서 (`B-07` ~ `B-10`)",
+       "status": "draft",
+       "version": "0.1.0"
+      },
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/experience/user-workflow.md",
+       "title": "Feature 4 사용자 워크플로우 · 보증금 미반환 상담",
+       "status": "draft",
+       "version": "0.1.0"
+      }
+     ]
+    },
+    {
+     "name": "contracts",
+     "label": "API·ERD 계약",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/contracts/ai-rag-and-tuning.md",
+       "title": "Feature 4 AI 상담 · RAG와 파인튜닝 계획",
+       "status": "draft",
+       "version": "0.1.0"
+      },
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/contracts/api-and-data-contracts.md",
+       "title": "Technical Contracts · Feature 4 (`feat4-deposit-refund-ai`, 4 REST Endpoints + 법제처 API)",
+       "status": "draft",
+       "version": "0.1.0"
+      },
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/contracts/consultation-erd.md",
+       "title": "Feature 4 ERD · 반환·상담·분석·인용 (MySQL 8.4)",
+       "status": "draft",
+       "version": "0.1.0"
+      }
+     ]
+    },
+    {
+     "name": "quality",
+     "label": "품질·검증",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/quality/task-success-and-test-plan.md",
+       "title": "Task Success & Test Plan · Feature 4 (`REQ-25` ~ `REQ-29`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "delivery",
+     "label": "구현 계획",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/delivery/implementation-waves.md",
+       "title": "Implementation Waves · Feature 4 (`WAVE-9`, `WAVE-10`)",
+       "status": "",
+       "version": ""
+      }
+     ]
+    },
+    {
+     "name": "references",
+     "label": "참고 자료",
+     "items": [
+      {
+       "path": "domains/housing/features/feat4-deposit-refund-ai/references/context-and-links.md",
+       "title": "Codebase Context & References · Feature 4",
+       "status": "",
+       "version": ""
+      }
+     ]
+    }
+   ],
+   "reports": [
+    "domains/housing/features/feat4-deposit-refund-ai/prd.html"
+   ]
+  }
+ ],
+ "reports": [
+  {
+   "title": "Feature 1·2 통합 PRD · 청년 주거 안심 AI 비서 — Report",
+   "path": "domains/housing/features/feat1-feat2-integration/prd.html",
+   "readme": "",
+   "module": "feat1-feat2-integration",
+   "version": "MVP",
+   "status": "",
+   "date": "2026-12-08"
+  },
+  {
+   "title": "관심 주택 등록과 AI 주거비 분석 — Report",
+   "path": "domains/housing/features/feat1-market-expense/prd.html",
+   "readme": "",
+   "module": "feat1-market-expense",
+   "version": "MVP",
+   "status": "",
+   "date": "2026-12-08"
+  },
+  {
+   "title": "내 조건에 맞는 주거 지원과 AI 원문 Q&amp;A — Report",
+   "path": "domains/housing/features/feat2-housing-support/prd.html",
+   "readme": "",
+   "module": "feat2-housing-support",
+   "version": "MVP",
+   "status": "",
+   "date": "2026-12-08"
+  },
+  {
+   "title": "계약 관리와 보증금 반환 AI 상담 통합 — Report",
+   "path": "domains/housing/features/feat3-feat4-integration/prd.html",
+   "readme": "",
+   "module": "feat3-feat4-integration",
+   "version": "MVP",
+   "status": "",
+   "date": "2026-12-08"
+  },
+  {
+   "title": "실제 계약 등록과 일정 관리 — Report",
+   "path": "domains/housing/features/feat3-lease-schedule/prd.html",
+   "readme": "",
+   "module": "feat3-lease-schedule",
+   "version": "MVP",
+   "status": "",
+   "date": "2026-12-08"
+  },
+  {
+   "title": "보증금 반환 관리와 AI 법률 상담 — Report",
+   "path": "domains/housing/features/feat4-deposit-refund-ai/prd.html",
+   "readme": "",
+   "module": "feat4-deposit-refund-ai",
+   "version": "MVP",
+   "status": "",
+   "date": "2026-12-08"
+  }
+ ],
+ "tools": [
+  {
+   "path": "README.md",
+   "label": "문서 소개",
+   "desc": "docs 폴더 구조와 보는 방법"
+  },
+  {
+   "path": "CONVENTIONS.md",
+   "label": "문서 규칙",
+   "desc": "이름·머리말·버전·근거 등급"
+  },
+  {
+   "path": "_templates/README.md",
+   "label": "문서 템플릿",
+   "desc": "결정 로그, API 시트, 화면 정의서, 스키마, PRD 등"
+  },
+  {
+   "path": "_skills/README.md",
+   "label": "문서 스킬과 사용법",
+   "desc": "기능 문서를 처음부터 끝까지 만드는 a-to-z"
+  }
+ ]
+}

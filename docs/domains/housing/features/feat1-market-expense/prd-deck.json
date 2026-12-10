@@ -1,0 +1,233 @@
+{
+  "eyebrow": "FEATURE 1 / MARKET · BUILDING · EXPENSE AI",
+  "status": "2026-12-08 API 감사 반영 · 미구현",
+  "title": "관심 주택 등록과 AI 주거비 분석",
+  "subtitle": "실거래 4종과 건축HUB 표제부, 대출금·금리 월 지출 계산, 숫자 후검증 AI 분석을 결합합니다.",
+  "packagePath": "docs/domains/housing/features/feat1-market-expense",
+  "sourceRef": "2026-12-08 Live API Audit + 17-Table DDL + Integration PRD",
+  "speakerNotes": [
+    "외부 API 설계용 표본 검증 완료; 건축물 조회 매칭률·마이홈 금액 단위·법정동 코드 범위는 G-1~G-3 품질 확인 항목으로 관리합니다."
+  ],
+  "narrative": {
+    "intro": [
+      "청년이 계약 전 집을 볼 때는 주변 실거래가, 건축물대장 용도·면적, 대출 이자까지 포함한 실제 월 지출을 함께 판단해야 합니다. ==외부 호출은 트랜잭션 밖에서 실행하고 서버가 산출한 수치만 AI에 전달합니다.=="
+    ],
+    "numbers": [
+      "2026-12-08 재검증에서 10종 API 21개 표본의 HTTP 200·업무 정상 상태를 확인했습니다. 건축물 조회 매칭률·마이홈 금액 단위·법정동 범위는 구현 착수 전 품질 확인 항목입니다."
+    ],
+    "problem": [
+      "기존 초안은 건축물대장, 단독/다가구·아파트, 대출금·금리 공식, AI 주거비 분석이 빠져 기획서 요구사항을 충족하지 못했습니다. 또한 건축HUB에는 위반건축물 필드가 없으므로 임의 배지 대신 직접 확인 안내로 대체해야 합니다."
+    ],
+    "users": [
+      "첫 독립을 준비하는 대학생·사회초년생이 지도 핀이나 주소 검색으로 집을 찾고(S-02), 주변 거래·건물 정보(S-03)와 대출 포함 월 고정비·AI 분석(S-04)을 확인합니다."
+    ],
+    "features": [
+      "지도·주소, 건축물대장 30일 캐시, 내 집 카드, 4종 거래 비교(rent_stat), 월 지출 계산(BigDecimal), 숫자 후검증 AI 분석 6개 기능을 분리합니다."
+    ],
+    "bench": [
+      "구현 전 단계이므로 p95는 아직 미측정입니다. 목표는 지도 클러스터 캐시 히트 p95 <= 150ms, 거래 비교 p95 <= 250ms, AI 추론 8s 타임아웃 격리입니다."
+    ],
+    "scope": [
+      "국토부 전월세 4종, 건축HUB 표제부 30일 캐시, 카카오 주소 프록시·지도 JS SDK(좌표 미저장), 대출금·금리 월지출, AI 주거비 분석이 범위입니다. 위반건축물 임의 판정·지원금 자동 차감·geo_cache는 제외합니다."
+    ],
+    "arch": [
+      "React SPA → Spring Boot(dong-master/market/building/home-card/expense/ai-gateway) → MySQL 8.4 + Python FastAPI 구조입니다. 실거래는 dedupe_hash+occurrence_seq로 중복 없이 적재하고 rent_stat과 Caffeine으로 조회 성능을 확보합니다."
+    ],
+    "risk": [
+      "표본 5건 미만이면 AI 판단을 보류(DEFERRED_INSUFFICIENT_DATA)하고, AiNumericGuard가 서버 수치와 다른 AI 응답을 차단(GUARDRAIL_BLOCKED)합니다."
+    ],
+    "plan": [
+      "WAVE-1(활용신청·Flyway V1~V2·시드) → WAVE-2(지도·건축HUB·카드·4종 배치) → WAVE-3(비교·월지출·AI) → WAVE-6~7(SPA·부하·관측성) 순으로 구현합니다."
+    ],
+    "outro": [
+      "Feature 1의 14개 내부 REST 엔드포인트, 5개 도메인 테이블, 6개 기능이 통합 PRD 및 17테이블 DDL과 완전히 정렬되었습니다."
+    ]
+  },
+  "features": [
+    {
+      "id": "F1-FEAT-01",
+      "name": "지도 탐색·주소 선택",
+      "does": "동 단위 시세 핀과 주소 검색으로 매물을 찾습니다.",
+      "how": "공공 legal_dong + Kakao JS SDK + REST 프록시로 b_code/bun/ji를 추출합니다(좌표 미저장).",
+      "solves": "지도 탐색과 정확한 법정동·지번 식별을 연결합니다.",
+      "evidence": "2026-12-08 Kakao HTTP 200",
+      "status": "[채택 · REST 검증]"
+    },
+    {
+      "id": "F1-FEAT-02",
+      "name": "건축물대장 건물 조회·캐싱",
+      "does": "주용도·연면적·사용승인일·세대수를 확인합니다.",
+      "how": "15134735 다중 표제부 우선순위(총괄→최대연면적)로 building_ledger에 ON DUPLICATE KEY UPDATE 30일 TTL 캐시합니다.",
+      "solves": "근린생활시설·비주거 오계약을 사전에 점검합니다.",
+      "evidence": "Swagger A · 게이트 G-1",
+      "status": "[채택 · 게이트 G-1]"
+    },
+    {
+      "id": "F1-FEAT-03",
+      "name": "내 집 카드 저장·관리",
+      "does": "관심 주택 조건을 등록·조회·수정(PATCH)·소프트 삭제합니다.",
+      "how": "Idempotency-Key + request_hash(충돌 시 409) + 소유권 404 격리로 커밋합니다.",
+      "solves": "반복 입력과 중복 저장·IDOR 위험을 막습니다.",
+      "evidence": "REQ-03 / home_card",
+      "status": "[채택 · 미구현]"
+    },
+    {
+      "id": "F1-FEAT-04",
+      "name": "주변 실거래 비교 (4종)",
+      "does": "연립다세대·오피스텔·단독/다가구·아파트 시세를 비교합니다.",
+      "how": "lease_type 분리·dedupe_hash+occurrence_seq 멱등 적재 후 rent_stat으로 분위(단독·다가구는 동 전체)를 반환합니다.",
+      "solves": "유형별 면적 차이와 중복 저장 오류를 해결합니다.",
+      "evidence": "15126473/75 HTTP 200 · G-3",
+      "status": "[채택 · 2종 검증]"
+    },
+    {
+      "id": "F1-FEAT-05",
+      "name": "월 지출 계산 (대출·금리)",
+      "does": "월세·관리비·대출원금·연금리·상환방식을 합산합니다.",
+      "how": "BigDecimal 표준 공식으로 계산하고 expense_analysis 스냅샷을 저장합니다.",
+      "solves": "대출 이자를 누락한 월 부담 과소평가를 막습니다.",
+      "evidence": "REQ-06 / DEC-16",
+      "status": "[채택 · 미구현]"
+    },
+    {
+      "id": "F1-FEAT-06",
+      "name": "AI 주거비 분석",
+      "does": "가격 장단점과 계약 전 확인사항을 안내합니다.",
+      "how": "comparison.sampleCount<5 보류, request_hash(409)/input_hash(1h 캐시), PII 마스킹(user_question 포함), F1 전용 AiNumericGuard를 적용합니다.",
+      "solves": "LLM 환각 수치 안내를 원천 차단합니다.",
+      "evidence": "REQ-07 / DEC-19",
+      "status": "[채택 · 미구현]"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "F1 연계 외부 API",
+      "value": 6,
+      "unit": "종",
+      "decimals": 0,
+      "delta": "실거래 4종 + 건축HUB + 카카오(법정동 15077871 별도)",
+      "note": "10종 21개 표본 HTTP 200 / G-1~G-3 품질 확인",
+      "badge": "[실응답+Swagger A]",
+      "tone": "ok",
+      "barPct": 85
+    },
+    {
+      "label": "F1 내부 REST API",
+      "value": 14,
+      "unit": "개",
+      "decimals": 0,
+      "delta": "지도·주소·건물·카드·비교·지출·AI",
+      "note": "MySQL 8.4 + Python FastAPI 분리",
+      "badge": "[설계 정본]",
+      "tone": "accent",
+      "barPct": 100
+    }
+  ],
+  "asIs": {
+    "badge": "AS-IS",
+    "title": "건물대장·대출금리·AI 분석이 빠져 기획서 흐름이 끊겨 있었습니다",
+    "summary": "7테이블 축소판은 연립·오피스텔 2종과 단순 합계만 다뤘습니다."
+  },
+  "toBe": {
+    "badge": "TO-BE",
+    "title": "4종 실거래 + 건축HUB + 대출·금리 + 숫자 검증 AI를 완결합니다",
+    "summary": "정규화·사전집계·가드레일까지 End-to-End로 정의합니다."
+  },
+  "customerJourney": {
+    "title": "지도 탐색에서 AI 주거비 분석까지",
+    "subtitle": "S-02 → S-03 → S-04 4단계 여정",
+    "personas": [
+      {
+        "name": "첫 독립을 준비하는 청년",
+        "segment": "Primary",
+        "context": "계약 전 후보 주택의 적정 가격과 실제 월 고정비를 확인",
+        "pain": "시세·건물 용도·대출 이자를 따로 계산하고 확인해야 함",
+        "relief": "한 흐름에서 거래 비교, 표제부 요약, 월 고정비, AI 주의사항 확인",
+        "features": ["F1-FEAT-01", "F1-FEAT-02", "F1-FEAT-03", "F1-FEAT-04", "F1-FEAT-05", "F1-FEAT-06"]
+      }
+    ],
+    "journeySteps": [
+      {"stage": "지도·주소", "featureId": "F1-FEAT-01", "beforePain": "좌표/동네 불명확", "afterRelief": "클러스터·b_code 추출", "whyExists": "정확한 지역·지번 키 확보"},
+      {"stage": "건물·카드", "featureId": "F1-FEAT-02", "beforePain": "용도 미확인", "afterRelief": "건축HUB 30일 캐시·저장", "whyExists": "계약 전 건축물 요약"},
+      {"stage": "실거래 비교", "featureId": "F1-FEAT-04", "beforePain": "수작업 비교", "afterRelief": "4종 분위 막대(5건 가드)", "whyExists": "객관적 가격 근거"},
+      {"stage": "월지출·AI", "featureId": "F1-FEAT-05", "beforePain": "이자 누락", "afterRelief": "대출 계산+AI 숫자검증", "whyExists": "실제 고정비와 주의사항"}
+    ]
+  },
+  "raceSimulator": {
+    "title": "Feature 1 데이터 흐름",
+    "subtitle": "외부 호출 격리와 캐시 히트 경로",
+    "caption": "성능 목표 수치 기반 구조 비교입니다.",
+    "maxSec": 5,
+    "targetSec": 2,
+    "deltaLabel": "rent_stat + Caffeine 캐시",
+    "asIs": {"label": "요청마다 외부 XML/집계", "sec": 5, "units": 5, "detail": "지연·장애 전파", "badge": "AS-IS"},
+    "toBe": {"label": "배치 집계 + 로컬 캐시 + AI 가드", "sec": 2, "units": 3, "detail": "TX 분리·150ms 목표", "badge": "TO-BE"}
+  },
+  "decisions": [
+    {"id": "DEC-01", "topic": "거래 4종 수용", "chosen": "연립·오피스텔·단독다가구(연면적 분리)·아파트", "status": "[채택]"},
+    {"id": "DEC-03", "topic": "거래 중복 방지", "chosen": "dedupe_hash + occurrence_seq 복합 UK", "status": "[실검증]"},
+    {"id": "DEC-09", "topic": "건축HUB 캐시", "chosen": "building_ledger 30일 TTL · 위반 배지 금지", "status": "[채택]"},
+    {"id": "DEC-16", "topic": "월 지출 공식", "chosen": "대출원금·연금리·상환방식 BigDecimal", "status": "[채택]"},
+    {"id": "DEC-19", "topic": "AI 가드레일", "chosen": "표본<5 보류 + AiNumericGuard 후검증", "status": "[채택]"}
+  ],
+  "states": [
+    {"badge": "EMPTY", "tone": "warn", "metric": "초기", "title": "카드 없음", "desc": "지도 핀/주소 검색 안내"},
+    {"badge": "INSUFFICIENT", "tone": "warn", "metric": "< 5건", "title": "표본 부족 보류", "desc": "AI 분석 미호출·판단 보류"},
+    {"badge": "NORMAL", "tone": "ok", "metric": ">= 5건", "title": "분위·표제부·AI 표시", "desc": "검증된 수치·근거 출력"},
+    {"badge": "DEGRADED", "tone": "danger", "metric": "외부/AI 장애", "title": "부분 격리", "desc": "계산·저장 유지, AI만 숨김"}
+  ],
+  "useCases": [
+    {"id": "UC-01", "actor": "청년", "flow": "지도/주소 → 건물조회 → 카드저장", "outcome": "home_card 생성"},
+    {"id": "UC-02", "actor": "청년", "flow": "카드 → 4종 실거래 비교", "outcome": "분위·표제부 또는 판단 보류"},
+    {"id": "UC-03", "actor": "청년", "flow": "월세·대출금·금리 → AI 분석", "outcome": "월 고정비 스냅샷·AI 해설"}
+  ],
+  "inScope": ["국토부 전월세 4종", "건축HUB 30일 캐시", "카카오 프록시·지도(좌표 미저장)", "rent_stat", "대출금·금리 계산", "Python AI 주거비 분석"],
+  "outOfScope": ["위반건축물 임의 판정", "카카오 좌표 DB 저장(geo_cache)", "지원금 자동 차감", "Redis 조기 도입"],
+  "c4Nodes": [
+    {"id": "ui", "title": "React SPA", "sub": "S-02~S-04 · Kakao JS SDK", "x": 30, "y": 82, "w": 195, "h": 84, "proposed": false},
+    {"id": "app", "title": "Spring Boot", "sub": "market·building·card·expense", "x": 340, "y": 82, "w": 240, "h": 84, "proposed": false},
+    {"id": "db", "title": "MySQL 8.4", "sub": "building_ledger·rent_stat·card", "x": 700, "y": 40, "w": 240, "h": 76, "proposed": false},
+    {"id": "ai", "title": "Python FastAPI", "sub": "housing-analysis", "x": 700, "y": 148, "w": 240, "h": 76, "proposed": false}
+  ],
+  "c4Edges": [
+    {"from": "ui", "to": "app", "label": "14 REST Endpoints"},
+    {"from": "app", "to": "db", "label": "MyBatis #{ } TX"},
+    {"from": "app", "to": "ai", "label": "8s Timeout + NumericGuard"}
+  ],
+  "sequenceSteps": [
+    {"title": "주소·건물 캐시", "boundary": "TX 밖 조회", "guard": "30일 TTL", "detail": "카카오 b_code/bun/ji 추출 → building_ledger 캐시 미스 시 건축HUB 호출", "activeNodes": ["ui", "app", "db"], "activeEdge": 1},
+    {"title": "실거래 배치·집계", "boundary": "Batch TX", "guard": "dedupe_hash+seq", "detail": "4종 XML 정규화 업서트 후 rent_stat 증분 재집계 + Caffeine 무효화", "activeNodes": ["app", "db"], "activeEdge": 1},
+    {"title": "월지출·AI 분석", "boundary": "AI 격리", "guard": "표본>=5 · NumericGuard", "detail": "BigDecimal 저장 후 Python AI 호출, 숫자 불일치 시 GUARDRAIL_BLOCKED", "activeNodes": ["app", "ai"], "activeEdge": 2}
+  ],
+  "contracts": [
+    {"id": "contract-01", "name": "HomeCard & BuildingLookup", "kind": "API", "fields": "bjdCode,sggCode,bjdongCode,bun,ji,buildingLedgerId", "guarantee": "Idempotency-Key + 소유권 404", "errorRule": "건축HUB 장애 시 카드 미차단", "detail": "S-02", "status": "[설계 확정]"},
+    {"id": "contract-02", "name": "RentIngest & RentStat", "kind": "Data", "fields": "source,lease_type,dedupe_hash,occurrence_seq,exclu/total_floor_area_m2", "guarantee": "동조건 계약 보존·중복 0", "errorRule": "PARTIAL_FAILED 격리", "detail": "4종 배치", "status": "[2종 실검증]"},
+    {"id": "contract-03", "name": "Expense & AiAnalysis", "kind": "API/AI", "fields": "loanPrincipal,annualRatePct,repaymentType,request_hash,input_hash,numeric_check_passed", "guarantee": "comparison<5 미호출·본문 숫자 후검증", "errorRule": "GUARDRAIL_BLOCKED 숨김", "detail": "S-04", "status": "[설계 확정]"}
+  ],
+  "calibrationNote": "종로·전남광주 실응답 표본을 기반으로 작성했으며 운영 p95는 WAVE-7 k6 부하 테스트에서 측정합니다.",
+  "benchmarks": [
+    {"name": "지도 클러스터 p95(목표)", "before": 600, "after": 150, "unit": "ms", "delta": "-75%", "note": "rent_stat + Caffeine 목표"},
+    {"name": "실거래 비교 유형", "before": 2, "after": 4, "unit": "종", "delta": "+100%", "note": "단독·아파트 포함"}
+  ],
+  "failures": [
+    {"id": "FAIL-01", "title": "외부 API timeout", "risk": "조회 지연", "defense": "TX 밖 호출·ingest_run FAILED·STALE 폴백", "status": "[설계]"},
+    {"id": "FAIL-02", "title": "거래 중복·유실", "risk": "집계 왜곡", "defense": "dedupe_hash+occurrence_seq 복합 UK", "status": "[실응답 검증]"},
+    {"id": "FAIL-03", "title": "표본<5·AI 환각", "risk": "잘못된 가격 판단", "defense": "DEFERRED 보류 + AiNumericGuard 차단", "status": "[설계]"},
+    {"id": "FAIL-09", "title": "중복 POST 요청", "risk": "중복 카드/스냅샷", "defense": "Idempotency-Key + DB Unique Key", "status": "[설계]"}
+  ],
+  "requirements": [
+    {"id": "REQ-01", "priority": "P0", "title": "주소·동 클러스터", "verify": "integration"},
+    {"id": "REQ-02", "priority": "P0", "title": "건축HUB 30일 캐시", "verify": "contract"},
+    {"id": "REQ-03", "priority": "P0", "title": "내 집 카드 멱등·IDOR", "verify": "integration"},
+    {"id": "REQ-04", "priority": "P0", "title": "4종 중복방지·rent_stat", "verify": "integration"},
+    {"id": "REQ-05", "priority": "P0", "title": "4종 비교·표본 보류", "verify": "E2E"},
+    {"id": "REQ-06", "priority": "P0", "title": "대출/금리 월지출 계산", "verify": "unit"},
+    {"id": "REQ-07", "priority": "P0", "title": "AI 주거비·숫자 후검증", "verify": "contract"}
+  ],
+  "waves": [
+    {"id": "WAVE-1", "lane": "w1", "title": "활용신청·CI·V1~V2·시드", "status": "[선행 게이트]", "reqs": "REQ-01,02", "x": 40, "y": 80, "w": 200, "h": 72, "dependsOn": [], "modules": ["dong-master", "ingest-core"], "gate": "G-1/3/4 · CI", "rollback": "migration down"},
+    {"id": "WAVE-2", "lane": "w2", "title": "지도·건물·카드·4종배치", "status": "[설계]", "reqs": "REQ-01..04", "x": 300, "y": 40, "w": 220, "h": 72, "dependsOn": ["WAVE-1"], "modules": ["market", "building", "home-card"], "gate": "0 duplicate replay", "rollback": "batch off"},
+    {"id": "WAVE-3", "lane": "w2", "title": "비교·월지출·AI가드", "status": "[설계]", "reqs": "REQ-05..07", "x": 300, "y": 150, "w": 220, "h": 72, "dependsOn": ["WAVE-2"], "modules": ["expense", "ai-gateway"], "gate": "AiNumericGuard", "rollback": "AI flag off"},
+    {"id": "WAVE-6", "lane": "w3", "title": "SPA·F3·관측성", "status": "[설계]", "reqs": "REQ-01..07", "x": 600, "y": 95, "w": 220, "h": 72, "dependsOn": ["WAVE-3"], "modules": ["frontend", "common"], "gate": "k6 + E2E", "rollback": "previous"}
+  ]
+}

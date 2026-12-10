@@ -3,12 +3,20 @@
 | 항목 | 내용 |
 |---|---|
 | 상태 | `review` |
-| 버전 | `1.3.0` |
-| 갱신일 | `2026-12-08` |
+| 버전 | `1.3.1` |
+| 갱신일 | `2026-12-10` |
 | 엔진 | MySQL 8.4 (`InnoDB`, `utf8mb4`, `utf8mb4_0900_ai_ci`, UTC `DATETIME(6)`) |
 | 근거 | [2026-12-08 10개 외부 API 전수 감사](../evidence/2026-12-08_external-api-full-audit.md), [시스템 아키텍처](../../../../../architecture/system-architecture.md) |
 
 > 인증 사용자(`users`) 및 Feature 3·4 테이블은 개발자 B/공통 Auth 모듈 소유이며 이 ERD에서 물리 FK를 걸지 않고 `user_id` 논리 참조만 유지한다.
+
+> **v1.3.1 변경이력 (2026-12-10)**: 실 MySQL 8.4 인스턴스 기동 테스트로 발견된 동작 버그 4건 수정, 문서-DDL 불일치 2건 수정. 상세는 각 수정 위치의 인라인 주석 참고.
+> 1. `rent_transaction.ck_rent_area_present` — `NULL OR NULL`이 CHECK를 통과하던 문제, `COALESCE` 보강.
+> 2. `rag_index_job.uk_rag_target` — 실패 작업 재시도 시 UNIQUE 충돌로 막히던 문제, 재시도는 재삽입이 아닌 UPDATE로 처리하도록 주석 명시.
+> 3. `home_card`/`expense_analysis`의 `idempotency_key NULL` 중복 허용 동작을 의도된 것으로 주석 명시(`ai_analysis_log`와 동일 패턴).
+> 4. §3 정리용 `DELETE` 구문 — `ingest_run_id IS NULL`인 행이 안 지워지던 문제 수정.
+> 5. 요약표의 `hhld_cnt` 오탈자를 실제 컬럼명 `household_cnt`로 정정.
+> 6. §2 요약표에 누락됐던 `housing_notice.contact_text` 컬럼 추가.
 
 ---
 
@@ -47,7 +55,7 @@
 | A | `legal_dong` | `bjd_code CHAR(10)` | `sgg_code`, `bjdong_code`, `ri_code`, `dong_level`, `sido_name`, `sigungu_name`, `umd_name`, `myhome_brtc_code`, `myhome_signgu_code`, `center_lat/lng` | FK 없음 (SGIS/VWorld 경계 중심점 정적 시드) | `(sgg_code, umd_name, dong_level)`, `(center_lat, center_lng)` |
 | A | `ingest_run` | `id BIGINT AI` | `source`, `requested_month`, `scope_key`, `status`, `active_source` (생성컬럼), `api_call_count`, `fetched/inserted/updated/skipped_count`, `error_code` | UK `(active_source)` (배치 동시 실행 배타 락) | `(source, requested_month, status)`, `(status, started_at)` |
 | A | `median_income_reference` | `(base_year, household_size)` | `median_monthly_won`, `pct_50_won`, `pct_100_won`, `pct_150_won`, `source_notice` | 복합 PK | 없음 |
-| B | `building_ledger` | `id BIGINT AI` | `mgm_bldrgst_pk`, `sgg_code`, `bjdong_code`, `plat_gb_cd`, `bun`, `ji`, `building_name`, `main_purpose_name`, `use_approval_ymd`, `ground_floors`, `hhld_cnt`, `total_area_m2`, `expires_at` | UK `(mgm_bldrgst_pk)` (`ON DUPLICATE KEY UPDATE`) | `(sgg_code, bjdong_code, plat_gb_cd, bun, ji)`, `(expires_at)` |
+| B | `building_ledger` | `id BIGINT AI` | `mgm_bldrgst_pk`, `sgg_code`, `bjdong_code`, `plat_gb_cd`, `bun`, `ji`, `building_name`, `main_purpose_name`, `use_approval_ymd`, `ground_floors`, `household_cnt`, `total_area_m2`, `expires_at` | UK `(mgm_bldrgst_pk)` (`ON DUPLICATE KEY UPDATE`) | `(sgg_code, bjdong_code, plat_gb_cd, bun, ji)`, `(expires_at)` |
 | B | `home_card` | `id BIGINT AI` | `user_id`, `building_ledger_id`, `card_label`, `address_text`, `bjd_code`, `sgg_code`, `bjdong_code`, `plat_gb_cd`, `bun`, `ji`, `umd_name`, `property_type`, `lease_type`, `area_m2`, `deposit_manwon`, `monthly_rent_manwon`, `maintenance_fee_manwon`, `idempotency_key`, `request_hash`, `terms_updated_at`, `deleted_at` | UK `(user_id, idempotency_key)`; FK `building_ledger_id` | `(user_id, deleted_at, created_at DESC)` |
 | B | `rent_transaction` | `id BIGINT AI` | `ingest_run_id`, `source`, `property_type`, `lease_type` (`JEONSE`/`WOLSE`), `house_sub_type`, `sgg_code`, `umd_name`, `jibun`, `building_name`, `floor`, `build_year`, `exclu_area_m2`, `total_floor_area_m2`, `deal_ym`, `deal_date`, `deposit_manwon`, `monthly_rent_manwon`, `use_rr_right`, `pre_deposit_manwon`, `pre_monthly_rent_manwon`, `dedupe_hash`, `occurrence_seq` | UK `(source, sgg_code, deal_ym, dedupe_hash, occurrence_seq)`; FK `ingest_run_id` | `(sgg_code, umd_name, deal_date, property_type, lease_type)`, `(property_type, lease_type, sgg_code, umd_name, deal_date, exclu_area_m2)` |
 | B | `rent_stat` | `id BIGINT AI` | `ingest_run_id`, `sgg_code`, `umd_name`, `property_type`, `lease_type` (`JEONSE`/`WOLSE`), `area_bucket` (`ALL`/`UNDER_20`/`20_40`/`40_60`/`OVER_60`), `window_months` (`3/6/12/24`), `sample_count`, `sample_status`, `deposit_p25/median/p75_manwon`, `rent_min/p25/median/p75/max_manwon`, `as_of` | UK `(sgg_code, umd_name, property_type, lease_type, area_bucket, window_months)`; FK `ingest_run_id` | `(sgg_code, property_type, lease_type, window_months)` |
@@ -57,7 +65,7 @@
 | C | `policy_version` | `id BIGINT AI` | `policy_id`, `ingest_run_id`, `version_no`, `title`, `content_hash`, `source_modified_ymd`, `effective_start_ymd`, `effective_end_ymd`, `summary_text`, `target_text`, `selection_text`, `benefit_text`, `application_text`, `contact_text`, `source_crtr_yr`, `rule_status`, `index_status`, `status`, `last_checked_at`, `activated_at` | UK `(policy_id, version_no)`, `(policy_id, id)`; KEY `(policy_id, content_hash)`; FK `policy_id`, `ingest_run_id` | `(policy_id, status, last_checked_at)`, `FULLTEXT(title, summary_text, target_text, benefit_text) WITH PARSER ngram` |
 | C | `policy_resource` | `id BIGINT AI` | `policy_version_id`, `resource_type`, `display_order`, `service_code`, `title`, `description`, `resource_url` | FK `policy_version_id` | `(policy_version_id, resource_type, display_order)` |
 | C | `policy_rule` | `id BIGINT AI` | `policy_version_id`, `rule_key`, `operator`, `rule_value_json`, `rule_origin`, `is_mandatory`, `evidence_excerpt` | FK `policy_version_id` | `(policy_version_id, rule_key)` |
-| C | `housing_notice` | `id BIGINT AI` | `ingest_run_id`, `notice_kind`, `pblanc_id`, `house_sn`, `before_pblanc_id`, `status_name`, `title`, `supply_instt_name`, `house_type_name`, `supply_type_name`, `brtc_code/name`, `signgu_code/name`, `full_address`, `road_name`, `ref_legal_dong_name`, `pnu`, `complex_name`, `heat_method_name`, `total_household_count`, `supply_ho_count`, `rcrit_pblanc_ymd`, `begin_ymd`, `end_ymd`, `winner_announce_ymd`, `total_supply_count`, `min_deposit_raw`, `min_monthly_rent_raw`, `min_down/mid/balance_raw(VARCHAR)`, `min_deposit_won`, `min_monthly_rent_won`, `amount_unit_verified`, `notice_url`, `pc_url`, `mobile_url`, `content_hash`, `version_no`, `active_version_no`, `is_active` (생성컬럼), `row_version`, `active_content_hash`, `active_snapshot_json`, `pending_snapshot_json`, `index_status` | UK `(notice_kind, pblanc_id, house_sn)`; FK `ingest_run_id` | `(is_active, notice_kind, status_name, end_ymd)`, `(brtc_code, signgu_code, status_name)`, `(pblanc_id, house_sn)`, `(end_ymd)`, `FULLTEXT(title, complex_name, full_address) WITH PARSER ngram` |
+| C | `housing_notice` | `id BIGINT AI` | `ingest_run_id`, `notice_kind`, `pblanc_id`, `house_sn`, `before_pblanc_id`, `status_name`, `title`, `supply_instt_name`, `house_type_name`, `supply_type_name`, `brtc_code/name`, `signgu_code/name`, `full_address`, `road_name`, `ref_legal_dong_name`, `pnu`, `complex_name`, `heat_method_name`, `total_household_count`, `supply_ho_count`, `rcrit_pblanc_ymd`, `begin_ymd`, `end_ymd`, `winner_announce_ymd`, `total_supply_count`, `min_deposit_raw`, `min_monthly_rent_raw`, `min_down/mid/balance_raw(VARCHAR)`, `min_deposit_won`, `min_monthly_rent_won`, `amount_unit_verified`, `notice_url`, `pc_url`, `mobile_url`, `contact_text`, `content_hash`, `version_no`, `active_version_no`, `is_active` (생성컬럼), `row_version`, `active_content_hash`, `active_snapshot_json`, `pending_snapshot_json`, `index_status` | UK `(notice_kind, pblanc_id, house_sn)`; FK `ingest_run_id` | `(is_active, notice_kind, status_name, end_ymd)`, `(brtc_code, signgu_code, status_name)`, `(pblanc_id, house_sn)`, `(end_ymd)`, `FULLTEXT(title, complex_name, full_address) WITH PARSER ngram` |
 | D | `outbox_event` | `id BIGINT AI` | `event_id`, `aggregate_type`, `aggregate_id`, `event_type` (`UPSERT_INDEX`/`RETIRE_INDEX`/`REBUILD_INDEX`), `payload_json`, `trace_id`, `status`, `retry_count`, `processing_started_at`, `next_retry_at`, `last_error`, `created_at`, `sent_at` | UK `(event_id)` | `(status, next_retry_at, id)`, `(status, processing_started_at)` |
 | D | `rag_index_job` | `id BIGINT AI` | `source_event_id`, `job_type` (`UPSERT`/`RETIRE`), `target_type`, `target_id`, `content_hash`, `chunk_count`, `embedding_model`, `status`, `error_message`, `started_at`, `finished_at` | UK `(source_event_id)`, UK `(target_type, target_id, content_hash, job_type)` | `(target_type, target_id, status)` |
 | D | `ai_analysis_log` | `id BIGINT AI` | `request_id`, `user_id`, `analysis_type`, `target_id`, `target_version_id`, `idempotency_key`, `request_hash`, `input_hash`, `user_question`, `prompt_snapshot_json`, `response_json`, `numeric_check_passed`, `status`, `model_name`, `latency_ms` | UK `(user_id, analysis_type, idempotency_key)` | `(user_id, analysis_type, target_id, input_hash, created_at DESC)`, `(request_id)` |
@@ -87,7 +95,7 @@
 
 ### `rent_transaction.dedupe_hash` 12개 정규화 속성 및 페이지네이션 규칙
 - **12개 정규화 속성** (SHA-256 hex 64자): `source | property_type | sgg_code | umd_name | coalesce(jibun,'') | coalesce(building_name,'') | coalesce(floor,0) | coalesce(exclu_area_m2, total_floor_area_m2, 0.00) | deal_date | deposit_manwon | monthly_rent_manwon | coalesce(contract_type,'')`
-- **배치 페이지네이션 및 `occurrence_seq` 일관성**: `numOfRows=1000`, `pageNo=1..N` (`pageNo * numOfRows >= totalCount`까지 API 오류 0건 완주) 전체 월/시군구 데이터를 수집한 뒤 결정적 순서로 그룹별 `occurrence_seq = 1, 2, ...`를 부여해 업서트(`ingest_run_id = :runId` 갱신)한다. 해당 `(source, sgg_code, deal_ym)` 전체 페이지가 무오류 완료된 직후 동일 로컬 TX에서 **`DELETE FROM rent_transaction WHERE source = :src AND sgg_code = :sgg AND deal_ym = :ym AND ingest_run_id <> :runId`** 를 실행해 신고 취소·삭제된 구 거래 및 축소된 `occurrence_seq` 잔여 행을 안전하게 정리한다.
+- **배치 페이지네이션 및 `occurrence_seq` 일관성**: `numOfRows=1000`, `pageNo=1..N` (`pageNo * numOfRows >= totalCount`까지 API 오류 0건 완주) 전체 월/시군구 데이터를 수집한 뒤 결정적 순서로 그룹별 `occurrence_seq = 1, 2, ...`를 부여해 업서트(`ingest_run_id = :runId` 갱신)한다. 해당 `(source, sgg_code, deal_ym)` 전체 페이지가 무오류 완료된 직후 동일 로컬 TX에서 **`DELETE FROM rent_transaction WHERE source = :src AND sgg_code = :sgg AND deal_ym = :ym AND (ingest_run_id IS NULL OR ingest_run_id <> :runId)`** 를 실행해 신고 취소·삭제된 구 거래 및 축소된 `occurrence_seq` 잔여 행을 안전하게 정리한다. (v1.3.1: SQL에서 `NULL <> :runId`는 NULL로 평가되어 삭제 대상에서 빠지므로, `ingest_run_id IS NULL` 조건을 추가해 과거 배치 이전에 `NULL`로 적재된 행도 정리 대상에 포함한다.)
 
 ---
 
@@ -225,6 +233,7 @@ CREATE TABLE home_card (
   created_at DATETIME(6) NOT NULL,
   updated_at DATETIME(6) NOT NULL,
   PRIMARY KEY (id),
+  -- v1.3.1: MySQL UNIQUE는 NULL을 중복으로 보지 않는다. idempotency_key=NULL로 여러 번 호출하면 중복 카드가 여러 개 생길 수 있다 — 의도된 동작(멱등키를 안 보낸 호출은 매번 새 카드로 취급)이며, 중복 방지가 필요하면 클라이언트가 반드시 idempotency_key를 채워 보내야 한다.
   UNIQUE KEY uk_home_card_idem (user_id, idempotency_key),
   KEY ix_home_card_user_active (user_id, deleted_at, created_at DESC),
   CONSTRAINT fk_home_card_building FOREIGN KEY (building_ledger_id) REFERENCES building_ledger(id),
@@ -271,7 +280,8 @@ CREATE TABLE rent_transaction (
   CONSTRAINT ck_rent_type CHECK (property_type IN ('MULTI_FAMILY','OFFICETEL','SINGLE_FAMILY','APARTMENT')),
   CONSTRAINT ck_rent_lease_type CHECK (lease_type IN ('JEONSE','WOLSE')),
   CONSTRAINT ck_rent_lease_consistency CHECK ((lease_type = 'JEONSE' AND monthly_rent_manwon = 0) OR (lease_type = 'WOLSE' AND monthly_rent_manwon > 0)),
-  CONSTRAINT ck_rent_area_present CHECK (exclu_area_m2 > 0 OR total_floor_area_m2 > 0),
+  -- v1.3.1: MySQL CHECK에서 NULL 비교는 "통과"로 취급되므로, 두 컬럼이 전부 NULL이면 기존 식은 막지 못했다(COALESCE로 보강).
+  CONSTRAINT ck_rent_area_present CHECK (COALESCE(exclu_area_m2, 0) > 0 OR COALESCE(total_floor_area_m2, 0) > 0),
   CONSTRAINT ck_rent_occ CHECK (occurrence_seq >= 1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -327,6 +337,7 @@ CREATE TABLE expense_analysis (
   request_hash CHAR(64) NULL,
   created_at DATETIME(6) NOT NULL,
   PRIMARY KEY (id),
+  -- v1.3.1: home_card와 동일하게 idempotency_key=NULL은 중복으로 취급되지 않는다(의도된 동작) — 중복 방지가 필요하면 클라이언트가 idempotency_key를 채워 보내야 한다.
   UNIQUE KEY uk_expense_idem (user_id, idempotency_key),
   KEY ix_expense_card_created (home_card_id, created_at DESC),
   CONSTRAINT fk_expense_home_card FOREIGN KEY (home_card_id) REFERENCES home_card(id),
@@ -561,6 +572,9 @@ CREATE TABLE rag_index_job (
   finished_at DATETIME(6) NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uk_rag_job_idempotency (source_event_id),
+  -- v1.3.1: FAILED 상태였던 작업을 동일 content_hash로 재시도할 때 이 UK가 재삽입(INSERT)을 막는다.
+  -- 재시도는 반드시 기존 행을 UPDATE(status/started_at/finished_at 갱신)해야 하며, 새 행을 INSERT하면 안 된다.
+  -- REBUILD_INDEX(outbox_event.event_type)는 색인을 다시 만드는 것이므로 job_type='UPSERT'로 매핑한다(ck_rag_job_type에 별도 값 없음).
   UNIQUE KEY uk_rag_target (target_type, target_id, content_hash, job_type),
   KEY ix_rag_target_status (target_type, target_id, status),
   CONSTRAINT ck_rag_job_type CHECK (job_type IN ('UPSERT','RETIRE')),

@@ -10,7 +10,7 @@
 
 ## 🧪 자체 검증 결과 (Verification)
 - [ ] 로컬 환경 정상 빌드 및 동작 확인
-- [ ] 문서 점검 통과 (`python3 docs/_skills/docs-organizer/scripts/check_docs.py docs` 오류 0개)
+- [ ] 문서 점검 (문서 작업 시: 변경 파일과 활성 Markdown·HTML 링크 수동 점검)
 - [ ] 기능 검증 증빙 (테스트 결과 로그, 화면 캡처, Postman/curl 응답 스니펫 등)
 
 ## 🔗 관련 문서 및 이슈 (Links)

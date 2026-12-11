@@ -1,6 +1,6 @@
 # 청년 주거 안심 AI 비서
 
-> **발표 자료:** [Feature 1~4 통합 PDF — 화면 정의서·사용자 워크플로우·ERD](1차-상담-자료/pdf/housing-safe-presentation-complete.pdf)
+> **발표 자료:** [Feature 1~4 통합 PDF — 화면 정의서·사용자 워크플로우·ERD](docs/1차-상담-자료/pdf/housing-safe-presentation-complete.pdf)
 
 > 첫 독립을 준비하는 대학생과 사회초년생을 위한 원스톱 주거 안심 관리 및 법률·정책 AI 비서 서비스
 
@@ -27,10 +27,10 @@
 ## 📁 리포지토리 구조
 
 ```
-fe/                  # 프런트엔드 (React SPA) — 구현 시작 전 스캐폴딩
-be/                  # 백엔드 (Spring Boot) — 구현 시작 전 스캐폴딩
-docs/                # 기획·설계 문서 (PRD, ERD, 계약 문서, 기획서 원본 PDF)
-1차-상담-자료/        # 강사님과의 1차 상담에서 사용한 발표 PDF·ERD 리소스
+fe/                        # 프런트엔드 (React SPA) — 구현 시작 전 스캐폴딩
+be/                        # 백엔드 (Spring Boot) — 구현 시작 전 스캐폴딩
+docs/                      # 기획·설계 문서 (PRD, ERD, 계약 문서, 기획서 원본 PDF)
+docs/1차-상담-자료/          # 강사님과의 1차 상담에서 사용한 발표 PDF·ERD 리소스
 ```
 
 ---

@@ -3,6 +3,14 @@
 사람이 읽을 수 있는 프로젝트의 의미 있는 변경 기록입니다.
 항상 **최신 날짜 항목이 맨 위(역연대순)**에 오도록 작성합니다.
 
+## 2026-12-11 · 스택·운영 규칙 불일치 정리
+
+- **AI 스택 확정**: 별도 Python FastAPI AI 서비스 없이 **Spring AI(Ollama) + Chroma 벡터 스토어**로 통일했다. `README.md`, `AGENTS.md`, `be/AGENTS.md` 표기를 맞췄고, `docs/` 설계 문서(아키텍처·계약·PRD)에 남은 Python 서비스 전제는 후속 PR에서 정리한다.
+- **CI 현황 정정**: 2026-12-08 항목의 "정본 CI/CD는 GitHub Actions" 서술은 현재와 다르다. 원격 저장소는 SSAFY GitLab이며, CI 파이프라인은 러너 미연결로 제거되어 **현재 CI는 없다**.
+- **에이전트 포인터 파일 정정**: `CLAUDE.md`·`CODEX.md`·`GEMINI.md`·`CLINE.md`의 "GitHub Flow" 표기를 `AGENTS.md` 기준인 develop 중심 간소화 Git Flow로 고쳤다.
+- **PR/MR 템플릿**: 삭제된 `docs/_skills/.../check_docs.py` 체크 항목을 변경 파일·활성 링크 수동 점검으로 교체했다.
+- **테스트 MySQL 버전 고정**: Testcontainers 이미지를 `mysql:latest`에서 개발 환경과 같은 `mysql:8.4`로 고정했다.
+
 ## 2026-12-09 · Feature 1~4 통합 발표 PDF 정리
 
 - 화면 정의서, 사용자 워크플로우, Feature별·전체 ERD를 하나의 발표 PDF로 묶고 README 최상단에서 바로 열 수 있게 했다.

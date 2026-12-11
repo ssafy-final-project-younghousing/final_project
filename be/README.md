@@ -73,6 +73,10 @@ cd be
 
 IntelliJ에서 실행해도 동일합니다 — Docker Desktop만 켜두면 `YouthHousingApplication`을 평소처럼 Run/Debug 하면 됩니다.
 
+## fe ↔ be 연동 (CORS)
+
+fe(Vite 개발 서버)는 개발자마다 포트가 3000~3007 사이에서 달라질 수 있어서, `WebConfig`(`src/main/java/com/youthhousing/config/WebConfig.java`)가 `http://localhost:300[0-7]` 패턴을 전부 허용하도록 CORS를 설정해뒀습니다. fe 쪽에서는 `vite.config.js`의 `server.proxy`가 `/api` 요청을 이 서버(`:8080`)로 전달해주므로, 로컬 개발에서는 보통 CORS를 직접 신경 쓸 일이 없습니다.
+
 ## 배포 (prod)
 
 `be/Dockerfile`은 **prod 배포 전용**입니다 (멀티스테이지: Gradle 빌드 → JRE 실행). dev 루프에서는 쓰지 않습니다.

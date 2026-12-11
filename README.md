@@ -70,6 +70,7 @@ docs/1차-상담-자료/          # 강사님과의 1차 상담에서 사용한 
 * **브랜치 및 작업 규칙**: [AGENTS.md](AGENTS.md)
   * 브랜치 전략: **`develop` 중심 간소화 Git Flow** (`develop` ← `feature/*`, `fix/*`, `docs/*` via PR · 릴리스만 `master`)
   * 작업 추적: **Issue 생성은 선택 사항(Optional)**. PR 하나에 충분한 맥락이 담기면 바로 PR로 진행하며, 사후 형식적 이슈 생성을 지양합니다.
+* **CI**: [.gitlab-ci.yml](.gitlab-ci.yml) — MR/develop/master에 대해 변경된 쪽(`fe/`, `be/`)만 자동으로 lint·build를 돌립니다.
 * **현재 작업 진행 메모**: [handoff.md](handoff.md)
 * **아이디어 보관함**: [improvements.md](improvements.md)
 * **변경 이력**: [changelog.md](changelog.md)

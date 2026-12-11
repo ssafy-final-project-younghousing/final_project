@@ -27,10 +27,16 @@
 ```bash
 cd fe
 npm install
-npm run dev       # http://localhost:5173
+npm run dev       # http://localhost:3000 (포트가 사용 중이면 3001~3007까지 자동 증가)
 ```
 
 API 서버(`be/`)는 기본적으로 `http://localhost:8080`에서 뜹니다. `be/README.md`를 참고해 먼저 띄워둡니다.
+
+### API 호출
+
+fe 코드에서 be API를 호출할 때는 직접 `http://localhost:8080`을 적지 말고 **상대경로 `/api/...`**로 호출합니다. `vite.config.js`의 `server.proxy`가 `/api`로 시작하는 요청을 `http://localhost:8080`으로 그대로 전달해주므로, 개발 중에는 CORS를 신경 쓸 필요가 없습니다 (프로덕션 빌드 후에는 별도 배포 설정에서 라우팅).
+
+개발자별로 포트가 3000~3007 범위에서 달라질 수 있는데, be 쪽 CORS 설정(`be/src/main/java/com/youthhousing/config/WebConfig.java`)이 이 범위를 패턴으로 허용해두었으니 직접 브라우저에서 접속해 테스트할 때도 이 범위 안의 포트만 쓰면 됩니다.
 
 ## 빌드/린트
 

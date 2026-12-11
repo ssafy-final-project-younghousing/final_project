@@ -3,6 +3,16 @@
 사람이 읽을 수 있는 프로젝트의 의미 있는 변경 기록입니다.
 항상 **최신 날짜 항목이 맨 위(역연대순)**에 오도록 작성합니다.
 
+## 2026-12-11 · 인증·Feature 3·4 API 명세(Swagger)와 ERD 보완
+
+- **OpenAPI 3.1 명세 신설**: `be/src/main/resources/static/openapi/feat3-feat4.yaml`에 인증 5개, Feature 3 계약 8개, Feature 4 반환·상담 7개 등 API 20개를 design-first로 정의했다. springdoc으로 `/swagger-ui.html`에서 볼 수 있고, 다른 기능 명세는 `springdoc.swagger-ui.urls`에 파일을 추가하면 함께 보인다.
+- **Feature 3·4 규약을 Feature 1·2에 맞춤**: `/api` 접두사(`DEC-42`, `DEC-38` 대체), `Idempotency-Key` 헤더(`DEC-43`, `DEC-39` 대체), camelCase JSON과 `{data, meta}`·`{error}` 봉투(`DEC-44`)로 통일했다. Feature 1·2 문서는 바꾸지 않았다.
+- **인증 설계**: 카카오 로그인 + 자체 JWT, Refresh 토큰 HttpOnly 쿠키 교체 방식(`DEC-45`)과 `users`·`refresh_token` 테이블([`auth-erd.md`](docs/domains/housing/features/feat3-feat4-integration/contracts/auth-erd.md))을 새로 정의했다.
+- **상담 방식 확정**: 빠진 사실 질문은 서버가 동기로, AI 분석은 비동기 + 폴링으로 처리한다(`DEC-47`). 반환금 초과 입력 거부·계약 행 잠금, 상담 상태·모델 버전 컬럼, Chroma 컬렉션 분리로 `OQ-08`~`OQ-13`을 해소했다.
+- **ERD 0.2.0**: Feature 3·4 ERD에 멱등 컬럼, `UNIQUE(lease_id, check_type)` 확정, `BIGINT UNSIGNED`, 타임스탬프, CHECK 제약, Flyway용 DDL 초안을 추가했다. `lease.home_id`는 물리 FK 없는 논리 참조로 정리했다.
+- **프런트 표기 Vue 3로 정정**: Feature 3·4 문서와 공용 md(`docs/README.md`, `architecture/`, `infrastructure/`)의 React 표기를 Vue 3로 바꿨다(`DEC-46`).
+- **Feature 1 협의 필요**: 삭제된 집 카드 포함 조회와 사용자별 집 카드 목록을 위한 `HomeCardQueryPort` 메서드 2개를 [`erd-overview.md`](docs/domains/housing/features/feat3-feat4-integration/contracts/erd-overview.md)에 요청 사항으로 정리했다.
+
 ## 2026-12-11 · 스택·운영 규칙 불일치 정리
 
 - **AI 스택 확정**: 별도 Python FastAPI AI 서비스 없이 **Spring AI(Ollama) + Chroma 벡터 스토어**로 통일했다. `README.md`, `AGENTS.md`, `be/AGENTS.md` 표기를 맞췄고, `docs/` 설계 문서(아키텍처·계약·PRD)에 남은 Python 서비스 전제는 후속 PR에서 정리한다.

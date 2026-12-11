@@ -2,6 +2,8 @@
 
 청년 주거 안심 AI 비서 프로젝트의 모든 AI 어시스턴트(AGY, Claude, Codex, Gemini, Cline 등)와 개발자가 준수하는 공통 운영 규칙입니다.
 
+> **AI 컨벤션 스킬 (공통, 자동 적용)**: `.claude/skills/git-workflow-and-versioning`(출처: [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), MIT)이 커밋 분리·메시지 작성·충돌 해결·체인지로그 작성 시 자동으로 참고됩니다. 단, **브랜치 전략·PR 정책은 아래 1~2장이 항상 우선**이며, 이 스킬은 그와 충돌하지 않는 "어떻게"에 해당하는 부분만 보조로 씁니다. 자세한 내용은 `.claude/skills/THIRD_PARTY_NOTICE.md` 참고. fe/be 전용 스킬은 각각 `fe/AGENTS.md`, `be/AGENTS.md`에 정리되어 있습니다.
+
 ---
 
 ## 1. 브랜치 전략: develop 중심 (간소화한 Git Flow)

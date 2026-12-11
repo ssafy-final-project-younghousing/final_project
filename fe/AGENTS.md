@@ -61,6 +61,6 @@ be API는 기본적으로 `http://localhost:8080`에서 뜹니다 (`be/README.md
 
 ## 5. 커밋/PR 시 주의
 
-- `fe/` 범위 작업은 브랜치 접두사 `feature/fe-<기능명>` 또는 `fix/fe-<버그명>`처럼 **fe- 접두사로 be/fe 작업을 구분**하는 걸 권장합니다 (강제는 아님 — 루트 `AGENTS.md`의 네이밍 규칙이 우선).
+- `fe/` 범위 작업은 `feature/fe-<기능명>` / `fix/fe-<버그명>` 네이밍이 **필수**입니다 (루트 `AGENTS.md` 1장 참고).
 - PR 전 `npm run lint`와 `npm run build`가 통과하는지 반드시 확인합니다.
 - API 연동 변경(엔드포인트, 요청/응답 스키마)은 `be/` 쪽 변경과 같은 PR에 묶거나, PR 설명에 서로 링크를 남깁니다.

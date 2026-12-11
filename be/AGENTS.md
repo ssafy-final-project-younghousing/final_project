@@ -65,7 +65,7 @@ be/
 
 ## 5. 커밋/PR 시 주의
 
-- `be/` 범위 작업은 브랜치 접두사 `feature/be-<기능명>` 또는 `fix/be-<버그명>`처럼 **be- 접두사로 fe/be 작업을 구분**하는 걸 권장합니다 (강제는 아님 — 루트 `AGENTS.md`의 네이밍 규칙이 우선).
+- `be/` 범위 작업은 `feature/be-<기능명>` / `fix/be-<버그명>` 네이밍이 **필수**입니다 (루트 `AGENTS.md` 1장 참고).
 - PR 전 `./gradlew compileJava`/`test`가 통과하는지 반드시 확인합니다. Docker가 없는 환경이면 최소 `compileJava`/`compileTestJava`라도 확인합니다.
 - DDL 변경은 기존 Flyway 버전 파일을 수정하지 않고 **새 버전 파일을 추가**합니다 (이미 적용된 마이그레이션은 불변).
 - ERD/DB 설계 근거는 `docs/domains/housing/features/feat1-feat2-integration/contracts/`, `docs/domains/housing/features/feat3-feat4-integration/`를 참고합니다.

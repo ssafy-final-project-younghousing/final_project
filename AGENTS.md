@@ -81,12 +81,13 @@
 
 ## 4. 기술 스택 및 모듈 경계
 
-- **Frontend**: React SPA
-- **Backend**: Spring Boot 3.x, Java 21, MyBatis, MySQL 8.4
-- **AI / RAG**: Python (FastAPI / vLLM / LangChain / Chroma)
+- **Frontend**: Vue 3 SPA (Vite, JavaScript, Pinia, Vue Router) — `fe/`
+- **Backend**: Spring Boot 4.2, Java 21, MyBatis, MySQL 8.4 — `be/`
+- **AI / RAG**: Spring AI (Ollama), Feature 4 보증금 반환 법률 상담
 - **외부 API 연동 원칙**:
   - 공공데이터(실거래가, 건축HUB, 마이홈, 복지로, 법제처 등)는 런타임 실시간 호출을 최소화하고, 배치 및 캐싱, 사전 임베딩(Pre-indexing)을 우선 고려합니다.
   - 데이터의 출처와 Swagger 명세는 `docs/` 하위의 evidence 문서로 근거를 보존합니다.
+- **fe/be 전용 규칙**: `fe/` 안에서 작업할 때는 [`fe/AGENTS.md`](fe/AGENTS.md)가, `be/` 안에서 작업할 때는 [`be/AGENTS.md`](be/AGENTS.md)가 이 문서와 함께 적용됩니다 (하네스가 작업 디렉터리에 따라 자동으로 같이 읽음). 두 파일 모두 이 문서의 브랜치 전략·PR 정책을 덮어쓰지 않고, 스택·디렉터리 구조 등 하위 전용 사항만 추가합니다.
 
 ---
 

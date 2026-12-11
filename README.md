@@ -17,8 +17,8 @@
 
 ## 🛠 기술 스택
 
-- **Frontend**: React SPA
-- **Backend**: Spring Boot 3.x, Java 21, MyBatis, MySQL 8.4
+- **Frontend**: Vue 3 SPA (Vite, JavaScript, Pinia, Vue Router)
+- **Backend**: Spring Boot 4.2, Java 21, MyBatis, MySQL 8.4
 - **AI & Data Engine**: Python, FastAPI, RAG (임대차보호법 및 판례 벡터 스토어)
 - **Cooperation & VCS**: Git, `develop` 중심 간소화 Git Flow (`AGENTS.md` 준수)
 
@@ -27,8 +27,8 @@
 ## 📁 리포지토리 구조
 
 ```
-fe/                        # 프런트엔드 (React SPA) — 구현 시작 전 스캐폴딩
-be/                        # 백엔드 (Spring Boot) — 구현 시작 전 스캐폴딩
+fe/                        # 프런트엔드 (Vue 3 SPA) — 프로젝트 스펙은 fe/README.md, fe/AGENTS.md 참고
+be/                        # 백엔드 (Spring Boot) — 프로젝트 스펙은 be/README.md, be/AGENTS.md 참고
 docs/                      # 기획·설계 문서 (PRD, ERD, 계약 문서, 기획서 원본 PDF)
 docs/1차-상담-자료/          # 강사님과의 1차 상담에서 사용한 발표 PDF·ERD 리소스
 ```

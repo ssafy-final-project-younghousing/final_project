@@ -1,0 +1,313 @@
+{
+  "template": "architecture-c4",
+  "meta": {
+    "eyebrow": "ERD 설명 리포트",
+    "status": "[✓ 확인됨]",
+    "title": "Feature 1·2 ERD, 그림보다 설명",
+    "subtitle": "17개 테이블을 한 그림에 욱여넣는 대신, **왜 이렇게 설계했는지**를 도메인별로 풀어 썼다",
+    "path": "docs/domains/housing/features/feat1-feat2-integration/contracts/",
+    "source": "erd-overview.md · korean-mapping.md · non-fk-relations.md · mvp-erd.md(DDL 정본 v1.3.1)"
+  },
+  "intro": [
+    "저희가 먼저 만들었던 ERD 리포트는 테이블 17개를 카드 박스로 그려 한 화면에 늘어놓는 방식이었습니다. 그런데 막상 리포트를 받아 본 입장에서는 박스와 선이 빽빽하게 뭉쳐 있어서, 어느 선이 어느 테이블로 이어지는지 눈으로 쫓아가는 것부터 피곤한 일이었습니다. ==그림이 구조를 보여주는 것과, 그 구조가 왜 그렇게 생겼는지를 이해시키는 것은 서로 다른 일==이라는 걸 이번에 다시 확인했습니다.",
+    "그래서 이번 리포트는 테이블 박스 그림(erd-diagram)을 아예 쓰지 않습니다. 대신 테이블 하나하나가 왜 만들어졌는지, PK와 UK를 왜 그렇게 정했는지, FK가 있는 자리와 없는 자리가 각각 무슨 이유인지를 문단으로 풀어 썼습니다. 관계를 그림으로 보여줘야 할 때는 도메인 하나당 3~6개짜리 작은 흐름도만 쓰고, 17개를 한 번에 그리는 그림은 쓰지 않았습니다."
+  ],
+  "kpis": [
+    { "label": "전체 테이블", "value": 17, "unit": "개", "note": "공통마스터 3 · Feature1 5 · Feature2 6 · Outbox/RAG/AI 3", "badge": "[✓ 확인됨]", "tone": "accent" },
+    { "label": "물리 FK", "value": 10, "unit": "개", "note": "Feature1 2개 · Feature2 6개 · 공통/Outbox 0개", "badge": "[✓ 확인됨]", "tone": "ok" },
+    { "label": "비-FK 논리 관계", "value": 7, "unit": "건", "note": "주소오차·값환산·동적매칭·폴리모픽·이력보존·집계", "badge": "[✓ 확인됨]", "tone": "warn" },
+    { "label": "도메인 구분", "value": 4, "unit": "개", "note": "공통마스터 · Feature1 · Feature2 · Outbox/RAG/AI", "badge": "[✓ 확인됨]", "tone": "muted" }
+  ],
+  "sections": [
+    {
+      "id": "rp-context",
+      "nav": "전체 개요",
+      "title": "왜 17개 테이블을 이렇게 나눴는가",
+      "takeaway": {
+        "msg": "17개 테이블을 **4개 도메인**으로 나눈 기준은 데이터가 어디서 와서 어디로 흘러가는가다 — 공통마스터·배치(3) → Feature1 시세·지출(5) → Feature2 정책·공고(6) → Outbox·RAG·AI(3) 순서로 읽으면 전체 그림이 잡힌다.",
+        "stats": [
+          { "value": 17, "label": "전체 테이블", "unit": "개" },
+          { "value": 10, "label": "물리 FK", "unit": "개" },
+          { "value": 7, "label": "비-FK 논리 관계", "unit": "건" }
+        ]
+      },
+      "story": [
+        "ERD를 처음 보는 사람이 가장 먼저 헷갈리는 지점은 \"이 테이블들이 왜 이렇게 많은가\"입니다. 17개라는 숫자 자체보다, 그 17개가 **서로 다른 생명주기**를 가진 데이터라는 사실이 중요합니다. 법정동 코드나 기준중위소득 고시표처럼 외부 기관이 가끔 갱신하는 참조 데이터가 있고, 사용자가 직접 만들고 지우는 집카드가 있고, 공공 API가 매달 쏟아내는 실거래 원자료가 있고, 정책이 바뀔 때마다 비동기로 돌아가는 색인 작업이 있습니다. 이 네 가지는 변경 빈도와 변경 주체가 전혀 달라서, 하나의 평평한 그림으로 그리면 오히려 관계의 성격이 뭉개집니다.",
+        "그래서 저희는 테이블을 ①공통 마스터·배치(3개), ②Feature1 시세·지출(5개), ③Feature2 정책·공고(6개), ④Outbox·RAG·AI(3개) 네 묶음으로 나눴습니다. 이 구분은 임의로 그은 선이 아니라 `erd-overview.md`가 이미 쓰고 있는 구분이고, 실제로 물리 FK도 이 묶음 경계를 거의 넘어가지 않습니다 — Feature1 안에서 FK 2개, Feature2 안에서 FK 6개가 돌고, 공통 마스터와 Outbox/RAG/AI 묶음은 **스스로 소유한 FK가 0개**입니다. 대신 공통 마스터는 다른 묶음으로부터 참조당하는 쪽(수동적 소유자)이고, Outbox/RAG/AI는 폴리모픽 참조라는 전혀 다른 방식으로 다른 묶음과 엮입니다.",
+        "숫자로 정리하면 전체 17개 테이블 중 물리 FK로 묶인 관계가 10건, FK 없이 애플리케이션 레벨에서만 연결되는 관계가 7건입니다. 이 7건은 설계가 허술해서 빠진 게 아니라 ==FK로 걸면 오히려 데이터 적재나 이력 보존이 깨지는 네 가지 구체적인 이유== 때문에 의도적으로 뺀 것이고, 그 근거는 뒤의 '품질 속성' 섹션에서 사례별로 풀어 씁니다. 이 리포트의 나머지 섹션은 이 네 묶음을 순서대로 따라가면서, 테이블 하나당 PK를 왜 그렇게 잡았는지와 FK가 있거나 없는 이유를 문단으로 설명합니다."
+      ],
+      "blocks": [
+        {
+          "type": "compare-ba",
+          "lead": "이전 리포트와 이번 리포트가 같은 자료를 어떻게 다르게 다루는지부터 비교합니다.",
+          "before": {
+            "badge": "BEFORE",
+            "title": "테이블 박스 그림(erd-diagram) 중심",
+            "text": "17개 테이블 카드를 한 화면에 모두 배치하고 PK/FK/UK 배지를 붙였다. 구조는 한눈에 보이지만 왜 그렇게 설계했는지는 별도 설명 없이는 알 수 없었고, 박스가 빽빽해 읽기 피로가 컸다."
+          },
+          "after": {
+            "badge": "AFTER",
+            "title": "도메인별 서술 + 작은 관계 그림",
+            "text": "4개 도메인으로 쪼개 각 테이블의 역할·PK 선택 이유·UK 선택 이유·FK 유무 이유를 문단으로 설명하고, 관계 그림은 도메인당 3~6개 테이블짜리 작은 흐름도로만 보조한다."
+          },
+          "follow": "다음 섹션부터는 이 네 묶음을 공통마스터→Feature1→Feature2→Outbox/RAG/AI 순서로 하나씩 따라갑니다."
+        }
+      ]
+    },
+    {
+      "id": "rp-c4",
+      "nav": "공통마스터·Feature1",
+      "title": "참조 테이블과 시세·지출의 뼈대",
+      "takeaway": {
+        "msg": "공통 마스터 3개는 **서러게이트 키가 필요 없는 자연키 참조 테이블**이고, Feature1 5개는 `building_ledger → home_card → expense_analysis`라는 FK 체인 하나와 `ingest_run` 추적용 FK로만 엮여 있다.",
+        "stats": [
+          { "value": 8, "label": "이 섹션에서 다루는 테이블", "unit": "개" },
+          { "value": 2, "label": "Feature1 소유 물리 FK", "unit": "개" }
+        ]
+      },
+      "story": [
+        { "h": "공통 마스터는 왜 서러게이트 키가 없는가" },
+        "`legal_dong`, `ingest_run`, `median_income_reference` 세 테이블의 공통점은 PK가 전부 **자연키**라는 점입니다. `legal_dong`은 법정동코드(`bjd_code`) 자체가 전국에서 유일하게 식별되는 공공 코드라서, 굳이 내부용 일련번호를 하나 더 만들 이유가 없습니다. `median_income_reference`도 마찬가지로 `(base_year, household_size)` 조합이 이미 고시표 한 줄을 유일하게 가리키므로 복합 자연키를 그대로 PK로 씁니다.",
+        "반면 `ingest_run`은 배치 실행 1건마다 생기는 레코드라 자연키가 없어서 서러게이트 `id BIGINT AI`를 쓰고, 동시 실행을 막는 배타 제어는 PK가 아니라 `UNIQUE(active_source)` 생성컬럼으로 따로 구현합니다.",
+        "이 세 테이블은 모두 **FK가 없는 쪽**입니다. 다른 테이블들이 `ingest_run_id`로 이들을 참조하긴 하지만, 공통 마스터 자신이 누군가를 FK로 가리키지는 않습니다. `legal_dong`의 경우 더 흥미로운 지점은, 이론적으로는 `home_card`나 `rent_transaction` 같은 테이블이 `bjd_code`로 조인할 법도 한데 실제로는 FK를 걸지 않았다는 점입니다.",
+        "이유는 뒤의 비-FK 섹션에서 자세히 다루지만, 요약하면 ==공공데이터 소스마다 주소 표기가 미세하게 어긋나기 때문==입니다.",
+        { "h": "Feature1은 왜 FK가 2개뿐인가" },
+        "Feature1의 5개 테이블(`building_ledger`, `home_card`, `rent_transaction`, `rent_stat`, `expense_analysis`) 중 실제로 FK를 건 관계는 `home_card.building_ledger_id → building_ledger.id`와 `expense_analysis.home_card_id → home_card.id` 두 개뿐입니다.",
+        "`home_card`는 사용자가 등록한 '내 집/관심 매물' 카드인데, 건축물대장 매칭에 실패하는 경우(신축 건물, 아직 대장이 안 올라온 경우)가 실제로 있어서 이 FK는 NULL을 허용하는 선택적 참조입니다. 반대로 `expense_analysis.home_card_id`는 NOT NULL인데, 월지출 분석이라는 행위 자체가 '어떤 집카드에 대한' 분석이라 집카드 없이는 존재할 수 없기 때문입니다.",
+        "`rent_transaction`과 `rent_stat`은 `ingest_run_id`로만 FK를 겁니다. 이건 '어느 배치가 이 데이터를 가져왔는가'를 추적하기 위한 FK이지, 비즈니스 관계를 표현하는 FK가 아닙니다. `rent_transaction`(실거래 원자료)과 `rent_stat`(지역·면적·기간별 집계 통계) 사이에는 FK가 없는데, 이 둘은 참조 관계가 아니라 **배치가 원자료를 읽어서 통계를 새로 만들어내는 집계 관계**이기 때문입니다 — 통계 테이블이 원자료 한 행을 가리키는 게 아니라, 수백 개 원자료 행을 요약한 결과이므로 FK로 표현할 대상이 없습니다."
+      ],
+      "blocks": [
+        {
+          "type": "flow",
+          "caption": "Feature1 테이블 간 실제 연결 — FK 2개(실선)와 추적용 FK(ingest_run), 집계 관계(점선 성격)만 표시",
+          "lead": "17개를 다 그리지 않고, 이 도메인에 속한 6개 테이블(공통마스터의 ingest_run 포함)만 작게 그립니다.",
+          "nodes": [
+            { "id": "ingest_run", "title": "ingest_run", "sub": "배치 실행 로그" },
+            { "id": "building_ledger", "title": "building_ledger", "sub": "건축물대장 원자료" },
+            { "id": "home_card", "title": "home_card", "sub": "관심 매물 카드" },
+            { "id": "rent_transaction", "title": "rent_transaction", "sub": "실거래 원자료" },
+            { "id": "rent_stat", "title": "rent_stat", "sub": "시세 통계(집계)" },
+            { "id": "expense_analysis", "title": "expense_analysis", "sub": "월지출 분석" }
+          ],
+          "edges": [
+            { "from": "building_ledger", "to": "home_card", "label": "FK (선택, NULL 허용)" },
+            { "from": "home_card", "to": "expense_analysis", "label": "FK (NOT NULL)" },
+            { "from": "ingest_run", "to": "rent_transaction", "label": "FK (추적용)" },
+            { "from": "ingest_run", "to": "rent_stat", "label": "FK (추적용)" },
+            { "from": "rent_transaction", "to": "rent_stat", "label": "비-FK: 집계" }
+          ],
+          "follow": "선이 4개뿐인데도 '언제 들어온 데이터인지'와 '어떤 집카드에 대한 분석인지'라는 두 가지 핵심 질문에는 전부 답할 수 있습니다. 나머지는 다음 섹션에서 Feature2로 넘어갑니다."
+        }
+      ]
+    },
+    {
+      "id": "rp-flow",
+      "nav": "Feature2 정책·공고",
+      "title": "정책 버전 관리가 FK 6개를 만든 이유",
+      "takeaway": {
+        "msg": "Feature2의 FK 6개는 대부분 `policy_version`이라는 **스냅샷 테이블 하나에 몰려** 있다 — 정책은 버전이 바뀔 때마다 새 행이 쌓이고, 지금 활성 버전이 무엇인지는 복합 FK로 DB가 직접 강제한다.",
+        "stats": [
+          { "value": 6, "label": "이 섹션에서 다루는 테이블", "unit": "개" },
+          { "value": 6, "label": "Feature2 소유 물리 FK", "unit": "개" }
+        ]
+      },
+      "story": [
+        { "h": "정책은 왜 버전 테이블을 따로 뒀는가" },
+        "`policy`는 정책 마스터, `policy_version`은 그 정책의 특정 시점 스냅샷(제목, 요약, 대상, 혜택 본문)입니다. 공공 API가 정책 내용을 갱신할 때마다 기존 행을 덮어쓰지 않고 `policy_version`에 새 행을 추가하는 구조인데, 이렇게 한 이유는 '이전 버전에는 어떤 조건이었는지'를 보존해야 하는 경우가 실제로 있기 때문입니다. `policy.id`는 서러게이트 키이고 `(source, external_id)`가 사실상 자연키 역할을 하지만, 외부 포털의 식별자 포맷이 바뀔 위험이 있어 UNIQUE 제약으로만 격하하고 내부 PK는 서러게이트로 고정했습니다.",
+        "여기서 가장 까다로운 설계는 `policy ↔ policy_version`의 **복합 FK**입니다. `policy.(id, active_version_id) → policy_version.(policy_id, id)`라는 형태로, \"지금 활성 버전으로 지정된 ID가 반드시 이 정책 소속의 버전이어야 한다\"는 제약을 DB가 직접 검사하게 만듭니다.",
+        "애플리케이션 코드에서만 이 규칙을 지키려고 하면 버그 한 줄로 다른 정책의 버전을 활성 버전으로 잘못 가리킬 위험이 있는데, 복합 FK를 걸어두면 그런 실수 자체가 INSERT/UPDATE 단계에서 막힙니다. `row_version` 컬럼은 이 활성 버전 교체가 동시에 여러 요청에서 일어날 때를 대비한 CAS(Compare-And-Swap) 동시성 제어입니다.",
+        { "h": "부속자료와 규칙은 왜 CASCADE로 묶였는가" },
+        "`policy_resource`(첨부자료)와 `policy_rule`(기계가 읽는 자격 규칙 JSON)은 둘 다 `policy_version_id` FK를 `ON DELETE CASCADE`로 걸었습니다. 이건 \"버전이 사라지면 그 버전에 딸린 자료와 규칙도 함께 사라져야 한다\"는 강한 종속 관계를 표현한 것입니다. 부속자료나 규칙이 혼자 존재하는 경우는 설계상 불가능하므로, 부모가 지워질 때 자식을 수동으로 하나씩 지우는 코드를 쓰지 않고 DB가 대신 처리하게 맡겼습니다.",
+        "`housing_notice`(청약·임대주택 공고)는 정책과 비슷한 버전 관리 구조를 자기 테이블 안에서(별도 버전 테이블 없이) 컬럼으로 처리하고, `ingest_run_id` FK만으로 어느 배치가 가져온 데이터인지 추적합니다.",
+        "`user_profile`은 이 묶음에서 유일하게 FK가 전혀 없는 테이블입니다. `user_id` 자체가 PK인데, Auth 모듈의 사용자 1명당 프로필 1행이라는 1:1 관계이긴 하지만 ==소유 모듈이 다르다는 이유로 물리 FK를 걸지 않았습니다== — 이건 모듈 경계를 지키기 위한 선택이고, 정책 추천 매칭에 쓰이는 `user_profile → policy` 관계 역시 FK가 아니라 동적 평가로 처리됩니다(상세는 다음 '비-FK 관계' 섹션)."
+      ],
+      "blocks": [
+        {
+          "type": "flow",
+          "caption": "정책 버전 체인 — policy_version 하나로 FK 4개가 몰려 있는 구조",
+          "lead": "Feature2의 6개 테이블 중 `user_profile`을 뺀 5개만 그립니다. user_profile은 FK가 아예 없어서 이 그림에 넣지 않았습니다.",
+          "nodes": [
+            { "id": "ingest_run2", "title": "ingest_run", "sub": "배치 실행 로그" },
+            { "id": "policy", "title": "policy", "sub": "정책 마스터" },
+            { "id": "policy_version", "title": "policy_version", "sub": "버전 스냅샷" },
+            { "id": "policy_resource", "title": "policy_resource", "sub": "첨부자료" },
+            { "id": "policy_rule", "title": "policy_rule", "sub": "자격 규칙(JSON)" }
+          ],
+          "edges": [
+            { "from": "policy", "to": "policy_version", "label": "FK (소유)" },
+            { "from": "policy_version", "to": "policy", "label": "복합 FK (활성버전 강제)" },
+            { "from": "ingest_run2", "to": "policy_version", "label": "FK (추적용)" },
+            { "from": "policy_version", "to": "policy_resource", "label": "FK CASCADE" },
+            { "from": "policy_version", "to": "policy_rule", "label": "FK CASCADE" }
+          ],
+          "follow": "화살표가 `policy`와 `policy_version` 사이를 양방향으로 오가는 것이 이 도메인의 핵심입니다 — 하나는 소유(policy_version이 policy에 속함), 하나는 활성 버전 강제(policy가 자기 소속 버전만 가리키게)라는 서로 다른 역할의 FK입니다."
+        }
+      ]
+    },
+    {
+      "id": "rp-decisions",
+      "nav": "Outbox·RAG·AI",
+      "title": "폴리모픽 참조라 FK를 걸 수 없는 자리",
+      "takeaway": {
+        "msg": "이 묶음 3개 테이블은 **서로 FK로 엮이지 않는다** — `aggregate_id`/`target_id`가 여러 테이블 중 하나를 가리키는 폴리모픽 참조라 MySQL FK 자체가 표현할 수 없는 구조이기 때문이다.",
+        "stats": [
+          { "value": 3, "label": "이 섹션의 테이블", "unit": "개" },
+          { "value": 0, "label": "이 묶음이 소유한 물리 FK", "unit": "개" }
+        ]
+      },
+      "story": [
+        { "h": "하나의 이벤트 테이블이 왜 전용 AI 영역에 있는가" },
+        "`outbox_event`는 이름 그대로 범용 이벤트 아웃박스 패턴입니다. 정책이나 공고 내용이 바뀌면 같은 트랜잭션 안에서 '무언가 바뀌었다'는 이벤트 행을 기록해 두고, 이 행을 소비하는 별도 작업이 나중에 처리하게 만드는 구조입니다. 지금은 이 이벤트의 유일한 소비자가 RAG 색인 갱신(`rag_index_job`)뿐이라서 이 영역에 묶여 있을 뿐, `outbox_event` 자체는 AI 전용으로 설계된 테이블이 아닙니다. PK는 서러게이트 `id`이고, 외부 소비자 입장에서 이벤트를 유일하게 식별하는 값은 `UNIQUE(event_id)` UUID입니다.",
+        "`outbox_event`가 FK를 걸지 않는 이유는 `aggregate_type` 컬럼이 `'POLICY_VERSION'`일 때도 있고 `'HOUSING_NOTICE'`일 때도 있어서, `aggregate_id` 하나로 **두 개의 서로 다른 테이블 중 하나**를 가리키기 때문입니다. MySQL의 FK 제약은 반드시 한 테이블만 가리키도록 정의해야 하는데, 이 테이블은 상황에 따라 가리키는 대상 테이블 자체가 바뀌므로 FK로 표현할 방법이 없습니다. 트랜잭셔널 아웃박스 패턴을 쓰는 시스템에서는 이런 폴리모픽 참조가 흔한 트레이드오프입니다.",
+        { "h": "색인 작업과 AI 로그도 같은 이유로 FK가 없다" },
+        "`rag_index_job`은 `outbox_event`를 소비해 RAG(벡터 검색) 색인을 갱신하는 작업 큐입니다. `source_event_id`(UUID)로 `outbox_event.event_id`를 값으로 매칭하지만 FK는 걸지 않는데, 이유는 폴리모픽이 아니라 **이력 보존**입니다 — 이벤트가 이미 처리되어 삭제되거나 보관된 뒤에도 '언제 어떤 색인 작업이 있었는지' 기록은 남아 있어야 하는데, FK로 묶으면 부모(이벤트)가 지워질 때 자식(색인 기록)까지 막히거나 같이 지워지는 구조가 되어 이력이 끊깁니다. 그래서 `UNIQUE(source_event_id)` 제약만으로 멱등성을 지키고 FK는 의도적으로 걸지 않았습니다.",
+        "`ai_analysis_log`는 사용자가 AI에게 요청한 질의응답(월지출 분석, 정책 QA, 공고 QA)을 기록합니다. `target_id`가 `analysis_type`에 따라 `home_card.id`, `policy.id`, `housing_notice.id` 중 하나를 가리키는 또 다른 폴리모픽 참조라 여기도 FK를 걸 수 없습니다. 대신 `UNIQUE(user_id, analysis_type, idempotency_key)`가 캐시 키이자 중복 호출 방지 키 역할을 합니다.",
+        "파이프라인 전체를 순서로 보면 ==정책/공고 변경 → outbox_event 발행 → rag_index_job 색인 → (별도 경로) ai_analysis_log 질의응답==이고, 이 넷은 순서상 이어져 있지만 FK로는 하나도 묶이지 않는다는 점이 이 묶음의 핵심 설계 특징입니다."
+      ],
+      "blocks": [
+        {
+          "type": "flow",
+          "caption": "Outbox·RAG·AI 묶음 — 선이 전부 비-FK(값 매칭/폴리모픽)인 이유를 보여주는 그림",
+          "lead": "이 묶음은 FK가 0개라서, 그림의 모든 연결선이 '비-FK'라는 사실 자체가 설명입니다.",
+          "nodes": [
+            { "id": "policy_version3", "title": "policy_version", "sub": "정책 변경 발생지" },
+            { "id": "housing_notice3", "title": "housing_notice", "sub": "공고 변경 발생지" },
+            { "id": "outbox_event", "title": "outbox_event", "sub": "범용 이벤트 아웃박스" },
+            { "id": "rag_index_job", "title": "rag_index_job", "sub": "RAG 색인 작업 큐" },
+            { "id": "ai_analysis_log", "title": "ai_analysis_log", "sub": "AI 질의응답 로그" }
+          ],
+          "edges": [
+            { "from": "policy_version3", "to": "outbox_event", "label": "비-FK: 폴리모픽" },
+            { "from": "housing_notice3", "to": "outbox_event", "label": "비-FK: 폴리모픽" },
+            { "from": "outbox_event", "to": "rag_index_job", "label": "비-FK: UUID 값 매칭" },
+            { "from": "policy_version3", "to": "ai_analysis_log", "label": "비-FK: 폴리모픽(QA)" }
+          ],
+          "follow": "다음 섹션에서는 이 그림에 나온 비-FK 관계들을 포함해 전체 7건을 유형별로 정리합니다."
+        },
+        {
+          "type": "two-lists",
+          "left": { "title": "FK를 거는 쪽의 공통 이유", "items": ["소유 관계(부모 없이 자식이 존재할 수 없음) — policy_version, policy_resource, policy_rule, expense_analysis", "추적 관계(어느 배치가 적재했는지) — rent_transaction, rent_stat, housing_notice, policy_version의 ingest_run_id", "활성 상태 강제(DB가 직접 검사해야 하는 제약) — policy의 복합 FK"] },
+          "right": { "title": "FK를 걸 수 없는/걸면 안 되는 이유", "items": ["폴리모픽 참조 — outbox_event, ai_analysis_log (한 컬럼이 테이블 여러 개 중 하나를 가리킴)", "이력 보존 — rag_index_job (부모가 지워져도 기록은 남아야 함)", "허용오차·동적매칭·집계 — legal_dong, user_profile→policy, rent_transaction→rent_stat"] }
+        }
+      ]
+    },
+    {
+      "id": "rp-quality",
+      "nav": "비-FK 관계 7건",
+      "title": "선이 없는 자리가 설계 결함이 아닌 이유",
+      "takeaway": {
+        "msg": "7건의 비-FK 관계는 ==주소 매칭 허용오차·값 환산·동적 다중조건 매칭·폴리모픽 참조·이력 보존·집계== 여섯 가지 구체적 이유 중 하나로 설명되며, Workbench 다이어그램에는 **물리 FK 10개만** 선으로 남긴다.",
+        "stats": [
+          { "value": 7, "label": "비-FK 관계 건수", "unit": "건" },
+          { "value": 6, "label": "구분되는 사유 유형", "unit": "종" }
+        ]
+      },
+      "story": [
+        { "h": "MySQL Workbench에는 왜 이 선들을 그리지 않는가" },
+        "MySQL Workbench의 관계선은 식별 관계든 비식별 관계든 **실제 FOREIGN KEY 제약조건**이 있어야만 그려집니다. FK가 없는 두 테이블을 '그냥 선으로만' 잇는 기능 자체가 Workbench에 없어서, 억지로 Connection 객체를 그려 넣어도 캔버스에 선이 안 보이거나 폰트 캐시 문제로 라벨이 깨지는 문제가 반복됐습니다.",
+        "그래서 물리 FK 10개만 `.mwb`에 선으로 남기고, 나머지 7건은 `non-fk-relations.md`라는 문서로 따로 관리하기로 했습니다. FK가 없어도 애플리케이션 코드의 JOIN이나 서비스 간 호출은 똑같이 동작합니다 — ==FK는 참조 무결성을 DB가 강제로 검사해주는 장치일 뿐, SQL 조인 가능 여부와는 무관==하기 때문입니다.",
+        { "h": "주소 매칭은 허용오차가 필요해서 FK를 뺐다" },
+        "`legal_dong`과 `home_card`/`building_ledger`/`rent_transaction`/`user_profile` 사이의 관계가 7건 중 가장 넓게 걸쳐 있는 케이스입니다. 실거래가, 건축물대장, 마이홈 API처럼 소스가 다른 공공데이터가 들어올 때마다 주소 표기가 소스별로 미세하게 다르거나 갱신 시점이 어긋나는 경우가 실제로 있습니다. FK로 엄격하게 묶으면 `legal_dong`에 아직 없는 코드가 들어오는 순간 INSERT 자체가 막혀서 데이터 적재가 실패하는데, 이건 참조 무결성을 지키려다가 오히려 서비스가 멈추는 역효과입니다.",
+        "그래서 주소 매칭에는 fuzzy matching이 필요하다고 판단해 FK 대신 애플리케이션 레벨 매칭으로 남겼고, 실제 쓰임은 지도 좌표(`center_lat`/`center_lng`)와 행정구역명 조회입니다.",
+        { "h": "값 환산과 동적 매칭은 컬럼 대 컬럼 관계가 아니다" },
+        "`median_income_reference → policy_rule`은 직접 연결선이 있지만 FK가 아닙니다. `policy_rule.rule_key = 'INCOME_BAND'` 규칙을 평가할 때 `user_profile.income_band`를 계산하는 과정에서 `median_income_reference`의 소득 구간표를 참고하는 구조라, 1:1로 대응되는 컬럼이 없고 '값을 구간으로 환산해서 비교'하는 계산 로직이기 때문입니다.",
+        "`user_profile → policy`도 비슷하게 지역·연령·소득·가구유형 등 다중 조건을 매칭하는 **동적 평가**입니다. 한 사용자가 여러 정책에 매칭될 수 있고, 사용자 프로필이 바뀔 때마다 매칭 결과가 재계산되므로 고정된 FK 관계로 표현할 대상 자체가 없습니다.",
+        { "h": "폴리모픽 참조와 이력 보존, 집계" },
+        "앞 섹션에서 다룬 `outbox_event ← policy_version/housing_notice`, `home_card/policy → ai_analysis_log`는 같은 이유(폴리모픽)를 공유하는 두 건입니다. `outbox_event → rag_index_job`은 이벤트가 삭제·보관된 뒤에도 색인 작업 이력이 남아 있어야 해서 FK 대신 UNIQUE 제약만 걸었고, `rent_transaction → rent_stat`은 참조가 아니라 배치가 원자료를 읽어 통계로 집계하는 관계라 FK로 표현할 성격이 아닙니다."
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "lead": "7건을 사유별로 묶어 한 표로 보면 다음과 같습니다.",
+          "title": "비-FK 관계 7건 요약",
+          "headers": ["관계", "유형", "FK 불가 사유"],
+          "rows": [
+            ["legal_dong → home_card/building_ledger/rent_transaction/user_profile", "주소 코드 매칭", "소스 간 주소 표기 오차 허용 필요"],
+            ["median_income_reference → policy_rule (경유: user_profile)", "값 환산·비교", "컬럼 1:1 대응 아님, 간접 경로"],
+            ["user_profile → policy", "다중조건 동적 매칭", "1:N 동적 평가, 고정관계 아님"],
+            ["outbox_event ← policy_version / housing_notice", "폴리모픽(aggregate_type)", "한 컬럼이 테이블 2개 중 하나를 가리킴"],
+            ["outbox_event → rag_index_job", "UUID 값 매칭", "이벤트 보관 후에도 색인기록 보존 필요"],
+            ["home_card / policy → ai_analysis_log", "폴리모픽(analysis_type)", "한 컬럼이 테이블 여러 개 중 하나를 가리킴"],
+            ["rent_transaction → rent_stat", "집계(원자료→요약)", "참조가 아니라 배치 집계"]
+          ],
+          "follow": "같은 표를 사유 유형별 비중으로 다시 보면, 폴리모픽 참조가 7건 중 2건으로 가장 많고 나머지 다섯 가지 사유는 각각 1건씩입니다."
+        },
+        {
+          "type": "donuts",
+          "items": [
+            {
+              "parts": [
+                { "value": 2, "tone": "danger", "label": "폴리모픽 참조" },
+                { "value": 1, "tone": "warn", "label": "주소 매칭 허용오차" },
+                { "value": 1, "tone": "accent", "label": "값 환산·비교" },
+                { "value": 1, "tone": "ok", "label": "동적 다중조건 매칭" },
+                { "value": 1, "tone": "muted", "label": "이력 보존" },
+                { "value": 1, "tone": "accent", "label": "집계(원자료→요약)" }
+              ],
+              "big": "7",
+              "small": "비-FK 관계"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rp-rollout",
+      "nav": "설계 원칙 요약",
+      "title": "발표 Q&A에 바로 쓸 PK·FK·UK 원칙",
+      "takeaway": {
+        "msg": "서러게이트 키는 **'생성 순서가 중요하거나 외부 식별자 포맷이 바뀔 위험이 있는 테이블'** 에, 자연키는 **'코드 자체가 이미 유일한 참조 테이블'** 에 쓴다 — 이 한 줄 기준으로 17개 테이블의 PK 선택을 전부 설명할 수 있다.",
+        "stats": [
+          { "value": 3, "label": "자연키(복합 포함) PK 테이블", "unit": "개" },
+          { "value": 14, "label": "서러게이트 id PK 테이블", "unit": "개" }
+        ]
+      },
+      "story": [
+        { "h": "PK를 서러게이트로 할지 자연키로 할지" },
+        "`legal_dong`, `median_income_reference`, `user_profile` 세 테이블만 자연키(또는 자연키에 가까운 PK, `user_profile`은 Auth의 `user_id`를 그대로 씀)를 쓰고, 나머지 14개는 서러게이트 `id`를 씁니다. 기준은 명확합니다 — 코드나 식별자 자체가 외부에서 이미 유일하게 정해져 있고 그 값이 바뀔 위험이 거의 없으면 자연키를 그대로 PK로 쓰고, 그렇지 않으면(동일 속성으로 여러 행이 들어올 수 있거나, 외부 포맷이 바뀔 수 있거나, 생성 순서 자체가 의미 있는 경우) 서러게이트를 씁니다.",
+        "`building_ledger`의 `mgm_bldrgst_pk`나 `policy`의 `(source, external_id)`는 자연키처럼 보이지만 외부 포맷 변경 리스크 때문에 UNIQUE로 격하하고 PK는 서러게이트로 고정한 대표적인 사례입니다.",
+        { "h": "UK는 대부분 멱등성·중복방지·배타락 중 하나" },
+        "`home_card`와 `expense_analysis`의 `idempotency_key`는 같은 요청이 중복 전송돼도 같은 결과를 보장하기 위한 멱등키이고, `ai_analysis_log`의 `UNIQUE(user_id, analysis_type, idempotency_key)`도 같은 역할입니다.",
+        "`rent_stat`의 `UNIQUE(sgg_code, umd_name, property_type, lease_type, area_bucket, window_months)`는 '이 조합의 통계는 한 번만 존재해야 한다'는 중복방지 UK이고, `ingest_run`의 `UNIQUE(active_source)` 생성컬럼은 동시에 같은 소스를 두 배치가 수집하지 못하게 막는 배타락입니다. `rag_index_job`의 `UNIQUE(source_event_id)`는 멱등성과 동시에 이벤트-색인 1:1 매칭을 강제하는 역할을 겸합니다.",
+        { "h": "FK 10개가 걸린 자리의 공통 패턴" },
+        "FK 10개를 다시 모아 보면 세 가지 패턴으로 수렴합니다. 첫째는 **소유/CASCADE**(부모 없이 자식이 존재할 수 없는 관계) — `policy_resource`, `policy_rule`, `policy_version`, `expense_analysis`, `home_card`. 둘째는 **추적용**(비즈니스 관계가 아니라 '어느 배치가 적재했는지'만 기록) — `rent_transaction`, `rent_stat`, `housing_notice`, `policy_version`의 `ingest_run_id`. 셋째는 **활성 상태 강제**(DB가 직접 검사해야 하는 복합 제약) — `policy`의 복합 FK 하나뿐입니다.",
+        "==FK가 있는 자리와 없는 자리를 가르는 기준은 결국 하나— 그 관계가 'DB가 강제해도 안전한 고정 관계인가, 아니면 애플리케이션이 유연하게 평가해야 하는 관계인가'==입니다."
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "title": "PK·FK·UK·인덱스 설계 원칙 요약",
+          "headers": ["구분", "원칙", "대표 사례"],
+          "rows": [
+            ["PK: 자연키", "외부 코드 자체가 전국/고시 단위로 유일하고 포맷 변경 위험이 거의 없을 때", "legal_dong(bjd_code), median_income_reference(base_year+household_size)"],
+            ["PK: 서러게이트", "동일 속성 다중 행 가능, 외부 포맷 변경 위험, 또는 생성 순서가 의미 있을 때", "building_ledger, home_card, rent_transaction, policy, policy_version 등 14개"],
+            ["UK: 멱등성", "같은 요청이 중복 전송돼도 같은 결과를 보장해야 할 때", "home_card.idempotency_key, expense_analysis.idempotency_key, ai_analysis_log"],
+            ["UK: 중복방지", "같은 조합의 집계·식별 행이 두 번 생기면 안 될 때", "rent_stat의 6컬럼 복합 UNIQUE, rag_index_job.source_event_id"],
+            ["UK: 배타락", "동시에 같은 작업이 두 번 실행되면 안 될 때", "ingest_run.active_source 생성컬럼"],
+            ["FK: 소유/CASCADE", "부모 없이 자식이 존재할 수 없는 강한 종속 관계", "policy_resource, policy_rule → policy_version"],
+            ["FK: 추적용", "비즈니스 관계가 아니라 적재 배치 추적", "rent_transaction/rent_stat/housing_notice/policy_version → ingest_run"],
+            ["FK: 활성 상태 강제", "DB가 직접 검사해야 하는 복합 제약", "policy.(id, active_version_id) → policy_version.(policy_id, id)"],
+            ["비-FK 원칙", "허용오차/값환산/동적매칭/폴리모픽/이력보존/집계 중 하나면 FK를 걸지 않는다", "앞 섹션의 7건 전체"]
+          ],
+          "follow": "이 표 아홉 줄이면 \"이 테이블은 왜 FK가 없나요\", \"왜 서러게이트를 안 썼나요\" 같은 발표 질문에 바로 답할 수 있습니다."
+        },
+        {
+          "type": "two-lists",
+          "left": { "title": "제거 검토 결과", "items": ["17개 테이블·10개 FK 전수 검토 결과 제거 권장 항목 없음 (korean-mapping.md §3)", "모든 테이블이 Feature1/2/통합 PRD의 실제 유스케이스와 1:1 대응"] },
+          "right": { "title": "남겨 둔 확인 포인트", "items": ["median_income_reference→policy_rule 비-FK 연결은 간접 경로가 아니라 PRD가 직접 선언한 논리 연결로 확정됨", "legal_dong→housing_notice는 ref_legal_dong_name이 텍스트뿐이라 코드 조인 근거가 약해 연결선을 추가하지 않음"] }
+        }
+      ]
+    }
+  ],
+  "outro": [
+    { "h": "마치며" },
+    "이번 리포트는 테이블 박스를 그리지 않는 대신, 도메인 네 묶음을 따라가며 각 테이블의 PK·UK·FK가 왜 그 모양이 됐는지를 문단으로 풀었습니다. 공통 마스터는 자연키로 참조만 당하고, Feature1은 FK 2개로 짧게, Feature2는 정책 버전 관리 때문에 FK 6개로 길게, Outbox/RAG/AI는 폴리모픽이라 FK가 0개라는 네 가지 서로 다른 그림이 나왔다는 점이 이 리포트의 핵심입니다.",
+    "앞으로 테이블이 추가되거나 FK가 새로 생긴다면, 이 리포트의 '비-FK 7건' 표와 '설계 원칙 요약' 표를 먼저 대조해서 어느 사유 유형에 해당하는지부터 확인하는 것이 다음 판단의 출발점이 될 것입니다. 기존 `erd-report.html`(그림 중심)과 이 리포트(설명 중심)를 나란히 두고 비교해 보면, 어느 쪽이 더 빨리 \"왜 이렇게 설계했는가\"에 답하는지 바로 체감할 수 있습니다."
+  ],
+  "notes": [
+    "erd-diagram 블록을 전혀 사용하지 않았다 — 사용자 요청에 따른 명시적 제외.",
+    "모든 수치·사유는 erd-overview.md, korean-mapping.md, non-fk-relations.md에 있는 내용만 인용했으며 창작하지 않았다.",
+    "mvp-erd.md는 읽기만 했고 수정하지 않았다. 기존 erd-report.json/html/deck.html도 수정하지 않았다."
+  ],
+  "omittedSections": {}
+}

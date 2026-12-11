@@ -30,7 +30,7 @@
   - `hotfix/<이슈명>`: 통합 브랜치 장애 또는 릴리스 긴급 패치 (예: `hotfix/calc-overflow`)
   - `docs/<문서명>`: 기획/설계/API 문서 및 가이드 작업 (예: `docs/domains/housing/features/feat1-feat2-integration`)
   - `refactor/<리팩토링명>`: 기능 변경 없는 코드/구조 개선 (예: `refactor/redis-caching`)
-- **fe/be 범위 표시 (필수)**: 작업이 `fe/` 또는 `be/` 한쪽에만 영향을 주면, 위 접두사 뒤에 `fe-`/`be-`를 붙입니다. 두 명이 fe/be를 나눠서 작업하는 구조이고 `.gitlab-ci.yml`도 `fe/**`/`be/**` 경로 변경 기준으로 잡을 나누기 때문에, MR 목록만 보고도 담당 범위를 바로 알 수 있게 하는 게 더 안전합니다.
+- **fe/be 범위 표시 (필수)**: 작업이 `fe/` 또는 `be/` 한쪽에만 영향을 주면, 위 접두사 뒤에 `fe-`/`be-`를 붙입니다. 두 명이 fe/be를 나눠서 작업하는 구조이므로, MR 목록만 보고도 담당 범위를 바로 알 수 있게 하는 게 더 안전합니다.
   - `feature/fe-<기능명>` (예: `feature/fe-market-expense-ui`), `feature/be-<기능명>` (예: `feature/be-market-expense-api`)
   - `fix/fe-<버그명>`, `fix/be-<버그명>`
   - 두 쪽 모두 바뀌는 작업(계약 변경 등)은 접두사 없이 `feature/<기능명>`으로 두고 PR 설명에 fe/be 변경을 모두 적습니다.

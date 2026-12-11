@@ -43,9 +43,9 @@ be/
 └── Dockerfile                             # prod 배포 전용, dev에서는 안 씀
 ```
 
-## 4. AI 컨벤션 스킬 (자동 적용)
+## 4. AI 컨벤션 스킬
 
-`be/.claude/skills/`에 Spring Boot/MyBatis/MySQL/Docker 전용 스킬이 들어 있습니다. Claude Code가 `be/` 안에서 작업할 때 관련 작업(REST API 설계, MyBatis 매퍼, DDL 마이그레이션 등)을 감지하면 자동으로 참고합니다 — 별도 호출 없이 적용됩니다.
+`be/.claude/skills/`에 Spring Boot/MyBatis/MySQL/Docker 전용 스킬이 들어 있습니다.
 
 | 스킬 | 용도 |
 |---|---|
@@ -60,6 +60,8 @@ be/
 | `docker-patterns` | Dockerfile/compose 관례 |
 
 출처는 `be/.claude/skills/THIRD_PARTY_NOTICE.md`를 참고합니다 (MIT, [affaan-m/ECC](https://github.com/affaan-m/ECC)에서 선별).
+
+**모든 AI 어시스턴트 공통 지침**: Claude Code는 `.claude/skills/` 디렉터리를 작업 위치에 따라 자동으로 인식·적용합니다. **Codex, AGY, Gemini, Cline 등 `.claude/skills/` 자동 로딩을 지원하지 않는 에이전트는, `be/` 안에서 REST API/MyBatis/DDL/Docker 관련 작업을 시작하기 전에 위 표에 해당하는 `be/.claude/skills/<스킬명>/SKILL.md`를 직접 읽고 그 지침을 따라야 합니다.** 즉 "자동 적용"은 Claude Code 한정이고, 다른 에이전트는 이 AGENTS.md를 읽는 시점에 수동으로 해당 스킬 파일을 열어 참고하는 것으로 동일한 효과를 냅니다.
 
 ## 5. 커밋/PR 시 주의
 

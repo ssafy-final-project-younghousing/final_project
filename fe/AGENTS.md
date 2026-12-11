@@ -42,9 +42,9 @@ npm run build     # 타입 체크 없이 vite build (JS 프로젝트)
 
 be API는 기본적으로 `http://localhost:8080`에서 뜹니다 (`be/README.md` 참고). 로컬 개발 시 `be`를 먼저 띄워두고 `fe`에서 호출하는 구조입니다.
 
-## 4. AI 컨벤션 스킬 (자동 적용)
+## 4. AI 컨벤션 스킬
 
-`fe/.claude/skills/`에 Vue/프런트엔드 전용 스킬이 들어 있습니다. Claude Code가 `fe/` 안에서 UI/컴포넌트 작업을 감지하면 자동으로 참고합니다.
+`fe/.claude/skills/`에 Vue/프런트엔드 전용 스킬이 들어 있습니다.
 
 | 스킬 | 용도 | 출처 |
 |---|---|---|
@@ -56,6 +56,8 @@ be API는 기본적으로 `http://localhost:8080`에서 뜹니다 (`be/README.md
 | `frontend-ui-engineering` | 프로덕션 품질 UI/접근성/반응형 구현 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
 
 출처/라이선스는 `fe/.claude/skills/THIRD_PARTY_NOTICE.md`를 참고합니다 (둘 다 MIT).
+
+**모든 AI 어시스턴트 공통 지침**: Claude Code는 `.claude/skills/` 디렉터리를 작업 위치에 따라 자동으로 인식·적용합니다. **Codex, AGY, Gemini, Cline 등 `.claude/skills/` 자동 로딩을 지원하지 않는 에이전트는, `fe/` 안에서 UI/컴포넌트/상태관리/접근성 관련 작업을 시작하기 전에 위 표에 해당하는 `fe/.claude/skills/<스킬명>/SKILL.md`를 직접 읽고 그 지침을 따라야 합니다.** 즉 "자동 적용"은 Claude Code 한정이고, 다른 에이전트는 이 AGENTS.md를 읽는 시점에 수동으로 해당 스킬 파일을 열어 참고하는 것으로 동일한 효과를 냅니다.
 
 ## 5. 커밋/PR 시 주의
 

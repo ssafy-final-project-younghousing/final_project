@@ -1,4 +1,4 @@
-package com.ssafy.youthhousing;
+package com.youthhousing;
 
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;

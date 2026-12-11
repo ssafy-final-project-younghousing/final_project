@@ -22,3 +22,12 @@ mybatis:
   mapper-locations: classpath:mapper/**/*.xml
   configuration:
     map-underscore-to-camel-case: true
+
+# Design-first API 명세: src/main/resources/static/openapi/*.yaml 을 정본으로 Swagger UI에 띄운다.
+# 기능별 명세 파일이 생기면 urls에 추가한다. (api-docs를 끄면 Swagger UI 설정 엔드포인트도 꺼지므로 켜 둔다)
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: 인증 · Feature 3·4
+        url: /openapi/feat3-feat4.yaml

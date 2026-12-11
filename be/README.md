@@ -35,11 +35,9 @@
 
 DB 설계 근거(PK/FK/UK, ERD)는 `docs/domains/housing/features/feat1-feat2-integration/contracts/`, `docs/domains/housing/features/feat3-feat4-integration/`를 참고합니다.
 
-## 로컬 개발 환경 — Docker를 쓰는 이유
+## 로컬 개발 환경 — Docker
 
 이 프로젝트는 **MySQL**과 **Ollama**(Feature 4 AI 상담 모델 서버)가 필요합니다. 앱(Spring Boot) 자체는 컨테이너화하지 않고 로컬 JVM에서 직접 돌리며, Docker는 MySQL·Ollama 두 개를 띄우는 용도로만 씁니다.
-
-### Docker를 쓰는 경우 (추천)
 
 | | 내용 |
 |---|---|
@@ -47,16 +45,6 @@ DB 설계 근거(PK/FK/UK, ERD)는 `docs/domains/housing/features/feat1-feat2-in
 | 띄우는 것 | MySQL 8.4, Ollama |
 | 테스트 | `./gradlew test` 실행 시 Testcontainers가 테스트 중에만 자동으로 컨테이너를 띄우고 끝나면 정리 (코드 수정 불필요) |
 | 상시 개발 DB | 레포 루트의 `docker-compose.dev.yml`로 MySQL(+Ollama)을 띄워두고 `bootRun` |
-
-**장점**: Mac/Windows 설치 과정 동일, MySQL/Ollama 버전 통일, 로컬 OS를 더럽히지 않음, `./gradlew test`만 돌려도 Testcontainers가 끝까지 통합 검증.
-**단점**: Docker Desktop 설치 자체가 처음엔 번거로움(Windows는 WSL2 필요), 리소스 추가 사용.
-
-### Docker를 안 쓰는 경우
-
-로컬에 MySQL 8.4를 직접 설치하고 `youth_housing` 스키마를 만든 뒤 `DB_USER`/`DB_PASSWORD` 환경변수를 설정합니다. Ollama도 [ollama.com](https://ollama.com)에서 직접 설치합니다. 이 경우 `YouthHousingApplicationTests`의 `@Import(TestcontainersConfiguration.class)`를 지우거나 로컬 DB로 붙게 테스트 설정을 바꿔야 합니다 (현재 코드는 Testcontainers 전제).
-
-**장점**: Docker Desktop 설치 불필요, 기존에 MySQL 써봤으면 익숙함.
-**단점**: Mac/Windows마다 설치 방법이 다름, 팀원 간 버전이 어긋날 수 있음, 테스트 코드도 같이 손봐야 함.
 
 ## 로컬 실행
 

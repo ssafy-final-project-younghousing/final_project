@@ -11,7 +11,7 @@
 
 ## 화면 지도
 
-두 기능은 `B-03` 내 계약 상세에서 이어진다. 선택한 `lease_id`를 유지하므로 상담할 때 주소와 보증금을 다시 입력하지 않는다.
+두 기능은 `B-03` 내 계약 상세에서 이어진다. 선택한 `leaseId`를 유지하므로 상담할 때 주소와 보증금을 다시 입력하지 않는다.
 
 ```text
 [F1] 집 카드 ─► B-01 집 카드 ─(계약 없음)─► B-02 계약 등록 ─► B-03 내 계약 상세
@@ -28,16 +28,16 @@
 
 | 화면 | 기능 | API | 우선순위 |
 |---|---|---|---|
-| `B-01` 집 카드 | Feature 3 | `GET /homes/{id}/leases` | 1순위 |
-| `B-02` 계약 등록 | Feature 3 | `POST /leases` | 1순위 |
-| `B-03` 내 계약 상세 | Feature 3 (+ Feature 4 미반환액) | `GET /leases/{id}` | 1순위 |
-| `B-04` 입주 체크 | Feature 3 | `PUT /leases/{id}/checks/{type}` | 1순위 |
-| `B-05` 계약 갱신 | Feature 3 | `POST /leases/{id}/versions` | 3순위 |
-| `B-06` 계약 삭제 | Feature 3 | `DELETE /leases/{id}` | 1순위 |
-| `B-07` 반환금 기록 | Feature 4 | `POST /leases/{id}/refunds` | 2순위 |
-| `B-08` 상담 시작 | Feature 4 | `POST /leases/{id}/consultations` | 2순위 |
-| `B-09` 추가 질문 | Feature 4 | `POST /consultations/{id}/answers` | 2순위 |
-| `B-10` 상담 결과 | Feature 4 | `GET /consultations/{id}` | 2순위 |
+| `B-01` 집 카드 | Feature 3 | `GET /api/homes/{homeCardId}/leases` | 1순위 |
+| `B-02` 계약 등록 | Feature 3 | `POST /api/leases` | 1순위 |
+| `B-03` 내 계약 상세 | Feature 3 (+ Feature 4 미반환액) | `GET /api/leases/{leaseId}` | 1순위 |
+| `B-04` 입주 체크 | Feature 3 | `PUT /api/leases/{leaseId}/checks/{checkType}` | 1순위 |
+| `B-05` 계약 갱신 | Feature 3 | `POST /api/leases/{leaseId}/versions` | 3순위 |
+| `B-06` 계약 삭제 | Feature 3 | `DELETE /api/leases/{leaseId}` | 1순위 |
+| `B-07` 반환금 기록 | Feature 4 | `POST /api/leases/{leaseId}/refunds` | 2순위 |
+| `B-08` 상담 시작 | Feature 4 | `POST /api/leases/{leaseId}/consultations` | 2순위 |
+| `B-09` 추가 질문 | Feature 4 | `POST /api/consultations/{caseId}/answers` | 2순위 |
+| `B-10` 상담 결과 | Feature 4 | `GET /api/consultations/{caseId}` | 2순위 |
 
 ## MVP 전체 시나리오
 
@@ -45,14 +45,14 @@
 
 | # | 화면 | 사용자 행동 · 결과 | API | 기능 |
 |---|---|---|---|---|
-| 1 | `B-01` | Feature 1에서 저장한 집을 고름. 계약 없음 | `GET /homes/{id}/leases` → `200` | F3 |
-| 2 | `B-02` | 보증금 48,000,000 · 월세 0 · 2025-01-01 ~ 2026-12-31 등록 | `POST /leases` → `201` | F3 |
-| 3 | `B-04` | 전입신고·확정일자 2025-01-02 확인 | `PUT /leases/{id}/checks/{type}` → `200` | F3 |
-| 4 | `B-07` | 2026-12-20 40,000,000원 입금 기록 | `POST /leases/{id}/refunds` → `201` · `remaining` 8,000,000 | F4 |
-| 5 | `B-03` | 다시 열어도 보증금·기간·확인 날짜 유지, 미반환액 8,000,000원 표시 | `GET /leases/{id}` → `200` | F3 + F4 |
-| 6 | `B-08` | 퇴거일 2026-12-31 입력, 등기 권리·보증 가입 "모름" | `POST /leases/{id}/consultations` → `201` · `questions` | F4 |
-| 7 | `B-09` | 선순위 근저당 설정일 → "모름" | `POST /consultations/{id}/answers` → `200` · `result` | F4 |
-| 8 | `B-10` | 추가 확인 필요 · 미반환 8,000,000원 · 다음 행동: 등기사항증명서 확인 | `GET /consultations/{id}` → `200` | F4 |
+| 1 | `B-01` | Feature 1에서 저장한 집을 고름. 계약 없음 | `GET /api/homes/{homeCardId}/leases` → `200` | F3 |
+| 2 | `B-02` | 보증금 48,000,000 · 월세 0 · 2025-01-01 ~ 2026-12-31 등록 | `POST /api/leases` → `201` | F3 |
+| 3 | `B-04` | 전입신고·확정일자 2025-01-02 확인 | `PUT /api/leases/{leaseId}/checks/{checkType}` → `200` | F3 |
+| 4 | `B-07` | 2026-12-20 40,000,000원 입금 기록 | `POST /api/leases/{leaseId}/refunds` → `201` · `remaining` 8,000,000 | F4 |
+| 5 | `B-03` | 다시 열어도 보증금·기간·확인 날짜 유지, 미반환액 8,000,000원 표시 | `GET /api/leases/{leaseId}` → `200` | F3 + F4 |
+| 6 | `B-08` | 퇴거일 2026-12-31 입력, 등기 권리·보증 가입 "모름" | `POST /api/leases/{leaseId}/consultations` → `201` · `questions` | F4 |
+| 7 | `B-09` | 선순위 근저당 설정일 → "모름" | `POST /api/consultations/{caseId}/answers` → `200` · `result` | F4 |
+| 8 | `B-10` | 추가 확인 필요 · 미반환 8,000,000원 · 다음 행동: 등기사항증명서 확인 | `GET /api/consultations/{caseId}` → `200` | F4 |
 
 원본 워크플로우의 대표 시나리오(6단계)에 계약 상세 재조회(5)와 집 카드 진입(1)을 더했다. 금액은 `DEC-40`에 따라 원 단위로 적었다.
 
@@ -63,7 +63,7 @@
 | 계약 등록 | 계약 + 첫 계약 이력을 함께 저장 | `DEC-21` |
 | 계약 갱신 | 새 이력 저장 · 기존 알림 취소 · 새 알림 등록을 한 트랜잭션으로 | `DEC-26` |
 | 동시 수정 | 계약 `revision`을 확인해 먼저 반영된 수정이 있으면 `409` | `DEC-22` |
-| 반환금 중복 | `(lease_id, request_key)` 고유. 같은 요청은 한 번만 기록 | `DEC-29`, `DEC-39` |
+| 반환금 중복 | `Idempotency-Key` 헤더 값을 `(lease_id, request_key)` 고유로 저장. 같은 요청은 한 번만 기록 | `DEC-29`, `DEC-43` |
 | 계약 삭제 | 논리 삭제 + 대기 중인 알림 취소 | `DEC-23` |
 | AI 상담 | 입력을 확정하고 트랜잭션을 끝낸 뒤 외부 API·AI 호출 | `DEC-30` |
 | 결과 저장 | AI 답변과 인용 근거를 한 트랜잭션으로 저장 | `DEC-30` |

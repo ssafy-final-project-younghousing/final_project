@@ -43,7 +43,25 @@ be/
 └── Dockerfile                             # prod 배포 전용, dev에서는 안 씀
 ```
 
-## 4. 커밋/PR 시 주의
+## 4. AI 컨벤션 스킬 (자동 적용)
+
+`be/.claude/skills/`에 Spring Boot/MyBatis/MySQL/Docker 전용 스킬이 들어 있습니다. Claude Code가 `be/` 안에서 작업할 때 관련 작업(REST API 설계, MyBatis 매퍼, DDL 마이그레이션 등)을 감지하면 자동으로 참고합니다 — 별도 호출 없이 적용됩니다.
+
+| 스킬 | 용도 |
+|---|---|
+| `springboot-patterns` | REST API, 레이어드 아키텍처, 캐싱, 비동기 |
+| `springboot-security` | 인증/인가, 시큐리티 설정 |
+| `springboot-tdd` / `springboot-verification` | TDD, 검증 체크리스트 |
+| `mybatis-patterns` | 매퍼 설계, 동적 SQL, 트랜잭션 |
+| `mysql-patterns` | 쿼리 성능, 인덱스 |
+| `java-coding-standards` | 자바 코드 스타일 |
+| `backend-patterns` / `api-design` | 백엔드 아키텍처, API 설계 일반 |
+| `database-migrations` | Flyway 등 마이그레이션 관례 |
+| `docker-patterns` | Dockerfile/compose 관례 |
+
+출처는 `be/.claude/skills/THIRD_PARTY_NOTICE.md`를 참고합니다 (MIT, [affaan-m/ECC](https://github.com/affaan-m/ECC)에서 선별).
+
+## 5. 커밋/PR 시 주의
 
 - `be/` 범위 작업은 브랜치 접두사 `feature/be-<기능명>` 또는 `fix/be-<버그명>`처럼 **be- 접두사로 fe/be 작업을 구분**하는 걸 권장합니다 (강제는 아님 — 루트 `AGENTS.md`의 네이밍 규칙이 우선).
 - PR 전 `./gradlew compileJava`/`test`가 통과하는지 반드시 확인합니다. Docker가 없는 환경이면 최소 `compileJava`/`compileTestJava`라도 확인합니다.

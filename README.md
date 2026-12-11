@@ -19,7 +19,7 @@
 
 - **Frontend**: Vue 3 SPA (Vite, JavaScript, Pinia, Vue Router)
 - **Backend**: Spring Boot 4.2, Java 21, MyBatis, MySQL 8.4
-- **AI & Data Engine**: Python, FastAPI, RAG (임대차보호법 및 판례 벡터 스토어)
+- **AI & RAG**: Spring AI (Ollama) + Chroma 벡터 스토어 — 주거비 AI 분석, 정책 Q&A, 주택임대차보호법·판례 RAG 상담 (별도 Python AI 서비스 없이 Spring Boot에서 처리)
 - **Cooperation & VCS**: Git, `develop` 중심 간소화 Git Flow (`AGENTS.md` 준수)
 
 ---

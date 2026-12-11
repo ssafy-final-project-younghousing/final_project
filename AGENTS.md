@@ -53,8 +53,9 @@
 
 ### 공식 PR 및 이슈 템플릿 준수 의무화
 프로젝트 루트의 공식 템플릿을 준수합니다:
-- **PR / MR 템플릿**: `.gitlab/merge_request_templates/default.md` 및 `.github/pull_request_template.md`
+- **PR / MR 템플릿**: `.gitlab/merge_request_templates/` — `default.md`(양쪽 모두/문서·인프라), `fe.md`, `be.md`(각각 `~fe`/`~be` 라벨 자동 부착) 및 `.github/pull_request_template.md`
 - **Issue 템플릿**: `.gitlab/issue_templates/` 및 `.github/ISSUE_TEMPLATE/`
+- **라벨 (최초 1회 수동 생성 필요)**: GitLab 프로젝트의 Issues → Labels에서 `fe`, `be` 라벨을 만들어 둬야 `fe.md`/`be.md` 템플릿의 `/label` quick action이 동작합니다. (API 토큰이 있는 환경이 아니면 에이전트가 대신 생성할 수 없음 — 사람이 한 번 만들어두면 이후는 자동.)
 
 ### AI 어시스턴트 필수 행동 지침 (PR 올리기 전/요청 시)
 개발자가 **"PR 올려줘"**, **"PR 생성해줘"**라고 요청하거나 PR을 발행할 때, 에이전트는 다음 절차를 반드시 수행해야 합니다:

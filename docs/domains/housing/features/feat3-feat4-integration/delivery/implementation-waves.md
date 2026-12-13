@@ -4,8 +4,8 @@ Wave별 상세는 [Feature 3 Wave](../../feat3-lease-schedule/delivery/implement
 
 | Wave | 기능 | 목표 | 선행 | 통과 기준 |
 |---|---|---|---|---|
-| `WAVE-8` | Feature 3 | 1순위 · 계약 MVP (`B-01`~`B-04`, `B-06`, `B-11`, `B-12`), `lease`·`lease_version`·`move_in_check` | Feature 1 `WAVE-2` (`home_card`), 공통 규칙 `DEC-37`~`DEC-41` 확정됨 | `REQ-19`~`REQ-23`, `REQ-31` (Feature 3 API 5개) |
-| `WAVE-9` | Feature 4 | 2순위 · 상담 MVP (`B-07`~`B-10`), Feature 4 테이블 5개, 법제처 연동 | `WAVE-8`, 게이트 `G-5` | `REQ-25`~`REQ-28`, `REQ-30` (MVP 전체 E2E), `REQ-31` |
+| `WAVE-8` | Feature 3 | 1순위 · 계약 MVP (`B-01`~`B-04`, `B-06`), `lease`·`lease_version`·`move_in_check` | Feature 1 `WAVE-2` (`home_card`), 공통 규칙 `DEC-37`~`DEC-41` 확정됨 | `REQ-19`~`REQ-23`, `REQ-31` (Feature 3 API 5개) |
+| `WAVE-9` | Feature 4 | 2순위 · 상담 MVP (`B-07`~`B-10`), Feature 4 테이블 5개, 법제처 연동 | `WAVE-8`, 게이트 `G-5`, `OQ-09`·`OQ-11` | `REQ-25`~`REQ-28`, `REQ-30` (MVP 전체 E2E), `REQ-31` |
 | `WAVE-10` | Feature 3 + 4 | 3순위 · 후속: 갱신 이력·알림 (F3), 파인튜닝 효과 검증 (F4) | `WAVE-9`, `OQ-07`, 게이트 `G-6` | `REQ-24`, `REQ-29` |
 
 ```text

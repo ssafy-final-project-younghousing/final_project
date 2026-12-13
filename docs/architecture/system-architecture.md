@@ -12,10 +12,10 @@
 
 ## 1. 전체 런타임 토폴로지
 
-기획서 스택(`Vue 3 SPA`, `Spring Boot`, `MyBatis`, `MySQL 8.4`, `Python`)에 맞춰 **Spring Boot 모듈러 모놀리스(Web API + Batch Worker 프로파일 분리 실행)** 와 **Python FastAPI + Chroma(단일 영구 볼륨 벡터 DB)** 의 2-서비스 구조로 구성한다. (`pgvector`는 PostgreSQL 이중 운영 부담을 피하기 위해 채택하지 않고, MySQL 원문 기반 전체 재색인이 가능한 Chroma 영구 볼륨을 정본으로 확정한다.)
+기획서 스택(`React SPA`, `Spring Boot`, `MyBatis`, `MySQL 8.4`, `Python`)에 맞춰 **Spring Boot 모듈러 모놀리스(Web API + Batch Worker 프로파일 분리 실행)** 와 **Python FastAPI + Chroma(단일 영구 볼륨 벡터 DB)** 의 2-서비스 구조로 구성한다. (`pgvector`는 PostgreSQL 이중 운영 부담을 피하기 위해 채택하지 않고, MySQL 원문 기반 전체 재색인이 가능한 Chroma 영구 볼륨을 정본으로 확정한다.)
 
 ```text
-[Vue 3 SPA]
+[React SPA]
    │  HTTPS JSON (Internal REST /api/*)
    │  (브라우저 지도 렌더링만 Kakao Map Web JS SDK 직접 호출; 좌표 미저장)
    ▼
@@ -58,7 +58,7 @@
 
 ### 개발자 B(기능 3~4 및 인증 모듈)와의 경계
 - **인증 주체(Principal)**: 공통 Auth 모듈이 Bearer JWT(또는 게이트웨이 HttpOnly Session)를 검증해 `auth_user_id` (`BIGINT UNSIGNED`)를 Spring Security Context로 주입한다.
-- **Feature 3 전달 경계**: Vue 3 SPA가 `HousingContext v1.1.0`을 F3 엔드포인트로 전달하면, 동일 Spring Boot 모듈러 모놀리스 내 F3 백엔드 모듈은 F1/F2 모듈 공개 Java 인터페이스(`HomeCardQueryPort`, `PolicyVersionQueryPort`, `NoticeQueryPort`)를 통해 `auth_user_id` 소유권과 고정 `policyVersionId`를 재검증한다(네트워크 self-HTTP 왕복 불필요).
+- **Feature 3 전달 경계**: React SPA가 `HousingContext v1.1.0`을 F3 엔드포인트로 전달하면, 동일 Spring Boot 모듈러 모놀리스 내 F3 백엔드 모듈은 F1/F2 모듈 공개 Java 인터페이스(`HomeCardQueryPort`, `PolicyVersionQueryPort`, `NoticeQueryPort`)를 통해 `auth_user_id` 소유권과 고정 `policyVersionId`를 재검증한다(네트워크 self-HTTP 왕복 불필요).
 
 ---
 

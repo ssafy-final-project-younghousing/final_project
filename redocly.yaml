@@ -1,9 +1,0 @@
-# Redocly CLI lint 설정
-# 실행: npx @redocly/cli@latest lint be/src/main/resources/static/openapi/feat3-feat4.yaml
-# 의도된 예외(예: logout은 항상 204라 4xx 없음)는 .redocly.lint-ignore.yaml에 API 단위로 둔다.
-extends:
-  - recommended
-
-rules:
-  info-license: off            # 내부 프로젝트라 라이선스 표기 불필요
-  no-server-example.com: off   # servers는 로컬 개발 주소(localhost)만 둠. 운영 주소가 정해지면 다시 켠다

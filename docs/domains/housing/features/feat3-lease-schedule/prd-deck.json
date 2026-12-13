@@ -308,7 +308,7 @@
   "c4Nodes": [
     {
       "id": "ui",
-      "title": "Vue 3 SPA",
+      "title": "React SPA",
       "sub": "B-01~B-06",
       "x": 30,
       "y": 82,

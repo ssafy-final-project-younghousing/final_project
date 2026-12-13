@@ -46,17 +46,17 @@ Feature 3·4는 `B-03` 내 계약 상세에서 연결된다. 선택한 계약 ID
 
 | 화면 | 사용자 행동 · 결과 | API |
 |---|---|---|
-| `B-02` | 보증금 4,800만 · 월세 0 · 2025-01-01 ~ 2026-12-31 등록 | `POST /api/leases` → `201` |
-| `B-04` | 전입신고·확정일자 2025-01-02 확인 | `PUT /api/leases/{leaseId}/checks/{checkType}` → `200` |
-| `B-07` | 2026-12-20 4,000만 원 입금 기록 | `POST /api/leases/{leaseId}/refunds` → `201` · `remaining` 8,000,000 |
-| `B-08` | 퇴거일 입력, 등기 권리·보증 가입 "모름" | `POST /api/leases/{leaseId}/consultations` → `201` · `questions` |
-| `B-09` | 선순위 근저당 설정일 → "모름" | `POST /api/consultations/{caseId}/answers` → `200` · `result` |
-| `B-10` | 추가 확인 필요 · 미반환 800만 원 · 다음 행동: 등기사항증명서 확인 | `GET /api/consultations/{caseId}` → `200` |
+| `B-02` | 보증금 4,800만 · 월세 0 · 2025-01-01 ~ 2026-12-31 등록 | `POST /leases` → `201` |
+| `B-04` | 전입신고·확정일자 2025-01-02 확인 | `PUT /leases/{id}/checks/{type}` → `200` |
+| `B-07` | 2026-12-20 4,000만 원 입금 기록 | `POST /leases/{id}/refunds` → `201` · `remaining` 8,000,000 |
+| `B-08` | 퇴거일 입력, 등기 권리·보증 가입 "모름" | `POST /leases/{id}/consultations` → `201` · `questions` |
+| `B-09` | 선순위 근저당 설정일 → "모름" | `POST /consultations/{id}/answers` → `200` · `result` |
+| `B-10` | 추가 확인 필요 · 미반환 800만 원 · 다음 행동: 등기사항증명서 확인 | `GET /consultations/{id}` → `200` |
 
 ## 트랜잭션과 동시 요청
 
 | 상황 | 처리 방식 | 결정 |
 |---|---|---|
-| 반환금 중복 | `Idempotency-Key` 헤더 값을 `(lease_id, request_key)` 고유로 저장. 같은 요청은 한 번만 기록 | `DEC-29`, `DEC-43` |
+| 반환금 중복 | `(lease_id, request_key)` 고유. 같은 요청은 한 번만 기록 | `DEC-29` |
 | AI 상담 | 입력을 확정하고 트랜잭션을 끝낸 뒤 외부 API·AI 호출 | `DEC-30` |
 | 결과 저장 | AI 답변과 인용 근거를 한 트랜잭션으로 저장 | `DEC-30` |

@@ -211,6 +211,21 @@ public class LeaseService {
         leaseMapper.cancelPendingReminders(leaseId, now);
     }
 
+    // ───────────────────────── Feature 4 연동 ─────────────────────────
+
+    /**
+     * Feature 4 반환 기록·삭제용. 내 계약 행을 잠그고(FOR UPDATE) 현재 보증금을 돌려준다.
+     * 반환 기록과 보증금 수정(PATCH·갱신)이 같은 행 잠금으로 줄을 서므로 "보증금 ≥ 반환 합계"가 깨지지 않는다 (OQ-09).
+     * 호출하는 쪽 트랜잭션에 참여한다. 없거나 삭제됐거나 남의 계약이면 404 LEASE_NOT_FOUND.
+     */
+    @Transactional
+    public long lockOwnedLeaseForRefund(long userId, long leaseId) {
+        lockOwnedLease(userId, leaseId);
+        return leaseMapper.findCurrentVersion(leaseId)
+                .orElseThrow(() -> new IllegalStateException("lease without version: " + leaseId))
+                .getDeposit();
+    }
+
     // ───────────────────────── 내부 ─────────────────────────
 
     private LeaseRow lockOwnedLease(long userId, long leaseId) {

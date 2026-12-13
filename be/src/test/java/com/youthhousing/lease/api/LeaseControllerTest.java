@@ -70,6 +70,17 @@ class LeaseControllerTest {
     }
 
     @Test
+    void 경로_변수_제약이_있는_PATCH도_본문_오류는_필드_이름으로_돌려준다() throws Exception {
+        // @Positive leaseId가 있으면 본문 오류가 HandlerMethodValidationException으로 온다. field가 "request"면 안 된다.
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/leases/7")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"deposit\": -1}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("LEASE_VALIDATION"))
+                .andExpect(jsonPath("$.error.fields[*].field").value(org.hamcrest.Matchers.containsInAnyOrder("revision", "deposit")));
+    }
+
+    @Test
     void 필수값이_빠지면_400_LEASE_VALIDATION과_필드별_사유() throws Exception {
         mockMvc.perform(post("/api/leases")
                         .contentType(MediaType.APPLICATION_JSON)

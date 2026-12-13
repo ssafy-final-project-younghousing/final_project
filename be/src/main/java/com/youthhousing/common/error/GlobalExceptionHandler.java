@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.HandlerMethod;
+import org.springframework.validation.method.ParameterErrors;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
@@ -39,12 +40,19 @@ public class GlobalExceptionHandler {
         return respond(validationCode(handler), fields);
     }
 
-    /** 경로 변수·헤더에 붙인 제약(@Positive, @Size 등) 검증 실패 */
+    /**
+     * 경로 변수·헤더에 붙인 제약(@Positive, @Size 등) 검증 실패.
+     * 메서드에 이런 제약이 하나라도 있으면 @Valid @RequestBody 오류도 이 예외로 온다 (ParameterErrors).
+     * 그때는 파라미터 이름(request)이 아니라 본문의 필드 이름(amount 등)을 돌려준다.
+     */
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<ErrorEnvelope> handleParameterValidation(HandlerMethodValidationException e, HandlerMethod handler) {
         List<ApiFieldError> fields = e.getParameterValidationResults().stream()
-                .flatMap(result -> result.getResolvableErrors().stream()
-                        .map(error -> new ApiFieldError(parameterName(result.getMethodParameter()), error.getDefaultMessage())))
+                .flatMap(result -> result instanceof ParameterErrors errors
+                        ? errors.getFieldErrors().stream()
+                                .map(fe -> new ApiFieldError(fe.getField(), fe.getDefaultMessage()))
+                        : result.getResolvableErrors().stream()
+                                .map(error -> new ApiFieldError(parameterName(result.getMethodParameter()), error.getDefaultMessage())))
                 .toList();
         return respond(validationCode(handler), fields);
     }

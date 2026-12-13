@@ -13,7 +13,7 @@
 ## 1. 관측성 설계 (Observability)
 
 ### 1.1 분산 추적 및 상관 ID (`Correlation ID`)
-- **HTTP 진입점**: React SPA 또는 API Gateway가 보낸 `X-Request-Id` 헤더가 없으면 Spring `CorrelationFilter`가 UUID를 생성해 MDC `correlationId`에 주입하고 응답 헤더 및 `ErrorEnvelope.error.requestId` / `SuccessEnvelope.meta.requestId`로 반환한다.
+- **HTTP 진입점**: Vue 3 SPA 또는 API Gateway가 보낸 `X-Request-Id` 헤더가 없으면 Spring `CorrelationFilter`가 UUID를 생성해 MDC `correlationId`에 주입하고 응답 헤더 및 `ErrorEnvelope.error.requestId` / `SuccessEnvelope.meta.requestId`로 반환한다.
 - **서비스 간 전파**: Spring → Python FastAPI 및 Batch → Web `/internal/v1/cache/evict` 호출 시 `X-Request-Id`와 W3C `traceparent` 헤더를 전파한다. 비동기 파이프라인은 `outbox_event.trace_id`와 `ai_analysis_log.request_id`에 기록해 배치·Outbox·AI 추론을 단일 ID로 역추적한다.
 
 ### 1.2 구조화 JSON 로깅 규약 (Spring + Python FastAPI 공통)

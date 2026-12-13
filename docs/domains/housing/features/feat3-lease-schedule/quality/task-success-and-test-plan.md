@@ -10,12 +10,12 @@
 
 | ID | 우선순위 | 요구사항 | API / 테이블 | 검증 방식 |
 |---|---|---|---|---|
-| `REQ-19` | P0 | 집 카드별 계약 조회와 등록/상세 분기 | `GET /homes/{id}/leases`, `lease` | integration · 미실행 |
-| `REQ-20` | P0 | 계약 등록: 계약 + 첫 이력 한 트랜잭션, 종료일 < 시작일 `400` | `POST /leases`, `lease`, `lease_version` | unit + integration · 미실행 |
-| `REQ-21` | P0 | 계약 상세: 현재 조건·이력·입주 체크·반환 내역·미반환액·`revision`, 재조회 시 값 유지 | `GET /leases/{id}` | integration + E2E · 미실행 |
-| `REQ-22` | P0 | 입주 체크 저장(항목 하나가 한 행)과 상담 `facts` 자동 반영 | `PUT /leases/{id}/checks/{type}`, `move_in_check` | integration · 미실행 |
-| `REQ-23` | P0 | 계약 논리 삭제 + 대기 알림 취소, 목록에서 숨김 | `DELETE /leases/{id}`, `lease.deleted_at`, `reminder` | integration · 미실행 |
-| `REQ-24` | P2 | 계약 갱신: `revision` 확인, 새 이력 + 알림 취소·등록 한 트랜잭션, 불일치 `409` | `POST /leases/{id}/versions`, `lease_version`, `reminder` | integration + 동시성 · 미실행 |
+| `REQ-19` | P0 | 집 카드별 계약 조회와 등록/상세 분기 | `GET /api/homes/{homeCardId}/leases`, `lease` | integration · 미실행 |
+| `REQ-20` | P0 | 계약 등록: 계약 + 첫 이력 한 트랜잭션, 종료일 < 시작일 `400` | `POST /api/leases`, `lease`, `lease_version` | unit + integration · 미실행 |
+| `REQ-21` | P0 | 계약 상세: 현재 조건·이력·입주 체크·반환 내역·미반환액·`revision`, 재조회 시 값 유지 | `GET /api/leases/{leaseId}` | integration + E2E · 미실행 |
+| `REQ-22` | P0 | 입주 체크 저장(항목 하나가 한 행)과 상담 `facts` 자동 반영 | `PUT /api/leases/{leaseId}/checks/{checkType}`, `move_in_check` | integration · 미실행 |
+| `REQ-23` | P0 | 계약 논리 삭제 + 대기 알림 취소, 목록에서 숨김 | `DELETE /api/leases/{leaseId}`, `lease.deleted_at`, `reminder` | integration · 미실행 |
+| `REQ-24` | P2 | 계약 갱신: `revision` 확인, 새 이력 + 알림 취소·등록 한 트랜잭션, 불일치 `409` | `POST /api/leases/{leaseId}/versions`, `lease_version`, `reminder` | integration + 동시성 · 미실행 |
 
 ## 실패 방어
 

@@ -69,4 +69,4 @@
 ## 현재 잔여 구현 게이트
 
 - 공공 API 10종 21개 표본의 HTTP 200·업무 정상 확인, 마이홈 금액 단위·법정동 커버리지·Kakao JS SDK 도메인 등록 등 설계 단계 품질 확인 (`G-1`~`G-4`)
-- Spring Boot / MyBatis / Flyway / React SPA / Python FastAPI 구현 (`WAVE-1`~`WAVE-7`)
+- Spring Boot / MyBatis / Flyway / Vue 3 SPA / Python FastAPI 구현 (`WAVE-1`~`WAVE-7`)

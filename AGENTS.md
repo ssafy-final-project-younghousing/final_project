@@ -2,6 +2,8 @@
 
 청년 주거 안심 AI 비서 프로젝트의 모든 AI 어시스턴트(AGY, Claude, Codex, Gemini, Cline 등)와 개발자가 준수하는 공통 운영 규칙입니다.
 
+> **AI 컨벤션 스킬 (공통)**: `.claude/skills/git-workflow-and-versioning`(출처: [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), MIT)이 커밋 분리·메시지 작성·충돌 해결·체인지로그 작성 시 참고 대상입니다. 단, **브랜치 전략·PR 정책은 아래 1~2장이 항상 우선**이며, 이 스킬은 그와 충돌하지 않는 "어떻게"에 해당하는 부분만 보조로 씁니다. **Claude Code는 이 디렉터리를 자동으로 인식·적용하지만, Codex·AGY·Gemini·Cline 등은 자동 로딩을 지원하지 않으므로 git 작업 전에 `.claude/skills/git-workflow-and-versioning/SKILL.md`를 직접 읽고 따라야 합니다.** 자세한 내용은 `.claude/skills/THIRD_PARTY_NOTICE.md` 참고. fe/be 전용 스킬과 그 적용 방식은 각각 `fe/AGENTS.md`, `be/AGENTS.md`에 정리되어 있습니다.
+
 ---
 
 ## 1. 브랜치 전략: develop 중심 (간소화한 Git Flow)
@@ -28,6 +30,10 @@
   - `hotfix/<이슈명>`: 통합 브랜치 장애 또는 릴리스 긴급 패치 (예: `hotfix/calc-overflow`)
   - `docs/<문서명>`: 기획/설계/API 문서 및 가이드 작업 (예: `docs/domains/housing/features/feat1-feat2-integration`)
   - `refactor/<리팩토링명>`: 기능 변경 없는 코드/구조 개선 (예: `refactor/redis-caching`)
+- **fe/be 범위 표시 (필수)**: 작업이 `fe/` 또는 `be/` 한쪽에만 영향을 주면, 위 접두사 뒤에 `fe-`/`be-`를 붙입니다. 두 명이 fe/be를 나눠서 작업하는 구조이므로, MR 목록만 보고도 담당 범위를 바로 알 수 있게 하는 게 더 안전합니다.
+  - `feature/fe-<기능명>` (예: `feature/fe-market-expense-ui`), `feature/be-<기능명>` (예: `feature/be-market-expense-api`)
+  - `fix/fe-<버그명>`, `fix/be-<버그명>`
+  - 두 쪽 모두 바뀌는 작업(계약 변경 등)은 접두사 없이 `feature/<기능명>`으로 두고 PR 설명에 fe/be 변경을 모두 적습니다.
 - **커밋 메시지 규칙 (Conventional Commits)**:
   - `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `chore:` 접두사를 사용하며 한글로 명확히 작성합니다.
 
@@ -47,8 +53,9 @@
 
 ### 공식 PR 및 이슈 템플릿 준수 의무화
 프로젝트 루트의 공식 템플릿을 준수합니다:
-- **PR / MR 템플릿**: `.gitlab/merge_request_templates/default.md` 및 `.github/pull_request_template.md`
+- **PR / MR 템플릿**: `.gitlab/merge_request_templates/` — `default.md`(양쪽 모두/문서·인프라), `fe.md`, `be.md`(각각 `~fe`/`~be` 라벨 자동 부착) 및 `.github/pull_request_template.md`
 - **Issue 템플릿**: `.gitlab/issue_templates/` 및 `.github/ISSUE_TEMPLATE/`
+- **라벨 (최초 1회 수동 생성 필요)**: GitLab 프로젝트의 Issues → Labels에서 `fe`, `be` 라벨을 만들어 둬야 `fe.md`/`be.md` 템플릿의 `/label` quick action이 동작합니다. (API 토큰이 있는 환경이 아니면 에이전트가 대신 생성할 수 없음 — 사람이 한 번 만들어두면 이후는 자동.)
 
 ### AI 어시스턴트 필수 행동 지침 (PR 올리기 전/요청 시)
 개발자가 **"PR 올려줘"**, **"PR 생성해줘"**라고 요청하거나 PR을 발행할 때, 에이전트는 다음 절차를 반드시 수행해야 합니다:
@@ -81,12 +88,13 @@
 
 ## 4. 기술 스택 및 모듈 경계
 
-- **Frontend**: React SPA
-- **Backend**: Spring Boot 3.x, Java 21, MyBatis, MySQL 8.4
-- **AI / RAG**: Python (FastAPI / vLLM / LangChain / Chroma)
+- **Frontend**: Vue 3 SPA (Vite, JavaScript, Pinia, Vue Router) — `fe/`
+- **Backend**: Spring Boot 4.2, Java 21, MyBatis, MySQL 8.4 — `be/`
+- **AI / RAG**: Spring AI (Ollama) + Chroma 벡터 스토어(Spring AI `ChromaVectorStore`). Feature 1 주거비 AI 분석, Feature 2 정책 Q&A, Feature 4 보증금 반환 법률 RAG 상담에 사용하며, 별도 Python AI 서비스는 두지 않습니다. (`docs/` 설계 문서 일부에 남아 있는 Python FastAPI 전제는 정리 예정)
 - **외부 API 연동 원칙**:
   - 공공데이터(실거래가, 건축HUB, 마이홈, 복지로, 법제처 등)는 런타임 실시간 호출을 최소화하고, 배치 및 캐싱, 사전 임베딩(Pre-indexing)을 우선 고려합니다.
   - 데이터의 출처와 Swagger 명세는 `docs/` 하위의 evidence 문서로 근거를 보존합니다.
+- **fe/be 전용 규칙**: `fe/` 안에서 작업할 때는 [`fe/AGENTS.md`](fe/AGENTS.md)가, `be/` 안에서 작업할 때는 [`be/AGENTS.md`](be/AGENTS.md)가 이 문서와 함께 적용됩니다 (하네스가 작업 디렉터리에 따라 자동으로 같이 읽음). 두 파일 모두 이 문서의 브랜치 전략·PR 정책을 덮어쓰지 않고, 스택·디렉터리 구조 등 하위 전용 사항만 추가합니다.
 
 ---
 

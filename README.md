@@ -1,6 +1,6 @@
 # 청년 주거 안심 AI 비서
 
-> **발표 자료:** [Feature 1~4 통합 PDF — 화면 정의서·사용자 워크플로우·ERD](output/pdf/housing-safe-presentation-complete.pdf)
+> **발표 자료:** [Feature 1~4 통합 PDF — 화면 정의서·사용자 워크플로우·ERD](docs/1차-상담-자료/pdf/housing-safe-presentation-complete.pdf)
 
 > 첫 독립을 준비하는 대학생과 사회초년생을 위한 원스톱 주거 안심 관리 및 법률·정책 AI 비서 서비스
 
@@ -17,10 +17,21 @@
 
 ## 🛠 기술 스택
 
-- **Frontend**: React SPA
-- **Backend**: Spring Boot 3.x, Java 21, MyBatis, MySQL 8.4
-- **AI & Data Engine**: Python, FastAPI, RAG (임대차보호법 및 판례 벡터 스토어)
+- **Frontend**: Vue 3 SPA (Vite, JavaScript, Pinia, Vue Router)
+- **Backend**: Spring Boot 4.2, Java 21, MyBatis, MySQL 8.4
+- **AI & RAG**: Spring AI (Ollama) + Chroma 벡터 스토어 — 주거비 AI 분석, 정책 Q&A, 주택임대차보호법·판례 RAG 상담 (별도 Python AI 서비스 없이 Spring Boot에서 처리)
 - **Cooperation & VCS**: Git, `develop` 중심 간소화 Git Flow (`AGENTS.md` 준수)
+
+---
+
+## 📁 리포지토리 구조
+
+```
+fe/                        # 프런트엔드 (Vue 3 SPA) — 프로젝트 스펙은 fe/README.md, fe/AGENTS.md 참고
+be/                        # 백엔드 (Spring Boot) — 프로젝트 스펙은 be/README.md, be/AGENTS.md 참고
+docs/                      # 기획·설계 문서 (PRD, ERD, 계약 문서, 기획서 원본 PDF)
+docs/1차-상담-자료/          # 강사님과의 1차 상담에서 사용한 발표 PDF·ERD 리소스
+```
 
 ---
 

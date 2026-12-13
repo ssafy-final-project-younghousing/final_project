@@ -10,11 +10,14 @@ public enum ErrorCode {
 
     INVALID_REQUEST(HttpStatus.BAD_REQUEST, "요청 형식을 확인해 주세요."),
     LEASE_VALIDATION(HttpStatus.BAD_REQUEST, "입력값을 확인해 주세요."),
+    REFUND_VALIDATION(HttpStatus.BAD_REQUEST, "입력값을 확인해 주세요."),
+    REFUND_EXCEEDS_REMAINING(HttpStatus.BAD_REQUEST, "반환금이 남은 보증금보다 많습니다."),
 
     AUTH_REQUIRED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
 
     HOME_CARD_NOT_FOUND(HttpStatus.NOT_FOUND, "집 카드를 찾을 수 없습니다."),
     LEASE_NOT_FOUND(HttpStatus.NOT_FOUND, "계약을 찾을 수 없습니다."),
+    REFUND_NOT_FOUND(HttpStatus.NOT_FOUND, "반환 기록을 찾을 수 없습니다."),
 
     LEASE_REVISION_CONFLICT(HttpStatus.CONFLICT, "다른 곳에서 먼저 수정되었습니다. 최신 내용을 다시 불러와 주세요."),
     IDEMPOTENCY_CONFLICT(HttpStatus.CONFLICT, "같은 요청 키로 다른 내용이 이미 처리되었습니다."),

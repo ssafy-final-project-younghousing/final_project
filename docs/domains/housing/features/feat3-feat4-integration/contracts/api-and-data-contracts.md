@@ -38,7 +38,8 @@ Feature 3·4는 Feature 1·2 규약([F1·F2 계약](../../feat1-feat2-integratio
 | `404` | `HOME_CARD_NOT_FOUND`(Feature 1·2와 같은 코드), `LEASE_NOT_FOUND`, `REFUND_NOT_FOUND`, `CONSULTATION_NOT_FOUND` |
 | `409` | `LEASE_REVISION_CONFLICT`, `IDEMPOTENCY_CONFLICT`, `CONSULTATION_STATE_CONFLICT` |
 | `429` | `AI_RATE_LIMITED` (Feature 1·2와 같은 코드) |
-| `502`·`503`·`500` | `KAKAO_PROVIDER_ERROR`, `AI_UNAVAILABLE`, `INTERNAL_ERROR` |
+| `502`·`500` | `KAKAO_PROVIDER_ERROR`, `INTERNAL_ERROR`(모든 API 공통) |
+| 상담 분석 실패 | HTTP 오류가 아니라 `status=FAILED` + `failure.code`(`AI_UNAVAILABLE`, `AI_TIMEOUT`, `CITATION_UNVERIFIED`) |
 
 ## 3. API 카탈로그
 

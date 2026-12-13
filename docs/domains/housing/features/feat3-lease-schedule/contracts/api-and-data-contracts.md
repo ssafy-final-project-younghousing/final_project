@@ -14,19 +14,19 @@ Vue 3 SPA → Spring Boot → MyBatis → MySQL 8.4. **요청·응답·오류의
 | Method & Path | 화면 | 요청 | 성공 응답 | 규칙 |
 |---|---|---|---|---|
 | `GET /api/homes/{homeCardId}/leases` | `B-01` | 경로에 집 카드 ID | `200` 계약 목록(`LeaseSummary[]`) | 본인 집 카드만(`404 HOME_CARD_NOT_FOUND`), 삭제된 계약 제외, 시작일 내림차순 |
-| `GET /api/leases` | 내 계약 | 없음 | `200` 내 계약 전체 | 집 카드가 삭제된 계약도 포함(`homeCard.deleted=true`), 종료일 오름차순 |
+| `GET /api/leases` | `B-12` | 없음 | `200` 내 계약 전체 | 집 카드가 삭제된 계약도 포함(`homeCard.deleted=true`), 종료일 오름차순 |
 | `POST /api/leases` | `B-02` | `homeCardId`, `deposit`, `monthlyRent`, `startDate`, `endDate` (+ 선택 `Idempotency-Key`) | `201` `leaseId`, `leaseVersionId`, `versionNo`, `revision` | 계약 + 첫 이력(`versionNo=1`) 한 트랜잭션. `endDate <= startDate`면 `400`. 삭제된 집 카드는 `404` |
 | `GET /api/leases/{leaseId}` | `B-03` | 경로에 계약 ID | `200` 집 요약, 현재 조건, 이력, 입주 체크, 반환 내역, 반환 누계, 미반환액, `revision` | 현재 조건 = 가장 큰 `versionNo`. 미반환액은 서버 계산(`DEC-28`) |
-| `PATCH /api/leases/{leaseId}` | 오타 수정 | `revision` + 바꿀 필드 | `200` 상세 | 현재 이력을 새 이력 없이 수정. `revision` 불일치 `409`. 보증금은 반환 누계보다 작아질 수 없음 |
+| `PATCH /api/leases/{leaseId}` | `B-11` | `revision` + 바꿀 필드 | `200` 상세 | 현재 이력을 새 이력 없이 수정. `revision` 불일치 `409`. 보증금은 반환 누계보다 작아질 수 없음. v2 이상이면 시작일 > 직전 이력 종료일 (`DEC-51`) |
 | `PUT /api/leases/{leaseId}/checks/{checkType}` | `B-04` | 경로에 `MOVE_IN_REPORT`·`FIXED_DATE`, 본문 `confirmedDate` | `200` 저장된 체크 항목 | 항목 하나가 한 행, 덮어쓰기. `revision`은 그대로 |
 | `DELETE /api/leases/{leaseId}` | `B-06` | 경로에 계약 ID | `204` 본문 없음 | 논리 삭제 + 대기 알림 취소 한 트랜잭션 |
-| `POST /api/leases/{leaseId}/versions` | `B-05` | `revision`, `deposit`, `monthlyRent`, `startDate`, `endDate` | `201` `leaseVersionId`, `versionNo`, `revision` | 새 이력 + 알림 취소·등록 한 트랜잭션. `revision` 불일치 `409` (3순위) |
+| `POST /api/leases/{leaseId}/versions` | `B-05` | `revision`, `deposit`, `monthlyRent`, `startDate`, `endDate` | `201` `leaseVersionId`, `versionNo`, `revision` | 새 이력 + 알림 취소·등록 한 트랜잭션. 시작일 > 현재 이력 종료일 (`DEC-51`). `revision` 불일치 `409` (3순위) |
 
 ### 주요 오류
 
 | HTTP | 코드 |
 |---|---|
-| `400` | `LEASE_VALIDATION` (종료일 ≤ 시작일, 음수 금액, 보증금 < 반환 누계) |
+| `400` | `LEASE_VALIDATION` (종료일 ≤ 시작일, 음수 금액, 보증금 < 반환 누계, 직전 이력과 기간 겹침) |
 | `401` | `AUTH_REQUIRED` |
 | `404` | `HOME_CARD_NOT_FOUND`, `LEASE_NOT_FOUND` (타인 소유·삭제된 것도 같은 응답) |
 | `409` | `LEASE_REVISION_CONFLICT`, `IDEMPOTENCY_CONFLICT` |

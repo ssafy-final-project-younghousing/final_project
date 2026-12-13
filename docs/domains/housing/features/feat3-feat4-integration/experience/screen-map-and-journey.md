@@ -1,13 +1,13 @@
-# Feature 3·4 화면 지도와 전체 여정 (`B-01` ~ `B-10`)
+# Feature 3·4 화면 지도와 전체 여정 (`B-01` ~ `B-12`)
 
 | 항목 | 내용 |
 |---|---|
 | 상태 | `review` |
-| 버전 | `1.0.0` |
-| 갱신일 | `2026-12-08` |
+| 버전 | `1.1.0` |
+| 갱신일 | `2026-12-13` |
 | 근거 | 원본 [`03-screen-definition.html`](../evidence/raw/2026-12-07_developer-b-originals/03-screen-definition.html), [`04-user-workflow.html`](../evidence/raw/2026-12-07_developer-b-originals/04-user-workflow.html) |
 
-화면별 입력·API·규칙은 기능 패키지 화면 정의서가 원본이다: [Feature 3 (`B-01`~`B-06`)](../../feat3-lease-schedule/experience/screen-definition.md), [Feature 4 (`B-07`~`B-10`)](../../feat4-deposit-refund-ai/experience/screen-definition.md). 이 문서는 두 기능을 잇는 지도와 MVP 전체 시나리오를 다룬다.
+화면별 입력·API·규칙은 기능 패키지 화면 정의서가 원본이다: [Feature 3 (`B-01`~`B-06`, `B-11`, `B-12`)](../../feat3-lease-schedule/experience/screen-definition.md), [Feature 4 (`B-07`~`B-10`)](../../feat4-deposit-refund-ai/experience/screen-definition.md). 이 문서는 두 기능을 잇는 지도와 MVP 전체 시나리오를 다룬다.
 
 ## 화면 지도
 
@@ -16,7 +16,9 @@
 ```text
 [F1] 집 카드 ─► B-01 집 카드 ─(계약 없음)─► B-02 계약 등록 ─► B-03 내 계약 상세
                         └──(계약 있음)────────────────────────────►    │
+[메뉴] 내 계약 탭 ─► B-12 내 계약 ─(계약 선택)─────────────────────►    │
                                                                       ├─► B-04 입주 체크 ─► B-03
+                                                                      ├─► B-11 계약 조건 수정 ─► B-03
               [Feature 3]                                             ├─► B-05 계약 갱신 ─► B-03   (3순위)
                                                                       ├─► B-06 계약 삭제 ─► B-01
   ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┤
@@ -38,6 +40,8 @@
 | `B-08` 상담 시작 | Feature 4 | `POST /api/leases/{leaseId}/consultations` | 2순위 |
 | `B-09` 추가 질문 | Feature 4 | `POST /api/consultations/{caseId}/answers` | 2순위 |
 | `B-10` 상담 결과 | Feature 4 | `GET /api/consultations/{caseId}` | 2순위 |
+| `B-11` 계약 조건 수정 | Feature 3 | `PATCH /api/leases/{leaseId}` | 1순위 |
+| `B-12` 내 계약 | Feature 3 | `GET /api/leases` | 1순위 |
 
 ## MVP 전체 시나리오
 
@@ -62,7 +66,7 @@
 |---|---|---|
 | 계약 등록 | 계약 + 첫 계약 이력을 함께 저장 | `DEC-21` |
 | 계약 갱신 | 새 이력 저장 · 기존 알림 취소 · 새 알림 등록을 한 트랜잭션으로 | `DEC-26` |
-| 동시 수정 | 계약 `revision`을 확인해 먼저 반영된 수정이 있으면 `409` | `DEC-22` |
+| 동시 수정 | 조건 수정(`B-11`)·갱신(`B-05`)은 계약 `revision`을 확인해 먼저 반영된 수정이 있으면 `409` | `DEC-22` |
 | 반환금 중복 | `Idempotency-Key` 헤더 값을 `(lease_id, request_key)` 고유로 저장. 같은 요청은 한 번만 기록 | `DEC-29`, `DEC-43` |
 | 계약 삭제 | 논리 삭제 + 대기 중인 알림 취소 | `DEC-23` |
 | AI 상담 | 입력을 확정하고 트랜잭션을 끝낸 뒤 외부 API·AI 호출 | `DEC-30` |

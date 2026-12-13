@@ -19,7 +19,9 @@
 | 3 | `B-03` 내 계약 상세 | `F3-FEAT-03` | `GET /api/leases/{leaseId}`: 현재 조건·갱신 이력·입주 체크·반환 내역·미반환액·`revision` | 미반환액은 서버 계산값만 표시 |
 | 4 | `B-04` 입주 체크 | `F3-FEAT-04` | `PUT /api/leases/{leaseId}/checks/{checkType}`: 항목 하나를 한 행으로 저장 | 상담 시작 때 `facts`로 자동 반영 |
 | 5 | `B-06` 계약 삭제 | `F3-FEAT-05` | `DELETE /api/leases/{leaseId}`: 논리 삭제 + 대기 알림 취소 → `B-01` | `204` 본문 없음 |
-| 6 | `B-05` 계약 갱신 (후속) | `F3-FEAT-06`, `F3-FEAT-07` | `POST /api/leases/{leaseId}/versions`: 새 이력 + 기존 알림 취소 + 새 알림 등록을 한 트랜잭션으로 | `revision` 불일치 `409` → 재조회 |
+| 6 | `B-11` 계약 조건 수정 | `F3-FEAT-08` | `PATCH /api/leases/{leaseId}`: 현재 이력을 새 이력 없이 고침, `revision` +1 → `B-03` | `revision` 불일치 `409`, 보증금 < 반환 누계면 `400` |
+| 7 | `B-12` 내 계약 | `F3-FEAT-09` | `GET /api/leases`: 집 카드와 상관없이 내 계약 전체, 종료일 오름차순 → `B-03` | 집 카드가 삭제된 계약도 표시 |
+| 8 | `B-05` 계약 갱신 (후속) | `F3-FEAT-06`, `F3-FEAT-07` | `POST /api/leases/{leaseId}/versions`: 새 이력 + 기존 알림 취소 + 새 알림 등록을 한 트랜잭션으로 | `revision` 불일치 `409` → 재조회 |
 
 ## 4. Scope & Features
 
@@ -32,6 +34,8 @@
 | `F3-FEAT-05` | 계약 삭제 | `lease.deleted_at`(보완 컬럼) 논리 삭제 + `reminder` 대기 건 취소 | 연결 제안 · 미구현 |
 | `F3-FEAT-06` | 계약 갱신 이력 | `revision` 확인 후 새 `lease_version` 추가, `201 · leaseVersionId, versionNo, revision` | 기능서 명세 · 3순위 |
 | `F3-FEAT-07` | 만료 알림 | `reminder(due_at, status: 대기·발송·취소)`를 `lease_version_id`에 연결 | 기능서 ERD · 3순위 |
+| `F3-FEAT-08` | 계약 조건 수정 (오타) | `revision` 확인 후 현재 `lease_version`을 그 자리에서 수정, `200` 상세 | 추가 API `DEC-49` |
+| `F3-FEAT-09` | 내 계약 전체 | 내 집 카드 전체(삭제 포함)의 계약, 종료일 오름차순 | 추가 API `DEC-49` |
 
 **Out-of-Scope / Non-Goals**: 계약서 원문 파일 보관·OCR, 전자계약, 등기부 자동 조회, 알림 외부 채널(문자·푸시) 연동 확정(`OQ-07`), 집 카드 제시 보증금의 자동 덮어쓰기.
 

@@ -38,7 +38,8 @@ Feature 3·4는 Feature 1·2 규약([F1·F2 계약](../../feat1-feat2-integratio
 | `404` | `HOME_CARD_NOT_FOUND`(Feature 1·2와 같은 코드), `LEASE_NOT_FOUND`, `REFUND_NOT_FOUND`, `CONSULTATION_NOT_FOUND` |
 | `409` | `LEASE_REVISION_CONFLICT`, `IDEMPOTENCY_CONFLICT`, `CONSULTATION_STATE_CONFLICT` |
 | `429` | `AI_RATE_LIMITED` (Feature 1·2와 같은 코드) |
-| `502`·`503`·`500` | `KAKAO_PROVIDER_ERROR`, `AI_UNAVAILABLE`, `INTERNAL_ERROR` |
+| `502`·`500` | `KAKAO_PROVIDER_ERROR`, `INTERNAL_ERROR`(모든 API 공통) |
+| 상담 분석 실패 | HTTP 오류가 아니라 `status=FAILED` + `failure.code`(`AI_UNAVAILABLE`, `AI_TIMEOUT`, `CITATION_UNVERIFIED`) |
 
 ## 3. API 카탈로그
 
@@ -50,10 +51,10 @@ Feature 3·4는 Feature 1·2 규약([F1·F2 계약](../../feat1-feat2-integratio
 | 4 | `GET /api/users/me` | 공통 Auth | | 2026-12-11 | 1순위 |
 | 5 | `DELETE /api/users/me` | 공통 Auth | 탈퇴 | 2026-12-11 | 2순위 |
 | 6 | `GET /api/homes/{homeCardId}/leases` | Feature 3 | `B-01` | 연결 제안 | 1순위 |
-| 7 | `GET /api/leases` | Feature 3 | 내 계약 | `DEC-49` | 1순위 |
+| 7 | `GET /api/leases` | Feature 3 | `B-12` | `DEC-49` | 1순위 |
 | 8 | `POST /api/leases` | Feature 3 | `B-02` | 기능서 명세 | 1순위 |
 | 9 | `GET /api/leases/{leaseId}` | Feature 3 | `B-03` | 연결 제안 | 1순위 |
-| 10 | `PATCH /api/leases/{leaseId}` | Feature 3 | 오타 수정 | `DEC-49` | 1순위 |
+| 10 | `PATCH /api/leases/{leaseId}` | Feature 3 | `B-11` | `DEC-49` | 1순위 |
 | 11 | `PUT /api/leases/{leaseId}/checks/{checkType}` | Feature 3 | `B-04` | 연결 제안 | 1순위 |
 | 12 | `DELETE /api/leases/{leaseId}` | Feature 3 | `B-06` | 연결 제안 | 1순위 |
 | 13 | `POST /api/leases/{leaseId}/versions` | Feature 3 | `B-05` | 기능서 명세 | 3순위 |

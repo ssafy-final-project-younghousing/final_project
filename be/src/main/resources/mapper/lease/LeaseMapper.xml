@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.youthhousing.lease.persistence.LeaseMapper">
+
+    <!-- ───────────────────────── 쓰기 ───────────────────────── -->
+
+    <insert id="insertLease" useGeneratedKeys="true" keyProperty="leaseId" keyColumn="lease_id">
+        INSERT INTO lease (home_id, revision, idempotency_key, request_hash, created_at, updated_at)
+        VALUES (#{homeId}, #{revision}, #{idempotencyKey}, #{requestHash}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <insert id="insertVersion" useGeneratedKeys="true" keyProperty="leaseVersionId" keyColumn="lease_version_id">
+        INSERT INTO lease_version (lease_id, version_no, deposit, monthly_rent, start_date, end_date, created_at, updated_at)
+        VALUES (#{leaseId}, #{versionNo}, #{deposit}, #{monthlyRent}, #{startDate}, #{endDate}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="updateVersionTerms">
+        UPDATE lease_version
+           SET deposit = #{deposit},
+               monthly_rent = #{monthlyRent},
+               start_date = #{startDate},
+               end_date = #{endDate},
+               updated_at = #{updatedAt}
+         WHERE lease_version_id = #{leaseVersionId}
+    </update>
+
+    <update id="increaseRevision">
+        UPDATE lease
+           SET revision = revision + 1,
+               updated_at = #{now}
+         WHERE lease_id = #{leaseId}
+           AND revision = #{expected}
+           AND deleted_at IS NULL
+    </update>
+
+    <update id="softDelete">
+        UPDATE lease
+           SET deleted_at = #{now},
+               updated_at = #{now}
+         WHERE lease_id = #{leaseId}
+           AND deleted_at IS NULL
+    </update>
+
+    <!-- 같은 계약·같은 항목은 한 행: UNIQUE(lease_id, check_type)에 걸리면 덮어쓴다 (DEC-24) -->
+    <insert id="upsertCheck">
+        INSERT INTO move_in_check (lease_id, check_type, confirmed_date, created_at, updated_at)
+        VALUES (#{leaseId}, #{checkType}, #{confirmedDate}, #{now}, #{now}) AS incoming
+        ON DUPLICATE KEY UPDATE
+            confirmed_date = incoming.confirmed_date,
+            updated_at = incoming.updated_at
+    </insert>
+
+    <update id="cancelPendingReminders">
+        UPDATE reminder r
+          JOIN lease_version v ON v.lease_version_id = r.lease_version_id
+           SET r.status = 'CANCELED',
+               r.updated_at = #{now}
+         WHERE v.lease_id = #{leaseId}
+           AND r.status = 'PENDING'
+    </update>
+
+    <!-- ───────────────────────── 읽기 ───────────────────────── -->
+
+    <sql id="leaseColumns">
+        lease_id, home_id, revision, idempotency_key, request_hash, deleted_at, created_at, updated_at
+    </sql>
+
+    <select id="findActive" resultType="com.youthhousing.lease.persistence.LeaseRow">
+        SELECT <include refid="leaseColumns"/>
+          FROM lease
+         WHERE lease_id = #{leaseId}
+           AND deleted_at IS NULL
+    </select>
+
+    <select id="findActiveForUpdate" resultType="com.youthhousing.lease.persistence.LeaseRow">
+        SELECT <include refid="leaseColumns"/>
+          FROM lease
+         WHERE lease_id = #{leaseId}
+           AND deleted_at IS NULL
+           FOR UPDATE
+    </select>
+
+    <select id="findByIdempotencyKey" resultType="com.youthhousing.lease.persistence.LeaseRow">
+        SELECT <include refid="leaseColumns"/>
+          FROM lease
+         WHERE home_id = #{homeId}
+           AND idempotency_key = #{idempotencyKey}
+    </select>
+
+    <select id="findByIdempotencyKeyLatest" resultType="com.youthhousing.lease.persistence.LeaseRow">
+        SELECT <include refid="leaseColumns"/>
+          FROM lease
+         WHERE home_id = #{homeId}
+           AND idempotency_key = #{idempotencyKey}
+           FOR SHARE
+    </select>
+
+    <sql id="versionColumns">
+        lease_version_id, lease_id, version_no, deposit, monthly_rent, start_date, end_date, created_at, updated_at
+    </sql>
+
+    <select id="findVersion" resultType="com.youthhousing.lease.persistence.LeaseVersionRow">
+        SELECT <include refid="versionColumns"/>
+          FROM lease_version
+         WHERE lease_id = #{leaseId}
+           AND version_no = #{versionNo}
+    </select>
+
+    <!-- REPEATABLE READ의 일반 SELECT는 트랜잭션 첫 읽기 시점 스냅샷을 본다. 다른 트랜잭션이 방금 커밋한 행은 잠금 읽기로만 보인다. -->
+    <select id="findVersionLatest" resultType="com.youthhousing.lease.persistence.LeaseVersionRow">
+        SELECT <include refid="versionColumns"/>
+          FROM lease_version
+         WHERE lease_id = #{leaseId}
+           AND version_no = #{versionNo}
+           FOR SHARE
+    </select>
+
+    <select id="findCurrentVersion" resultType="com.youthhousing.lease.persistence.LeaseVersionRow">
+        SELECT <include refid="versionColumns"/>
+          FROM lease_version
+         WHERE lease_id = #{leaseId}
+         ORDER BY version_no DESC
+         LIMIT 1
+    </select>
+
+    <select id="findMaxVersionNo" resultType="int">
+        SELECT COALESCE(MAX(version_no), 0)
+          FROM lease_version
+         WHERE lease_id = #{leaseId}
+    </select>
+
+    <select id="findVersions" resultType="com.youthhousing.lease.persistence.LeaseVersionRow">
+        SELECT <include refid="versionColumns"/>
+          FROM lease_version
+         WHERE lease_id = #{leaseId}
+         ORDER BY version_no
+    </select>
+
+    <!-- 계약 + 현재 조건(가장 큰 version_no, DEC-21) + 반환 합계(DEC-28) -->
+    <!-- lease 계약 & lease_version 계약 이력 join해서 계약 찾기 -->
+    <!-- 목록에 남은 보증금이 나와야 되서 refund 테이블에서 보증님 읽어오기 -->
+    <sql id="summarySelect">
+        SELECT l.lease_id,
+               l.home_id,
+               l.revision,
+               v.lease_version_id,
+               v.version_no,
+               v.deposit,
+               v.monthly_rent,
+               v.start_date,
+               v.end_date,
+               (SELECT COALESCE(SUM(rf.amount), 0) FROM refund rf WHERE rf.lease_id = l.lease_id) AS total_refunded
+          FROM lease l
+          JOIN lease_version v
+            ON v.lease_id = l.lease_id
+           AND v.version_no = (SELECT MAX(v2.version_no) FROM lease_version v2 WHERE v2.lease_id = l.lease_id)
+         WHERE l.deleted_at IS NULL
+    </sql>
+
+    <select id="findSummary" resultType="com.youthhousing.lease.persistence.LeaseSummaryRow">
+        <include refid="summarySelect"/>
+           AND l.lease_id = #{leaseId}
+    </select>
+
+    <select id="findSummariesByHomeIds" resultType="com.youthhousing.lease.persistence.LeaseSummaryRow">
+        <include refid="summarySelect"/>
+           AND l.home_id IN
+           <foreach collection="homeIds" item="homeId" open="(" separator="," close=")">#{homeId}</foreach>
+         <choose>
+             <when test="sort.name() == 'END_DATE_ASC'">ORDER BY v.end_date ASC, l.lease_id ASC</when>
+             <otherwise>ORDER BY v.start_date DESC, l.lease_id DESC</otherwise>
+         </choose>
+    </select>
+
+    <select id="findChecks" resultType="com.youthhousing.lease.persistence.MoveInCheckRow">
+        SELECT check_type, confirmed_date
+          FROM move_in_check
+         WHERE lease_id = #{leaseId}
+         ORDER BY check_type
+    </select>
+
+    <select id="findRefunds" resultType="com.youthhousing.lease.persistence.RefundRow">
+        SELECT refund_id, paid_on, amount
+          FROM refund
+         WHERE lease_id = #{leaseId}
+         ORDER BY paid_on, refund_id
+    </select>
+
+    <select id="sumRefunds" resultType="long">
+        SELECT COALESCE(SUM(amount), 0)
+          FROM refund
+         WHERE lease_id = #{leaseId}
+    </select>
+</mapper>

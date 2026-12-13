@@ -51,10 +51,10 @@ Feature 3·4는 Feature 1·2 규약([F1·F2 계약](../../feat1-feat2-integratio
 | 4 | `GET /api/users/me` | 공통 Auth | | 2026-12-11 | 1순위 |
 | 5 | `DELETE /api/users/me` | 공통 Auth | 탈퇴 | 2026-12-11 | 2순위 |
 | 6 | `GET /api/homes/{homeCardId}/leases` | Feature 3 | `B-01` | 연결 제안 | 1순위 |
-| 7 | `GET /api/leases` | Feature 3 | 내 계약 | `DEC-49` | 1순위 |
+| 7 | `GET /api/leases` | Feature 3 | `B-12` | `DEC-49` | 1순위 |
 | 8 | `POST /api/leases` | Feature 3 | `B-02` | 기능서 명세 | 1순위 |
 | 9 | `GET /api/leases/{leaseId}` | Feature 3 | `B-03` | 연결 제안 | 1순위 |
-| 10 | `PATCH /api/leases/{leaseId}` | Feature 3 | 오타 수정 | `DEC-49` | 1순위 |
+| 10 | `PATCH /api/leases/{leaseId}` | Feature 3 | `B-11` | `DEC-49` | 1순위 |
 | 11 | `PUT /api/leases/{leaseId}/checks/{checkType}` | Feature 3 | `B-04` | 연결 제안 | 1순위 |
 | 12 | `DELETE /api/leases/{leaseId}` | Feature 3 | `B-06` | 연결 제안 | 1순위 |
 | 13 | `POST /api/leases/{leaseId}/versions` | Feature 3 | `B-05` | 기능서 명세 | 3순위 |

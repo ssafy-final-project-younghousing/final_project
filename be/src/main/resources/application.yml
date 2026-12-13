@@ -15,7 +15,7 @@ spring:
       base-url: http://localhost:11434
       chat:
         options:
-          model: deposit-consult      # Modelfile로 만든 모델 이름
+          model: deposit-consult # Modelfile로 만든 모델 이름
           temperature: 0
 
 mybatis:
@@ -23,11 +23,15 @@ mybatis:
   configuration:
     map-underscore-to-camel-case: true
 
-# Design-first API 명세: src/main/resources/static/openapi/*.yaml 을 정본으로 Swagger UI에 띄운다.
-# 기능별 명세 파일이 생기면 urls에 추가한다. (api-docs를 끄면 Swagger UI 설정 엔드포인트도 꺼지므로 켜 둔다)
+# API 명세 (DEC-50): 구현된 API는 코드에서 생성한 /v3/api-docs가 정본,
+# 아직 구현 전인 API는 static/openapi/feat3-feat4.yaml(설계 기록)을 본다.
 springdoc:
+  api-docs:
+    version: openapi_3_1 # YAML(3.1)과 비교하려면 버전을 맞춤
   swagger-ui:
     path: /swagger-ui.html
     urls:
-      - name: 인증 · Feature 3·4
+      - name: 구현 (code-first, 정본)
+        url: /v3/api-docs
+      - name: 설계 (design-first YAML)
         url: /openapi/feat3-feat4.yaml

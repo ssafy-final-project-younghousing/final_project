@@ -2,12 +2,18 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | `agreed` (`DEC-37`, `DEC-40`~`DEC-49`) · `superseded` (`DEC-38`, `DEC-39`) |
-| 버전 | `2.0.0` |
-| 갱신일 | `2026-12-11` |
+| 상태 | `agreed` (`DEC-37`, `DEC-40`~`DEC-50`) · `superseded` (`DEC-38`, `DEC-39`) |
+| 버전 | `2.1.0` |
+| 갱신일 | `2026-12-13` |
 | 근거 | [`2026-12-08_developer-b-source-review.md`](../evidence/2026-12-08_developer-b-source-review.md) "Feature 1·2 정본과 어긋나는 점", API 명세 [`feat3-feat4.yaml`](../../../../../../be/src/main/resources/static/openapi/feat3-feat4.yaml) 작성 과정의 합의 (2026-12-11) |
 
 두 기능에 걸친 결정만 둔다. 기능 하나에만 해당하는 결정은 [Feature 3 결정 로그](../../feat3-lease-schedule/reasoning/decision-log.md)(`DEC-21`~`DEC-27`)와 [Feature 4 결정 로그](../../feat4-deposit-refund-ai/reasoning/decision-log.md)(`DEC-28`~`DEC-36`)에 있다.
+
+## 2026-12-13 확정 (API 명세 정본 전환 · `DEC-50`)
+
+| ID | 주제 | 결정 | 대체·해소 | 상태 |
+|---|---|---|---|---|
+| `DEC-50` | API 명세 정본 | 컨트롤러가 구현된 API의 정본은 코드(springdoc 생성 문서)다. [`feat3-feat4.yaml`](../../../../../../be/src/main/resources/static/openapi/feat3-feat4.yaml)은 구현 전 API의 정본이자 초기 설계 기록이며, 구현된 API는 YAML을 더 이상 고치지 않는다. | 2026-12-11 "API 요청·응답의 정본은 `feat3-feat4.yaml`"을 구현 전 API로 한정 | `agreed` |
 
 ## 2026-12-11 확정 (API 명세 작성 · `DEC-42`~`DEC-49`)
 

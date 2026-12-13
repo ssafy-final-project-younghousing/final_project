@@ -2,7 +2,7 @@
 
 > 이 문서는 "이 테이블이 뭐 하는 테이블인지"를 빠르게 훑어보기 위한 요약본입니다.
 > 상세 DDL은 `mvp-erd.md`, 한글 컬럼 전체 매핑은 `korean-mapping.md`, FK 없는 관계의 근거는 `non-fk-relations.md`를 참고하세요.
-> Workbench 모델 파일: `docs/1차-상담-자료/erd/feature_all.mwb` (최신본, FK 20개·레이어 6개로 정리 완료).
+> Workbench 모델 파일: `output/feature-all.mwb` (최신본, FK 20개·레이어 6개로 정리 완료).
 
 ## 공통 마스터 · 배치 (3개)
 
@@ -53,4 +53,4 @@
 - FK가 없는 건 설계 결함이 아니라 ①주소 매칭 허용오차, ②폴리모픽 참조, ③동적 다중조건 매칭, ④집계(원자료→요약) 중 하나의 이유가 있는 의도된 설계 — 근거는 `non-fk-relations.md` 참고
 - 전체 컬럼 한글명: `korean-mapping.md`
 - DDL 정본: `mvp-erd.md`
-- Workbench 모델: `docs/1차-상담-자료/erd/feature_all.mwb`
+- Workbench 모델: `output/feature-all.mwb`

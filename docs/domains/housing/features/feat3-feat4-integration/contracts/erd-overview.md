@@ -33,7 +33,7 @@
 
 | FK | 방향 | 의미 |
 |---|---|---|
-| `lease.home_id` → `home_card.id` | Feature 3 → 1 | 계약이 속한 집 카드. 소유자 확인의 출발점 (`DEC-37`, `DEC-41`). **물리 FK 없는 논리 참조** (2026-12-11, [Feature 3 ERD 0.2.0](../../feat3-lease-schedule/contracts/lease-erd.md)) |
+| `lease.home_id` → `home_card.id` | Feature 3 → 1 | 계약이 속한 집 카드. 소유자 확인의 출발점 (`DEC-37`, `DEC-41`) |
 | `refund.lease_id` → `lease.lease_id` | Feature 4 → 3 | 입금 한 건당 한 행 |
 | `consultation_case.lease_id` → `lease.lease_id` | Feature 4 → 3 | 상담 사건 |
 | `ai_analysis.lease_version_id` → `lease_version.lease_version_id` | Feature 4 → 3 | 분석 당시 기준 계약 조건 |
@@ -42,43 +42,11 @@
 
 | 요청 대상 | 확인 경로 |
 |---|---|
-| `GET /api/homes/{homeCardId}/leases`, `POST /api/leases` | `home_card.id = {id 또는 home_id}` AND `home_card.user_id = auth_user_id` |
-| `/api/leases/{leaseId}/...` | `lease.lease_id = {id}` → `lease.home_id` → `home_card.user_id = auth_user_id`, `lease.deleted_at IS NULL` |
-| `/api/consultations/{caseId}/...` | `consultation_case.case_id = {id}` → `lease` → `home_card.user_id = auth_user_id` |
+| `GET /homes/{id}/leases`, `POST /leases` | `home_card.id = {id 또는 home_id}` AND `home_card.user_id = auth_user_id` |
+| `/leases/{id}/...` | `lease.lease_id = {id}` → `lease.home_id` → `home_card.user_id = auth_user_id`, `lease.deleted_at IS NULL` |
+| `/consultations/{id}/...` | `consultation_case.case_id = {id}` → `lease` → `home_card.user_id = auth_user_id` |
 
-어느 단계에서든 맞지 않으면 `404`다. `home_card`가 소프트 삭제되어도 계약은 계속 보이며, 소유자 확인에는 삭제된 집 카드의 `user_id`도 쓴다 (2026-12-11 결정). 새 계약 등록(`POST /api/leases`)만 삭제되지 않은 집 카드를 요구한다.
-
-### Feature 1에 요청할 포트 메서드 (2026-12-11 · 협의 필요)
-
-Feature 3은 `home_card`를 직접 조회하지 않고 같은 Spring Boot 안의 Feature 1 공개 포트 `HomeCardQueryPort`로 읽는다 ([`feat3-handoff.md`](../../feat1-feat2-integration/contracts/feat3-handoff.md)). 위 규칙과 API 명세를 구현하려면 아래 두 메서드가 필요하다. 포트는 Feature 1 코드이므로 Feature 1 담당자가 구현하거나 시그니처를 합의한다.
-
-```java
-public interface HomeCardQueryPort {
-    /** 소유자가 맞으면 반환. 소프트 삭제된 카드도 포함 (deletedAt으로 구분). 타인 소유·없음은 Optional.empty(). */
-    Optional<HomeCardRef> findByIdForOwner(long homeCardId, long userId);
-
-    /** 사용자의 집 카드 전체. 소프트 삭제된 카드 포함. GET /api/leases(내 계약 전체)에서 home_id 목록을 얻는 데 씀. */
-    List<HomeCardRef> findAllByOwner(long userId);
-}
-
-public record HomeCardRef(
-    long homeCardId,
-    long userId,
-    String cardLabel,        // NULL 가능
-    String addressText,
-    int depositManwon,       // 응답에서 ×10,000 → offeredDeposit(원)
-    Instant deletedAt        // NULL이면 활성
-) {}
-```
-
-| 메서드 | 쓰는 API |
-|---|---|
-| `findByIdForOwner` | `GET /api/homes/{homeCardId}/leases`, `POST /api/leases`(활성 여부 추가 확인), 모든 `/api/leases/{leaseId}/...`의 소유권 확인과 집 요약 |
-| `findAllByOwner` | `GET /api/leases` |
-
-## 인증 테이블
-
-`users`, `refresh_token`은 공통 Auth 모듈(개발자 B) 소유다: [인증 ERD](./auth-erd.md). Feature 1·2·3·4 테이블의 `user_id`는 모두 `users.user_id`를 논리 참조한다.
+어느 단계에서든 맞지 않으면 `404`다. `home_card`가 소프트 삭제된 경우 계약을 계속 보여 줄지는 원본·정본 모두 정의가 없다.
 
 ## 다음 단계
 

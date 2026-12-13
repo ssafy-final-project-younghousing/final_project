@@ -4,7 +4,7 @@
 
 ## 1. Executive Summary
 
-관심 주택을 실제로 계약한 청년이 **계약을 한 번 등록하면**(Feature 3) 그 계약으로 **반환금을 기록하고 근거 있는 보증금 상담까지 받는다**(Feature 4). 두 기능은 `B-03` 내 계약 상세에서 이어지고, 선택한 `leaseId`를 유지해 상담 때 주소·보증금을 다시 묻지 않는다. 공통 규칙은 Feature 1·2 규약에 맞춰 `/api` 경로, `Idempotency-Key` 헤더, camelCase JSON과 응답 봉투를 쓰고(2026-12-11 `DEC-42`~`DEC-44`), 금액은 원 단위, 계약 소유자 확인은 Feature 1·2 정본의 `auth_user_id` · `404` 통일 규칙을 따른다. API 정본은 [OpenAPI 명세](../../../../../be/src/main/resources/static/openapi/feat3-feat4.yaml)다.
+관심 주택을 실제로 계약한 청년이 **계약을 한 번 등록하면**(Feature 3) 그 계약으로 **반환금을 기록하고 근거 있는 보증금 상담까지 받는다**(Feature 4). 두 기능은 `B-03` 내 계약 상세에서 이어지고, 선택한 `lease_id`를 유지해 상담 때 주소·보증금을 다시 묻지 않는다. 공통 규칙은 원본 설계를 따라 집 카드 키 `home_id`, 경로 `/leases`, 멱등 키 본문 `request_key`, 금액 원 단위로 정했고, 계약 소유자 확인은 Feature 1·2 정본의 `auth_user_id` · `404` 통일 규칙을 따른다.
 
 ## 2. 고객과 User Relief
 
@@ -16,7 +16,7 @@
 |---|---|---|---|---|
 | 1 | `B-01`~`B-02` | Feature 3 | 집 카드 소유자 확인 후 계약 + 첫 이력 저장 | 타인 집 카드 `404` (`DEC-41`) |
 | 2 | `B-04` | Feature 3 | 전입신고·확정일자 저장 | 항목 하나가 한 행 |
-| 3 | `B-07` | Feature 4 | 반환금 기록, 미반환액 서버 계산 | 같은 `Idempotency-Key` 재전송은 처음 결과, 다른 본문 `409`, 미반환액 초과 `400` |
+| 3 | `B-07` | Feature 4 | 반환금 기록, 미반환액 서버 계산 | `request_key` 재전송 `200`, 다른 본문 `409` |
 | 4 | `B-03` | Feature 3 + 4 | 현재 조건·체크·반환 누계·미반환액 | 서버 계산값만 표시 |
 | 5 | `B-08`~`B-09` | Feature 4 | 저장된 사실 자동 반영, 빠진 사실만 질문 | 외부 호출은 트랜잭션 밖 |
 | 6 | `B-10` | Feature 4 | 3종 판단·회수 절차·원문 인용 | 원문과 일치하는 인용만 표시 |
@@ -33,7 +33,7 @@
 | Feature 4 | `F4-FEAT-06` 파인튜닝 효과 검증 | 3순위 · 후속 |
 | 통합 | 공통 인증·소유권(`DEC-41`), MVP 전체 E2E | 1~2순위 |
 
-**Out-of-Scope / Non-Goals**: 법적 확정 판단·소송 대리, 배당 회수 예상액 산정, 계약서 원문 보관·전자계약, 등기부·반환보증 가입 자동 조회.
+**Out-of-Scope / Non-Goals**: 법적 확정 판단·소송 대리, 배당 회수 예상액 산정, 계약서 원문 보관·전자계약, 등기부·반환보증 가입 자동 조회, Feature 1·2 API 경로(`/api`)나 멱등 방식(`Idempotency-Key`)으로의 통일.
 
 ## 5. API, ERD & Data Contract
 
@@ -44,4 +44,4 @@
 
 - **통합 요구사항 (`REQ-30`~`REQ-31`) 및 실패 방어 (`FAIL-20`)**: [`quality/task-success-and-test-plan.md`](./quality/task-success-and-test-plan.md). 기능별은 `REQ-19`~`REQ-29`, `FAIL-13`~`FAIL-19`.
 - **구현 Wave (`WAVE-8` → `WAVE-9` → `WAVE-10`)**: [`delivery/implementation-waves.md`](./delivery/implementation-waves.md).
-- **결정 (`DEC-37`~`DEC-49`)과 남은 열린 질문 (`OQ-06`~`OQ-07`)**: [`reasoning/decision-log.md`](./reasoning/decision-log.md).
+- **결정 (`DEC-37`~`DEC-41`)과 남은 열린 질문 (`OQ-06`~`OQ-13`)**: [`reasoning/decision-log.md`](./reasoning/decision-log.md).

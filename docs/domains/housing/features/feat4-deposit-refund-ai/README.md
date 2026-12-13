@@ -44,17 +44,17 @@
 
 ## 4. 열린 질문
 
-Feature 3과 공용이던 `OQ-01`~`OQ-05`는 2026-12-08 확정했다: 집 카드 키 `home_id`(`DEC-37`), 경로(`DEC-38`), 멱등 키(`DEC-39`), 금액 원 단위(`DEC-40`), 소유권은 Feature 1·2 정본(`DEC-41`). 이 중 경로와 멱등 키는 2026-12-11 `/api` 접두사(`DEC-42`)와 `Idempotency-Key` 헤더(`DEC-43`)로 대체되었다. 상세는 [통합 결정 로그](../feat3-feat4-integration/reasoning/decision-log.md). 아래 Feature 4 질문도 2026-12-11 모두 해소했다.
+Feature 3과 공용이던 `OQ-01`~`OQ-05`는 2026-12-08 확정했다: 집 카드 키 `home_id`(`DEC-37`), 경로 `/leases`(`DEC-38`), 멱등 키 본문 `request_key`(`DEC-39`), 금액 원 단위(`DEC-40`), 소유권은 Feature 1·2 정본(`DEC-41`). 상세는 [통합 결정 로그](../feat3-feat4-integration/reasoning/decision-log.md). 남은 Feature 4 질문은 아래다.
 
-| ID | 질문 | 해소 (2026-12-11) |
+| ID | 질문 | 원본 |
 |---|---|---|
-| `OQ-09` | 반환 누계가 보증금을 넘는 입력을 막을까? 계약 행을 잠글까? | `400 REFUND_EXCEEDS_REMAINING`, 계약 행 `SELECT … FOR UPDATE` 후 검증 |
-| `OQ-10` | `consultation_case.status`, `ai_analysis.model_version` 컬럼을 추가할까? | 추가 (+ `failure_code`, `source_chunk.source_type`·`title`) — [ERD 0.2.0](./contracts/consultation-erd.md) |
-| `OQ-11` | 상담 API 동기/비동기 | 질문은 동기, 분석은 비동기 + `GET` 폴링 (`DEC-47`) |
-| `OQ-12` | Feature 1·2의 AI 가드레일을 상담에도 적용할까? | 사실·금액만 전달(실명·주소·계좌 제외), 분석 시작 요청 사용자당 분당 10회, 원문 일치 인용만 |
-| `OQ-13` | `source_chunk` 검색 색인 저장소 | MySQL `source_chunk`가 원본, 임베딩은 Chroma 별도 컬렉션 `deposit_legal_chunks` |
+| `OQ-09` | 반환 누계가 보증금을 넘는 입력은 `400`으로 막을까? 막는다면 설계요약처럼 계약 행을 잠근 뒤 잔액을 검증할까? | 기준 안에는 없음, 설계요약에만 "계약 행을 잠근 뒤 잔액 검증" |
+| `OQ-10` | `consultation_case.status`, `ai_analysis.model_version` 컬럼을 추가할까? | 설계요약(이전 안)에만 있음 |
+| `OQ-11` | `POST /leases/{id}/consultations`가 법제처·AI 호출을 마칠 때까지 기다려 `201`로 결과를 줄까, 접수만 하고 결과는 `GET /consultations/{id}`로 받을까? | `201`에 `questions` 또는 `result` 포함 |
+| `OQ-12` | Feature 1·2의 AI 가드레일(PII 마스킹, 분당 호출 제한, `ai_analysis_log`)을 상담에도 적용할까? | 정의 없음 |
+| `OQ-13` | `source_chunk` 검색 색인을 Feature 2의 Chroma와 같은 저장소에 둘까? | `source_chunk.content`만 정의 |
 
 ## 5. 다른 기능과의 접점
 
-- **Feature 3 → 4**: `B-03` 내 계약 상세에서 들어온다. `leaseId`를 유지해 주소·보증금을 다시 묻지 않고, 현재 보증금(`lease_version` 최대 `version_no`)과 입주 체크(`move_in_check`)를 상담 `facts`에 자동 반영한다. 미반환액은 Feature 3 상세 화면에도 표시된다.
-- **Feature 2와의 비교**: Feature 2의 AI Q&A도 원문 인용을 쓰지만 대상(정책·공고)과 저장소가 다르다. Chroma 인스턴스는 같이 쓰되 컬렉션은 분리한다(`OQ-13` 해소).
+- **Feature 3 → 4**: `B-03` 내 계약 상세에서 들어온다. `lease_id`를 유지해 주소·보증금을 다시 묻지 않고, 현재 보증금(`lease_version` 최대 `version_no`)과 입주 체크(`move_in_check`)를 상담 `facts`에 자동 반영한다. 미반환액은 Feature 3 상세 화면에도 표시된다.
+- **Feature 2와의 비교**: Feature 2의 AI Q&A도 원문 인용을 쓰지만 대상(정책·공고)과 저장소가 다르다. 색인 공유 여부는 `OQ-13`.

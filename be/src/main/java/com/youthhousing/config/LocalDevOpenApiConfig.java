@@ -11,8 +11,7 @@ import org.springframework.context.annotation.Profile;
 
 /**
  * <b>local 프로필 전용</b>. Swagger UI의 Authorize 버튼에 X-Dev-User-Id 헤더를 추가해
- * 브라우저에서 바로 API를 호출할 수 있게 한다. bearerAuth(JWT)와 둘 중 하나만 넣어도 된다.
- * fe가 카카오 로그인으로 붙으면 DevHeaderAuthUserResolver와 함께 삭제한다.
+ * 브라우저에서 바로 API를 호출할 수 있게 한다. JWT 인증(DEC-45)을 구현하면 DevHeaderAuthUserResolver와 함께 삭제한다.
  */
 @Configuration
 @Profile("local")

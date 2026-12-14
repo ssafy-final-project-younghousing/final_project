@@ -15,11 +15,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    /** @Order 순서로 주입된다 (Bearer JWT → local 개발용 헤더). */
-    private final List<AuthUserResolver> authUserResolvers;
+    private final AuthUserResolver authUserResolver;
 
-    public WebConfig(List<AuthUserResolver> authUserResolvers) {
-        this.authUserResolvers = authUserResolvers;
+    public WebConfig(AuthUserResolver authUserResolver) {
+        this.authUserResolver = authUserResolver;
     }
 
     @Override
@@ -34,6 +33,6 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
-        resolvers.add(new AuthUserIdArgumentResolver(authUserResolvers));
+        resolvers.add(new AuthUserIdArgumentResolver(authUserResolver));
     }
 }

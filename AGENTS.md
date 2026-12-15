@@ -30,7 +30,7 @@
   - `hotfix/<이슈명>`: 통합 브랜치 장애 또는 릴리스 긴급 패치 (예: `hotfix/calc-overflow`)
   - `docs/<문서명>`: 기획/설계/API 문서 및 가이드 작업 (예: `docs/domains/housing/features/feat1-feat2-integration`)
   - `refactor/<리팩토링명>`: 기능 변경 없는 코드/구조 개선 (예: `refactor/redis-caching`)
-- **fe/be 범위 표시 (필수)**: 작업이 `fe/` 또는 `be/` 한쪽에만 영향을 주면, 위 접두사 뒤에 `fe-`/`be-`를 붙입니다. 두 명이 fe/be를 나눠서 작업하는 구조이므로, MR 목록만 보고도 담당 범위를 바로 알 수 있게 하는 게 더 안전합니다.
+- **fe/be 범위 표시 (필수)**: 작업이 `fe/` 또는 `be/` 한쪽에만 영향을 주면, 위 접두사 뒤에 `fe-`/`be-`를 붙입니다. 두 명이 fe/be를 나눠서 작업하는 구조이므로, PR 목록만 보고도 담당 범위를 바로 알 수 있게 하는 게 더 안전합니다.
   - `feature/fe-<기능명>` (예: `feature/fe-market-expense-ui`), `feature/be-<기능명>` (예: `feature/be-market-expense-api`)
   - `fix/fe-<버그명>`, `fix/be-<버그명>`
   - 두 쪽 모두 바뀌는 작업(계약 변경 등)은 접두사 없이 `feature/<기능명>`으로 두고 PR 설명에 fe/be 변경을 모두 적습니다.
@@ -53,9 +53,10 @@
 
 ### 공식 PR 및 이슈 템플릿 준수 의무화
 프로젝트 루트의 공식 템플릿을 준수합니다:
-- **PR / MR 템플릿**: `.gitlab/merge_request_templates/` — `default.md`(양쪽 모두/문서·인프라), `fe.md`, `be.md`(각각 `~fe`/`~be` 라벨 자동 부착) 및 `.github/pull_request_template.md`
-- **Issue 템플릿**: `.gitlab/issue_templates/` 및 `.github/ISSUE_TEMPLATE/`
-- **라벨 (최초 1회 수동 생성 필요)**: GitLab 프로젝트의 Issues → Labels에서 `fe`, `be` 라벨을 만들어 둬야 `fe.md`/`be.md` 템플릿의 `/label` quick action이 동작합니다. (API 토큰이 있는 환경이 아니면 에이전트가 대신 생성할 수 없음 — 사람이 한 번 만들어두면 이후는 자동.)
+- **저장소**: https://github.com/ssafy-final-project-younghousing/final_project — GitHub를 사용합니다.
+- **PR 템플릿**: `.github/pull_request_template.md`
+- **Issue 템플릿**: `.github/ISSUE_TEMPLATE/`
+- **범위 라벨**: GitHub PR에 변경 범위에 맞는 `fe`, `be` 라벨을 사용합니다.
 
 ### AI 어시스턴트 필수 행동 지침 (PR 올리기 전/요청 시)
 개발자가 **"PR 올려줘"**, **"PR 생성해줘"**라고 요청하거나 PR을 발행할 때, 에이전트는 다음 절차를 반드시 수행해야 합니다:
@@ -113,3 +114,14 @@
   - `docs/resources/`: 기존 문서 포털·뷰어 결과물
 - 통합 PRD HTML은 `docs/청년주거안심AI비서PRD.html`을 브라우저에서 직접 엽니다.
 - 사실·가정·제안을 구분하고, 서비스키와 개인정보는 문서·커밋에 남기지 않습니다.
+
+## 6. GitHub 작업 계획 · 2026-12-22 완료 목표
+
+- 저장소는 `ssafy-final-project-younghousing/final_project`이며 이슈·마일스톤·PR을 GitHub에서 관리합니다.
+- 구현 순서는 **화면·API 계약 확정 → FE 공통 디자인 시스템/API 클라이언트 → Feature별 FE·BE 구현 → 통합 검증 → 배포·시연**입니다. API 계약에는 입력·응답·단위·오류·권한·멱등·페이지네이션·출처와 화면 상태를 포함합니다.
+- Feature별 `api-contract` 이슈가 선행 작업입니다. 디자인으로 발견한 추가 API는 먼저 문서와 OpenAPI에 반영하고 검토한 뒤 구현합니다. 시연값·Figma 연결을 실제 API 검증으로 간주하지 않습니다.
+- 마일스톤은 `M0` 기반, `F1`~`F4` 기능, `M5` 통합 완료로 구성합니다. 계약은 12/16, 공통 기반은 12/17, 기능 구현은 12/19, 통합 검증은 12/21, 배포·시연은 **12/22(KST)**까지를 목표로 합니다.
+- 이슈에 `fe`/`be`, `feat1`~`feat4`, `api-contract`/`design-system`/`integration`/`verification`, `priority:P0` 또는 `priority:P1`을 범위에 맞게 붙입니다. 선행 이슈 번호와 완료 조건을 본문에 기록합니다. 이미 구현된 인증·계약·반환 API는 대조·보완·회귀 검증하며 새 구현으로 중복 추적하지 않습니다.
+- 작업 시작 전 기존 이슈·PR·최신 develop을 확인합니다. 작업 브랜치는 develop에서 분기하고 PR base도 develop입니다. PR에 관련 이슈 번호, API·UI 변경, 검증 증빙과 남은 항목을 기록합니다.
+- **이슈 종료는 develop 머지와 수용 조건 확인 이후**입니다. 현재 GitHub 기본 브랜치는 master이므로 develop 대상 PR의 `Closes #번호`만으로 자동 종료된다고 가정하지 않습니다. 머지 후 실제 변경과 검증 결과를 확인하고 해당 이슈를 명시적으로 닫습니다. 부분 완료는 체크리스트만 갱신하며 상위 이슈를 닫지 않습니다.
+- 기존 구현이 이미 완료된 작업은 사후 이슈를 만들지 않습니다. 기존에 열린 관련 이슈가 있다면 머지 PR과 검증 증빙을 대조한 뒤 종료합니다. 대화형 상담·정확한 지도 좌표/POI 등 기존 명세 밖의 기능은 API 가능 범위를 확정하고 일정에 맞춰 필수/확장 범위를 결정합니다.

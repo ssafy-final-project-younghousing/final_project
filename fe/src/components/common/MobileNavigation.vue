@@ -1,0 +1,66 @@
+<script setup>
+import { RouterLink, useRoute } from 'vue-router'
+import home from '../../assets/nav-home.svg'
+import activeHome from '../../assets/nav-home-active.svg'
+import leases from '../../assets/nav-leases.svg'
+import activeLeases from '../../assets/nav-leases-active.svg'
+import refunds from '../../assets/nav-refunds.svg'
+import activeRefunds from '../../assets/nav-refunds-active.svg'
+
+const route = useRoute()
+const items = [
+  { name: 'home', label: '홈', icon: home, activeIcon: activeHome },
+  { name: 'leases', label: '내 계약', icon: leases, activeIcon: activeLeases },
+  { name: 'refunds', label: '반환 상담', icon: refunds, activeIcon: activeRefunds },
+]
+</script>
+
+<template>
+  <nav class="mobile-nav" aria-label="모바일 주 메뉴">
+    <RouterLink
+      v-for="item in items"
+      :key="item.name"
+      :to="{ name: item.name }"
+      :class="{ active: (route.meta.area || route.name) === item.name }"
+    >
+      <img
+        :src="(route.meta.area || route.name) === item.name ? item.activeIcon : item.icon"
+        alt=""
+      />
+      {{ item.label }}
+    </RouterLink>
+  </nav>
+</template>
+
+<style scoped>
+.mobile-nav {
+  display: none;
+}
+@media (max-width: 720px) {
+  .mobile-nav {
+    position: fixed;
+    z-index: 5;
+    inset: auto 0 0;
+    display: flex;
+    min-height: 72px;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .mobile-nav a {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 12px;
+    text-decoration: none;
+  }
+  .mobile-nav a.active {
+    color: var(--primary-text);
+    font-weight: 700;
+  }
+}
+</style>

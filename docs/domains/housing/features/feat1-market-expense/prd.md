@@ -1,5 +1,7 @@
 # PRD: Feature 1 · 관심 주택 등록과 AI 주거비 분석
 
+> **2026-12-14 추가 계약:** [월 부담 시뮬레이터·HF 참고 금리](../feat1-feat2-integration/specs/2026-12-14_v1.0_simulation-comparison.md). 기존 본문의 API 수는 기본 계약이며, 확장 3개를 포함한 전체 REST는 27개입니다. 신규 계약은 설계이며 구현 완료를 뜻하지 않습니다.
+
 > 상태: `In Review` · 2026-12-08 실응답(`15126473`, `15126475`, Kakao Local HTTP 200) 및 Swagger 정본(`15134735`, `15126472`, `15126474`) 반영 · 통합 정본은 [`feat1-feat2-integration`](../feat1-feat2-integration/prd.md), 시각화는 [`prd.html`](./prd.html)이다.
 
 ## 1. Executive Summary

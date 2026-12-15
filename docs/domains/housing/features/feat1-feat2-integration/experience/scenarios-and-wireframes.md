@@ -27,3 +27,6 @@
 ## 14개 기능 · 42장면 탭 탐색기
 
 [기능별 42개 장면](feature-journeys.md)은 입력·정상·예외 근거의 문서 정본이다. 시각화 PRD에는 [별도 사용자 흐름](../prd.html#prd-user-flow)과 [화면 설계](../prd.html#prd-wireframes)를 제공한다.
+
+
+> **2026-12-14 추가 흐름:** [월 부담 시뮬레이터·조건 변경 비교](2026-12-14_v1.0_simulation-comparison-flow.md). 기존 화면·API 번호는 기본 계약이고 확장은 별도 정본을 따릅니다.

@@ -1,5 +1,7 @@
 # API · Data Contracts · Feature 1·2 (24 REST Endpoints + 4 Internal APIs)
 
+> **2026-12-14 추가 계약:** [월 부담 시뮬레이터·조건 변경 비교](../specs/2026-12-14_v1.0_simulation-comparison.md). 기존 본문의 API 수는 기본 계약이며, 확장 3개를 포함한 전체 REST는 27개입니다. 신규 계약은 설계이며 구현 완료를 뜻하지 않습니다.
+
 | 항목 | 내용 |
 |---|---|
 | 상태 | `review` |
@@ -8,6 +10,10 @@
 | 근거 | [2026-12-08 10개 외부 API 전수 감사](../evidence/2026-12-08_external-api-full-audit.md), [17테이블 ERD 정본](mvp-erd.md), [시스템 아키텍처](../../../../../architecture/system-architecture.md), [보안·신뢰성·테스트](../../../../../engineering/security-reliability-testing.md) |
 
 ---
+
+## 2026-12-15 컨트롤러 계약 검토판
+
+[27개 컨트롤러·Swagger 실행 및 화면 매핑](../specs/2026-12-15_v1.1_controller-openapi-contract.md)이 현재 코드 계약 검토판입니다. 기존 24개 REST + 확장 3개이며, 아래 과거 내부 HTTP/Python 구상은 현재 구현 대상이 아닙니다. Spring AI/Ollama를 Java 서비스 안에서 호출합니다. 외부 호출·수집·DB·산식·도메인별 오류는 후속 구현 이슈에서 검증하며, 설계 프로필의 기본 검증 오류는 `INVALID_REQUEST`입니다.
 
 ## 1. 공통 계약 규약 (Envelope · Pagination · Auth · Idempotency · 단위 환산 · ErrorCode)
 

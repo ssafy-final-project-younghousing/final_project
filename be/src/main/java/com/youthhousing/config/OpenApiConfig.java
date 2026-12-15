@@ -2,6 +2,7 @@ package com.youthhousing.config;
 
 import com.youthhousing.common.auth.AuthUserId;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeIn;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -25,6 +26,12 @@ import org.springframework.context.annotation.Configuration;
         scheme = "bearer",
         bearerFormat = "JWT",
         description = "자체 발급 Access JWT. 클레임 sub = users.user_id, exp ≤ 1시간.")
+@SecurityScheme(
+        name = "refreshCookie",
+        type = SecuritySchemeType.APIKEY,
+        in = SecuritySchemeIn.COOKIE,
+        paramName = "refresh_token",
+        description = "HttpOnly Refresh 토큰 쿠키. /api/auth/refresh, /api/auth/logout에서만 씁니다.")
 public class OpenApiConfig {
 
     static {

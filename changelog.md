@@ -3,6 +3,14 @@
 사람이 읽을 수 있는 프로젝트의 의미 있는 변경 기록입니다.
 항상 **최신 날짜 항목이 맨 위(역연대순)**에 오도록 작성합니다.
 
+## 2026-12-15 · 공통 Auth: 카카오 로그인·토큰 재발급·로그아웃·내 정보 API 구현
+
+- **카카오 로그인** (`POST /api/auth/kakao/login`): 인가 코드로 카카오 사용자를 확인해 가입·갱신하고, Access JWT(1시간)를 본문으로, Refresh 토큰(14일)을 HttpOnly 쿠키로 준다. DB에는 Refresh 토큰의 SHA-256 해시만 저장한다.
+- **토큰 재발급** (`POST /api/auth/refresh`): 쓸 때마다 같은 family의 새 토큰으로 교체한다. 이미 교체된 토큰이 다시 오면 탈취로 보고 그 사용자의 토큰을 모두 무효화한다(엄격). fe는 재발급을 한 번에 하나만 보내야 한다.
+- **로그아웃** (`POST /api/auth/logout`)은 항상 `204`로 쿠키를 지우고, **내 정보** (`GET /api/users/me`)는 탈퇴한 사용자면 토큰이 남아 있어도 `401`이다.
+- **인증 연결**: `@AuthUserId`가 Bearer 토큰을 먼저 보고, `local` 프로필에서만 `X-Dev-User-Id`를 받는다. 테이블은 Flyway `V300`이며 [`auth-erd.md`](docs/domains/housing/features/feat3-feat4-integration/contracts/auth-erd.md)를 0.2.0(`review`)으로 올렸다.
+- **환경변수**: `AUTH_JWT_SECRET`, `KAKAO_CLIENT_SECRET`을 `.env.example`에 추가했다. 회원 탈퇴(`DELETE /api/users/me`)와 fe 연동은 후속 작업이다.
+
 ## 2026-12-11 · 인증·Feature 3·4 API 명세(Swagger)와 ERD 보완
 
 - **OpenAPI 3.1 명세 신설**: `be/src/main/resources/static/openapi/feat3-feat4.yaml`에 인증 5개, Feature 3 계약 8개, Feature 4 반환·상담 7개 등 API 20개를 design-first로 정의했다. springdoc으로 `/swagger-ui.html`에서 볼 수 있고, 다른 기능 명세는 `springdoc.swagger-ui.urls`에 파일을 추가하면 함께 보인다.

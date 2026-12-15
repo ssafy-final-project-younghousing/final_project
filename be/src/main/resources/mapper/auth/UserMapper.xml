@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.youthhousing.auth.persistence.UserMapper">
+
+    <select id="findActiveByProvider" resultType="com.youthhousing.auth.persistence.UserRow">
+        SELECT user_id, provider, provider_user_id, nickname, profile_image_url,
+               last_login_at, deleted_at, created_at, updated_at
+          FROM users
+         WHERE provider = #{provider}
+           AND provider_user_id = #{providerUserId}
+           AND deleted_at IS NULL
+    </select>
+
+    <select id="findActiveById" resultType="com.youthhousing.auth.persistence.UserRow">
+        SELECT user_id, provider, provider_user_id, nickname, profile_image_url,
+               last_login_at, deleted_at, created_at, updated_at
+          FROM users
+         WHERE user_id = #{userId}
+           AND deleted_at IS NULL
+    </select>
+
+    
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="userId" keyColumn="user_id">
+        INSERT INTO users (provider, provider_user_id, nickname, profile_image_url,
+                           last_login_at, created_at, updated_at)
+        VALUES (#{provider}, #{providerUserId}, #{nickname}, #{profileImageUrl},
+                #{lastLoginAt}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="updateLogin">
+        UPDATE users
+           SET nickname = #{nickname},
+               profile_image_url = #{profileImageUrl},
+               last_login_at = #{now},
+               updated_at = #{now}
+         WHERE user_id = #{userId}
+           AND deleted_at IS NULL
+    </update>
+</mapper>

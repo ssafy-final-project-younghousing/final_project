@@ -14,6 +14,8 @@ public enum ErrorCode {
     REFUND_EXCEEDS_REMAINING(HttpStatus.BAD_REQUEST, "반환금이 남은 보증금보다 많습니다."),
 
     AUTH_REQUIRED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
+    AUTH_REFRESH_INVALID(HttpStatus.UNAUTHORIZED, "로그인이 만료되었습니다. 다시 로그인해 주세요."),
+    KAKAO_CODE_INVALID(HttpStatus.UNAUTHORIZED, "카카오 로그인 정보가 만료되었습니다. 다시 로그인해 주세요."),
 
     HOME_CARD_NOT_FOUND(HttpStatus.NOT_FOUND, "집 카드를 찾을 수 없습니다."),
     LEASE_NOT_FOUND(HttpStatus.NOT_FOUND, "계약을 찾을 수 없습니다."),
@@ -21,6 +23,8 @@ public enum ErrorCode {
 
     LEASE_REVISION_CONFLICT(HttpStatus.CONFLICT, "다른 곳에서 먼저 수정되었습니다. 최신 내용을 다시 불러와 주세요."),
     IDEMPOTENCY_CONFLICT(HttpStatus.CONFLICT, "같은 요청 키로 다른 내용이 이미 처리되었습니다."),
+
+    KAKAO_PROVIDER_ERROR(HttpStatus.BAD_GATEWAY, "카카오 로그인 서버와 연결하지 못했습니다. 잠시 후 다시 시도해 주세요."),
 
     /** DB 연결 불가 등 일시 장애. Feature 1·2 카탈로그와 같은 코드 */
     SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "서비스가 일시적으로 불안정합니다. 잠시 후 다시 시도해 주세요."),

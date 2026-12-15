@@ -72,3 +72,7 @@ fe(Vite 개발 서버)는 개발자마다 포트가 3000~3007 사이에서 달�
 ## 작업 규칙
 
 be 전용 작업 규칙은 [`AGENTS.md`](./AGENTS.md)를 참고합니다. 전역 규칙(브랜치 전략, PR 템플릿 등)은 [루트 AGENTS.md](../AGENTS.md)가 기준입니다.
+
+## Feature 1·2 API 계약 검토
+
+기본 Swagger의 `Feature 1·2 설계 계약 (정적 검토본)`에서 신규 27개 API 스키마를 확인합니다. 동적 문서는 `local,api-contract` 프로필로 실행한 뒤 `/v3/api-docs/feat1-feat2-contract`를 봅니다. 업무 구현 전이므로 설계 요청은 503을 반환합니다. [실행·화면 매핑·구현 순서](../docs/domains/housing/features/feat1-feat2-integration/specs/2026-12-15_v1.1_controller-openapi-contract.md)를 확인하세요.

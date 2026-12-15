@@ -68,6 +68,13 @@ public class GlobalExceptionHandler {
         return respond(validationCode(handler), List.of(new ApiFieldError(e.getHeaderName(), "필수 헤더입니다.")));
     }
 
+    /** 필수 query 누락도 예기치 않은 500 대신 입력 오류로 돌려준다. */
+    @ExceptionHandler(org.springframework.web.bind.MissingServletRequestParameterException.class)
+    public ResponseEntity<ErrorEnvelope> handleMissingQuery(
+            org.springframework.web.bind.MissingServletRequestParameterException e, HandlerMethod handler) {
+        return respond(validationCode(handler), List.of(new ApiFieldError(e.getParameterName(), "필수 쿼리입니다.")));
+    }
+
     /** JSON 문법 오류, 날짜 형식 오류 등 본문을 읽지 못함 */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorEnvelope> handleUnreadable(HttpMessageNotReadableException e, HandlerMethod handler) {

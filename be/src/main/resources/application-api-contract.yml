@@ -1,0 +1,10 @@
+# 기존 local 설정과 함께 사용: --spring.profiles.active=local,api-contract
+springdoc:
+  swagger-ui:
+    urls:
+      - name: Feature 1·2 설계 계약 (미구현·503)
+        url: /v3/api-docs/feat1-feat2-contract
+      - name: 등록 API 전체 (설계 스텁 포함)
+        url: /v3/api-docs
+      - name: Feature 3·4 설계 기록
+        url: /openapi/feat3-feat4.yaml

@@ -11,7 +11,8 @@ public interface UserMapper {
     /** 탈퇴하지 않은 사용자. 탈퇴하면 provider_user_id가 NULL이 되어 다시 가입하면 새 user_id가 생긴다. */
     Optional<UserRow> findActiveByProvider(@Param("provider") String provider,
                                            @Param("providerUserId") String providerUserId);
-
+    /** 회원번호로 탈퇴하지 않은 사용자를 찾는다 (refresh의 쿠폰 주인 확인, 내 정보 조회). */
+    Optional<UserRow> findActiveById(@Param("userId") long userId);
     /** UNIQUE(provider, provider_user_id) 위반 시 DuplicateKeyException (동시 첫 로그인). */
     int insert(UserRow user);
 

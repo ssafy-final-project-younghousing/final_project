@@ -11,6 +11,16 @@
            AND deleted_at IS NULL
     </select>
 
+    <select id="findActiveById" resultType="com.youthhousing.auth.persistence.UserRow">
+        SELECT user_id, provider, provider_user_id, nickname, profile_image_url,
+               last_login_at, deleted_at, created_at, updated_at
+          FROM users
+         WHERE user_id = #{userId}
+           AND deleted_at IS NULL
+    </select>
+
+    
+
     <insert id="insert" useGeneratedKeys="true" keyProperty="userId" keyColumn="user_id">
         INSERT INTO users (provider, provider_user_id, nickname, profile_image_url,
                            last_login_at, created_at, updated_at)

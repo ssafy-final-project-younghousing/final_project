@@ -14,7 +14,8 @@ public enum ErrorCode {
     REFUND_EXCEEDS_REMAINING(HttpStatus.BAD_REQUEST, "반환금이 남은 보증금보다 많습니다."),
 
     AUTH_REQUIRED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
-    KAKAO_CODE_INVALID(HttpStatus.UNAUTHORIZED, "카카오 로그인 정보가 만료되었습니다. 다시 로그인해 주세요."), // ← 추가
+    AUTH_REFRESH_INVALID(HttpStatus.UNAUTHORIZED, "로그인이 만료되었습니다. 다시 로그인해 주세요."),
+    KAKAO_CODE_INVALID(HttpStatus.UNAUTHORIZED, "카카오 로그인 정보가 만료되었습니다. 다시 로그인해 주세요."),
 
     HOME_CARD_NOT_FOUND(HttpStatus.NOT_FOUND, "집 카드를 찾을 수 없습니다."),
     LEASE_NOT_FOUND(HttpStatus.NOT_FOUND, "계약을 찾을 수 없습니다."),

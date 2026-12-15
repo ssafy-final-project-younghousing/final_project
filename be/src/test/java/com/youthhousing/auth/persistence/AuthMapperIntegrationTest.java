@@ -5,11 +5,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.youthhousing.MySqlTestcontainersConfiguration;
 import java.time.LocalDateTime;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -32,6 +34,21 @@ class AuthMapperIntegrationTest {
         UserRow user = new UserRow(null, "KAKAO", kakaoId, "사용자", null, NOW, null, NOW, NOW);
         userMapper.insert(user);
         return user;
+    }
+
+    @Autowired
+    JdbcTemplate jdbc;
+
+    RefreshTokenRow newToken(long userId, String hash) {
+        RefreshTokenRow token = new RefreshTokenRow(null, userId, hash, UUID.randomUUID().toString(),
+                NOW.plusDays(14), null, null, NOW);
+        refreshTokenMapper.insert(token);
+        return token;
+    }
+
+    LocalDateTime revokedAt(long tokenId) {
+        return jdbc.queryForObject("SELECT revoked_at FROM refresh_token WHERE token_id = ?",
+                LocalDateTime.class, tokenId);
     }
 
     @Test
@@ -72,5 +89,63 @@ class AuthMapperIntegrationTest {
         refreshTokenMapper.insert(token);
 
         assertThat(token.getTokenId()).isPositive();
+    }
+
+    @Test
+    void 회원번호로_활성_회원을_찾고_탈퇴한_회원은_찾지_않는다() {
+        UserRow active = newUser("4012");
+        UserRow withdrawn = newUser("4013");
+        // 조회 전에 탈퇴시킨다. 같은 트랜잭션에서 한 번 조회한 뒤 JdbcTemplate으로 바꾸면
+        // MyBatis 1차 캐시가 옛 결과를 돌려주므로, 탈퇴 회원은 처음 조회할 때 이미 탈퇴 상태여야 한다.
+        jdbc.update("UPDATE users SET provider_user_id = NULL, deleted_at = ? WHERE user_id = ?",
+                NOW, withdrawn.getUserId());
+
+        assertThat(userMapper.findActiveById(active.getUserId())).get()
+                .extracting("providerUserId").isEqualTo("4012");
+        assertThat(userMapper.findActiveById(withdrawn.getUserId())).isEmpty();
+    }
+
+    @Test
+    void 쿠폰을_해시로_찾고_없는_해시는_empty() {
+        long userId = newUser("4012").getUserId();
+        RefreshTokenRow saved = newToken(userId, "a".repeat(64));
+
+        assertThat(refreshTokenMapper.findByHashForUpdate("a".repeat(64))).get()
+                .extracting("tokenId", "userId", "familyId", "revokedAt")
+                .containsExactly(saved.getTokenId(), userId, saved.getFamilyId(), null);
+        assertThat(refreshTokenMapper.findByHashForUpdate("b".repeat(64))).isEmpty();
+    }
+
+    @Test
+    void 한_장_무효화는_교체된_쿠폰을_연결하고_이미_무효화된_쿠폰은_건드리지_않는다() {
+        long userId = newUser("4012").getUserId();
+        RefreshTokenRow oldToken = newToken(userId, "a".repeat(64));
+        RefreshTokenRow newToken = newToken(userId, "b".repeat(64));
+
+        assertThat(refreshTokenMapper.revoke(oldToken.getTokenId(), newToken.getTokenId(), NOW)).isEqualTo(1);
+        assertThat(refreshTokenMapper.findByHashForUpdate("a".repeat(64))).get()
+                .extracting("revokedAt", "replacedByTokenId").containsExactly(NOW, newToken.getTokenId());
+
+        assertThat(refreshTokenMapper.revoke(oldToken.getTokenId(), null, NOW.plusHours(1))).isZero();
+        assertThat(revokedAt(oldToken.getTokenId())).isEqualTo(NOW);
+    }
+
+    @Test
+    void 회원_전체_무효화는_그_회원의_살아_있는_쿠폰만_무효화한다() {
+        long me = newUser("4012").getUserId();
+        long other = newUser("5555").getUserId();
+        RefreshTokenRow alreadyRevoked = newToken(me, "a".repeat(64));
+        refreshTokenMapper.revoke(alreadyRevoked.getTokenId(), null, NOW);
+        RefreshTokenRow active1 = newToken(me, "b".repeat(64));
+        RefreshTokenRow active2 = newToken(me, "c".repeat(64));
+        RefreshTokenRow othersToken = newToken(other, "d".repeat(64));
+        LocalDateTime later = NOW.plusHours(1);
+
+        assertThat(refreshTokenMapper.revokeAllActiveByUser(me, later)).isEqualTo(2);
+
+        assertThat(revokedAt(alreadyRevoked.getTokenId())).isEqualTo(NOW);   // 원래 무효화 시각 유지
+        assertThat(revokedAt(active1.getTokenId())).isEqualTo(later);
+        assertThat(revokedAt(active2.getTokenId())).isEqualTo(later);
+        assertThat(revokedAt(othersToken.getTokenId())).isNull();             // 다른 회원 쿠폰은 그대로
     }
 }

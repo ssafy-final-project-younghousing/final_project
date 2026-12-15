@@ -18,7 +18,7 @@ export default defineConfig({
   server: {
     // 개발자별로 포트가 겹치면 Vite가 3000 다음 빈 포트로 자동 증가 (최대 3007까지 사용).
     // 그 이상 열려 있으면 strictPort=false라 범위를 벗어난 포트도 쓸 수 있음 — be/AGENTS.md 쪽
-    // CORS 허용 패턴(localhost:300[0-7])과 맞추려면 3007 이내로 유지할 것.
+    // CORS 허용 포트(localhost:3000~3007)와 맞추려면 3007 이내로 유지할 것.
     port: 3000,
     strictPort: false,
     proxy: {

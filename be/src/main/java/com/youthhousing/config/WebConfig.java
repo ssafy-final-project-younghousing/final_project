@@ -9,8 +9,10 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * fe(Vite) 개발 서버는 개발자별로 포트가 3000~3007 사이에서 자동 증가하므로
- * 정규식 패턴으로 허용한다. fe/vite.config.js의 server.port 범위와 맞춰 둘 것.
+ * fe(Vite) 개발 서버는 개발자별로 포트가 3000~3007 사이에서 자동 증가하므로 그 포트들을 허용한다.
+ * fe/vite.config.js의 server.port 범위와 맞춰 둘 것.
+ * allowedOriginPatterns는 정규식이 아니다: "*" 와일드카드와 "[3000,3001]" 같은 포트 목록만 지원한다
+ * ("300[0-7]"은 어떤 출처와도 맞지 않아 브라우저 POST가 403 Invalid CORS request가 된다).
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
@@ -25,7 +27,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOriginPatterns("http://localhost:300[0-7]")
+                .allowedOriginPatterns("http://localhost:[3000,3001,3002,3003,3004,3005,3006,3007]")
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
                 .exposedHeaders("X-Request-Id", "Location")

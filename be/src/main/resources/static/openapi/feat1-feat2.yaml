@@ -1,0 +1,4211 @@
+# 구현 전 설계 기록. F1 헥사고날 / F2 MVC. 구현된 API 정본은 /v3/api-docs.
+openapi: 3.1.0
+info:
+  title: Feature 1·2 API 설계 계약
+  description: Feature 1(주거 탐색·비용)은 housing 헥사고날, Feature 2(주거 지원)는 support MVC 구조의 설계 계약입니다. 아직 업무 구현 전이므로 api-contract
+    검토 프로필에서 유효 요청은503을 반환합니다. 구현된 API의 정본은 /v3/api-docs입니다. 금액은 Won/Manwon 접미사로 구분합니다.
+  version: 1.0.0-review
+servers:
+- url: http://localhost
+  description: Generated server url
+security:
+- bearerAuth: []
+tags:
+- name: F12-HomeCard
+  description: 설계 계약 · 서비스 연결 전. Try it out은 SERVICE_UNAVAILABLE(503).
+- name: F12-HousingSupport
+  description: 설계 계약 · 서비스 연결 전. Try it out은 SERVICE_UNAVAILABLE(503).
+- name: F12-Expense
+  description: 설계 계약 · 서비스 연결 전. Try it out은 SERVICE_UNAVAILABLE(503).
+- name: F12-Market
+  description: 설계 계약 · 서비스 연결 전. Try it out은 SERVICE_UNAVAILABLE(503).
+paths:
+  /api/housing-profile:
+    get:
+      tags:
+      - F12-HousingSupport
+      summary: 내 지원 조건 조회 · S-05/프로필
+      description: '설계 단계. '
+      operationId: contract_getHousingProfile
+      responses:
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeHousingProfileResponse'
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: AUTH_REQUIRED
+                      message: 로그인이 필요합니다.
+                      fields: []
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: householdSize
+                        reason: 1 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+    put:
+      tags:
+      - F12-HousingSupport
+      summary: 지원 조건 전체 저장·선택 해제
+      description: 설계 단계. PROFILE_VALUE_INVALID. 최대 관심지역 5곳, 생략/null 조건 해제, false/null 구분. 정확 소득 미수집.
+      operationId: contract_saveHousingProfile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HousingProfileRequest'
+        required: true
+      responses:
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeHousingProfileResponse'
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: AUTH_REQUIRED
+                      message: 로그인이 필요합니다.
+                      fields: []
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: householdSize
+                        reason: 1 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+  /api/policies/{policyId}/ai-qa:
+    post:
+      tags:
+      - F12-HousingSupport
+      summary: 정책 원문 기반 Q&A
+      description: 설계 단계. AI_QUESTION_INVALID, IDEMPOTENCY_CONFLICT, AI_RATE_LIMITED, AI_UNAVAILABLE. 선택 버전 원문 인용
+        필수.
+      operationId: contract_policyQuestion
+      parameters:
+      - name: policyId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+          minLength: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyQuestionRequest'
+        required: true
+      responses:
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopePolicyAnswerResponse'
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: AUTH_REQUIRED
+                      message: 로그인이 필요합니다.
+                      fields: []
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: householdSize
+                        reason: 1 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+  /api/policies/comparisons:
+    post:
+      tags:
+      - F12-HousingSupport
+      summary: 저장하지 않는 조건 전후 비교 · S-06C/D/E
+      description: 설계 단계. COMPARISON_INPUT_INVALID, COMPARISON_BASIS_CHANGED(409), POLICY_DATA_UNAVAILABLE. 페이지
+        전에 전체 집계, 동일 버전 스냅샷, READY/NO_CHANGE/NO_MATCH/INCOMPLETE. 프로필 저장과 분리.
+      operationId: contract_comparePolicies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComparePolicyConditionsRequest'
+            examples:
+              request:
+                description: request
+                value:
+                  baseline:
+                    ageBand: AGE_19_34
+                    regionSido: 서울특별시
+                    regionSigungu: 관악구
+                    householdType: YOUTH_SINGLE
+                    householdSize: 1
+                    incomeBand: BETWEEN_50_100
+                    isHomeless: true
+                  changes:
+                    regionSigungu: 마포구
+                  page: 0
+                  size: 20
+        required: true
+      responses:
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: householdSize
+                        reason: 1 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopePolicyComparisonResponse'
+      security: []
+  /api/notices/{noticeId}/ai-qa:
+    post:
+      tags:
+      - F12-HousingSupport
+      summary: 모집공고 메타데이터 Q&A
+      description: 설계 단계. AI_QUESTION_INVALID, NOTICE_NOT_FOUND, IDEMPOTENCY_CONFLICT, AI_RATE_LIMITED, AI_UNAVAILABLE.
+        PDF 원문 미포함 경계를 표시.
+      operationId: contract_noticeQuestion
+      parameters:
+      - name: noticeId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+          minLength: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeQuestionRequest'
+        required: true
+      responses:
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeNoticeAnswerResponse'
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: AUTH_REQUIRED
+                      message: 로그인이 필요합니다.
+                      fields: []
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: householdSize
+                        reason: 1 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+  /api/home-cards:
+    get:
+      tags:
+      - F12-HomeCard
+      summary: 저장한 집 목록 · 홈/프로필
+      description: 설계 단계. HOME_CARD_NOT_FOUND(소유권 격리), HOME_CARD_VALIDATION, EXPENSE_INPUT_INVALID, INVALID_PAGING,
+        IDEMPOTENCY_CONFLICT, AI_UNAVAILABLE. 조건 변경 시 계산 이력 stale 처리. 지원금 자동 차감 없음.
+      operationId: contract_listHomes
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 50
+          minimum: 1
+      responses:
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopePageResultHomeItem'
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: AUTH_REQUIRED
+                      message: 로그인이 필요합니다.
+                      fields: []
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+    post:
+      tags:
+      - F12-HomeCard
+      summary: 관심 주택 등록 · S-02A
+      description: 설계 단계. HOME_CARD_NOT_FOUND(소유권 격리), HOME_CARD_VALIDATION, EXPENSE_INPUT_INVALID, INVALID_PAGING,
+        IDEMPOTENCY_CONFLICT, AI_UNAVAILABLE. 조건 변경 시 계산 이력 stale 처리. 지원금 자동 차감 없음.
+      operationId: contract_createHome
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          maxLength: 128
+          minLength: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateHomeCardRequest'
+        required: true
+      responses:
+        '201':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeHomeCardDetailResponse'
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: AUTH_REQUIRED
+                      message: 로그인이 필요합니다.
+                      fields: []
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+  /api/home-cards/{homeCardId}/expenses:
+    get:
+      tags:
+      - F12-HomeCard
+      summary: 계산 이력·과거 조건
+      description: 설계 단계. HOME_CARD_NOT_FOUND(소유권 격리), HOME_CARD_VALIDATION, EXPENSE_INPUT_INVALID, INVALID_PAGING,
+        IDEMPOTENCY_CONFLICT, AI_UNAVAILABLE. 조건 변경 시 계산 이력 stale 처리. 지원금 자동 차감 없음.
+      operationId: contract_expenseHistory
+      parameters:
+      - name: homeCardId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 50
+          minimum: 1
+      responses:
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopePageResultExpenseSnapshot'
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: AUTH_REQUIRED
+                      message: 로그인이 필요합니다.
+                      fields: []
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+    post:
+      tags:
+      - F12-HomeCard
+      summary: 계산 결과 명시적 저장
+      description: 설계 단계. HOME_CARD_NOT_FOUND(소유권 격리), HOME_CARD_VALIDATION, EXPENSE_INPUT_INVALID, INVALID_PAGING,
+        IDEMPOTENCY_CONFLICT, AI_UNAVAILABLE. 조건 변경 시 계산 이력 stale 처리. 지원금 자동 차감 없음.
+      operationId: contract_saveExpense
+      parameters:
+      - name: homeCardId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+          minLength: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseRequest'
+            examples:
+              request:
+                description: request
+                value:
+                  monthlyRentManwon: 45
+                  maintenanceFeeManwon: 8
+                  loanPrincipalManwon: 1500
+                  loanAnnualRatePct: 3.0
+                  loanRepaymentType: INTEREST_ONLY
+        required: true
+      responses:
+        '201':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeExpenseAnalysisResponse'
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: AUTH_REQUIRED
+                      message: 로그인이 필요합니다.
+                      fields: []
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+  /api/home-cards/{homeCardId}/ai-analysis:
+    post:
+      tags:
+      - F12-HomeCard
+      summary: 선택형 주거비 AI 근거 안내 · S-09
+      description: 설계 단계. HOME_CARD_NOT_FOUND(소유권 격리), HOME_CARD_VALIDATION, EXPENSE_INPUT_INVALID, INVALID_PAGING,
+        IDEMPOTENCY_CONFLICT, AI_UNAVAILABLE. 조건 변경 시 계산 이력 stale 처리. 지원금 자동 차감 없음.
+      operationId: contract_housingAnalysis
+      parameters:
+      - name: homeCardId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+          minLength: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HousingAnalysisRequest'
+        required: true
+      responses:
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeHousingAnalysisResponse'
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: AUTH_REQUIRED
+                      message: 로그인이 필요합니다.
+                      fields: []
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+  /api/expenses/simulations:
+    post:
+      tags:
+      - F12-Expense
+      summary: 월 부담 변경 비교 · S-04S
+      description: 설계 단계. SIMULATION_INPUT_INVALID, EXPENSE_INPUT_INVALID, SIMULATION_RATE_LIMITED. baseline 1건+시나리오
+        1~5건, 고유 scenarioKey. 동일 계산식 사용, 저장하지 않습니다.
+      operationId: contract_simulateExpense
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimulateExpensesRequest'
+            examples:
+              request:
+                description: request
+                value:
+                  baseline:
+                    monthlyRentManwon: 45
+                    maintenanceFeeManwon: 8
+                    loanPrincipalManwon: 1500
+                    loanAnnualRatePct: 3.0
+                    loanRepaymentType: INTEREST_ONLY
+                  scenarios:
+                  - scenarioKey: rate-down
+                    input:
+                      monthlyRentManwon: 45
+                      maintenanceFeeManwon: 8
+                      loanPrincipalManwon: 1500
+                      loanAnnualRatePct: 2.5
+                      loanRepaymentType: INTEREST_ONLY
+        required: true
+      responses:
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeExpenseSimulationResponse'
+      security: []
+  /api/expenses/preview:
+    post:
+      tags:
+      - F12-Expense
+      summary: 월 부담 미리보기 · S-04
+      description: 설계 단계. EXPENSE_INPUT_INVALID. 금액 입력은 만원 정수, 원 단위 HALF_UP와 만원 표시를 함께 반환. 미저장.
+      operationId: contract_previewExpense
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseRequest'
+            examples:
+              request:
+                description: request
+                value:
+                  monthlyRentManwon: 45
+                  maintenanceFeeManwon: 8
+                  loanPrincipalManwon: 1500
+                  loanAnnualRatePct: 3.0
+                  loanRepaymentType: INTEREST_ONLY
+        required: true
+      responses:
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeExpenseAnalysisResponse'
+      security: []
+  /api/home-cards/{homeCardId}:
+    get:
+      tags:
+      - F12-HomeCard
+      summary: 관심 주택 상세 · S-03
+      description: 설계 단계. HOME_CARD_NOT_FOUND(소유권 격리), HOME_CARD_VALIDATION, EXPENSE_INPUT_INVALID, INVALID_PAGING,
+        IDEMPOTENCY_CONFLICT, AI_UNAVAILABLE. 조건 변경 시 계산 이력 stale 처리. 지원금 자동 차감 없음.
+      operationId: contract_getHome
+      parameters:
+      - name: homeCardId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      responses:
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeHomeCardDetailResponse'
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: AUTH_REQUIRED
+                      message: 로그인이 필요합니다.
+                      fields: []
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+    delete:
+      tags:
+      - F12-HomeCard
+      summary: 집 카드 삭제 · 계약은 유지
+      description: 설계 단계. HOME_CARD_NOT_FOUND(소유권 격리), HOME_CARD_VALIDATION, EXPENSE_INPUT_INVALID, INVALID_PAGING,
+        IDEMPOTENCY_CONFLICT, AI_UNAVAILABLE. 조건 변경 시 계산 이력 stale 처리. 지원금 자동 차감 없음.
+      operationId: contract_deleteHome
+      parameters:
+      - name: homeCardId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      responses:
+        '204':
+          description: 구현 후 성공 계약
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: AUTH_REQUIRED
+                      message: 로그인이 필요합니다.
+                      fields: []
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+    patch:
+      tags:
+      - F12-HomeCard
+      summary: 집 카드 조건 수정
+      description: 설계 단계. HOME_CARD_NOT_FOUND(소유권 격리), HOME_CARD_VALIDATION, EXPENSE_INPUT_INVALID, INVALID_PAGING,
+        IDEMPOTENCY_CONFLICT, AI_UNAVAILABLE. 조건 변경 시 계산 이력 stale 처리. 지원금 자동 차감 없음.
+      operationId: contract_updateHome
+      parameters:
+      - name: homeCardId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateHomeCardRequest'
+        required: true
+      responses:
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeHomeCardUpdateResponse'
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: AUTH_REQUIRED
+                      message: 로그인이 필요합니다.
+                      fields: []
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+  /api/reference/median-income:
+    get:
+      tags:
+      - F12-HousingSupport
+      summary: 가구원수별 기준 중위소득표
+      description: 설계 단계. INVALID_YEAR. 생략 시 최신 적재 연도. 원 단위, householdSize 오름차순.
+      operationId: contract_medianIncome
+      parameters:
+      - name: year
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: householdSize
+                        reason: 1 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeMedianIncomeResponse'
+      security: []
+  /api/reference/jeonse-loan-rates:
+    get:
+      tags:
+      - F12-Expense
+      summary: HF 참고 금리 · S-04R
+      description: 설계 단계. REFERENCE_FILTER_INVALID. AVAILABLE/NO_DATA/STALE/UNAVAILABLE. 은행 A 등 Figma 수치는 시연값. 서로
+        다른 집계 평균 단순 합산 금지.
+      operationId: contract_jeonseLoanRates
+      parameters:
+      - name: loanYm
+        in: query
+        required: false
+        schema:
+          type: string
+          default: L3M
+      - name: propertyType
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ALL
+          - APARTMENT
+          - MULTI_FAMILY
+          - OFFICETEL
+          - SINGLE_FAMILY
+      - name: houseSubType
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: ageBand
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: jobCode
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeLoanRatesResponse'
+      security: []
+  /api/policies/{policyId}:
+    get:
+      tags:
+      - F12-HousingSupport
+      summary: 정책 상세·원문·서식 · S-07
+      description: 설계 단계. POLICY_NOT_FOUND, POLICY_VERSION_NOT_FOUND, POLICY_VERSION_UNAVAILABLE(410). 버전 고정, 원문
+        URL·서식·기관 연락처 제공.
+      operationId: contract_getPolicy
+      parameters:
+      - name: policyId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      - name: policyVersionId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: householdSize
+                        reason: 1 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopePolicyDetailResponse'
+      security: []
+  /api/policies/search:
+    get:
+      tags:
+      - F12-HousingSupport
+      summary: 정책 검색·전체 지원
+      description: 설계 단계. INVALID_QUERY_PARAM, INVALID_PAGING, POLICY_DATA_UNAVAILABLE. q 정제 후 2자 이상, relevance
+        DESC.
+      operationId: contract_searchPolicies
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 200
+          minLength: 2
+      - name: regionSido
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: regionSigungu
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: source
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: lifeTag
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: themeTag
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: onlineOnly
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 50
+          minimum: 1
+      responses:
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: householdSize
+                        reason: 1 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopePageResultPolicyItem'
+      security: []
+  /api/policies/recommendations:
+    get:
+      tags:
+      - F12-HousingSupport
+      summary: 조건 기반 추천 · S-06
+      description: 설계 단계. PROFILE_VALUE_INVALID, INVALID_PAGING, POLICY_DATA_UNAVAILABLE. 선택 인증. preferredRegions와
+        전국 정책 평가. 자유 텍스트·미입력은 REVIEW_REQUIRED.
+      operationId: contract_recommendPolicies
+      parameters:
+      - name: ageBand
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - UNDER_19
+          - AGE_19_34
+          - AGE_35_39
+          - AGE_40_PLUS
+      - name: regionSido
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: regionSigungu
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: householdType
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - SINGLE
+          - YOUTH_SINGLE
+          - NEWLYWED
+          - MULTI_CHILD
+          - GENERAL
+      - name: householdSize
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: incomeBand
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - BELOW_50
+          - BETWEEN_50_100
+          - BETWEEN_100_150
+          - ABOVE_150
+      - name: isHomeless
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: source
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 50
+          minimum: 1
+      responses:
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: householdSize
+                        reason: 1 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopePolicyRecommendationsResponse'
+      security: []
+  /api/notices:
+    get:
+      tags:
+      - F12-HousingSupport
+      summary: 주택 모집공고 목록
+      description: 설계 단계. INVALID_QUERY_PARAM, INVALID_PAGING. active_snapshot 기준, endYmd ASC,id DESC.
+      operationId: contract_listNotices
+      parameters:
+      - name: noticeKind
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: brtcCode
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: signguCode
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: statusName
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 200
+          minLength: 2
+      - name: groupByPblanc
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 50
+          minimum: 1
+      responses:
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: householdSize
+                        reason: 1 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopePageResultNoticeItem'
+      security: []
+  /api/notices/{noticeId}:
+    get:
+      tags:
+      - F12-HousingSupport
+      summary: 모집공고 상세·임대조건 · S-08
+      description: 설계 단계. NOTICE_NOT_FOUND. 임대/분양 원본 필드와 원 금액·단위 검증 여부. 첨부 평면도 제공을 보장하지 않습니다.
+      operationId: contract_getNotice
+      parameters:
+      - name: noticeId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      responses:
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: householdSize
+                        reason: 1 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeNoticeDetailResponse'
+      security: []
+  /api/map/dongs/{bjdCode}/transactions:
+    get:
+      tags:
+      - F12-Market
+      summary: 동별 실거래 목록·더 보기 · S-02B/S-03B
+      description: 설계 단계. INVALID_BJD_CODE, LEGAL_DONG_NOT_FOUND, INVALID_PAGING. months=1..24, size<=50. dealDate
+        DESC,id DESC. RI는 UMD로 롤업.
+      operationId: contract_dongTransactions
+      parameters:
+      - name: bjdCode
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '[0-9]{10}'
+      - name: propertyType
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ALL
+          enum:
+          - ALL
+          - APARTMENT
+          - MULTI_FAMILY
+          - OFFICETEL
+          - SINGLE_FAMILY
+      - name: leaseType
+        in: query
+        required: false
+        schema:
+          type: string
+          default: MONTHLY_RENT
+          enum:
+          - MONTHLY_RENT
+          - JEONSE
+          - ALL
+      - name: months
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 12
+          maximum: 24
+          minimum: 1
+      - name: areaM2
+        in: query
+        required: false
+        schema:
+          type: number
+      - name: areaTolerancePct
+        in: query
+        required: false
+        schema:
+          type: number
+          default: 10
+      - name: areaBucket
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ALL
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 50
+          minimum: 1
+      responses:
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeTransactionsResponse'
+      security: []
+  /api/map/dong-clusters:
+    get:
+      tags:
+      - F12-Market
+      summary: 동별 실거래 클러스터 · S-02
+      description: 설계 단계. INVALID_BOUNDS, INVALID_QUERY_PARAM. months=3/6/12/24. ALL 임차유형은 합친 중앙값을 만들지 않습니다.
+      operationId: contract_dongClusters
+      parameters:
+      - name: swLat
+        in: query
+        required: true
+        schema:
+          type: number
+      - name: swLng
+        in: query
+        required: true
+        schema:
+          type: number
+      - name: neLat
+        in: query
+        required: true
+        schema:
+          type: number
+      - name: neLng
+        in: query
+        required: true
+        schema:
+          type: number
+      - name: propertyType
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ALL
+          enum:
+          - ALL
+          - APARTMENT
+          - MULTI_FAMILY
+          - OFFICETEL
+          - SINGLE_FAMILY
+      - name: leaseType
+        in: query
+        required: false
+        schema:
+          type: string
+          default: MONTHLY_RENT
+          enum:
+          - MONTHLY_RENT
+          - JEONSE
+          - ALL
+      - name: areaBucket
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ALL
+      - name: months
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 12
+          maximum: 24
+          minimum: 1
+      responses:
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeDongClustersResponse'
+      security: []
+  /api/home-cards/{homeCardId}/comparison:
+    get:
+      tags:
+      - F12-HomeCard
+      summary: 동일 조건 거래 비교 · S-03/S-03C
+      description: 설계 단계. HOME_CARD_NOT_FOUND(소유권 격리), HOME_CARD_VALIDATION, EXPENSE_INPUT_INVALID, INVALID_PAGING,
+        IDEMPOTENCY_CONFLICT, AI_UNAVAILABLE. 조건 변경 시 계산 이력 stale 처리. 지원금 자동 차감 없음.
+      operationId: contract_compareHome
+      parameters:
+      - name: homeCardId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      - name: months
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 12
+          maximum: 24
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 50
+          minimum: 1
+      responses:
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeHomeComparisonResponse'
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: AUTH_REQUIRED
+                      message: 로그인이 필요합니다.
+                      fields: []
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+  /api/buildings/lookup:
+    get:
+      tags:
+      - F12-Market
+      summary: 건축물대장 요약 · S-03B
+      description: 설계 단계. INVALID_PARCEL_KEY, BUILDING_NOT_FOUND, BUILDING_PROVIDER_UNAVAILABLE. 다중 표제부 선택·30일 캐시.
+        위반 여부를 추론하지 않습니다.
+      operationId: contract_buildingLookup
+      parameters:
+      - name: sggCode
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: bjdongCode
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: platGbCd
+        in: query
+        required: false
+        schema:
+          type: string
+          default: '0'
+      - name: bun
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: ji
+        in: query
+        required: false
+        schema:
+          type: string
+          default: '0000'
+      responses:
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeBuildingResponse'
+      security: []
+  /api/addresses/search:
+    get:
+      tags:
+      - F12-Market
+      summary: 주소 검색 · 등록 드로어
+      description: 설계 단계. ADDRESS_QUERY_INVALID, ADDRESS_RATE_LIMITED, ADDRESS_PROVIDER_ERROR, ADDRESS_TIMEOUT.
+        좌표 비반환. POI·정확한 핀은 별도 공급 계약이 필요합니다.
+      operationId: contract_addressSearch
+      parameters:
+      - name: query
+        in: query
+        required: true
+        schema:
+          type: string
+          maxLength: 100
+          minLength: 1
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+          maximum: 30
+          minimum: 1
+      responses:
+        '400':
+          description: 기본 입력 검증 · INVALID_REQUEST (업무별 오류는 구현 단계)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      message: 요청 입력을 확인해 주세요.
+                      fields:
+                      - field: monthlyRentManwon
+                        reason: 0 이상이어야 합니다.
+        '503':
+          description: 설계 스텁 · SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                error:
+                  description: error
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      message: 아직 구현되지 않은 기능입니다.
+                      fields: []
+        '200':
+          description: 구현 후 성공 계약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeAddressSearchResponse'
+      security: []
+components:
+  schemas:
+    HousingProfileRequest:
+      type: object
+      properties:
+        ageBand:
+          type: string
+          enum:
+          - UNDER_19
+          - AGE_19_34
+          - AGE_35_39
+          - AGE_40_PLUS
+        birthYear:
+          type: integer
+          format: int32
+        regionSido:
+          type: string
+        regionSigungu:
+          type: string
+        bjdCode:
+          type: string
+          pattern: '[0-9]{10}'
+        preferredRegions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Region'
+          maxItems: 5
+          minItems: 0
+        householdType:
+          type: string
+          enum:
+          - SINGLE
+          - YOUTH_SINGLE
+          - NEWLYWED
+          - MULTI_CHILD
+          - GENERAL
+        householdSize:
+          type: integer
+          format: int32
+          exclusiveMinimum: 0
+        incomeBand:
+          type: string
+          enum:
+          - BELOW_50
+          - BETWEEN_50_100
+          - BETWEEN_100_150
+          - ABOVE_150
+        isHomeless:
+          type: boolean
+    Region:
+      type: object
+      properties:
+        regionSido:
+          type: string
+        regionSigungu:
+          type: string
+        bjdCode:
+          type: string
+    ErrorBody:
+      type: object
+      properties:
+        code:
+          type: string
+          description: 기계가 읽는 오류 코드
+          example: LEASE_NOT_FOUND
+        message:
+          type: string
+          description: 사용자에게 보여 줄 한국어 안내
+          example: 계약을 찾을 수 없습니다.
+        requestId:
+          type: string
+          format: uuid
+        fields:
+          type: array
+          description: 400 입력값 오류일 때 필드별 사유
+          items:
+            $ref: '#/components/schemas/FieldError'
+      required:
+      - code
+      - message
+      - requestId
+    ErrorEnvelope:
+      type: object
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorBody'
+      required:
+      - error
+    FieldError:
+      type: object
+      properties:
+        field:
+          type: string
+          example: endDate
+        reason:
+          type: string
+          example: 종료일은 시작일보다 늦어야 합니다.
+      required:
+      - field
+      - reason
+    ApiEnvelopeHousingProfileResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/HousingProfileResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    HousingProfileResponse:
+      type: object
+      properties:
+        exists:
+          type: boolean
+        ageBand:
+          type: string
+          enum:
+          - UNDER_19
+          - AGE_19_34
+          - AGE_35_39
+          - AGE_40_PLUS
+        birthYear:
+          type: integer
+          format: int32
+        regionSido:
+          type: string
+        regionSigungu:
+          type: string
+        bjdCode:
+          type: string
+        preferredRegions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Region'
+        householdType:
+          type: string
+          enum:
+          - SINGLE
+          - YOUTH_SINGLE
+          - NEWLYWED
+          - MULTI_CHILD
+          - GENERAL
+        householdSize:
+          type: integer
+          format: int32
+        incomeBand:
+          type: string
+          enum:
+          - BELOW_50
+          - BETWEEN_50_100
+          - BETWEEN_100_150
+          - ABOVE_150
+        isHomeless:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+    Meta:
+      type: object
+      properties:
+        requestId:
+          type: string
+          format: uuid
+          description: 요청 추적 ID. 응답 헤더 X-Request-Id와 같습니다.
+        asOf:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: 응답 데이터의 기준 시각. 캐시나 외부 데이터를 쓰지 않으면 null.
+        status:
+          type: string
+          description: STALE은 오래된 캐시, DEGRADED는 일부 기능 장애 상태에서 만든 응답입니다.
+          enum:
+          - NORMAL
+          - STALE
+          - DEGRADED
+      required:
+      - requestId
+      - status
+    PolicyQuestionRequest:
+      type: object
+      properties:
+        policyVersionId:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        userQuestion:
+          type: string
+          maxLength: 500
+          minLength: 2
+      required:
+      - userQuestion
+    ApiEnvelopePolicyAnswerResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/PolicyAnswerResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    Citation:
+      type: object
+      properties:
+        resourceId:
+          type: integer
+          format: int64
+        sectionLabel:
+          type: string
+        excerpt:
+          type: string
+        sourceUrl:
+          type: string
+    PolicyAnswerResponse:
+      type: object
+      properties:
+        logId:
+          type: integer
+          format: int64
+        policyId:
+          type: integer
+          format: int64
+        policyVersionId:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+          - SUCCEEDED
+          - GUARDRAIL_BLOCKED
+        answer:
+          type: string
+        citations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Citation'
+        requiredForms:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequiredForm'
+        disclaimer:
+          type: string
+    RequiredForm:
+      type: object
+      properties:
+        title:
+          type: string
+        downloadUrl:
+          type: string
+    ComparePolicyConditionsRequest:
+      type: object
+      properties:
+        baseline:
+          $ref: '#/components/schemas/HousingProfileRequest'
+        changes:
+          $ref: '#/components/schemas/HousingProfileChangesRequest'
+        expectedComparisonBasisHash:
+          type: string
+        page:
+          type: integer
+          format: int32
+          minimum: 0
+        size:
+          type: integer
+          format: int32
+          maximum: 50
+          minimum: 1
+      required:
+      - baseline
+      - changes
+    HousingProfileChangesRequest:
+      type: object
+      properties:
+        ageBand:
+          type: string
+          enum:
+          - UNDER_19
+          - AGE_19_34
+          - AGE_35_39
+          - AGE_40_PLUS
+        regionSido:
+          type: string
+        regionSigungu:
+          type: string
+        preferredRegions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Region'
+          maxItems: 5
+          minItems: 0
+        householdType:
+          type: string
+          enum:
+          - SINGLE
+          - YOUTH_SINGLE
+          - NEWLYWED
+          - MULTI_CHILD
+          - GENERAL
+        householdSize:
+          type: integer
+          format: int32
+          exclusiveMinimum: 0
+        incomeBand:
+          type: string
+          enum:
+          - BELOW_50
+          - BETWEEN_50_100
+          - BETWEEN_100_150
+          - ABOVE_150
+        isHomeless:
+          type: boolean
+    ApiEnvelopePolicyComparisonResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/PolicyComparisonResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    DifferenceCounts:
+      type: object
+      properties:
+        newLikely:
+          type: integer
+          format: int32
+        lostLikely:
+          type: integer
+          format: int32
+        reviewRequired:
+          type: integer
+          format: int32
+        unchanged:
+          type: integer
+          format: int32
+    HousingProfileConditionsResponse:
+      type: object
+      properties:
+        ageBand:
+          type: string
+          enum:
+          - UNDER_19
+          - AGE_19_34
+          - AGE_35_39
+          - AGE_40_PLUS
+        birthYear:
+          type: integer
+          format: int32
+        regionSido:
+          type: string
+        regionSigungu:
+          type: string
+        bjdCode:
+          type: string
+        preferredRegions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Region'
+        householdType:
+          type: string
+          enum:
+          - SINGLE
+          - YOUTH_SINGLE
+          - NEWLYWED
+          - MULTI_CHILD
+          - GENERAL
+        householdSize:
+          type: integer
+          format: int32
+        incomeBand:
+          type: string
+          enum:
+          - BELOW_50
+          - BETWEEN_50_100
+          - BETWEEN_100_150
+          - ABOVE_150
+        isHomeless:
+          type: boolean
+    PolicyComparisonResponse:
+      type: object
+      properties:
+        asOf:
+          type: string
+          format: date-time
+        comparisonBasisHash:
+          type: string
+        status:
+          type: string
+          enum:
+          - READY
+          - NO_CHANGE
+          - NO_MATCH
+          - INCOMPLETE
+        effectiveBaseline:
+          $ref: '#/components/schemas/HousingProfileConditionsResponse'
+        effectiveScenario:
+          $ref: '#/components/schemas/HousingProfileConditionsResponse'
+        changedFields:
+          type: array
+          items:
+            type: string
+        counts:
+          $ref: '#/components/schemas/DifferenceCounts'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PolicyDifference'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        hasMore:
+          type: boolean
+    PolicyDifference:
+      type: object
+      properties:
+        policyId:
+          type: integer
+          format: int64
+        policyVersionId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        beforeState:
+          type: string
+          enum:
+          - LIKELY
+          - REVIEW_REQUIRED
+          - NOT_ELIGIBLE
+        afterState:
+          type: string
+          enum:
+          - LIKELY
+          - REVIEW_REQUIRED
+          - NOT_ELIGIBLE
+        changeType:
+          type: string
+        ruleDiffs:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleDiff'
+        detailUrl:
+          type: string
+    RuleDiff:
+      type: object
+      properties:
+        ruleKey:
+          type: string
+        before:
+          type: string
+        after:
+          type: string
+        evidenceExcerpt:
+          type: string
+    NoticeQuestionRequest:
+      type: object
+      properties:
+        userQuestion:
+          type: string
+          maxLength: 500
+          minLength: 2
+      required:
+      - userQuestion
+    ApiEnvelopeNoticeAnswerResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/NoticeAnswerResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    NoticeAnswerResponse:
+      type: object
+      properties:
+        logId:
+          type: integer
+          format: int64
+        noticeId:
+          type: integer
+          format: int64
+        activeVersionNo:
+          type: integer
+          format: int32
+        status:
+          type: string
+          enum:
+          - SUCCEEDED
+          - GUARDRAIL_BLOCKED
+        answer:
+          type: string
+        citations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Citation'
+        metadataScopeNotice:
+          type: string
+        disclaimer:
+          type: string
+    CreateHomeCardRequest:
+      type: object
+      properties:
+        cardLabel:
+          type: string
+        addressText:
+          type: string
+          minLength: 1
+        bjdCode:
+          type: string
+          minLength: 1
+          pattern: '[0-9]{10}'
+        sggCode:
+          type: string
+          minLength: 1
+          pattern: '[0-9]{5}'
+        bjdongCode:
+          type: string
+          minLength: 1
+          pattern: '[0-9]{5}'
+        platGbCd:
+          type: string
+          pattern: '[012]'
+        bun:
+          type: string
+          pattern: '[0-9][0-9]?[0-9]?[0-9]?'
+        ji:
+          type: string
+          pattern: '[0-9][0-9]?[0-9]?[0-9]?'
+        umdName:
+          type: string
+          minLength: 1
+        propertyType:
+          type: string
+          enum:
+          - APARTMENT
+          - MULTI_FAMILY
+          - OFFICETEL
+          - SINGLE_FAMILY
+        leaseType:
+          type: string
+          enum:
+          - MONTHLY_RENT
+          - JEONSE
+        areaM2:
+          type: number
+          exclusiveMinimum: 0
+        depositManwon:
+          type: integer
+          format: int64
+          description: 금액 · 만원 정수
+          minimum: 0
+        monthlyRentManwon:
+          type: integer
+          format: int64
+          description: 금액 · 만원 정수
+          minimum: 0
+        maintenanceFeeManwon:
+          type: integer
+          format: int64
+          description: 금액 · 만원 정수
+          minimum: 0
+        buildingLedgerId:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      required:
+      - addressText
+      - areaM2
+      - bjdCode
+      - bjdongCode
+      - depositManwon
+      - monthlyRentManwon
+      - propertyType
+      - sggCode
+      - umdName
+    ApiEnvelopeHomeCardDetailResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/HomeCardDetailResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    BuildingView:
+      type: object
+      properties:
+        buildingLedgerId:
+          type: integer
+          format: int64
+        mgmBldrgstPk:
+          type: string
+        titleKind:
+          type: string
+        buildingName:
+          type: string
+        mainPurposeName:
+          type: string
+        etcPurpose:
+          type: string
+        structureName:
+          type: string
+        useApprovalYmd:
+          type: string
+        groundFloors:
+          type: integer
+          format: int32
+        undergroundFloors:
+          type: integer
+          format: int32
+        householdCnt:
+          type: integer
+          format: int32
+        totalAreaM2:
+          type: number
+        platAreaM2:
+          type: number
+        isViolationChecked:
+          type: boolean
+        noticeMessage:
+          type: string
+        fetchedAt:
+          type: string
+          format: date-time
+        cacheStatus:
+          type: string
+    ExpenseSnapshot:
+      type: object
+      properties:
+        expenseAnalysisId:
+          type: integer
+          format: int64
+        homeCardId:
+          type: integer
+          format: int64
+        monthlyRentManwon:
+          type: integer
+          format: int64
+        maintenanceFeeManwon:
+          type: integer
+          format: int64
+        loanPrincipalManwon:
+          type: integer
+          format: int64
+        loanAnnualRatePct:
+          type: number
+        loanRepaymentType:
+          type: string
+          enum:
+          - INTEREST_ONLY
+          - EQUAL_P_I
+          - MANUAL
+        loanTermMonths:
+          type: integer
+          format: int32
+        manualLoanPaymentManwon:
+          type: integer
+          format: int64
+        incomeBand:
+          type: string
+          enum:
+          - BELOW_50
+          - BETWEEN_50_100
+          - BETWEEN_100_150
+          - ABOVE_150
+        calculatedLoanPaymentWon:
+          type: integer
+          format: int64
+        totalMonthlyBurdenWon:
+          type: integer
+          format: int64
+        calculatedLoanPaymentManwon:
+          type: integer
+          format: int64
+        totalMonthlyBurdenManwon:
+          type: integer
+          format: int64
+        comparisonSampleCount:
+          type: integer
+          format: int32
+        comparisonMedianRentManwon:
+          type: integer
+          format: int64
+        isStaleComparedToCard:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    HomeCardDetailResponse:
+      type: object
+      properties:
+        card:
+          $ref: '#/components/schemas/HomeItem'
+        buildingSummary:
+          $ref: '#/components/schemas/BuildingView'
+        latestExpenseSummary:
+          $ref: '#/components/schemas/ExpenseSnapshot'
+    HomeItem:
+      type: object
+      properties:
+        homeCardId:
+          type: integer
+          format: int64
+        cardLabel:
+          type: string
+        addressText:
+          type: string
+        bjdCode:
+          type: string
+        sggCode:
+          type: string
+        bjdongCode:
+          type: string
+        platGbCd:
+          type: string
+        bun:
+          type: string
+        ji:
+          type: string
+        umdName:
+          type: string
+        propertyType:
+          type: string
+          enum:
+          - APARTMENT
+          - MULTI_FAMILY
+          - OFFICETEL
+          - SINGLE_FAMILY
+        leaseType:
+          type: string
+          enum:
+          - MONTHLY_RENT
+          - JEONSE
+        areaM2:
+          type: number
+        depositManwon:
+          type: integer
+          format: int64
+        monthlyRentManwon:
+          type: integer
+          format: int64
+        maintenanceFeeManwon:
+          type: integer
+          format: int64
+        buildingLedgerId:
+          type: integer
+          format: int64
+        latestExpenseAnalysisId:
+          type: integer
+          format: int64
+        termsUpdatedAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ExpenseRequest:
+      type: object
+      properties:
+        monthlyRentManwon:
+          type: integer
+          format: int64
+          description: 금액 · 만원 정수
+          minimum: 0
+        maintenanceFeeManwon:
+          type: integer
+          format: int64
+          description: 금액 · 만원 정수
+          minimum: 0
+        loanPrincipalManwon:
+          type: integer
+          format: int64
+          description: 금액 · 만원 정수
+          minimum: 0
+        loanAnnualRatePct:
+          type: number
+          minimum: 0
+        loanRepaymentType:
+          type: string
+          enum:
+          - INTEREST_ONLY
+          - EQUAL_P_I
+          - MANUAL
+        loanTermMonths:
+          type: integer
+          format: int32
+          exclusiveMinimum: 0
+        manualLoanPaymentManwon:
+          type: integer
+          format: int64
+          description: 금액 · 만원 정수
+          minimum: 0
+        incomeBand:
+          type: string
+          enum:
+          - BELOW_50
+          - BETWEEN_50_100
+          - BETWEEN_100_150
+          - ABOVE_150
+      required:
+      - loanAnnualRatePct
+      - loanPrincipalManwon
+      - loanRepaymentType
+      - maintenanceFeeManwon
+      - monthlyRentManwon
+    ApiEnvelopeExpenseAnalysisResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ExpenseAnalysisResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    ExpenseAnalysisResponse:
+      type: object
+      properties:
+        expenseAnalysisId:
+          type: integer
+          format: int64
+        homeCardId:
+          type: integer
+          format: int64
+        monthlyRentManwon:
+          type: integer
+          format: int64
+        maintenanceFeeManwon:
+          type: integer
+          format: int64
+        loanPrincipalManwon:
+          type: integer
+          format: int64
+        loanAnnualRatePct:
+          type: number
+        loanRepaymentType:
+          type: string
+          enum:
+          - INTEREST_ONLY
+          - EQUAL_P_I
+          - MANUAL
+        loanTermMonths:
+          type: integer
+          format: int32
+        manualLoanPaymentManwon:
+          type: integer
+          format: int64
+        incomeBand:
+          type: string
+          enum:
+          - BELOW_50
+          - BETWEEN_50_100
+          - BETWEEN_100_150
+          - ABOVE_150
+        calculatedLoanPaymentWon:
+          type: integer
+          format: int64
+        totalMonthlyBurdenWon:
+          type: integer
+          format: int64
+        calculatedLoanPaymentManwon:
+          type: integer
+          format: int64
+        totalMonthlyBurdenManwon:
+          type: integer
+          format: int64
+        comparisonSampleCount:
+          type: integer
+          format: int32
+        comparisonMedianRentManwon:
+          type: integer
+          format: int64
+        isStaleComparedToCard:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    HousingAnalysisRequest:
+      type: object
+      properties:
+        expenseAnalysisId:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        focusQuestion:
+          type: string
+          maxLength: 500
+          minLength: 2
+    ApiEnvelopeHousingAnalysisResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/HousingAnalysisResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    GroundedNumbers:
+      type: object
+      properties:
+        myRentManwon:
+          type: integer
+          format: int64
+        medianRentManwon:
+          type: integer
+          format: int64
+        sampleCount:
+          type: integer
+          format: int32
+        totalMonthlyBurdenManwon:
+          type: integer
+          format: int64
+        totalMonthlyBurdenWon:
+          type: integer
+          format: int64
+    HousingAnalysisResponse:
+      type: object
+      properties:
+        logId:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+          - SUCCEEDED
+          - DEFERRED_INSUFFICIENT_DATA
+          - GUARDRAIL_BLOCKED
+        pros:
+          type: array
+          items:
+            type: string
+        cautions:
+          type: array
+          items:
+            type: string
+        preContractChecklist:
+          type: array
+          items:
+            type: string
+        groundedNumbers:
+          $ref: '#/components/schemas/GroundedNumbers'
+        disclaimer:
+          type: string
+        reason:
+          type: string
+        sampleCount:
+          type: integer
+          format: int32
+    ExpenseScenarioRequest:
+      type: object
+      properties:
+        scenarioKey:
+          type: string
+          maxLength: 40
+          minLength: 1
+          pattern: '[A-Za-z0-9-]+'
+        input:
+          $ref: '#/components/schemas/ExpenseRequest'
+      required:
+      - input
+      - scenarioKey
+    SimulateExpensesRequest:
+      type: object
+      properties:
+        baseline:
+          $ref: '#/components/schemas/ExpenseRequest'
+        scenarios:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseScenarioRequest'
+          maxItems: 5
+          minItems: 1
+      required:
+      - baseline
+      - scenarios
+    ApiEnvelopeExpenseSimulationResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ExpenseSimulationResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    ExpenseCommand:
+      type: object
+      properties:
+        monthlyRentManwon:
+          type: integer
+          format: int64
+        maintenanceFeeManwon:
+          type: integer
+          format: int64
+        loanPrincipalManwon:
+          type: integer
+          format: int64
+        loanAnnualRatePct:
+          type: number
+        loanRepaymentType:
+          type: string
+          enum:
+          - INTEREST_ONLY
+          - EQUAL_P_I
+          - MANUAL
+        loanTermMonths:
+          type: integer
+          format: int32
+        manualLoanPaymentManwon:
+          type: integer
+          format: int64
+        incomeBand:
+          type: string
+          enum:
+          - BELOW_50
+          - BETWEEN_50_100
+          - BETWEEN_100_150
+          - ABOVE_150
+    ExpenseSimulationResponse:
+      type: object
+      properties:
+        calculationVersion:
+          type: string
+        baseline:
+          $ref: '#/components/schemas/SimulationBaseline'
+        scenarios:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScenarioResult'
+    ScenarioResult:
+      type: object
+      properties:
+        scenarioKey:
+          type: string
+        input:
+          $ref: '#/components/schemas/ExpenseCommand'
+        calculatedLoanPaymentWon:
+          type: integer
+          format: int64
+        totalMonthlyBurdenWon:
+          type: integer
+          format: int64
+        calculatedLoanPaymentManwon:
+          type: integer
+          format: int64
+        totalMonthlyBurdenManwon:
+          type: integer
+          format: int64
+        deltaMonthlyBurdenWon:
+          type: integer
+          format: int64
+        deltaMonthlyBurdenManwon:
+          type: integer
+          format: int64
+    SimulationBaseline:
+      type: object
+      properties:
+        input:
+          $ref: '#/components/schemas/ExpenseCommand'
+        calculatedLoanPaymentWon:
+          type: integer
+          format: int64
+        totalMonthlyBurdenWon:
+          type: integer
+          format: int64
+        calculatedLoanPaymentManwon:
+          type: integer
+          format: int64
+        totalMonthlyBurdenManwon:
+          type: integer
+          format: int64
+    UpdateHomeCardRequest:
+      type: object
+      properties:
+        cardLabel:
+          type: string
+        propertyType:
+          type: string
+          enum:
+          - APARTMENT
+          - MULTI_FAMILY
+          - OFFICETEL
+          - SINGLE_FAMILY
+        leaseType:
+          type: string
+          enum:
+          - MONTHLY_RENT
+          - JEONSE
+        areaM2:
+          type: number
+          exclusiveMinimum: 0
+        depositManwon:
+          type: integer
+          format: int64
+          description: 금액 · 만원 정수
+          minimum: 0
+        monthlyRentManwon:
+          type: integer
+          format: int64
+          description: 금액 · 만원 정수
+          minimum: 0
+        maintenanceFeeManwon:
+          type: integer
+          format: int64
+          description: 금액 · 만원 정수
+          minimum: 0
+        buildingLedgerId:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+    ApiEnvelopeHomeCardUpdateResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/HomeCardUpdateResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    HomeCardUpdateResponse:
+      type: object
+      properties:
+        card:
+          $ref: '#/components/schemas/HomeItem'
+        expenseStaleUpdated:
+          type: boolean
+    ApiEnvelopeMedianIncomeResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/MedianIncomeResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    IncomeRow:
+      type: object
+      properties:
+        householdSize:
+          type: integer
+          format: int32
+        medianMonthlyWon:
+          type: integer
+          format: int64
+        pct50Won:
+          type: integer
+          format: int64
+        pct100Won:
+          type: integer
+          format: int64
+        pct150Won:
+          type: integer
+          format: int64
+    MedianIncomeResponse:
+      type: object
+      properties:
+        baseYear:
+          type: integer
+          format: int32
+        sourceNotice:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/IncomeRow'
+    ApiEnvelopeLoanRatesResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/LoanRatesResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    LoanRatesResponse:
+      type: object
+      properties:
+        source:
+          type: string
+        requestedPeriod:
+          type: string
+        fetchedAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - AVAILABLE
+          - NO_DATA
+          - STALE
+          - UNAVAILABLE
+        appliedFilters:
+          type: array
+          items:
+            type: string
+        omittedFilters:
+          type: array
+          items:
+            type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RateItem'
+        disclaimer:
+          type: string
+    RateItem:
+      type: object
+      properties:
+        bankName:
+          type: string
+        hfHouseTypeCode:
+          type: string
+        avgAnnualRatePct:
+          type: number
+        weightedAvgAnnualRatePct:
+          type: number
+        minAnnualRatePct:
+          type: number
+        maxAnnualRatePct:
+          type: number
+        sampleCount:
+          type: integer
+          format: int32
+    ApiEnvelopePolicyDetailResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/PolicyDetailResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    PolicyBlocks:
+      type: object
+      properties:
+        summaryText:
+          type: string
+        targetText:
+          type: string
+        selectionText:
+          type: string
+        benefitText:
+          type: string
+        applicationText:
+          type: string
+        contactText:
+          type: string
+    PolicyDetailResponse:
+      type: object
+      properties:
+        policyId:
+          type: integer
+          format: int64
+        policyVersionId:
+          type: integer
+          format: int64
+        versionNo:
+          type: integer
+          format: int32
+        title:
+          type: string
+        source:
+          type: string
+        regionSido:
+          type: string
+        regionSigungu:
+          type: string
+        deptName:
+          type: string
+        supportCycle:
+          type: string
+        provisionType:
+          type: string
+        applyMethod:
+          type: string
+        onlineApplyYn:
+          type: string
+        detailUrl:
+          type: string
+        sourceModifiedYmd:
+          type: string
+        effectiveStartYmd:
+          type: string
+        effectiveEndYmd:
+          type: string
+        blocks:
+          $ref: '#/components/schemas/PolicyBlocks'
+        resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/PolicyResource'
+        lastCheckedAt:
+          type: string
+          format: date-time
+    PolicyResource:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        resourceType:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        resourceUrl:
+          type: string
+        displayOrder:
+          type: integer
+          format: int32
+    ApiEnvelopePageResultPolicyItem:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/PageResultPolicyItem'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    PageResultPolicyItem:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PolicyItem'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        hasMore:
+          type: boolean
+    PolicyItem:
+      type: object
+      properties:
+        policyId:
+          type: integer
+          format: int64
+        policyVersionId:
+          type: integer
+          format: int64
+        versionNo:
+          type: integer
+          format: int32
+        title:
+          type: string
+        source:
+          type: string
+        regionSido:
+          type: string
+        regionSigungu:
+          type: string
+        deptName:
+          type: string
+        supportCycle:
+          type: string
+        provisionType:
+          type: string
+        onlineApplyYn:
+          type: string
+        summarySnippet:
+          type: string
+        matchState:
+          type: string
+          enum:
+          - LIKELY
+          - REVIEW_REQUIRED
+          - NOT_ELIGIBLE
+        ruleChecks:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleCheck'
+        detailUrl:
+          type: string
+        effectiveStartYmd:
+          type: string
+        effectiveEndYmd:
+          type: string
+        lastCheckedAt:
+          type: string
+          format: date-time
+    RuleCheck:
+      type: object
+      properties:
+        ruleKey:
+          type: string
+        checkResult:
+          type: string
+        evidenceExcerpt:
+          type: string
+    ApiEnvelopePolicyRecommendationsResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/PolicyRecommendationsResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    PolicyRecommendationsResponse:
+      type: object
+      properties:
+        asOf:
+          type: string
+          format: date-time
+        profileCompleteness:
+          type: number
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PolicyItem'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        hasMore:
+          type: boolean
+    ApiEnvelopePageResultNoticeItem:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/PageResultNoticeItem'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    NoticeItem:
+      type: object
+      properties:
+        noticeId:
+          type: integer
+          format: int64
+        noticeKind:
+          type: string
+        pblancId:
+          type: string
+        houseSn:
+          type: string
+        title:
+          type: string
+        statusName:
+          type: string
+        supplyInsttName:
+          type: string
+        houseTypeName:
+          type: string
+        supplyTypeName:
+          type: string
+        brtcCode:
+          type: string
+        brtcName:
+          type: string
+        signguCode:
+          type: string
+        signguName:
+          type: string
+        complexName:
+          type: string
+        beginYmd:
+          type: string
+        endYmd:
+          type: string
+        winnerAnnounceYmd:
+          type: string
+        totalSupplyCount:
+          type: integer
+          format: int32
+        unitOptionCount:
+          type: integer
+          format: int32
+        minDepositWon:
+          type: integer
+          format: int64
+        minMonthlyRentWon:
+          type: integer
+          format: int64
+        amountUnitVerified:
+          type: boolean
+        noticeUrl:
+          type: string
+        activeVersionNo:
+          type: integer
+          format: int32
+        lastCheckedAt:
+          type: string
+          format: date-time
+    PageResultNoticeItem:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeItem'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        hasMore:
+          type: boolean
+    ApiEnvelopeNoticeDetailResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/NoticeDetailResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    NoticeDetailResponse:
+      type: object
+      properties:
+        noticeId:
+          type: integer
+          format: int64
+        noticeKind:
+          type: string
+        pblancId:
+          type: string
+        houseSn:
+          type: string
+        beforePblancId:
+          type: string
+        statusName:
+          type: string
+        title:
+          type: string
+        supplyInsttName:
+          type: string
+        houseTypeName:
+          type: string
+        supplyTypeName:
+          type: string
+        brtcCode:
+          type: string
+        brtcName:
+          type: string
+        signguCode:
+          type: string
+        signguName:
+          type: string
+        fullAddress:
+          type: string
+        roadName:
+          type: string
+        refLegalDongName:
+          type: string
+        pnu:
+          type: string
+        complexName:
+          type: string
+        heatMethodName:
+          type: string
+        totalHouseholdCount:
+          type: integer
+          format: int32
+        supplyHoCount:
+          type: integer
+          format: int32
+        rcritPblancYmd:
+          type: string
+        beginYmd:
+          type: string
+        endYmd:
+          type: string
+        winnerAnnounceYmd:
+          type: string
+        totalSupplyCount:
+          type: integer
+          format: int32
+        minDepositRaw:
+          type: string
+        minMonthlyRentRaw:
+          type: string
+        minDownPaymentRaw:
+          type: string
+        minMidPaymentRaw:
+          type: string
+        minBalanceRaw:
+          type: string
+        minDepositWon:
+          type: integer
+          format: int64
+        minMonthlyRentWon:
+          type: integer
+          format: int64
+        amountUnitVerified:
+          type: boolean
+        unitNoticeMessage:
+          type: string
+        noticeUrl:
+          type: string
+        pcUrl:
+          type: string
+        mobileUrl:
+          type: string
+        contactText:
+          type: string
+        activeVersionNo:
+          type: integer
+          format: int32
+        lastCheckedAt:
+          type: string
+          format: date-time
+    ApiEnvelopeTransactionsResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/TransactionsResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    Dong:
+      type: object
+      properties:
+        bjdCode:
+          type: string
+        sggCode:
+          type: string
+        bjdongCode:
+          type: string
+        sidoName:
+          type: string
+        sigunguName:
+          type: string
+        umdName:
+          type: string
+    RentSummary:
+      type: object
+      properties:
+        minRentManwon:
+          type: integer
+          format: int64
+        p25RentManwon:
+          type: integer
+          format: int64
+        medianRentManwon:
+          type: integer
+          format: int64
+        p75RentManwon:
+          type: integer
+          format: int64
+        maxRentManwon:
+          type: integer
+          format: int64
+        medianDepositManwon:
+          type: integer
+          format: int64
+    TransactionItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        propertyType:
+          type: string
+          enum:
+          - ALL
+          - APARTMENT
+          - MULTI_FAMILY
+          - OFFICETEL
+          - SINGLE_FAMILY
+        leaseType:
+          type: string
+          enum:
+          - MONTHLY_RENT
+          - JEONSE
+          - ALL
+        buildingName:
+          type: string
+        houseSubType:
+          type: string
+        areaM2:
+          type: number
+        areaKind:
+          type: string
+        floor:
+          type: integer
+          format: int32
+        dealDate:
+          type: string
+          format: date
+        depositManwon:
+          type: integer
+          format: int64
+        monthlyRentManwon:
+          type: integer
+          format: int64
+        contractType:
+          type: string
+        useRrRight:
+          type: string
+    TransactionsResponse:
+      type: object
+      properties:
+        dong:
+          $ref: '#/components/schemas/Dong'
+        sampleStatus:
+          type: string
+        sampleCount:
+          type: integer
+          format: int32
+        summary:
+          $ref: '#/components/schemas/RentSummary'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransactionItem'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        hasMore:
+          type: boolean
+    ApiEnvelopeDongClustersResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/DongClustersResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    ClusterItem:
+      type: object
+      properties:
+        bjdCode:
+          type: string
+        sggCode:
+          type: string
+        bjdongCode:
+          type: string
+        sidoName:
+          type: string
+        sigunguName:
+          type: string
+        umdName:
+          type: string
+        centerLat:
+          type: number
+        centerLng:
+          type: number
+        coordSource:
+          type: string
+        txCount:
+          type: integer
+          format: int32
+        medianDepositManwon:
+          type: integer
+          format: int64
+        medianRentManwon:
+          type: integer
+          format: int64
+        wolseSummary:
+          $ref: '#/components/schemas/ClusterSummary'
+        jeonseSummary:
+          $ref: '#/components/schemas/ClusterSummary'
+        sampleStatus:
+          type: string
+    ClusterSummary:
+      type: object
+      properties:
+        txCount:
+          type: integer
+          format: int32
+        medianDepositManwon:
+          type: integer
+          format: int64
+        medianRentManwon:
+          type: integer
+          format: int64
+    DongClustersResponse:
+      type: object
+      properties:
+        leaseType:
+          type: string
+          enum:
+          - MONTHLY_RENT
+          - JEONSE
+          - ALL
+        areaBucket:
+          type: string
+        months:
+          type: integer
+          format: int32
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClusterItem'
+    ApiEnvelopePageResultHomeItem:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/PageResultHomeItem'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    PageResultHomeItem:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/HomeItem'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        hasMore:
+          type: boolean
+    ApiEnvelopePageResultExpenseSnapshot:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/PageResultExpenseSnapshot'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    PageResultExpenseSnapshot:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseSnapshot'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        hasMore:
+          type: boolean
+    ApiEnvelopeHomeComparisonResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/HomeComparisonResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    ComparisonCriteria:
+      type: object
+      properties:
+        propertyType:
+          type: string
+          enum:
+          - ALL
+          - APARTMENT
+          - MULTI_FAMILY
+          - OFFICETEL
+          - SINGLE_FAMILY
+        leaseType:
+          type: string
+          enum:
+          - MONTHLY_RENT
+          - JEONSE
+          - ALL
+        areaBucket:
+          type: string
+        sggCode:
+          type: string
+        umdName:
+          type: string
+        months:
+          type: integer
+          format: int32
+        areaM2:
+          type: number
+        areaTolerancePct:
+          type: number
+    ComparisonSummary:
+      type: object
+      properties:
+        depositP25Manwon:
+          type: integer
+          format: int64
+        depositMedianManwon:
+          type: integer
+          format: int64
+        depositP75Manwon:
+          type: integer
+          format: int64
+        rentMinManwon:
+          type: integer
+          format: int64
+        rentP25Manwon:
+          type: integer
+          format: int64
+        rentMedianManwon:
+          type: integer
+          format: int64
+        rentP75Manwon:
+          type: integer
+          format: int64
+        rentMaxManwon:
+          type: integer
+          format: int64
+    HomeComparisonResponse:
+      type: object
+      properties:
+        homeCardId:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+          - NORMAL
+          - INSUFFICIENT
+          - UNAVAILABLE
+        asOf:
+          type: string
+          format: date-time
+        sampleCount:
+          type: integer
+          format: int32
+        leaseType:
+          type: string
+          enum:
+          - MONTHLY_RENT
+          - JEONSE
+          - ALL
+        areaBasis:
+          type: string
+        criteria:
+          $ref: '#/components/schemas/ComparisonCriteria'
+        summary:
+          $ref: '#/components/schemas/ComparisonSummary'
+        buildingSummary:
+          $ref: '#/components/schemas/BuildingView'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransactionItem'
+    ApiEnvelopeBuildingResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/BuildingResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+    BuildingResponse:
+      type: object
+      properties:
+        buildingLedgerId:
+          type: integer
+          format: int64
+        mgmBldrgstPk:
+          type: string
+        titleKind:
+          type: string
+        buildingName:
+          type: string
+        mainPurposeName:
+          type: string
+        etcPurpose:
+          type: string
+        structureName:
+          type: string
+        useApprovalYmd:
+          type: string
+        groundFloors:
+          type: integer
+          format: int32
+        undergroundFloors:
+          type: integer
+          format: int32
+        householdCnt:
+          type: integer
+          format: int32
+        totalAreaM2:
+          type: number
+        platAreaM2:
+          type: number
+        isViolationChecked:
+          type: boolean
+        noticeMessage:
+          type: string
+        fetchedAt:
+          type: string
+          format: date-time
+        cacheStatus:
+          type: string
+    AddressItem:
+      type: object
+      properties:
+        addressText:
+          type: string
+        roadAddressText:
+          type: string
+        buildingName:
+          type: string
+        bjdCode:
+          type: string
+        sggCode:
+          type: string
+        bjdongCode:
+          type: string
+        platGbCd:
+          type: string
+        bun:
+          type: string
+        ji:
+          type: string
+        umdName:
+          type: string
+        isDetailedParcel:
+          type: boolean
+    AddressSearchResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddressItem'
+        hasMore:
+          type: boolean
+    ApiEnvelopeAddressSearchResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/AddressSearchResponse'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - data
+      - meta
+  securitySchemes:
+    refreshCookie:
+      type: apiKey
+      description: HttpOnly Refresh 토큰 쿠키. /api/auth/refresh, /api/auth/logout에서만 씁니다.
+      name: refresh_token
+      in: cookie
+    bearerAuth:
+      type: http
+      description: 자체 발급 Access JWT. 클레임 sub = users.user_id, exp ≤ 1시간.
+      scheme: bearer
+      bearerFormat: JWT
+x-design-contract: true

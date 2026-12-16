@@ -44,17 +44,17 @@ mybatis:
     map-underscore-to-camel-case: true
 
 # API 명세 (DEC-50): 구현된 API는 코드에서 생성한 /v3/api-docs가 정본,
-# 아직 구현 전인 API는 static/openapi/feat3-feat4.yaml(설계 기록)을 본다.
+# 구현 전 설계는 static/openapi/feat1-feat2.yaml 및 feat3-feat4.yaml을 본다.
 springdoc:
   api-docs:
     version: openapi_3_1 # YAML(3.1)과 비교하려면 버전을 맞춤
   swagger-ui:
     path: /swagger-ui.html
+    urls-primary-name: 구현 (code-first, 정본)
     urls:
       - name: 구현 (code-first, 정본)
         url: /v3/api-docs
-      - name: 설계 (design-first YAML)
+      - name: 설계 · Feature 1·2 (YAML)
+        url: /openapi/feat1-feat2.yaml
+      - name: 설계 · Feature 3·4 (YAML)
         url: /openapi/feat3-feat4.yaml
-
-      - name: Feature 1·2 설계 계약 (정적 검토본)
-        url: /openapi/feat1-feat2.contract.json

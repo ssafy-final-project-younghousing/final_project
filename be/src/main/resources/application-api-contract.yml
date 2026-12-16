@@ -1,10 +1,11 @@
-# 기존 local 설정과 함께 사용: --spring.profiles.active=local,api-contract
+# 기본 문서 목록을 유지한다. 동적 검토 그룹은 GroupedOpenApi가 자동 등록한다.
 springdoc:
   swagger-ui:
+    urls-primary-name: feat1-feat2-contract
     urls:
-      - name: Feature 1·2 설계 계약 (미구현·503)
-        url: /v3/api-docs/feat1-feat2-contract
-      - name: 등록 API 전체 (설계 스텁 포함)
+      - name: 구현 (code-first, 정본)
         url: /v3/api-docs
-      - name: Feature 3·4 설계 기록
+      - name: 설계 · Feature 1·2 (YAML)
+        url: /openapi/feat1-feat2.yaml
+      - name: 설계 · Feature 3·4 (YAML)
         url: /openapi/feat3-feat4.yaml

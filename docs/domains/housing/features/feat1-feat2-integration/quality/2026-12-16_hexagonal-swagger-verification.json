@@ -1,0 +1,31 @@
+{
+  "/swagger-ui/index.html": 200,
+  "/v3/api-docs": 200,
+  "/v3/api-docs/feat1-feat2-contract": 200,
+  "/openapi/feat1-feat2.yaml": 200,
+  "/openapi/feat3-feat4.yaml": 200,
+  "contractOperations": 27,
+  "uniqueSwaggerDocuments": 4,
+  "anonymousHomeCards": 401,
+  "tests": 49,
+  "failures": 0,
+  "errors": 0,
+  "browser": "Chrome native UI: F1/F2 schemas and corrected examples rendered",
+  "businessImplementation": "Unavailable adapters/calculation/matching remain unimplemented (503)",
+  "scope": "Feat1 housing hexagonal; Feat2 support MVC; auth/lease/refund unchanged",
+  "packageMove": "F2 ports/adapters/commands removed; controller injects concrete SupportService",
+  "currentBranch": "feature/be-feat12-api-contract",
+  "currentBranchPr": 29,
+  "apiContractPr": 29,
+  "localChangesCommitted": false,
+  "finalBuild": {
+    "command": "./be/gradlew -p be build --console=plain",
+    "compilation": "passed",
+    "bootJar": "passed",
+    "tests": 132,
+    "passed": 131,
+    "failed": 1,
+    "failure": "Unchanged LeaseMapperIntegrationTest: expected DataIntegrityViolationException, actual UncategorizedSQLException (MySQL CHECK 3819)",
+    "feature12Tests": "passed"
+  }
+}

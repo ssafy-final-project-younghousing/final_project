@@ -69,3 +69,72 @@ be/
 - PR 전 `./gradlew compileJava`/`test`가 통과하는지 반드시 확인합니다. Docker가 없는 환경이면 최소 `compileJava`/`compileTestJava`라도 확인합니다.
 - DDL 변경은 기존 Flyway 버전 파일을 수정하지 않고 **새 버전 파일을 추가**합니다 (이미 적용된 마이그레이션은 불변).
 - ERD/DB 설계 근거는 `docs/domains/housing/features/feat1-feat2-integration/contracts/`, `docs/domains/housing/features/feat3-feat4-integration/`를 참고합니다.
+
+## 6. Feat1은 헥사고날, Feat2는 MVC
+
+아키텍처는 담당 범위에 맞춘다. **Feature 1은 `housing`의 Ports & Adapters**, **Feature 2는 `housingsupport`의 MVC/계층형**이다. `auth`, `lease`, `refund`는 기존 코드를 유지한다. 동료가 담당하는 모듈에 헥사고날 전환을 전파하지 않는다.
+
+```text
+com/youthhousing/
+├── housing/                       # Feature 1만 헥사고날
+│   ├── adapter/in/web/
+│   │   ├── market/                # 지도·거래·주소·건물
+│   │   ├── homecard/              # 관심 주택·이력
+│   │   └── expense/               # 월 부담·시뮬레이션
+│   ├── adapter/out/               # F1 출력 포트 구현
+│   ├── application/
+│   │   ├── port/in/               # 입력 포트·command
+│   │   ├── port/out/              # 외부 데이터 접근 계약
+│   │   ├── service/               # 유스케이스 구현
+│   │   ├── result/                # 순수 결과
+│   │   ├── query/
+│   │   └── exception/
+│   ├── domain/
+│   └── config/HousingContractConfig
+├── housingsupport/                       # Feature 2 MVC/계층형
+│   ├── api/HousingSupportController
+│   │   └── dto/request, response/ # HTTP 입력·출력
+│   ├── application/HousingSupportService
+│   └── domain/                    # 지원 조건 enum 등
+├── config/ContractOpenApiConfig    # F1·2 Swagger 문서 집계
+├── auth/                          # 기존 MVC/계층형 유지
+├── lease/                         # 기존 MVC/계층형 유지
+└── refund/                        # 기존 MVC/계층형 유지
+```
+
+### Feature 1: housing의 의존 방향
+
+- `adapter/in → application/port/in ← application/service → application/port/out ← adapter/out` 방향을 지킨다. Domain은 JDK·housing/domain만, Application은 JDK·housing/application·housing/domain만 의존한다.
+- core에 Spring/Jakarta/Jackson/Swagger/MyBatis, common/api, housingsupport, Controller, web DTO, DB Row를 import하지 않는다. domain이 application을 참조하지 않는다.
+- Controller는 입력 포트만 주입받고 Request.toCommand()와 Response.from(...)을 통해 HTTP 경계를 변환한다. HTTP 타입을 입력/출력 포트에 전달하지 않는다.
+- 실제 I/O 어댑터가 출력 포트를 구현한다. DB Row·공급자·AI 클라이언트 타입과 변환은 adapter/out에 둔다. 계산·소유권 등 실제 규칙은 application/domain에서 독립 검증한다.
+- Bean 조립은 housing/config/HousingContractConfig가 담당한다. core는 Spring 애너테이션을 사용하지 않는다. 현재 api-contract의 unavailable 출력 어댑터는 미구현503을 명시하며 가짜 성공 데이터를 만들지 않는다.
+
+### Feature 2: support의 MVC 책임
+
+- `housingsupport/api/HousingSupportController → housingsupport/application/HousingSupportService → persistence(MyBatis, 실제 DB 구현 시)`의 기존 팀 계층형 규칙을 따른다.
+- Controller는 구체 HousingSupportService를 생성자 주입받고 요청 DTO를 전달한다. 서비스에서 API 응답 DTO를 반환할 수 있다. 이는 F2의 합의된 MVC 규칙이며 F1 core에 적용하지 않는다.
+- support에는 UseCase/port/in/port/out/adapter/unavailable/Command를 만들지 않는다. HTTP DTO와 동일한 command/result 계층을 형식적으로 중복하지 않는다.
+- HTTP DTO는 housingsupport/api/dto/request/*Request, dto/response/*Response에 둔다. 응답 조건 스냅샷은 HousingProfileConditionsResponse이며 요청 타입을 응답 타입으로 재사용하지 않는다.
+- 현재 HousingSupportService는 api-contract 검토용이며 미구현 업무에 공통 BusinessException(SERVICE_UNAVAILABLE)을 반환한다. DB/추천/AI가 구현되지 않은 상태에서 빈 Repository/Mapper나 가짜 응답을 추가하지 않는다. 실제 영속성 구현 시 housingsupport/persistence에 Mapper·Row·XML을 추가한다.
+- 정책 조건 변경의 생략/null/false 의미는 HousingProfileChangesRequest.providedFields()로 보존한다. 포트를 제거해도 해당 계약을 유지한다.
+
+### 공유 값·문서화·검증
+
+- IncomeBand는 housing/domain/expense와 housingsupport/domain이 각각 소유한다. 업무 의미가 있는 값은 모양이 같아도 common에 모으지 않는다. 기능 간 전달이 필요하면 경계에서 명시적으로 변환한다. F1/F2는 서로의 내부 DTO·adapter·application을 참조하지 않는다.
+- 요청·응답을 거대한 Models/Dtos 컨테이너에 묶지 않는다. 책임·계약은 Javadoc, 내부 구현 이유는 //, HTTP 명세는 Swagger로 적는다.
+- 월세 MONTHLY_RENT·전세 JEONSE를 쓰고 기존 WOLSE 입력은 웹 경계에서 호환한다. 공급자/DB 원본 코드는 외곽 계층에서 매핑한다.
+- Swagger 구현 정본은 /v3/api-docs, 구현 전 설계는 Feature별 YAML이다. F1 헥사고날/F2 MVC 양쪽의27개 계약은 전역 ContractOpenApiConfig가 집계하고 미구현 operation은 구현 정본에서 제외한다.
+- `./gradlew test --tests '*HousingContractControllerTest' --tests '*Feature12ArchitectureTest'`로 F1 inward 경계, F2 직접 Service 호출, DTO 의미와 HTTP 계약을 검증한다. 실제 I/O는 별도 통합 테스트로 검증한다.
+- auth/lease/refund의 Java·매퍼·테스트를 일괄 수정하지 않는다. 기존 모듈 간 포트 계약은 해당 소유자와 조율한다.
+- 작업 브랜치는 feature/be-feat12-api-contract(PR29, develop 대상)다. 사용자 검토 중인 파일은 U/M 상태를 유지하고 요청 없이 커밋·푸시하지 않는다. 다른 worktree의 이전 구조로 현재 변경을 덮어쓰지 않는다.
+
+### 도메인 명명
+
+- 패키지는 업무 대상과 책임이 드러나는 이름을 쓴다. 주거 지원은 housingsupport(HousingSupport)로 명명하고, support처럼 대상이 불분명한 범용 이름은 피한다.
+- 기존 auth/lease/refund 및 외부 API 경로·필드명은 패키지 이름 정리만으로 변경하지 않는다.
+
+### Java 줄바꿈과 가독성
+
+- Feat1·2 Java 코드는 google-java-format 1.24.0의 AOSP(4칸 들여쓰기) 형식을 기준으로 통일한다. 긴 선언·호출·애너테이션은 자동 줄바꿈하고 import 정렬과 불필요한 import 제거를 함께 적용한다. 컨트롤러·DTO·포트·서비스·설정·테스트 모두 같은 기준을 적용한다.
+- 생성자·메서드 본문을 선언과 한 줄에 압축하지 않는다. 짧은 대입문도 본문 안에서 줄바꿈한다. 문자열 값에 개행 문자를 삽입하는 것이 아니라 소스 코드 줄바꿈으로 정리한다.

@@ -3,6 +3,23 @@
 사람이 읽을 수 있는 프로젝트의 의미 있는 변경 기록입니다.
 항상 **최신 날짜 항목이 맨 위(역연대순)**에 오도록 작성합니다.
 
+## 2026-12-16 · Swagger 명세 운영 규칙 정렬
+
+- 최종 전체 테스트는 132개 중 131개 통과했습니다. 기존 lease DB 테스트 1개는 CHECK 위반 예외 타입 차이로 실패했으며, 동료 담당 코드는 수정하지 않았습니다. Feat1·2 관련 테스트와 Java 컴파일·실행 JAR 생성은 통과했습니다.
+
+- 최종 구조는 Feat1 housing 헥사고날 / Feat2 housingsupport MVC입니다. IncomeBand는 각 업무 도메인이 소유하며 common/domain은 제거했습니다. 관련 Java 전체의 포맷과 명명 규칙도 통일했습니다.
+
+- 담당 범위에 맞춰 Feat1(housing)만 헥사고날로 유지하고 Feat2(housingsupport)를 Controller→Service MVC로 전환했습니다. F2 포트·어댑터·중복 Command를 제거하고 소득 구간 소유권과 문서·테스트를 정리했습니다.
+- 헥사고날 경계를 housing 단일 모듈로 모으고 주거 전용 설정·페이지 DTO도 내부로 이동했습니다. auth/lease/refund는 기존 MVC 코드를 유지하며 최상위 F1·2 패키지 재생성을 경계 테스트로 막습니다.
+- Feat1·2 HTTP DTO를 request/response 폴더로 구분하고 내부 command/result와 분리했습니다. 월세 코드는 MONTHLY_RENT로 정리하고 기존 WOLSE 입력 호환을 유지했습니다. 선택 테스트47개가 통과했습니다.
+- Feat1·2 Models 컨테이너를 제거하고 입력/출력 포트·순수 application/domain·web DTO·검토용 출력 어댑터로 분리했습니다. Swagger 실기동에서27개 API 렌더링과503 응답을 확인하고 경계/회귀 테스트46개를 통과했습니다.
+- Feat1·2 설계를 Feature3·4와 같은 YAML 경로/목록 규칙으로 제공하고, api-contract 프로필의 미구현 API를 구현 정본에서 제외했습니다. 선택 컨트롤러 테스트41개를 통과했습니다.
+
+## 2026-12-15
+
+- Feat1·2 27개 설계 API 컨트롤러와 Swagger, 원/만원 결과 계약·정책 부분변경 DTO를 추가했습니다. 설계 프로필은 미구현503을 반환합니다.
+- 기존 이슈를 총괄 #28과 네이티브 선행 관계로 연결하고 API→구현→화면 통합 순서를 기록했습니다.
+
 ## 2026-12-15 · 프런트엔드 카카오 로그인·계약·보증금 반환
 
 - 카카오 로그인, 새로고침 시 세션 복원, Access 토큰 자동 재발급, 프로필 확인과 로그아웃을 연결했다.
@@ -16,6 +33,13 @@
 - **로그아웃** (`POST /api/auth/logout`)은 항상 `204`로 쿠키를 지우고, **내 정보** (`GET /api/users/me`)는 탈퇴한 사용자면 토큰이 남아 있어도 `401`이다.
 - **인증 연결**: `@AuthUserId`가 Bearer 토큰을 먼저 보고, `local` 프로필에서만 `X-Dev-User-Id`를 받는다. 테이블은 Flyway `V300`이며 [`auth-erd.md`](docs/domains/housing/features/feat3-feat4-integration/contracts/auth-erd.md)를 0.2.0(`review`)으로 올렸다.
 - **환경변수**: `AUTH_JWT_SECRET`, `KAKAO_CLIENT_SECRET`을 `.env.example`에 추가했다. 회원 탈퇴(`DELETE /api/users/me`)와 fe 연동은 후속 작업이다.
+
+## 2026-12-14 · F1 월 부담 시뮬레이션·F2 조건 변경 비교 설계
+
+- HF 참고 금리 API의 공식 필드·주택유형·인증 필요 여부를 확인하고 실호출 미검증 경계를 기록했다.
+- 기존 계산·정책 추천 엔진을 재사용하는 일괄 시뮬레이션, 참고 금리, 동일 버전 정책 전후 비교 REST 3개를 추가 설계했다.
+- 임시 조건과 저장 프로필을 분리하고 웹·모바일 진입·취소·근거 확인·복귀 흐름 및 실패 상태를 정의했다.
+- Figma 웹·모바일 16개 화면을 공통 원본으로 구성하고 기존 계산·추천·주거 여정에 연결했다. 네이티브 액션 분기 30개와 금액 예시를 검증했으며 실제 API 연동은 수행 전이다.
 
 ## 2026-12-11 · 인증·Feature 3·4 API 명세(Swagger)와 ERD 보완
 

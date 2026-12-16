@@ -18,7 +18,7 @@ import org.springframework.context.annotation.Configuration;
         info = @Info(
                 title = "청년 주거 안심 AI 비서 API — 구현",
                 version = "0.1.0",
-                description = "구현된 API만 나옵니다. 아직 구현 전인 API는 '설계 (design-first YAML)' 문서를 보세요 (DEC-50)."),
+                description = "구현된 API만 나옵니다. 아직 구현 전인 API는 Feature별 설계 YAML 문서를 보세요 (DEC-50)."),
         security = @SecurityRequirement(name = "bearerAuth"))
 @SecurityScheme(
         name = "bearerAuth",

@@ -42,3 +42,7 @@
 ## 컨트롤러·Swagger 검토판 (2026-12-15)
 
 [27개 API·실행 방법·화면 매핑](./specs/2026-12-15_v1.1_controller-openapi-contract.md) — 설계 전용이며 업무 기능은 후속 이슈에서 구현합니다.
+
+## 현재 코드 경계 (2026-12-16)
+
+[Feat1 헥사고날·Feat2 MVC v1.1](specs/2026-12-16_v1.1_feat1-hexagonal-feat2-mvc.md)이 현재 구조 정본입니다. 기존 F1·2 동시 헥사고날 결정은 대체되었습니다.

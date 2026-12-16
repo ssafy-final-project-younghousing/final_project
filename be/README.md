@@ -75,4 +75,26 @@ be 전용 작업 규칙은 [`AGENTS.md`](./AGENTS.md)를 참고합니다. 전역
 
 ## Feature 1·2 API 계약 검토
 
-기본 Swagger의 `Feature 1·2 설계 계약 (정적 검토본)`에서 신규 27개 API 스키마를 확인합니다. 동적 문서는 `local,api-contract` 프로필로 실행한 뒤 `/v3/api-docs/feat1-feat2-contract`를 봅니다. 업무 구현 전이므로 설계 요청은 503을 반환합니다. [실행·화면 매핑·구현 순서](../docs/domains/housing/features/feat1-feat2-integration/specs/2026-12-15_v1.1_controller-openapi-contract.md)를 확인하세요.
+기본 Swagger의 `설계 · Feature 1·2 (YAML)`에서 신규 27개 API 스키마를 확인합니다. 동적 문서는 `local,api-contract` 프로필로 실행한 뒤 `/v3/api-docs/feat1-feat2-contract`를 봅니다. 업무 구현 전이므로 설계 요청은 503을 반환합니다. [실행·화면 매핑·구현 순서](../docs/domains/housing/features/feat1-feat2-integration/specs/2026-12-15_v1.1_controller-openapi-contract.md)를 확인하세요.
+
+구현 명세는 `/v3/api-docs`, 구현 전 설계는 `/openapi/feat1-feat2.yaml`·`/openapi/feat3-feat4.yaml`로 구분합니다. `api-contract`에서도 설계 스텁은 구현 명세에서 제외되며 별도 검토 그룹에만 나타납니다.
+
+## Feature별 코드 구조 (2026-12-16)
+
+**Feat1은 housing의 헥사고날, Feat2는 support의 MVC**입니다. auth/lease/refund는 기존 MVC/계층형 코드를 유지합니다. [상세 규칙](AGENTS.md#6-feat1은-헥사고날-feat2는-mvc)을 따릅니다.
+
+| 구분 | 위치 (com/youthhousing 기준) |
+|---|---|
+| F1 요청·응답 | housing/adapter/in/web/{market,homecard,expense}/dto/{request,response} |
+| F1 입력/출력 포트 | housing/application/port/{in,out} |
+| F1 서비스·순수 결과·규칙 | housing/application/service, result, housing/domain |
+| F1 출력 어댑터·조립 | housing/adapter/out, housing/config/HousingContractConfig |
+| F2 Controller | housingsupport/api/HousingSupportController.java |
+| F2 요청·응답 | housingsupport/api/dto/{request,response} |
+| F2 Service | housingsupport/application/HousingSupportService.java |
+| F2 값·실제 영속성 | housingsupport/domain, housingsupport/persistence(실제 구현 시) |
+| F1 월 부담 분석 소득 구간 | housing/domain/expense/IncomeBand.java |
+| F2 주거 지원 자격 소득 구간 | housingsupport/domain/IncomeBand.java |
+| Swagger 집계 | config/ContractOpenApiConfig.java |
+
+F2의 UseCase/port/Command/unavailable 어댑터는 제거했습니다. 실제 DB/정책 매칭/AI는 아직 미구현이라 검토 프로필의 서비스가503을 반환합니다. 구조 정리가 실제 업무 구현 완료를 뜻하지 않습니다.

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.youthhousing.consultation.persistence.ConsultationMapper">
+
+    <!-- ───────────────────────── 상담 사건 ───────────────────────── -->
+
+    <sql id="caseColumns">
+        case_id, lease_id, status, revision, facts, failure_code, created_at, updated_at
+    </sql>
+
+    <insert id="insertCase" useGeneratedKeys="true" keyProperty="caseId" keyColumn="case_id">
+        INSERT INTO consultation_case (lease_id, status, revision, facts, failure_code, created_at, updated_at)
+        VALUES (#{leaseId}, #{status}, #{revision}, #{facts}, #{failureCode}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <select id="findCase" resultType="com.youthhousing.consultation.persistence.ConsultationCaseRow">
+        SELECT <include refid="caseColumns"/>
+          FROM consultation_case
+         WHERE case_id = #{caseId}
+    </select>
+
+    <select id="findCaseForUpdate" resultType="com.youthhousing.consultation.persistence.ConsultationCaseRow">
+        SELECT <include refid="caseColumns"/>
+          FROM consultation_case
+         WHERE case_id = #{caseId}
+           FOR UPDATE
+    </select>
+
+    <update id="updateAnswer">
+        UPDATE consultation_case
+           SET facts = #{facts},
+               status = #{status},
+               revision = revision + 1,
+               updated_at = #{now}
+         WHERE case_id = #{caseId}
+           AND status = 'NEEDS_INFO'
+           AND revision = #{expectedRevision}
+    </update>
+
+    <update id="startAnalysis">
+        UPDATE consultation_case
+           SET status = 'ANALYZING',
+               failure_code = NULL,
+               updated_at = #{now}
+         WHERE case_id = #{caseId}
+           AND status IN ('COMPLETED', 'FAILED', 'NEEDS_INFO')
+    </update>
+
+    <update id="completeAnalysis">
+        UPDATE consultation_case
+           SET status = 'COMPLETED',
+               updated_at = #{now}
+         WHERE case_id = #{caseId}
+           AND status = 'ANALYZING'
+           AND updated_at = #{startedAt}
+    </update>
+
+    <update id="failAnalysis">
+        UPDATE consultation_case
+           SET status = 'FAILED',
+               failure_code = #{failureCode},
+               updated_at = #{now}
+         WHERE case_id = #{caseId}
+           AND status = 'ANALYZING'
+           AND updated_at = #{startedAt}
+    </update>
+
+    <!-- ix_consultation_status (status, updated_at) 인덱스를 탄다 -->
+    <update id="failStaleAnalyses">
+        UPDATE consultation_case
+           SET status = 'FAILED',
+               failure_code = 'AI_TIMEOUT',
+               updated_at = #{now}
+         WHERE status = 'ANALYZING'
+           AND updated_at &lt; #{before}
+    </update>
+
+    <!-- 최신 분석의 판단만 JSON에서 꺼낸다. 분석이 없으면 NULL -->
+    <select id="findSummariesByLease" resultType="com.youthhousing.consultation.persistence.ConsultationSummaryRow">
+        SELECT c.case_id,
+               c.status,
+               (SELECT JSON_UNQUOTE(JSON_EXTRACT(a.result, '$.judgement'))
+                  FROM ai_analysis a
+                 WHERE a.case_id = c.case_id
+                 ORDER BY a.created_at DESC, a.analysis_id DESC
+                 LIMIT 1) AS judgement,
+               c.created_at,
+               c.updated_at
+          FROM consultation_case c
+         WHERE c.lease_id = #{leaseId}
+         ORDER BY c.created_at DESC, c.case_id DESC
+    </select>
+
+    <!-- ───────────────────────── 분석·인용 ───────────────────────── -->
+
+    <insert id="insertAnalysis" useGeneratedKeys="true" keyProperty="analysisId" keyColumn="analysis_id">
+        INSERT INTO ai_analysis (case_id, lease_version_id, case_revision, input_snapshot, result, model_version, created_at)
+        VALUES (#{caseId}, #{leaseVersionId}, #{caseRevision}, #{inputSnapshot}, #{result}, #{modelVersion}, #{createdAt})
+    </insert>
+
+    <insert id="insertCitation">
+        INSERT INTO analysis_citation (analysis_id, chunk_id, quoted_text)
+        VALUES (#{analysisId}, #{chunkId}, #{quotedText})
+    </insert>
+
+    <select id="findLatestAnalysis" resultType="com.youthhousing.consultation.persistence.AiAnalysisRow">
+        SELECT analysis_id, case_id, lease_version_id, case_revision, input_snapshot, result, model_version, created_at
+          FROM ai_analysis
+         WHERE case_id = #{caseId}
+         ORDER BY created_at DESC, analysis_id DESC
+         LIMIT 1
+    </select>
+
+    <select id="findCitations" resultType="com.youthhousing.consultation.persistence.CitationRow">
+        SELECT s.chunk_id,
+               s.source_type,
+               s.title,
+               s.locator,
+               s.source_version,
+               s.source_url,
+               c.quoted_text
+          FROM analysis_citation c
+          JOIN source_chunk s ON s.chunk_id = c.chunk_id
+         WHERE c.analysis_id = #{analysisId}
+         ORDER BY s.chunk_id
+    </select>
+
+    <!-- ───────────────────────── 근거 자료 ───────────────────────── -->
+
+    <select id="findSourceChunks" resultType="com.youthhousing.consultation.persistence.SourceChunkRow">
+        SELECT chunk_id, source_type, title, source_version, locator, source_url, content
+          FROM source_chunk
+         ORDER BY chunk_id
+         LIMIT #{limit}
+    </select>
+</mapper>

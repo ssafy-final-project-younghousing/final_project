@@ -69,15 +69,40 @@ class AuthMapperIntegrationTest {
     }
 
     @Test
-    void 로그인_갱신은_프로필과_시각을_바꾼다() {
+    void 로그인_갱신은_프로필_이미지와_시각을_바꾸고_닉네임은_두고_간다() {
         UserRow user = newUser("4012");
         LocalDateTime later = NOW.plusDays(1);
 
-        assertThat(userMapper.updateLogin(user.getUserId(), "새닉네임", null, later)).isEqualTo(1);
+        assertThat(userMapper.updateLogin(user.getUserId(), null, later)).isEqualTo(1);
 
         assertThat(userMapper.findActiveByProvider("KAKAO", "4012")).get()
-                .extracting("nickname", "lastLoginAt", "createdAt")
-                .containsExactly("새닉네임", later, NOW);
+                .extracting("nickname", "profileImageUrl", "lastLoginAt", "createdAt")
+                .containsExactly(user.getNickname(), null, later, NOW);
+    }
+
+    @Test
+    void 닉네임을_바꾼다() {
+        UserRow user = newUser("4012");
+        LocalDateTime later = NOW.plusDays(1);
+
+        assertThat(userMapper.updateNickname(user.getUserId(), "새닉네임", later)).isEqualTo(1);
+
+        assertThat(userMapper.findActiveById(user.getUserId())).get()
+                .extracting("nickname", "updatedAt").containsExactly("새닉네임", later);
+    }
+
+    @Test
+    void 탈퇴하면_개인정보를_지우고_같은_카카오_계정으로_다시_가입할_수_있다() {
+        UserRow user = newUser("4012");
+        LocalDateTime later = NOW.plusDays(1);
+
+        assertThat(userMapper.withdraw(user.getUserId(), "탈퇴한 사용자", later)).isEqualTo(1);
+        assertThat(userMapper.withdraw(user.getUserId(), "탈퇴한 사용자", later)).isZero();
+
+        assertThat(userMapper.findActiveById(user.getUserId())).isEmpty();
+        assertThat(userMapper.findActiveByProvider("KAKAO", "4012")).isEmpty();
+        assertThat(userMapper.updateNickname(user.getUserId(), "다시", later)).isZero();
+        assertThat(newUser("4012").getUserId()).isNotEqualTo(user.getUserId());
     }
 
     @Test

@@ -14,6 +14,7 @@ import com.youthhousing.lease.api.dto.LeaseVersionResult;
 import com.youthhousing.lease.api.dto.MoveInCheckView;
 import com.youthhousing.lease.api.dto.RefundItem;
 import com.youthhousing.lease.domain.CheckType;
+import com.youthhousing.lease.domain.ReminderSchedule;
 import com.youthhousing.lease.persistence.LeaseMapper;
 import com.youthhousing.lease.persistence.LeaseMapper.SummarySort;
 import com.youthhousing.lease.persistence.LeaseRow;
@@ -31,6 +32,7 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.dao.DuplicateKeyException;
@@ -43,6 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>소유권: lease.home_id → home_card.user_id = 로그인 사용자. 아니면 404 (DEC-41)</li>
  *   <li>동시 수정: 조건 변경(PATCH·갱신)은 계약 행을 잠그고 revision을 확인 (DEC-22)</li>
  *   <li>멱등: 계약 등록은 Idempotency-Key 선택 (DEC-43)</li>
+ *   <li>만료 알림: 등록·갱신·종료일 수정 때 현재 이력 기준으로 60·30·7일 전 알림을 다시 잡는다 (OQ-07)</li>
  * </ul>
  */
 @Service
@@ -136,6 +139,7 @@ public class LeaseService {
         LeaseVersionRow first = new LeaseVersionRow(null, lease.getLeaseId(), 1,
                 request.deposit(), request.monthlyRent(), request.startDate(), request.endDate(), now, now);
         leaseMapper.insertVersion(first);
+        scheduleReminders(first.getLeaseVersionId(), first.getEndDate(), now);
         return new LeaseVersionResult(lease.getLeaseId(), first.getLeaseVersionId(), 1, 0);
     }
 
@@ -161,17 +165,23 @@ public class LeaseService {
         }
         validateDepositCoversRefunds(leaseId, deposit);
 
+        boolean endDateChanged = !endDate.equals(current.getEndDate());
+        LocalDateTime now = now();
         current.setDeposit(deposit);
         current.setMonthlyRent(request.monthlyRent() != null ? request.monthlyRent() : current.getMonthlyRent());
         current.setStartDate(startDate);
         current.setEndDate(endDate);
-        current.setUpdatedAt(now());
+        current.setUpdatedAt(now);
         leaseMapper.updateVersionTerms(current);
+        if (endDateChanged) {
+            leaseMapper.cancelPendingReminders(leaseId, now);
+            scheduleReminders(current.getLeaseVersionId(), endDate, now);
+        }
         increaseRevision(leaseId, lease.getRevision());
         return get(userId, leaseId);
     }
 
-    /** POST /api/leases/{leaseId}/versions — 갱신: 새 이력 + 대기 알림 취소 (DEC-26) */
+    /** POST /api/leases/{leaseId}/versions — 갱신: 새 이력 + 대기 알림 취소 + 새 종료일 기준 알림 등록 (DEC-26, OQ-07) */
     @Transactional
     public LeaseVersionResult renew(long userId, long leaseId, LeaseVersionCreateRequest request) {
         LeaseRow lease = lockOwnedLease(userId, leaseId);
@@ -187,7 +197,7 @@ public class LeaseService {
                 request.deposit(), request.monthlyRent(), request.startDate(), request.endDate(), now, now);
         leaseMapper.insertVersion(next);
         leaseMapper.cancelPendingReminders(leaseId, now);
-        // TODO(OQ-07): 새 만료일 기준 알림 등록. 시점·채널이 정해지면 추가한다.
+        scheduleReminders(next.getLeaseVersionId(), next.getEndDate(), now);
         increaseRevision(leaseId, lease.getRevision());
         return new LeaseVersionResult(leaseId, next.getLeaseVersionId(), versionNo, lease.getRevision() + 1);
     }
@@ -211,6 +221,21 @@ public class LeaseService {
         leaseMapper.cancelPendingReminders(leaseId, now);
     }
 
+    /**
+     * 회원 탈퇴 처리 (auth-erd.md "Feature 3·4의 탈퇴 이벤트 처리"): 사용자의 계약을 모두 논리 삭제하고 대기 알림을 취소한다.
+     * 집 카드 물리 삭제 때 하위 기록을 지우는 일은 Feature 1 보존 정책이 정해지면 추가한다.
+     */
+    @Transactional
+    public void deleteAllOfOwner(long userId) {
+        List<Long> homeIds = homeCardQueryPort.findAllByOwner(userId).stream().map(HomeCardRef::homeCardId).toList();
+        if (homeIds.isEmpty()) {
+            return;
+        }
+        LocalDateTime now = now();
+        leaseMapper.cancelPendingRemindersByHomeIds(homeIds, now);
+        leaseMapper.softDeleteByHomeIds(homeIds, now);
+    }
+
     // ───────────────────────── Feature 4 연동 ─────────────────────────
 
     /**
@@ -224,6 +249,25 @@ public class LeaseService {
         return leaseMapper.findCurrentVersion(leaseId)
                 .orElseThrow(() -> new IllegalStateException("lease without version: " + leaseId))
                 .getDeposit();
+    }
+
+    /**
+     * Feature 4 상담용. 내 계약의 현재 조건·반환 합계·입주 체크를 읽는다.
+     * 없거나 삭제됐거나 남의 계약이면 404 LEASE_NOT_FOUND (상담 쪽에서 CONSULTATION_NOT_FOUND로 바꿀 수 있다).
+     */
+    public LeaseFactsForConsultation loadForConsultation(long userId, long leaseId) {
+        LeaseSummaryRow row = leaseMapper.findSummary(leaseId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.LEASE_NOT_FOUND));
+        requireOwner(row.getHomeId(), userId);
+        return toConsultationFacts(row);
+    }
+
+    /**
+     * Feature 4 비동기 분석용. 소유자 확인 없이 계약 값을 읽는다 (요청을 받을 때 이미 확인했다).
+     * 분석 중 계약이 삭제됐으면 빈 값.
+     */
+    public Optional<LeaseFactsForConsultation> findForConsultation(long leaseId) {
+        return leaseMapper.findSummary(leaseId).map(this::toConsultationFacts);
     }
 
     // ───────────────────────── 내부 ─────────────────────────
@@ -320,6 +364,26 @@ public class LeaseService {
             return HexFormat.of().formatHex(digest);
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
+        }
+    }
+
+    private LeaseFactsForConsultation toConsultationFacts(LeaseSummaryRow row) {
+        LocalDate moveInReport = null;
+        LocalDate fixed = null;
+        for (var check : leaseMapper.findChecks(row.getLeaseId())) {
+            switch (check.getCheckType()) {
+                case MOVE_IN_REPORT -> moveInReport = check.getConfirmedDate();
+                case FIXED_DATE -> fixed = check.getConfirmedDate();
+            }
+        }
+        return new LeaseFactsForConsultation(row.getLeaseId(), row.getLeaseVersionId(), row.getDeposit(),
+                row.getTotalRefunded(), row.getStartDate(), row.getEndDate(), moveInReport, fixed);
+    }
+
+    private void scheduleReminders(long leaseVersionId, LocalDate endDate, LocalDateTime now) {
+        List<LocalDateTime> dueTimes = ReminderSchedule.dueTimes(endDate, now);
+        if (!dueTimes.isEmpty()) {
+            leaseMapper.insertReminders(leaseVersionId, dueTimes, now);
         }
     }
 

@@ -15,8 +15,19 @@ spring:
       base-url: http://localhost:11434
       chat:
         options:
-          model: deposit-consult # Modelfile로 만든 모델 이름
+          model: ${OLLAMA_CHAT_MODEL:deposit-consult} # Modelfile로 만든 모델 이름. 없으면 예: OLLAMA_CHAT_MODEL=qwen3:8b
           temperature: 0
+
+# Feature 4 상담 (consultation-erd.md). 값은 ConsultationProperties 기본값과 같다.
+consultation:
+  # ollama: Spring AI + Ollama 모델로 분석 / rule-based: 모델 없이 규칙으로 예비 분석 (개발·fe 연동·시연 대비)
+  analyzer: ${CONSULTATION_ANALYZER:ollama}
+  analysis:
+    timeout: 5m          # 이보다 오래 ANALYZING이면 FAILED(AI_TIMEOUT)
+    rate-per-minute: 10  # 분석을 시작하는 요청, 사용자당 (OQ-12)
+    concurrency: 1       # 동시에 돌리는 분석 수 (로컬 GPU 하나 기준)
+    queue-capacity: 20   # 넘치면 바로 FAILED(AI_UNAVAILABLE)
+    max-sources: 20      # 모델에 넘기는 근거 원문 수
 
 # 공통 Auth (auth-erd.md). 비밀값은 .env 또는 배포 Secret에만 둔다.
 auth:

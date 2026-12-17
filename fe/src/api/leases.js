@@ -29,3 +29,8 @@ export function saveLeaseCheck(leaseId, checkType, confirmedDate) {
 export function deleteLease(leaseId) {
   return request(leasePath(leaseId), { method: 'DELETE' })
 }
+
+/** 계약 갱신: 새 계약 조건 이력을 추가한다. 대기 알림은 서버가 새 종료일 기준으로 다시 잡는다. */
+export function renewLease(leaseId, json) {
+  return request(leasePath(leaseId) + '/versions', { method: 'POST', json })
+}

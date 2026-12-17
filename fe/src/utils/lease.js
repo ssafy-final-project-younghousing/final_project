@@ -21,3 +21,14 @@ export function todayInKorea() {
 export function homeName(card) {
   return card?.cardLabel || card?.addressText || '저장한 집'
 }
+
+/** 한국 날짜 기준 오늘부터 종료일까지 남은 날 수 (지났으면 음수) */
+export function daysUntil(date, today = todayInKorea()) {
+  return Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000)
+}
+
+/** D-day 표시: D-30, D-day, D+3 */
+export function dDayLabel(days) {
+  if (days === 0) return 'D-day'
+  return days > 0 ? 'D-' + days : 'D+' + -days
+}

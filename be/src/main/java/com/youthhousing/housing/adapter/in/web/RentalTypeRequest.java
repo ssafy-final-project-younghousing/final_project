@@ -2,7 +2,6 @@ package com.youthhousing.housing.adapter.in.web;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.youthhousing.housing.domain.HomeLeaseType;
-
 import java.util.Locale;
 
 /** 임대 유형의 HTTP 입력입니다. 기존 WOLSE 요청은 월세로 호환합니다. */

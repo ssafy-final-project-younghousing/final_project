@@ -7,36 +7,35 @@ import com.youthhousing.housing.application.result.homecard.ComparisonStatus;
 import com.youthhousing.housing.application.result.homecard.ComparisonSummary;
 import com.youthhousing.housing.application.result.market.BuildingView;
 import com.youthhousing.housing.application.result.market.TransactionItem;
-
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import java.time.Instant;
 import java.util.List;
 
-/** HTTP 응답 DTO입니다. 유스케이스 결과를 웹 경계에서 변환합니다. */
+/** 거래 비교 화면에서 저장한 집과 주변 실거래의 비교 결과·표본·근거를 반환합니다. */
 @Schema(name = "HomeComparisonResponse")
 public record HomeComparisonResponse(
-        long homeCardId,
-        ComparisonStatus status,
-        Instant asOf,
-        int sampleCount,
-        LeaseType leaseType,
-        String areaBasis,
-        ComparisonCriteria criteria,
-        ComparisonSummary summary,
-        BuildingView buildingSummary,
-        List<TransactionItem> items) {
+    long homeCardId,
+    ComparisonStatus status,
+    Instant asOf,
+    int sampleCount,
+    LeaseType leaseType,
+    String areaBasis,
+    ComparisonCriteria criteria,
+    ComparisonSummary summary,
+    BuildingView buildingSummary,
+    List<TransactionItem> items) {
+
     public static HomeComparisonResponse from(ComparisonResult result) {
         return new HomeComparisonResponse(
-                result.homeCardId(),
-                result.status(),
-                result.asOf(),
-                result.sampleCount(),
-                result.leaseType(),
-                result.areaBasis(),
-                result.criteria(),
-                result.summary(),
-                result.buildingSummary(),
-                result.items());
+            result.homeCardId(),
+            result.status(),
+            result.asOf(),
+            result.sampleCount(),
+            result.leaseType(),
+            result.areaBasis(),
+            result.criteria(),
+            result.summary(),
+            result.buildingSummary(),
+            result.items());
     }
 }

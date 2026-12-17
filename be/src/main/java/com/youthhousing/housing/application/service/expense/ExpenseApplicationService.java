@@ -11,6 +11,7 @@ import com.youthhousing.housing.application.result.expense.RateResult;
 import com.youthhousing.housing.application.result.expense.SimulationResult;
 
 public final class ExpenseApplicationService implements ExpenseUseCase {
+
     private final LoanRateReferencePort dataPort;
 
     public ExpenseApplicationService(LoanRateReferencePort dataPort) {
@@ -29,11 +30,11 @@ public final class ExpenseApplicationService implements ExpenseUseCase {
 
     @Override
     public RateResult jeonseLoanRates(
-            String loanYm,
-            PropertyType propertyType,
-            String houseSubType,
-            String ageBand,
-            String jobCode) {
+        String loanYm,
+        PropertyType propertyType,
+        String houseSubType,
+        String ageBand,
+        String jobCode) {
         return dataPort.jeonseLoanRates(loanYm, propertyType, houseSubType, ageBand, jobCode);
     }
 }

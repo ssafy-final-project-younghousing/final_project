@@ -123,7 +123,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void 기존_사용자는_프로필과_로그인_시각을_갱신하고_isNewUser_false() {
+    void 기존_사용자는_프로필_이미지와_로그인_시각만_갱신하고_닉네임은_유지한다() {
         when(kakao.fetchUser(anyString(), anyString())).thenReturn(new KakaoUser("4012", "새닉네임", null));
         when(userMapper.findActiveByProvider("KAKAO", "4012")).thenReturn(Optional.of(
                 new UserRow(7L, "KAKAO", "4012", "옛닉네임", "https://old.jpg", null, null, null, null)));
@@ -131,10 +131,10 @@ class AuthServiceTest {
         var result = service.loginWithKakao(REQUEST).result();
 
         verify(userMapper, never()).insert(any());
-        verify(userMapper).updateLogin(7L, "새닉네임", null, NOW_UTC);
+        verify(userMapper).updateLogin(7L, null, NOW_UTC);
         assertThat(result.isNewUser()).isFalse();
         assertThat(result.user()).extracting("userId", "nickname", "profileImageUrl").containsExactly(7L,
-                "새닉네임", null);
+                "옛닉네임", null);
     }
 
     @Test
@@ -184,7 +184,7 @@ class AuthServiceTest {
         assertThat(result.user().userId()).isEqualTo(9L);
         verify(kakao).fetchUser(anyString(), anyString()); // 카카오는 한 번만 (인가 코드는 일회용)
         verify(refreshTokenMapper).insert(any());
-        verify(userMapper).updateLogin(eq(9L), anyString(), any(), any());
+        verify(userMapper).updateLogin(eq(9L), any(), any());
     }
 
     // ───────────── (C) 재발급 (엄격) ─────────────

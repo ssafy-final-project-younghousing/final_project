@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.youthhousing.auth.api.UserController;
 import com.youthhousing.auth.api.dto.UserProfile;
 import com.youthhousing.auth.application.UserService;
+import com.youthhousing.auth.token.RefreshTokenCookies;
 import com.youthhousing.common.auth.AuthUserResolver;
 import java.util.Optional;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -34,6 +35,10 @@ class WebConfigCorsTest {
 
     @MockitoBean
     AuthUserResolver authUserResolver;
+
+    /** UserController가 탈퇴 응답에서 쓰는 쿠키 도우미. CORS 확인에는 필요 없어 가짜로 둔다. */
+    @MockitoBean
+    RefreshTokenCookies refreshTokenCookies;
 
     @ParameterizedTest
     @ValueSource(strings = {"http://localhost:3000", "http://localhost:3001", "http://localhost:3007"})

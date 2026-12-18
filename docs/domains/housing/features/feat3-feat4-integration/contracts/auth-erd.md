@@ -9,7 +9,7 @@
 
 공통 Auth 모듈이 소유하는 테이블 2개다. 지금까지 어느 ERD에도 정의가 없었다. 카카오 소셜 로그인 후 자체 Access JWT(Bearer, `exp` ≤ 1시간)를 발급하고, Refresh 토큰은 HttpOnly 쿠키로 내려 이 테이블에 해시로만 보관한다.
 
-**구현 현황 (0.2.0)**: 두 테이블은 Flyway [`V300__create_auth_tables.sql`](../../../../../../be/src/main/resources/db/migration/V300__create_auth_tables.sql)로 만들었고 아래 DDL과 같다. 로그인·재발급·로그아웃·내 정보 조회 API를 구현했으며(`be/.../auth/`), 구현된 API의 요청·응답 정본은 springdoc 문서(`/v3/api-docs`)다 (`DEC-50`). 회원 탈퇴는 아직 구현하지 않았다.
+**구현 현황 (0.2.0)**: 두 테이블은 Flyway [`V300__create_auth_tables.sql`](../../../../../../be/src/main/resources/db/migration/V300__create_auth_tables.sql)로 만들었고 아래 DDL과 같다. 로그인·재발급·로그아웃·내 정보 조회·닉네임 수정·회원 탈퇴 API를 구현했으며(`be/.../auth/`), 구현된 API의 요청·응답 정본은 springdoc 문서(`/v3/api-docs`)다 (`DEC-50`). 카카오 연결 끊기(unlink)는 Admin 키가 없어 아직 호출하지 않는다 (`DEC-53`).
 
 ## 관계
 
@@ -29,7 +29,7 @@ Feature 3·4 테이블은 `user_id`를 갖지 않고 `home_card.user_id`를 거�
 | PK | `user_id` | `BIGINT UNSIGNED` | N | JWT `sub` 클레임 값 |
 | | `provider` | `VARCHAR(20)` | N | `KAKAO` (다른 소셜 로그인을 붙일 때 값 추가) |
 | | `provider_user_id` | `VARCHAR(64)` | Y | 카카오 회원번호. 탈퇴 시 `NULL`로 지움 |
-| | `nickname` | `VARCHAR(50)` | N | 카카오 닉네임. 동의하지 않았으면 서버 기본값 |
+| | `nickname` | `VARCHAR(50)` | N | 가입 때 카카오 닉네임(동의하지 않았으면 서버 기본값). 이후에는 사용자가 앱에서 바꾼 값(1~20자, `DEC-53`) |
 | | `profile_image_url` | `VARCHAR(500)` | Y | |
 | | `last_login_at` | `DATETIME(6)` | N | |
 | | `deleted_at` | `DATETIME(6)` | Y | 탈퇴 시각 |
@@ -59,13 +59,13 @@ Feature 3·4 테이블은 `user_id`를 갖지 않고 `home_card.user_id`를 거�
 | 재사용 감지 | 이미 `revoked_at`이 있는 토큰이 들어오면 탈취로 보고 **해당 사용자의 활성 토큰을 모두 무효화**하고 `401 AUTH_REFRESH_INVALID`. 무효화는 커밋한 뒤 401을 응답한다 (롤백하지 않음). 같은 토큰으로 재발급이 동시에 오면 행 잠금 때문에 두 번째가 재사용으로 감지되므로, fe는 재발급을 한 번에 하나만 보낸다 |
 | 로그아웃 | 현재 토큰의 `revoked_at`을 채우고 쿠키를 지움 (`replaced_by_token_id`는 비움). 토큰이 없거나 이미 무효여도 `204`이고, 이미 무효인 토큰은 바꾸지 않으며 재사용 감지도 하지 않는다 |
 | 내 정보 (`GET /api/users/me`) | `deleted_at IS NULL`인 사용자만 돌려준다. 탈퇴한 사용자는 Access 토큰이 아직 유효해도 `401 AUTH_REQUIRED` |
-| 탈퇴 (`DELETE /api/users/me`, **미구현**) | 한 트랜잭션에서 `users.deleted_at` 설정, `provider_user_id`·`profile_image_url`을 `NULL`로, `nickname`을 `탈퇴한 사용자`로 바꾸고 활성 토큰을 모두 무효화. 커밋 후 카카오 연결 끊기(unlink)를 호출하고 탈퇴 이벤트를 발행. 각 기능의 데이터 정리는 이벤트를 받은 쪽에서 처리 ([보안 문서](../../../../../engineering/security-reliability-testing.md) 1.1) |
+| 탈퇴 (`DELETE /api/users/me`) | 한 트랜잭션에서 `users.deleted_at` 설정, `provider_user_id`·`profile_image_url`을 `NULL`로, `nickname`을 `탈퇴한 사용자`로 바꾸고 활성 토큰을 모두 무효화. 커밋 후 카카오 연결 끊기(unlink)를 호출하고 탈퇴 이벤트를 발행. 각 기능의 데이터 정리는 이벤트를 받은 쪽에서 처리 ([보안 문서](../../../../../engineering/security-reliability-testing.md) 1.1) |
 | Access JWT 검증 | 서명·`exp`만 확인하고 DB를 조회하지 않음. 탈퇴 직후 최대 1시간은 기존 Access 토큰이 유효할 수 있음 (만료 시간으로 제한) |
 | 정리 | 만료 후 30일이 지난 `refresh_token` 행은 배치로 삭제 (**제안**) |
 
-### Feature 3·4의 탈퇴 이벤트 처리 (**제안**)
+### Feature 3·4의 탈퇴 이벤트 처리
 
-탈퇴 이벤트를 받으면 사용자의 계약(`lease`)을 논리 삭제한다. Feature 1이 보존 기간이 끝나 `home_card`를 물리 삭제하는 시점에, 그 집 카드에 연결된 계약과 하위 기록(이력·체크·반환·상담)도 함께 물리 삭제한다. 보존 기간 값은 Feature 1 정책을 따른다.
+탈퇴 이벤트를 받으면 사용자의 계약(`lease`)을 논리 삭제하고 대기 알림을 취소한다 (구현, `DEC-53`). 이후 물리 삭제는 **제안**이다: Feature 1이 보존 기간이 끝나 `home_card`를 물리 삭제하는 시점에, 그 집 카드에 연결된 계약과 하위 기록(이력·체크·반환·상담)도 함께 물리 삭제한다. 보존 기간 값은 Feature 1 정책을 따른다.
 
 ## DDL (`V300` 적용본)
 

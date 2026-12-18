@@ -6,12 +6,15 @@ import leases from '../../assets/nav-leases.svg'
 import activeLeases from '../../assets/nav-leases-active.svg'
 import refunds from '../../assets/nav-refunds.svg'
 import activeRefunds from '../../assets/nav-refunds-active.svg'
+import reminders from '../../assets/nav-reminders.svg'
+import activeReminders from '../../assets/nav-reminders-active.svg'
 
 const route = useRoute()
 const items = [
   { name: 'home', label: '홈', icon: home, activeIcon: activeHome },
   { name: 'leases', label: '내 계약', icon: leases, activeIcon: activeLeases },
   { name: 'refunds', label: '반환 상담', icon: refunds, activeIcon: activeRefunds },
+  { name: 'reminders', label: '알림', icon: reminders, activeIcon: activeReminders },
 ]
 </script>
 

@@ -117,6 +117,46 @@ class LeaseMapperIntegrationTest {
     }
 
     @Test
+    void 알림은_현재_이력_것만_시각_순으로_읽고_시각이_지나면_도착으로_바뀐다() {
+        long leaseId = insertLease(1L, LocalDate.of(2025, 1, 1), LocalDate.of(2027, 1, 1), 1L);
+        long v1 = mapper.findCurrentVersion(leaseId).orElseThrow().getLeaseVersionId();
+        mapper.insertReminders(v1, List.of(NOW.minusDays(1), NOW.plusDays(10)), NOW);
+        assertThat(mapper.findRemindersByHomeIds(List.of(1L)))
+                .filteredOn(r -> r.getLeaseId() == leaseId)
+                .extracting("dueAt", "status")
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple(NOW.minusDays(1), "PENDING"),
+                        org.assertj.core.groups.Tuple.tuple(NOW.plusDays(10), "PENDING"));
+
+        assertThat(mapper.markDueReminders(NOW)).isGreaterThanOrEqualTo(1);
+        assertThat(mapper.findRemindersByHomeIds(List.of(1L)))
+                .filteredOn(r -> r.getLeaseId() == leaseId)
+                .extracting("status").containsExactly("SENT", "PENDING");
+
+        // 갱신(v2)하면 v1 알림은 목록에서 빠진다
+        LeaseVersionRow v2 = new LeaseVersionRow(null, leaseId, 2, 1L, 0L,
+                LocalDate.of(2027, 1, 2), LocalDate.of(2029, 1, 1), NOW, NOW);
+        mapper.insertVersion(v2);
+        assertThat(mapper.findRemindersByHomeIds(List.of(1L))).noneMatch(r -> r.getLeaseId() == leaseId);
+        assertThat(mapper.findCurrentVersionsWithoutReminders(LocalDate.of(2026, 12, 13)))
+                .extracting("leaseVersionId").contains(v2.getLeaseVersionId()).doesNotContain(v1);
+    }
+
+    @Test
+    void 탈퇴_정리는_집_카드들의_계약을_지우고_대기_알림만_취소한다() {
+        long leaseId = insertLease(2L, LocalDate.of(2025, 1, 1), LocalDate.of(2027, 1, 1), 1L);
+        long versionId = mapper.findCurrentVersion(leaseId).orElseThrow().getLeaseVersionId();
+        mapper.insertReminders(versionId, List.of(NOW.plusDays(10)), NOW);
+
+        assertThat(mapper.cancelPendingRemindersByHomeIds(List.of(2L), NOW)).isGreaterThanOrEqualTo(1);
+        assertThat(mapper.softDeleteByHomeIds(List.of(2L), NOW)).isGreaterThanOrEqualTo(1);
+
+        assertThat(mapper.findActive(leaseId)).isEmpty();
+        assertThat(jdbc.queryForObject("SELECT status FROM reminder WHERE lease_version_id = ?", String.class, versionId))
+                .isEqualTo("CANCELED");
+    }
+
+    @Test
     void 같은_집_카드에_같은_멱등_키는_두_번_저장할_수_없다() {
         mapper.insertLease(new LeaseRow(null, 1L, 0, "key-1", "h", null, NOW, NOW));
 

@@ -32,6 +32,11 @@ const route = useRoute()
             :to="{ name: 'refunds' }"
             >반환 상담</RouterLink
           >
+          <RouterLink
+            :class="{ 'area-active': route.meta.area === 'reminders' }"
+            :to="{ name: 'reminders' }"
+            >알림</RouterLink
+          >
         </nav>
         <RouterLink v-if="auth.user" class="account-link profile-link" :to="{ name: 'profile' }">
           <UserAvatar :name="auth.user.nickname" :src="auth.user.profileImageUrl" />

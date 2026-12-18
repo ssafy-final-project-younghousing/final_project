@@ -8,7 +8,6 @@ import { createRequestKeys } from '../../api/requestKeys.js'
 import FormField from '../../components/common/FormField.vue'
 import ResourceState from '../../components/common/ResourceState.vue'
 import { useResource } from '../../composables/useResource.js'
-import { consultationDemoEnabled } from '../../consultations/demo.js'
 import { todayInKorea, won } from '../../utils/lease.js'
 
 const route = useRoute()
@@ -77,7 +76,6 @@ async function save() {
       <div class="button-row">
         <RouterLink class="button button-secondary" :to="detail">계약 상세</RouterLink>
         <RouterLink
-          v-if="consultationDemoEnabled"
           class="button button-primary"
           :to="{ name: 'consultation-new', params: { leaseId: lease.leaseId } }"
           >반환 상담</RouterLink

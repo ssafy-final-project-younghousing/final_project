@@ -32,6 +32,19 @@ public interface LeaseMapper {
 
     int cancelPendingReminders(@Param("leaseId") long leaseId, @Param("now") LocalDateTime now);
 
+    /** 알림 여러 건을 PENDING으로 등록한다 (OQ-07: 앱 안 알림) */
+    int insertReminders(@Param("leaseVersionId") long leaseVersionId,
+                        @Param("dueTimes") List<LocalDateTime> dueTimes, @Param("now") LocalDateTime now);
+
+    /** 알림 시각이 지난 PENDING을 SENT(도착)로 바꾼다. 바꾼 건수를 돌려준다. */
+    int markDueReminders(@Param("now") LocalDateTime now);
+
+    /** 탈퇴: 집 카드들에 연결된 계약을 모두 논리 삭제한다 */
+    int softDeleteByHomeIds(@Param("homeIds") Collection<Long> homeIds, @Param("now") LocalDateTime now);
+
+    /** 탈퇴: 집 카드들에 연결된 계약의 대기 알림을 모두 취소한다 */
+    int cancelPendingRemindersByHomeIds(@Param("homeIds") Collection<Long> homeIds, @Param("now") LocalDateTime now);
+
     // ── 읽기 ──
     /** 삭제되지 않은 계약 */
     Optional<LeaseRow> findActive(@Param("leaseId") long leaseId);
@@ -65,4 +78,10 @@ public interface LeaseMapper {
     List<RefundRow> findRefunds(@Param("leaseId") long leaseId);
 
     long sumRefunds(@Param("leaseId") long leaseId);
+
+    /** 집 카드들의 활성 계약, 현재 이력에 걸린 PENDING·SENT 알림. 알림 시각 순 */
+    List<ReminderRow> findRemindersByHomeIds(@Param("homeIds") Collection<Long> homeIds);
+
+    /** 알림이 한 건도 없는 현재 이력 중 종료일이 아직 안 지난 것 (알림 기능 도입 전 계약 채우기용) */
+    List<LeaseVersionRow> findCurrentVersionsWithoutReminders(@Param("today") LocalDate today);
 }

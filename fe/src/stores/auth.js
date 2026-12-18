@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { endSession, getMe, kakaoLogin, refreshAccess } from '../api/auth.js'
+import { endSession, getMe, kakaoLogin, refreshAccess, updateMe, withdraw } from '../api/auth.js'
 
 function withCookieLock(action) {
   // A second tab must wait for the browser to receive the rotated cookie.
@@ -94,6 +94,22 @@ export const useAuthStore = defineStore('auth', () => {
     return logoutFlight
   }
 
+  async function updateNickname(nickname) {
+    const version = sessionVersion.value
+    const profile = await updateMe({ nickname })
+    if (version === sessionVersion.value) user.value = profile
+    return profile
+  }
+
+  /**
+   * 회원 탈퇴. Access 토큰이 만료됐으면 일반 요청처럼 재발급 뒤 다시 보낸다.
+   * 서버가 모든 refresh 토큰을 무효화하고 쿠키를 지우므로, 성공하면 이 탭의 세션만 비우면 된다.
+   */
+  async function withdrawAccount() {
+    await withdraw()
+    clearSession()
+  }
+
   return {
     accessToken,
     user,
@@ -106,5 +122,7 @@ export const useAuthStore = defineStore('auth', () => {
     restore,
     login,
     logout,
+    updateNickname,
+    withdrawAccount,
   }
 })

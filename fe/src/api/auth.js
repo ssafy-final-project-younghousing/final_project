@@ -15,3 +15,11 @@ export function endSession() {
 export function getMe() {
   return request('/users/me', { retryAuth: false })
 }
+
+export function updateMe(json) {
+  return request('/users/me', { method: 'PATCH', json })
+}
+
+export function withdraw() {
+  return request('/users/me', { method: 'DELETE' })
+}

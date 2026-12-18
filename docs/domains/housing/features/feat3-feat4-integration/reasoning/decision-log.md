@@ -2,12 +2,19 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | `agreed` (`DEC-37`, `DEC-40`~`DEC-50`) · `superseded` (`DEC-38`, `DEC-39`) |
+| 상태 | `agreed` (`DEC-37`, `DEC-40`~`DEC-50`, `DEC-52`, `DEC-53`) · `superseded` (`DEC-38`, `DEC-39`) |
 | 버전 | `2.1.0` |
-| 갱신일 | `2026-12-13` |
+| 갱신일 | `2026-12-17` |
 | 근거 | [`2026-12-08_developer-b-source-review.md`](../evidence/2026-12-08_developer-b-source-review.md) "Feature 1·2 정본과 어긋나는 점", API 명세 [`feat3-feat4.yaml`](../../../../../../be/src/main/resources/static/openapi/feat3-feat4.yaml) 작성 과정의 합의 (2026-12-11) |
 
 두 기능에 걸친 결정만 둔다. 기능 하나에만 해당하는 결정은 [Feature 3 결정 로그](../../feat3-lease-schedule/reasoning/decision-log.md)(`DEC-21`~`DEC-27`)와 [Feature 4 결정 로그](../../feat4-deposit-refund-ai/reasoning/decision-log.md)(`DEC-28`~`DEC-36`)에 있다.
+
+## 2026-12-17 확정 (만료 알림 · 계정 관리 · `DEC-52`, `DEC-53`)
+
+| ID | 주제 | 결정 | 대체·해소 | 상태 |
+|---|---|---|---|---|
+| `DEC-52` | 만료 알림 시점과 채널 | **앱 안 알림만** 둔다(문자·푸시·메일 없음). 계약 종료일 **60·30·7일 전 한국 시각 오전 9시**를 `reminder.due_at`(UTC)으로 잡는다. 계약 등록·갱신·종료일 수정(PATCH) 때 현재 이력 기준으로 다시 잡고, 이미 지난 시점은 등록하지 않는다. 1분마다 시각이 지난 `PENDING`을 `SENT`(도착)로 바꾸고, `GET /api/reminders`와 일정·알림 화면에서 보여 준다. 알림 기능 전에 등록한 계약은 앱 시작 때 한 번 채운다. | `OQ-07` | `agreed` |
+| `DEC-53` | 닉네임 수정 · 탈퇴 | `PATCH /api/users/me`로 닉네임(1~20자)을 바꾼다. 닉네임은 **가입 때만** 카카오 값을 쓰고 이후 로그인에서는 덮어쓰지 않는다(프로필 이미지만 갱신). `DELETE /api/users/me`는 [`auth-erd.md`](../contracts/auth-erd.md) 규칙대로 처리하고, 탈퇴 이벤트(`UserWithdrawn`)는 **같은 트랜잭션 안에서 동기로** 처리해 Feature 3 계약 논리 삭제·대기 알림 취소가 실패하면 탈퇴도 되돌린다. 카카오 unlink는 Admin 키가 설정되면 커밋 뒤에 추가한다. | | `agreed` |
 
 ## 2026-12-13 확정 (API 명세 정본 전환 · `DEC-50`)
 
@@ -66,4 +73,3 @@ Swagger(OpenAPI 3.1) 명세를 design-first로 만들면서 확정했다. 원칙
 | ID | 질문 | 담당 패키지 |
 |---|---|---|
 | `OQ-06` | 계약 등록 진입 시 `HousingContext v1.1.0`으로 주소를 자동 입력할까? (현재 명세는 `homeCardId`만 받음) | [Feature 3](../../feat3-lease-schedule/README.md#4-열린-질문) |
-| `OQ-07` | 만료 알림 시점과 채널 | Feature 3 |

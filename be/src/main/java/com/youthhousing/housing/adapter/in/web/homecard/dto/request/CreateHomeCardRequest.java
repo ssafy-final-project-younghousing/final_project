@@ -32,21 +32,21 @@ public record CreateHomeCardRequest(
     public CreateHomeCardCommand
     toCommand() {
         return new CreateHomeCardCommand(
-                cardLabel,
-                addressText,
-                bjdCode,
-                sggCode,
-                bjdongCode,
-                platGbCd,
-                bun,
-                ji,
-                umdName,
-                propertyType,
-                leaseType == null ? null : leaseType.toDomain(),
-                areaM2,
-                depositManwon,
-                monthlyRentManwon,
-                maintenanceFeeManwon,
-                buildingLedgerId);
+            cardLabel,
+            addressText,
+            bjdCode,
+            sggCode,
+            bjdongCode,
+            platGbCd,
+            bun,
+            ji,
+            umdName,
+            propertyType,
+            leaseType == null ? null : leaseType.toDomain(),
+            areaM2,
+            depositManwon,
+            monthlyRentManwon,
+            maintenanceFeeManwon,
+            buildingLedgerId);
     }
 }

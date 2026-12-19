@@ -17,18 +17,22 @@ import com.youthhousing.housing.adapter.in.web.homecard.dto.response.HousingAnal
 import com.youthhousing.housing.application.port.in.homecard.HomeCardUseCase;
 import com.youthhousing.housing.application.result.expense.ExpenseSnapshot;
 import com.youthhousing.housing.application.result.homecard.HomeItem;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -183,9 +187,10 @@ public class HomeCardContractController {
                 name = "error",
                 value = ContractExamples.AUTH_REQUIRED)))
     @DeleteMapping("/home-cards/{homeCardId}")
-    public ApiEnvelope<Void> deleteHome(
+    public ResponseEntity<Void> deleteHome(
         @AuthUserId Long userId, @PathVariable("homeCardId") @Positive Long homeCardId) {
-        return ApiEnvelope.ok(useCase.deleteHome(userId, homeCardId));
+        useCase.deleteHome(userId, homeCardId);
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(

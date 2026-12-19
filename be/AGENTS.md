@@ -10,7 +10,7 @@
 - **프레임워크**: Spring Boot 4.2.0
 - **영속성**: MyBatis 4.1.0 (Spring Data JPA 사용 안 함), MySQL 8.4
 - **마이그레이션**: Flyway (`src/main/resources/db/migration/V{n}__*.sql`)
-- **AI**: Spring AI (Ollama) + Chroma 벡터 스토어 — 주거비 AI 분석(F1), 정책 Q&A(F2), 보증금 반환 법률 RAG 상담(F4)
+- **AI**: F1·2는 GMS Gemini 프록시의 서버 전용 `GMS_API_KEY`로 원문·계산 근거를 전달한다. 기존 F4 Spring AI(Ollama)·Chroma 구성과 코드는 유지한다. 금액·자격 판정은 서버 규칙이 소유하고 LLM이 새 수치나 자격을 확정하지 않는다. 질문·키·외부 오류 본문을 로그에 남기지 않는다.
 - **그룹/패키지**: `com.youthhousing` (사내 조직명 등 노출 금지)
 
 ## 2. 로컬 개발 환경

@@ -20,10 +20,10 @@ public record SimulateExpensesRequest(
     public boolean isScenarioKeysUnique() {
         return scenarios == null
             || scenarios.stream()
-                .filter(Objects::nonNull)
-                .map(ExpenseScenarioRequest::scenarioKey)
-                .distinct()
-                .count() == scenarios.size();
+            .filter(Objects::nonNull)
+            .map(ExpenseScenarioRequest::scenarioKey)
+            .distinct()
+            .count() == scenarios.size();
     }
 
     public SimulateExpensesCommand toCommand() {

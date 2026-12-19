@@ -40,11 +40,16 @@ label {
 input {
   width: 100%;
   min-width: 0;
-  min-height: 56px;
-  padding: 10px 14px;
-  border: 1px solid #bbc4ce;
-  border-radius: 12px;
+  min-height: 46px;
+  padding: 9px 14px;
+  border: 1px solid #d0d7e2;
+  border-radius: 11px;
   background: var(--surface);
+  font-size: 15px;
+  transition: border-color 0.15s ease;
+}
+input:hover {
+  border-color: #9fb0c9;
 }
 input[aria-invalid='true'] {
   border-color: var(--danger);

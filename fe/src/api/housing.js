@@ -1,0 +1,37 @@
+import { request } from './http.js'
+
+export function query(values = {}) {
+  const result = new URLSearchParams()
+  Object.entries(values).forEach(([key, value]) => {
+    if (value !== null && value !== undefined && value !== '') result.set(key, value)
+  })
+  return result.size ? '?' + result : ''
+}
+const home = (id) => '/home-cards/' + encodeURIComponent(id)
+export const listHomes = (signal, page = 0) =>
+  request('/home-cards' + query({ page, size: 20 }), { signal })
+export const getHome = (id, signal) => request(home(id), { signal })
+export const createHome = (json, key) =>
+  request('/home-cards', { method: 'POST', json, headers: { 'Idempotency-Key': key } })
+export const updateHome = (id, json) => request(home(id), { method: 'PATCH', json })
+export const deleteHome = (id) => request(home(id), { method: 'DELETE' })
+export const compareHome = (id, signal, months = 12) =>
+  request(home(id) + '/comparison' + query({ months, limit: 20 }), { signal })
+export const previewExpense = (json, signal) =>
+  request('/expenses/preview', { method: 'POST', json, signal })
+export const simulateExpense = (json, signal) =>
+  request('/expenses/simulations', { method: 'POST', json, signal })
+export const saveExpense = (id, json, key) =>
+  request(home(id) + '/expenses', { method: 'POST', json, headers: { 'Idempotency-Key': key } })
+export const expenseHistory = (id, signal, page = 0) =>
+  request(home(id) + '/expenses' + query({ page, size: 20 }), { signal })
+export const searchAddresses = (q, signal) =>
+  request('/addresses/search' + query({ query: q, size: 10 }), { signal })
+export const getRates = (signal) =>
+  request('/reference/jeonse-loan-rates' + query({ propertyType: 'OFFICETEL' }), { signal })
+export const housingAnalysis = (id, json, key) =>
+  request(home(id) + '/ai-analysis', { method: 'POST', json, headers: { 'Idempotency-Key': key } })
+export const getBuilding = (values, signal) =>
+  request('/buildings/lookup' + query(values), { signal })
+export const getTransactions = (bjdCode, values, signal) =>
+  request('/map/dongs/' + encodeURIComponent(bjdCode) + '/transactions' + query(values), { signal })

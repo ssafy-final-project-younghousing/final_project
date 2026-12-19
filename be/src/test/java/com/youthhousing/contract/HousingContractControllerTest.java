@@ -166,12 +166,12 @@ class HousingContractControllerTest {
                 ExpenseContractController.class,
                 HousingSupportController.class)
             .run(context -> {
-                assertThat(context)
-                    .doesNotHaveBean(MarketContractController.class)
-                    .doesNotHaveBean(HomeCardContractController.class)
-                    .doesNotHaveBean(ExpenseContractController.class)
-                    .doesNotHaveBean(HousingSupportController.class);
-            });
+            assertThat(context)
+                .doesNotHaveBean(MarketContractController.class)
+                .doesNotHaveBean(HomeCardContractController.class)
+                .doesNotHaveBean(ExpenseContractController.class)
+                .doesNotHaveBean(HousingSupportController.class);
+        });
     }
 
     @Test

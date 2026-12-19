@@ -21,13 +21,13 @@ public record UpdateHomeCardRequest(
     public UpdateHomeCardCommand
     toCommand() {
         return new UpdateHomeCardCommand(
-                cardLabel,
-                propertyType,
-                leaseType == null ? null : leaseType.toDomain(),
-                areaM2,
-                depositManwon,
-                monthlyRentManwon,
-                maintenanceFeeManwon,
-                buildingLedgerId);
+            cardLabel,
+            propertyType,
+            leaseType == null ? null : leaseType.toDomain(),
+            areaM2,
+            depositManwon,
+            monthlyRentManwon,
+            maintenanceFeeManwon,
+            buildingLedgerId);
     }
 }

@@ -43,16 +43,16 @@ public class ContractOpenApiConfig {
             .displayName("검토 · Feature 1·2 (code-first, 미구현·503)")
             .packagesToScan(
                 "com.youthhousing.housing.adapter.in.web",
-                "com.youthhousing.housingsupport.api")
+        "com.youthhousing.housingsupport.api")
             .addOpenApiCustomizer(api -> {
-                var info = new Info()
-                    .title("Feature 1·2 API 설계 계약")
-                    .version("1.0.0-review")
-                    .description("화면 기반 27개 REST 계약. 서비스 연결 전이며 Try it out은"
+            var info = new Info()
+                .title("Feature 1·2 API 설계 계약")
+                .version("1.0.0-review")
+                .description("화면 기반 27개 REST 계약. 서비스 연결 전이며 Try it out은"
                         + " 503을 반환합니다. 금액은 Won/Manwon 접미사로"
                         + " 구분합니다.");
-                api.info(info);
-            })
+            api.info(info);
+        })
             .build();
     }
 }

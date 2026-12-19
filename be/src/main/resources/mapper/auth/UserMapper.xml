@@ -19,8 +19,6 @@
            AND deleted_at IS NULL
     </select>
 
-    
-
     <insert id="insert" useGeneratedKeys="true" keyProperty="userId" keyColumn="user_id">
         INSERT INTO users (provider, provider_user_id, nickname, profile_image_url,
                            last_login_at, created_at, updated_at)
@@ -30,9 +28,27 @@
 
     <update id="updateLogin">
         UPDATE users
-           SET nickname = #{nickname},
-               profile_image_url = #{profileImageUrl},
+           SET profile_image_url = #{profileImageUrl},
                last_login_at = #{now},
+               updated_at = #{now}
+         WHERE user_id = #{userId}
+           AND deleted_at IS NULL
+    </update>
+
+    <update id="updateNickname">
+        UPDATE users
+           SET nickname = #{nickname},
+               updated_at = #{now}
+         WHERE user_id = #{userId}
+           AND deleted_at IS NULL
+    </update>
+
+    <update id="withdraw">
+        UPDATE users
+           SET deleted_at = #{now},
+               provider_user_id = NULL,
+               profile_image_url = NULL,
+               nickname = #{nickname},
                updated_at = #{now}
          WHERE user_id = #{userId}
            AND deleted_at IS NULL

@@ -105,6 +105,8 @@ class LeaseServiceTest {
 
             assertThat(result).isEqualTo(new LeaseVersionResult(LEASE, 11L, 1, 0));
             verify(mapper).insertVersion(any(LeaseVersionRow.class));
+            // 종료일 2026-12-31, 오늘 2026-12-13: 60·30일 전은 지났고 7일 전(12-24 09:00 KST = 00:00 UTC)만 남는다
+            verify(mapper).insertReminders(11L, List.of(LocalDateTime.of(2026, 12, 24, 0, 0)), NOW);
         }
 
         @Test
@@ -309,6 +311,41 @@ class LeaseServiceTest {
 
             assertThat(result).isEqualTo(new LeaseVersionResult(LEASE, 11L, 2, 1));
             verify(mapper).cancelPendingReminders(eq(LEASE), any());
+            verify(mapper).insertReminders(11L, List.of(
+                    LocalDateTime.of(2028, 11, 1, 0, 0),
+                    LocalDateTime.of(2028, 12, 1, 0, 0),
+                    LocalDateTime.of(2028, 12, 24, 0, 0)), NOW);
+        }
+
+        @Test
+        void PATCH로_종료일이_바뀌면_대기_알림을_다시_잡는다() {
+            when(mapper.findActiveForUpdate(LEASE)).thenReturn(Optional.of(activeLease(0)));
+            when(mapper.findCurrentVersion(LEASE)).thenReturn(Optional.of(version(1, 48_000_000L)));
+            when(mapper.increaseRevision(eq(LEASE), eq(0), any())).thenReturn(1);
+            when(mapper.findSummary(LEASE)).thenReturn(Optional.of(new LeaseSummaryRow(LEASE, HOME, 1, 11L, 1,
+                    48_000_000L, 0L, LocalDate.of(2025, 1, 1), LocalDate.of(2027, 3, 31), 0L)));
+
+            service.updateCurrentTerms(USER, LEASE, new LeasePatchRequest(0, null, null, null, LocalDate.of(2027, 3, 31)));
+
+            verify(mapper).cancelPendingReminders(LEASE, NOW);
+            verify(mapper).insertReminders(11L, List.of(
+                    LocalDateTime.of(2027, 1, 30, 0, 0),
+                    LocalDateTime.of(2027, 3, 1, 0, 0),
+                    LocalDateTime.of(2027, 3, 24, 0, 0)), NOW);
+        }
+
+        @Test
+        void PATCH로_종료일이_그대로면_알림을_건드리지_않는다() {
+            when(mapper.findActiveForUpdate(LEASE)).thenReturn(Optional.of(activeLease(0)));
+            when(mapper.findCurrentVersion(LEASE)).thenReturn(Optional.of(version(1, 48_000_000L)));
+            when(mapper.increaseRevision(eq(LEASE), eq(0), any())).thenReturn(1);
+            when(mapper.findSummary(LEASE)).thenReturn(Optional.of(new LeaseSummaryRow(LEASE, HOME, 1, 11L, 1,
+                    45_000_000L, 0L, LocalDate.of(2025, 1, 1), LocalDate.of(2026, 12, 31), 0L)));
+
+            service.updateCurrentTerms(USER, LEASE, new LeasePatchRequest(0, 45_000_000L, null, null, null));
+
+            verify(mapper, never()).cancelPendingReminders(anyLong(), any());
+            verify(mapper, never()).insertReminders(anyLong(), any(), any());
         }
 
         @Test
@@ -364,6 +401,25 @@ class LeaseServiceTest {
 
             verify(mapper).upsertCheck(eq(LEASE), eq(CheckType.FIXED_DATE), eq(LocalDate.of(2025, 1, 2)), any());
             verify(mapper, never()).increaseRevision(anyLong(), anyInt(), any());
+        }
+
+        @Test
+        void 탈퇴하면_내_집_카드의_계약을_모두_지우고_대기_알림을_취소한다() {
+            when(homeCards.findAllByOwner(USER)).thenReturn(List.of(home));
+
+            service.deleteAllOfOwner(USER);
+
+            verify(mapper).cancelPendingRemindersByHomeIds(List.of(HOME), NOW);
+            verify(mapper).softDeleteByHomeIds(List.of(HOME), NOW);
+        }
+
+        @Test
+        void 집_카드가_없는_사용자가_탈퇴하면_아무것도_하지_않는다() {
+            when(homeCards.findAllByOwner(OTHER_USER)).thenReturn(List.of());
+
+            service.deleteAllOfOwner(OTHER_USER);
+
+            verify(mapper, never()).softDeleteByHomeIds(any(), any());
         }
 
         @Test

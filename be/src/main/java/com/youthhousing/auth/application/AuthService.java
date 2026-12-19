@@ -126,10 +126,9 @@ public class AuthService {
             userMapper.insert(user);
         } else {
             user = existing.get();
-            // 닉네임 동의를 철회했으면 기존 닉네임을 유지한다.
-            user.setNickname(nickname(kakaoUser.nickname(), user.getNickname()));
+            // 닉네임은 가입 때만 카카오 값을 쓰고, 이후에는 사용자가 앱에서 바꾼 값을 유지한다 (PATCH /api/users/me).
             user.setProfileImageUrl(imageUrl);
-            userMapper.updateLogin(user.getUserId(), user.getNickname(), imageUrl, now);
+            userMapper.updateLogin(user.getUserId(), imageUrl, now);
         }
 
         // ② 쿠폰: 원문은 돌려주고, 해시만 저장 (로그인마다 새 family)

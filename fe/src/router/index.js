@@ -170,6 +170,18 @@ const router = createRouter({
       component: () => import('../views/leases/LeaseFormView.vue'),
     },
     {
+      path: '/leases/:leaseId/renew',
+      name: 'lease-renew',
+      meta: { requiresAuth: true, area: 'leases' },
+      component: () => import('../views/leases/LeaseRenewView.vue'),
+    },
+    {
+      path: '/reminders',
+      name: 'reminders',
+      meta: { requiresAuth: true, area: 'reminders' },
+      component: () => import('../views/leases/RemindersView.vue'),
+    },
+    {
       path: '/leases/:leaseId/checks',
       name: 'lease-checks',
       meta: { requiresAuth: true, area: 'leases' },

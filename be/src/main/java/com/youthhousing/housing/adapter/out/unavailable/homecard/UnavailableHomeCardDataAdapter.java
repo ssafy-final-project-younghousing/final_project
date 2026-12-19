@@ -13,7 +13,6 @@ import com.youthhousing.housing.application.result.homecard.HomeChanged;
 import com.youthhousing.housing.application.result.homecard.HomeDetail;
 import com.youthhousing.housing.application.result.homecard.HomeItem;
 import com.youthhousing.housing.application.result.homecard.HousingAnswer;
-
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -21,6 +20,7 @@ import org.springframework.stereotype.Component;
 @Component
 @Profile("api-contract")
 public final class UnavailableHomeCardDataAdapter implements HomeCardDataPort {
+
     @Override
     public PageResult<HomeItem> listHomes(Long userId, int page, int size) {
         throw new FeatureNotImplementedException("listHomes");
@@ -28,7 +28,7 @@ public final class UnavailableHomeCardDataAdapter implements HomeCardDataPort {
 
     @Override
     public HomeDetail createHome(
-            Long userId, String idempotencyKey, CreateHomeCardCommand request) {
+        Long userId, String idempotencyKey, CreateHomeCardCommand request) {
         throw new FeatureNotImplementedException("createHome");
     }
 
@@ -54,19 +54,19 @@ public final class UnavailableHomeCardDataAdapter implements HomeCardDataPort {
 
     @Override
     public PageResult<ExpenseSnapshot> expenseHistory(
-            Long userId, Long homeCardId, int page, int size) {
+        Long userId, Long homeCardId, int page, int size) {
         throw new FeatureNotImplementedException("expenseHistory");
     }
 
     @Override
     public ExpenseSnapshot saveExpense(
-            Long userId, Long homeCardId, String idempotencyKey, ExpenseCommand request) {
+        Long userId, Long homeCardId, String idempotencyKey, ExpenseCommand request) {
         throw new FeatureNotImplementedException("saveExpense");
     }
 
     @Override
     public HousingAnswer housingAnalysis(
-            Long userId, Long homeCardId, String idempotencyKey, HousingAnalysisCommand request) {
+        Long userId, Long homeCardId, String idempotencyKey, HousingAnalysisCommand request) {
         throw new FeatureNotImplementedException("housingAnalysis");
     }
 }

@@ -1,0 +1,237 @@
+<script setup>
+import { computed, ref, watch } from 'vue'
+import { useRouter, useRoute, onBeforeRouteLeave } from 'vue-router'
+import { useHousingStore } from '../../stores/housing.js'
+import { useAuthStore } from '../../stores/auth.js'
+import { createHome, getHome, updateHome, searchAddresses } from '../../api/housing.js'
+import { createRequestKeys } from '../../api/requestKeys.js'
+import FormField from '../../components/common/FormField.vue'
+import ResourceState from '../../components/common/ResourceState.vue'
+import SelectField from '../../components/housing/SelectField.vue'
+import JourneyStepper from '../../components/housing/JourneyStepper.vue'
+import PageHeading from '../../components/housing/PageHeading.vue'
+import { propertyOptions, leaseOptions } from '../../utils/housing.js'
+import LocationMap from '../../components/housing/LocationMap.vue'
+const router = useRouter(),
+  route = useRoute(),
+  auth = useAuthStore(),
+  store = useHousingStore()
+const form = store.home
+const step = ref(1),
+  reached = ref(1),
+  search = ref(''),
+  results = ref([]),
+  busy = ref(false),
+  error = ref(null),
+  searchError = ref(null),
+  saved = ref(false)
+const editing = computed(() => Boolean(route.params.homeCardId))
+const keyFor = createRequestKeys()
+const canAdvance = computed(
+  () => form.addressText.trim() && /^\d{10}$/.test(form.bjdCode) && form.umdName.trim(),
+)
+let searchController
+async function findAddress() {
+  searchController?.abort()
+  searchController = new AbortController()
+  searchError.value = null
+  try {
+    results.value = (await searchAddresses(search.value, searchController.signal)).items
+  } catch (e) {
+    if (!searchController.signal.aborted) searchError.value = e
+  }
+}
+function choose(item) {
+  Object.assign(form, item, { bun: item.bun || null, ji: item.ji || null })
+  search.value = item.addressText
+}
+function next() {
+  if (canAdvance.value) {
+    form.sggCode = form.bjdCode.slice(0, 5)
+    form.bjdongCode = form.bjdCode.slice(5)
+    step.value = 2
+    reached.value = 2
+  }
+}
+async function submit() {
+  busy.value = true
+  error.value = null
+  try {
+    const json = {
+      ...form,
+      areaM2: Number(form.areaM2),
+      depositManwon: Number(form.depositManwon),
+      monthlyRentManwon: form.leaseType === 'JEONSE' ? 0 : Number(form.monthlyRentManwon),
+      maintenanceFeeManwon: Number(form.maintenanceFeeManwon),
+    }
+    const result = editing.value
+      ? await updateHome(route.params.homeCardId, json)
+      : await createHome(json, keyFor(json))
+    saved.value = true
+    await router.push({ name: 'home-detail', params: { homeCardId: result.card.homeCardId } })
+  } catch (e) {
+    error.value = e
+  } finally {
+    busy.value = false
+  }
+}
+watch(
+  () => route.params.homeCardId,
+  async (id) => {
+    if (id) {
+      busy.value = true
+      try {
+        Object.assign(form, (await getHome(id)).card)
+        step.value = 2
+        reached.value = 2
+      } catch (e) {
+        error.value = e
+      } finally {
+        busy.value = false
+      }
+    }
+  },
+  { immediate: true },
+)
+onBeforeRouteLeave(() => {
+  searchController?.abort()
+})
+</script>
+<template>
+  <section class="page page-wide housing-page">
+    <JourneyStepper
+      :steps="['지역 선택', '주택 조건', '비교·지출', '계약 등록']"
+      :current="step"
+      :reachable="reached"
+      @select="step = $event"
+    /><PageHeading
+      :title="
+        editing
+          ? '집 카드 조건을 수정해요'
+          : step === 1
+            ? '어디에서 살고 싶으세요?'
+            : '선택한 집의 조건을 알려주세요'
+      "
+      :description="
+        step === 1
+          ? '주소를 찾거나 알고 있는 주소와 법정동 코드를 직접 입력하세요.'
+          : form.addressText
+      "
+      :back="{ name: 'homes' }"
+    />
+    <form v-if="step === 1" @submit.prevent="next">
+      <div class="housing-filter-grid">
+        <div class="stack">
+          <FormField v-model="search" label="주소 검색" placeholder="도로명·지번 주소" /><button
+            class="button button-secondary"
+            type="button"
+            :disabled="!search.trim()"
+            @click="findAddress"
+          >
+            주소 찾기
+          </button>
+        </div>
+        <SelectField
+          v-model="form.propertyType"
+          label="주택 유형"
+          :options="propertyOptions"
+        /><SelectField v-model="form.leaseType" label="계약 형태" :options="leaseOptions" />
+      </div>
+      <p v-if="searchError" role="status" class="notice">
+        주소 자료를 불러오지 못했어요. 아래에서 주소를 직접 입력할 수 있습니다.
+      </p>
+      <ul v-if="results.length" class="address-results">
+        <li v-for="item in results" :key="item.addressText">
+          <button type="button" @click="choose(item)">{{ item.addressText }}</button>
+        </li>
+      </ul>
+      <div class="housing-layout">
+        <LocationMap :address="form.addressText" />
+        <div class="panel stack">
+          <h2>선택할 주소</h2>
+          <FormField
+            v-model="form.addressText"
+            label="주소"
+            placeholder="실제 거주지를 입력하세요"
+            required
+          /><FormField
+            v-model="form.umdName"
+            label="법정동 이름"
+            placeholder="예: 봉천동"
+            required
+          /><FormField
+            v-model="form.bjdCode"
+            label="법정동 코드 (10자리)"
+            inputmode="numeric"
+            pattern="[0-9]{10}"
+            maxlength="10"
+            required
+            help="주소 공급자 연결 전에는 실제 주소의 법정동 코드를 확인해 입력하세요."
+          />
+        </div>
+      </div>
+      <div class="housing-actions">
+        <RouterLink class="button button-secondary" :to="{ name: 'homes' }">취소</RouterLink
+        ><button class="button button-primary" :disabled="!canAdvance">다음</button>
+      </div>
+    </form>
+    <form v-else @submit.prevent="submit" class="housing-form">
+      <div class="form-columns">
+        <FormField
+          v-model="form.cardLabel"
+          label="집 이름"
+          placeholder="내가 알아볼 수 있는 이름"
+        /><SelectField
+          v-model="form.propertyType"
+          label="주택 유형"
+          :options="propertyOptions"
+          required
+        /><SelectField
+          v-model="form.leaseType"
+          label="계약 형태"
+          :options="leaseOptions"
+          required
+        /><FormField
+          v-model.number="form.areaM2"
+          label="전용면적 (㎡)"
+          type="number"
+          min="1"
+          step="0.01"
+          required
+        /><FormField
+          v-model.number="form.depositManwon"
+          label="보증금 (만원)"
+          type="number"
+          min="0"
+          required
+        /><FormField
+          v-if="form.leaseType !== 'JEONSE'"
+          v-model.number="form.monthlyRentManwon"
+          label="월세 (만원)"
+          type="number"
+          min="0"
+          required
+        /><FormField
+          v-model.number="form.maintenanceFeeManwon"
+          label="관리비 (만원)"
+          type="number"
+          min="0"
+          required
+          help="관리비가 없다면 0을 입력해 주세요."
+        />
+      </div>
+      <ResourceState :error="error" @retry="submit" />
+      <div class="housing-actions">
+        <button type="button" class="button button-secondary" @click="step = 1">이전</button
+        ><button v-if="auth.user" class="button button-primary" :disabled="busy">
+          {{ busy ? '저장 중…' : '저장·비교' }}</button
+        ><RouterLink
+          v-else
+          class="button button-primary"
+          :to="{ name: 'login', query: { redirect: route.fullPath } }"
+          >로그인하고 저장</RouterLink
+        >
+      </div>
+    </form>
+  </section>
+</template>

@@ -1,7 +1,9 @@
 <script setup>
 import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
+import { listHomes } from '../../api/housing.js'
 import { fieldError } from '../../api/http.js'
+import HomeCard from '../../components/housing/HomeCard.vue'
 import { listLeases } from '../../api/leases.js'
 import ConfirmDialog from '../../components/common/ConfirmDialog.vue'
 import FormField from '../../components/common/FormField.vue'
@@ -13,6 +15,7 @@ import { displayDate, homeName, won } from '../../utils/lease.js'
 
 const auth = useAuthStore()
 const router = useRouter()
+const homes = useResource((_, signal) => listHomes(signal))
 const { data: leases, loading, error, reload } = useResource((_, signal) => listLeases(signal))
 
 const editing = ref(false)
@@ -115,6 +118,31 @@ async function withdrawAccount() {
         </ConfirmDialog>
       </section>
       <section class="stack" aria-labelledby="profile-leases">
+        <section class="stack" aria-label="내가 저장한 집">
+          <div class="section-heading">
+            <h2>내가 저장한 집</h2>
+            <RouterLink :to="{ name: 'homes' }">전체 보기</RouterLink>
+          </div>
+          <ResourceState
+            :loading="homes.loading.value"
+            :error="homes.error.value"
+            @retry="homes.reload"
+          />
+          <HomeCard
+            v-for="home in (homes.data.value?.items || []).slice(0, 2)"
+            :key="home.homeCardId"
+            :card="home"
+          />
+          <RouterLink
+            v-if="!homes.loading.value && !homes.error.value && !homes.data.value?.items?.length"
+            class="button button-outline"
+            :to="{ name: 'home-new' }"
+            >첫 집 카드 추가</RouterLink
+          >
+          <RouterLink class="housing-text-action" :to="{ name: 'support-profile' }"
+            >내 지원 조건 확인·수정 →</RouterLink
+          >
+        </section>
         <div class="section-heading">
           <h2 id="profile-leases">내 계약</h2>
           <RouterLink :to="{ name: 'leases' }">전체 보기</RouterLink>

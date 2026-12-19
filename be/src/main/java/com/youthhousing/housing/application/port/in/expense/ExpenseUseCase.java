@@ -8,14 +8,15 @@ import com.youthhousing.housing.application.result.expense.RateResult;
 import com.youthhousing.housing.application.result.expense.SimulationResult;
 
 public interface ExpenseUseCase {
+
     ExpenseSnapshot previewExpense(ExpenseCommand request);
 
     SimulationResult simulateExpense(SimulateExpensesCommand request);
 
     RateResult jeonseLoanRates(
-            String loanYm,
-            PropertyType propertyType,
-            String houseSubType,
-            String ageBand,
-            String jobCode);
+        String loanYm,
+        PropertyType propertyType,
+        String houseSubType,
+        String ageBand,
+        String jobCode);
 }

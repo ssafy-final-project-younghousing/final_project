@@ -2,25 +2,24 @@ package com.youthhousing.housingsupport.application;
 
 import com.youthhousing.common.error.BusinessException;
 import com.youthhousing.common.error.ErrorCode;
-import com.youthhousing.housingsupport.api.dto.request.ComparePolicyConditionsRequest;
-import com.youthhousing.housingsupport.api.dto.request.HousingProfileRequest;
-import com.youthhousing.housingsupport.api.dto.request.NoticeQuestionRequest;
-import com.youthhousing.housingsupport.api.dto.request.PolicyQuestionRequest;
-import com.youthhousing.housingsupport.api.dto.response.HousingProfileResponse;
-import com.youthhousing.housingsupport.api.dto.response.MedianIncomeResponse;
-import com.youthhousing.housingsupport.api.dto.response.NoticeAnswerResponse;
-import com.youthhousing.housingsupport.api.dto.response.NoticeDetailResponse;
-import com.youthhousing.housingsupport.api.dto.response.NoticeItem;
-import com.youthhousing.housingsupport.api.dto.response.PageResponse;
-import com.youthhousing.housingsupport.api.dto.response.PolicyAnswerResponse;
-import com.youthhousing.housingsupport.api.dto.response.PolicyComparisonResponse;
-import com.youthhousing.housingsupport.api.dto.response.PolicyDetailResponse;
-import com.youthhousing.housingsupport.api.dto.response.PolicyItem;
-import com.youthhousing.housingsupport.api.dto.response.PolicyRecommendationsResponse;
+import com.youthhousing.housingsupport.api.policy.dto.request.ComparePolicyConditionsRequest;
+import com.youthhousing.housingsupport.api.profile.dto.request.HousingProfileRequest;
+import com.youthhousing.housingsupport.api.notice.dto.request.NoticeQuestionRequest;
+import com.youthhousing.housingsupport.api.policy.dto.request.PolicyQuestionRequest;
+import com.youthhousing.housingsupport.api.profile.dto.response.HousingProfileResponse;
+import com.youthhousing.housingsupport.api.reference.dto.response.MedianIncomeResponse;
+import com.youthhousing.housingsupport.api.notice.dto.response.NoticeAnswerResponse;
+import com.youthhousing.housingsupport.api.notice.dto.response.NoticeDetailResponse;
+import com.youthhousing.housingsupport.api.notice.dto.response.NoticeItem;
+import com.youthhousing.housingsupport.api.common.dto.response.PageResponse;
+import com.youthhousing.housingsupport.api.policy.dto.response.PolicyAnswerResponse;
+import com.youthhousing.housingsupport.api.policy.dto.response.PolicyComparisonResponse;
+import com.youthhousing.housingsupport.api.policy.dto.response.PolicyDetailResponse;
+import com.youthhousing.housingsupport.api.policy.dto.response.PolicyItem;
+import com.youthhousing.housingsupport.api.policy.dto.response.PolicyRecommendationsResponse;
 import com.youthhousing.housingsupport.domain.AgeBand;
 import com.youthhousing.housingsupport.domain.HouseholdType;
 import com.youthhousing.housingsupport.domain.IncomeBand;
-
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +27,8 @@ import org.springframework.stereotype.Service;
 @Service
 @Profile("api-contract")
 public class HousingSupportService {
+
+    // Business methods
     public HousingProfileResponse getHousingProfile(Long userId) {
         throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
     }
@@ -41,29 +42,29 @@ public class HousingSupportService {
     }
 
     public PolicyRecommendationsResponse recommendPolicies(
-            AgeBand ageBand,
-            String regionSido,
-            String regionSigungu,
-            HouseholdType householdType,
-            Integer householdSize,
-            IncomeBand incomeBand,
-            Boolean isHomeless,
-            String source,
-            int page,
-            int size) {
+        AgeBand ageBand,
+        String regionSido,
+        String regionSigungu,
+        HouseholdType householdType,
+        Integer householdSize,
+        IncomeBand incomeBand,
+        Boolean isHomeless,
+        String source,
+        int page,
+        int size) {
         throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
     }
 
     public PageResponse<PolicyItem> searchPolicies(
-            String q,
-            String regionSido,
-            String regionSigungu,
-            String source,
-            String lifeTag,
-            String themeTag,
-            Boolean onlineOnly,
-            int page,
-            int size) {
+        String q,
+        String regionSido,
+        String regionSigungu,
+        String source,
+        String lifeTag,
+        String themeTag,
+        Boolean onlineOnly,
+        int page,
+        int size) {
         throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
     }
 
@@ -72,19 +73,19 @@ public class HousingSupportService {
     }
 
     public PolicyAnswerResponse policyQuestion(
-            Long userId, Long policyId, String idempotencyKey, PolicyQuestionRequest request) {
+        Long userId, Long policyId, String idempotencyKey, PolicyQuestionRequest request) {
         throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
     }
 
     public PageResponse<NoticeItem> listNotices(
-            String noticeKind,
-            String brtcCode,
-            String signguCode,
-            String statusName,
-            String q,
-            boolean groupByPblanc,
-            int page,
-            int size) {
+        String noticeKind,
+        String brtcCode,
+        String signguCode,
+        String statusName,
+        String q,
+        boolean groupByPblanc,
+        int page,
+        int size) {
         throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
     }
 
@@ -93,7 +94,7 @@ public class HousingSupportService {
     }
 
     public NoticeAnswerResponse noticeQuestion(
-            Long userId, Long noticeId, String idempotencyKey, NoticeQuestionRequest request) {
+        Long userId, Long noticeId, String idempotencyKey, NoticeQuestionRequest request) {
         throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
     }
 

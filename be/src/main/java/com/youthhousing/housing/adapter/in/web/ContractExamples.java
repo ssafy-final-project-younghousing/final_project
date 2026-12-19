@@ -2,6 +2,7 @@ package com.youthhousing.housing.adapter.in.web;
 
 /** Swagger 검토용 입력·오류 예제입니다. 실제 계산 결과나 공급자 데이터가 아닙니다. */
 public final class ContractExamples {
+
     private ContractExamples() {}
 
     public static final String EXPENSE =

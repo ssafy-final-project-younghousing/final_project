@@ -8,7 +8,7 @@ const route = useRoute()
 const content = ref(null)
 watch(
   () => route.path,
-  () => content.value?.focus(),
+  () => content.value?.focus({ preventScroll: true }),
   { flush: 'post' },
 )
 </script>

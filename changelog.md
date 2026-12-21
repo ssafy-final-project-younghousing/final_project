@@ -202,8 +202,8 @@
   - 세션·아이디어 관리용 로컬 파일(`handoff.md`, `improvements.md`, `project-roadmap.md`)은 `.gitignore`로 제외.
 - **Feature 1·2 설계와 API 근거 문서 정리** (`docs/`)
   - **Feature별 버전 명시 PRD v0.1 작성 (`YYYY-MM-DD_vX.Y_prd.md`)**:
-    - [Feature 1 PRD](docs/_legacy/feat1-market-expense/specs/2026-11-30_v0.1_prd.md): 관심 주택 등록, 실거래가 백분위 비교, 건축물대장 매칭, 월 지출 계산 및 AI 해설.
-    - [Feature 2 PRD](docs/_legacy/feat2-housing-support/specs/2026-11-30_v0.1_prd.md): 점진적 프로필 입력, 복지로/마이홈 정책 수집, 3단계 조건 매칭, Outbox/RAG 색인 게이트.
+    - Feature 1 PRD (당시 문서, 현재 파일 미보존): 관심 주택 등록, 실거래가 백분위 비교, 건축물대장 매칭, 월 지출 계산 및 AI 해설.
+    - Feature 2 PRD (당시 문서, 현재 파일 미보존): 점진적 프로필 입력, 복지로/마이홈 정책 수집, 3단계 조건 매칭, Outbox/RAG 색인 게이트.
     - 기획 변경 및 마이그레이션 이력 추적을 위해 기능 루트에 날짜와 버전을 명시하는 규칙으로 통일하고, `CONVENTIONS.md` 및 `feature-docs-a-to-z` 스킬과 포털 인덱서(`build_index.py`)에 반영.
   - 국토교통부 실거래가, 건축물대장, 복지로, 마이홈 등 공공 API 명세를 확인하고 근거를 보관.
   - 데이터 필요 목록(55개 항목), 스키마 근거 대조표, 추적표, 결정 로그, ADR 0001~0004 작성.

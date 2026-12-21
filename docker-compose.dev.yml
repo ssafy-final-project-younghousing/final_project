@@ -1,4 +1,4 @@
-# 로컬 개발용. 앱(be/fe)은 컨테이너화하지 않고 MySQL·Ollama만 띄운다.
+# 로컬 개발용. 앱(be/fe)은 컨테이너화하지 않고 MySQL만 띄운다.
 # 사용법:
 #   docker compose -f docker-compose.dev.yml up -d
 # 로컬에 이미 네이티브 MySQL(포트 3306)이 떠 있는 PC와 충돌하지 않도록
@@ -24,15 +24,6 @@ services:
       timeout: 5s
       retries: 10
 
-  ollama:
-    image: ollama/ollama:latest
-    container_name: youth-housing-ollama
-    restart: unless-stopped
-    ports:
-      - "11434:11434"
-    volumes:
-      - youth-housing-ollama-data:/root/.ollama
 
 volumes:
   youth-housing-mysql-data:
-  youth-housing-ollama-data:

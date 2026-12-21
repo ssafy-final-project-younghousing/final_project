@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
   application:
     name: youth-housing
   datasource:
@@ -10,41 +12,14 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
-  ai:
-    # 상담 분석에 쓸 채팅 모델 연결: ollama(로컬 모델) 또는 openai(SSAFY GMS, OpenAI 호환 API)
-    # 쓰지 않는 기능(임베딩·이미지·음성 등)은 꺼서 키 없이도 기동되게 한다. Chroma(#23)를 붙일 때 embedding을 켠다.
-    model:
-      chat: ${AI_CHAT_PROVIDER:ollama}
-      embedding: none
-      image: none
-      audio:
-        speech: none
-        transcription: none
-      moderation: none
-      decision: none
-    ollama:
-      base-url: http://localhost:11434
-      chat:
-        options:
-          model: ${OLLAMA_CHAT_MODEL:deposit-consult} # Modelfile로 만든 모델 이름. 없으면 예: OLLAMA_CHAT_MODEL=qwen3:8b
-          temperature: 0
-    openai:
-      # GMS 키는 .env의 GMS_API_KEY에만 둔다 (커밋 금지)
-      api-key: ${GMS_API_KEY:}
-      base-url: ${GMS_BASE_URL:https://gms.ssafy.io/gmsapi/api.openai.com/v1}
-      chat:
-        options:
-          model: ${GMS_MODEL:gpt-4o-mini}
-          temperature: 0
-
 # Feature 4 상담 (consultation-erd.md). 값은 ConsultationProperties 기본값과 같다.
 consultation:
-  # ollama: Spring AI + Ollama 모델로 분석 / rule-based: 모델 없이 규칙으로 예비 분석 (개발·fe 연동·시연 대비)
-  analyzer: ${CONSULTATION_ANALYZER:ollama}
+  # gms: 모든 기능이 공통 Responses API를 사용. rule-based는 명시적인 테스트 전용 선택.
+  analyzer: ${CONSULTATION_ANALYZER:gms}
   analysis:
     timeout: 5m          # 이보다 오래 ANALYZING이면 FAILED(AI_TIMEOUT)
     rate-per-minute: 10  # 분석을 시작하는 요청, 사용자당 (OQ-12)
-    concurrency: 1       # 동시에 돌리는 분석 수 (로컬 GPU 하나 기준)
+    concurrency: 1       # 동시에 돌리는 분석 수 (GMS 호출 동시성 제한)
     queue-capacity: 20   # 넘치면 바로 FAILED(AI_UNAVAILABLE)
     max-sources: 20      # 모델에 넘기는 근거 원문 수
 

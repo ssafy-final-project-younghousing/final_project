@@ -14,7 +14,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /** 모델 호출 없이 프롬프트와 응답 변환만 확인한다 */
-class OllamaConsultationAnalyzerTest {
+class GmsConsultationAnalyzerTest {
 
     @Test
     void 모델이_모르는_enum_값이나_필드를_내도_그_값만_null로_받는다() {
@@ -26,7 +26,7 @@ class OllamaConsultationAnalyzerTest {
                  "extra": "무시", "citations": [{"chunkId": 1, "quotedText": "그 다음 날부터"}, {"chunkId": null, "quotedText": "x"}]}
                 """;
 
-        AnalyzerOutput output = OllamaConsultationAnalyzer.OUTPUT.convert(modelJson);
+        AnalyzerOutput output = GmsConsultationAnalyzer.OUTPUT.readValue(modelJson, AnalyzerOutput.class);
 
         assertThat(output.judgement()).isEqualTo(Judgement.CLAIMABLE);
         assertThat(output.usedFactKeys()).containsExactly(FactKey.REMAINING, null);
@@ -46,20 +46,13 @@ class OllamaConsultationAnalyzerTest {
         SourceChunk chunk = new SourceChunk(101L, SourceType.LAW, "주택임대차보호법 제4조(임대차기간 등)", "제4조 제2항",
                 "2026-01-02", "https://www.law.go.kr/", "임대차기간이 끝난 경우에도 임대차관계가 존속되는 것으로 본다.");
 
-        String prompt = OllamaConsultationAnalyzer.userPrompt(input, List.of(chunk));
+        String prompt = GmsConsultationAnalyzer.userPrompt(input, List.of(chunk));
 
         assertThat(prompt).contains("REMAINING (미반환액): 8000000 / 상태 KNOWN")
                 .contains("SENIOR_RIGHTS (등기상 선순위 권리): - / 상태 MISSING")
                 .contains("chunkId 101 | LAW | 주택임대차보호법 제4조(임대차기간 등)")
                 .doesNotContain("{").doesNotContain("}");
-        assertThat(OllamaConsultationAnalyzer.SYSTEM_PROMPT).doesNotContain("{").doesNotContain("}");
+        assertThat(GmsConsultationAnalyzer.SYSTEM_PROMPT).doesNotContain("{").doesNotContain("}");
     }
 
-    @Test
-    void 모델_버전은_연결에_따라_로컬_모델_이름_또는_gms_접두사를_남긴다() {
-        assertThat(OllamaConsultationAnalyzer.modelName("ollama", "deposit-consult", "gpt-4o-mini"))
-                .isEqualTo("deposit-consult");
-        assertThat(OllamaConsultationAnalyzer.modelName("openai", "deposit-consult", "gpt-4o-mini"))
-                .isEqualTo("gms:gpt-4o-mini");
-    }
 }

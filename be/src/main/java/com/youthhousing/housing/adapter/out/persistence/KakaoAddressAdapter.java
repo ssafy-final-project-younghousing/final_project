@@ -43,7 +43,7 @@ public class KakaoAddressAdapter implements GeocodingPort {
         JsonNode value,
         long expires) {}
 
-    public KakaoAddressAdapter(@Value("${KAKAO_REST_API_KEY:}") String key, JsonMapper json, HousingMapper mapper) {
+    public KakaoAddressAdapter(@Value("${KAKAO_MAP_REST_API_KEY:}") String key, JsonMapper json, HousingMapper mapper) {
         this.key = key;
         this.json = json;
         this.mapper = mapper;

@@ -3,6 +3,13 @@
 사람이 읽을 수 있는 프로젝트의 의미 있는 변경 기록입니다.
 항상 **최신 날짜 항목이 맨 위(역연대순)**에 오도록 작성합니다.
 
+## 2026-12-21 · 모든 AI 호출 GMS Responses 통일
+
+- F1·F2 주거비/정책 설명과 F4 반환 분석을 공통 GMS Responses 클라이언트로 통일했습니다. 기본 모델은 gpt-6-sol이며 Ollama 의존성·설정·로컬 모델 컨테이너를 제거했습니다.
+- 동료의 원문 검색·인용 검증·서버 판단 보정은 보존하고 미완료/거절·공급자 장애는 실패로 처리합니다.
+- 카카오 로그인 REST/secret과 지도 REST/JavaScript 키를 분리했습니다. 실제 값은 로컬 환경 파일에만 둡니다.
+- [구조·환경·실호출 검증](docs/domains/housing/features/feat3-feat4-integration/delivery/2026-12-21_gms-responses-integration.md). 기존 lease CHECK 예외 타입 테스트 실패는 별도로 명시합니다.
+
 ## 2026-12-18 · Feature 4 상담 답변 품질 보강, 위반건축물·전입신고 불가 건물 대응
 
 - **AI 연결**: SSAFY GMS(OpenAI 호환, `gpt-4o-mini`)를 쓸 수 있게 했다. `AI_CHAT_PROVIDER=openai`와 `.env`의 `GMS_API_KEY`로 켜고, 기본값은 지금처럼 Ollama다. 결과의 모델 버전은 `gms:gpt-4o-mini`로 남는다.

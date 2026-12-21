@@ -1,9 +1,12 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { defineAsyncComponent, ref, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import AppHeader from './components/common/AppHeader.vue'
 import MobileNavigation from './components/common/MobileNavigation.vue'
 
+const DeveloperTools = import.meta.env.DEV
+  ? defineAsyncComponent(() => import('./dev/DeveloperTools.vue'))
+  : null
 const route = useRoute()
 const content = ref(null)
 watch(
@@ -16,6 +19,7 @@ watch(
 <template>
   <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
   <AppHeader :auth-layout="Boolean(route.meta.authLayout)" />
+  <component :is="DeveloperTools" v-if="DeveloperTools" />
   <main
     id="main-content"
     ref="content"

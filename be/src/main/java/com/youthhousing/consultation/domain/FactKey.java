@@ -6,6 +6,7 @@ public enum FactKey {
     REMAINING("미반환액", FactSource.LEASE),
     LEASE_START_DATE("계약 시작일", FactSource.LEASE),
     LEASE_END_DATE("계약 종료일", FactSource.LEASE),
+    BUILDING_STATUS("건물 용도·위반 여부", FactSource.USER),
     MOVE_IN_REPORT_DATE("전입신고일", FactSource.MOVE_IN_CHECK),
     FIXED_DATE("확정일자", FactSource.MOVE_IN_CHECK),
     MOVE_OUT_DATE("퇴거일", FactSource.USER),

@@ -27,6 +27,22 @@ class QuestionPlannerTest {
     }
 
     @Test
+    void 퇴거일만_답했으면_건물_상태를_가장_먼저_묻는다() {
+        UserFacts user = UserFacts.empty().with(FactKey.MOVE_OUT_DATE, FactAnswer.known("2026-12-31"));
+
+        assertThat(pendingKeys(leaseWithChecks(), user)).first().isEqualTo(FactKey.BUILDING_STATUS);
+        assertThat(QuestionPlanner.question(FactKey.BUILDING_STATUS).evidenceDocument()).isEqualTo("건축물대장");
+    }
+
+    @Test
+    void 전입신고가_안_되는_집이면_전입신고일과_확정일자는_묻지_않는다() {
+        UserFacts user = startedWith("2026-12-31").with(FactKey.BUILDING_STATUS, FactAnswer.known("NO_MOVE_IN"));
+
+        assertThat(pendingKeys(leaseWithoutChecks(), user))
+                .containsExactly(FactKey.SENIOR_RIGHTS, FactKey.DEPOSIT_INSURANCE);
+    }
+
+    @Test
     void 선순위_권리가_있으면_근저당_설정일_질문이_생긴다() {
         UserFacts user = startedWith("2026-12-31").with(FactKey.SENIOR_RIGHTS, FactAnswer.known("EXISTS"));
 

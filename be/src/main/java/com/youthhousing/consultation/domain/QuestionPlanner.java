@@ -9,6 +9,8 @@ import java.util.List;
  *   <li>계약 값(보증금·미반환액·계약 기간)은 묻지 않는다</li>
  *   <li>전입신고일·확정일자는 입주 체크(B-04)에 값이 없을 때만 묻는다</li>
  *   <li>선순위 근저당 설정일은 선순위 권리를 답했고 그 답이 "없음"이 아닐 때만 묻는다</li>
+ *   <li>건물 상태를 먼저 묻고, "전입신고가 안 되는 곳"이면 전입신고일·확정일자는 묻지 않는다
+ *       (확정일자만으로는 우선변제 요건을 갖추지 못한다)</li>
  *   <li>이미 답한 것(모름 포함)은 다시 묻지 않는다</li>
  * </ul>
  */
@@ -21,6 +23,10 @@ public final class QuestionPlanner {
     private static final List<Question.Option> DEPOSIT_INSURANCE_OPTIONS = List.of(
             new Question.Option(DepositInsurance.JOINED.name(), DepositInsurance.JOINED.label()),
             new Question.Option(DepositInsurance.NOT_JOINED.name(), DepositInsurance.NOT_JOINED.label()));
+
+    private static final List<Question.Option> BUILDING_STATUS_OPTIONS = java.util.Arrays.stream(BuildingStatus.values())
+            .map(status -> new Question.Option(status.name(), status.label()))
+            .toList();
 
     private QuestionPlanner() {
     }
@@ -39,6 +45,9 @@ public final class QuestionPlanner {
     /** 사실 항목별 질문 문구 */
     public static Question question(FactKey key) {
         return switch (key) {
+            case BUILDING_STATUS -> new Question(key,
+                    "건축물대장에서 이 집 건물 상태를 확인해 주세요. 어디에 해당하나요? (여러 개면 아래쪽 항목을 골라 주세요)",
+                    Question.AnswerType.CHOICE, BUILDING_STATUS_OPTIONS, "건축물대장", true, false);
             case MOVE_IN_REPORT_DATE -> date(key, "전입신고는 언제 하셨나요?", "주민등록초본", true, true);
             case FIXED_DATE -> date(key, "임대차계약서에 확정일자를 받은 날은 언제인가요?", "확정일자가 찍힌 임대차계약서", true, true);
             case MOVE_OUT_DATE -> date(key, "퇴거일(예정일 포함)은 언제인가요?", null, false, false);
@@ -53,6 +62,9 @@ public final class QuestionPlanner {
     }
 
     private static boolean applies(FactKey key, FactSheet sheet) {
+        if (key == FactKey.MOVE_IN_REPORT_DATE || key == FactKey.FIXED_DATE) {
+            return !BuildingStatus.NO_MOVE_IN.name().equals(sheet.value(FactKey.BUILDING_STATUS));
+        }
         if (key != FactKey.SENIOR_MORTGAGE_DATE) {
             return true;
         }

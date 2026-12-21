@@ -54,4 +54,12 @@ class OllamaConsultationAnalyzerTest {
                 .doesNotContain("{").doesNotContain("}");
         assertThat(OllamaConsultationAnalyzer.SYSTEM_PROMPT).doesNotContain("{").doesNotContain("}");
     }
+
+    @Test
+    void 모델_버전은_연결에_따라_로컬_모델_이름_또는_gms_접두사를_남긴다() {
+        assertThat(OllamaConsultationAnalyzer.modelName("ollama", "deposit-consult", "gpt-4o-mini"))
+                .isEqualTo("deposit-consult");
+        assertThat(OllamaConsultationAnalyzer.modelName("openai", "deposit-consult", "gpt-4o-mini"))
+                .isEqualTo("gms:gpt-4o-mini");
+    }
 }

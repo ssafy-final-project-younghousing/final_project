@@ -18,7 +18,7 @@ public record FactSheet(AutoFacts auto, UserFacts user) {
             case LEASE_END_DATE -> known(key, auto.leaseEndDate().toString());
             case MOVE_IN_REPORT_DATE -> moveInCheck(key, auto.moveInReportDate());
             case FIXED_DATE -> moveInCheck(key, auto.fixedDate());
-            case MOVE_OUT_DATE, SENIOR_RIGHTS, SENIOR_MORTGAGE_DATE, DEPOSIT_INSURANCE ->
+            case BUILDING_STATUS, MOVE_OUT_DATE, SENIOR_RIGHTS, SENIOR_MORTGAGE_DATE, DEPOSIT_INSURANCE ->
                     FactEntry.of(key, FactSource.USER, user.get(key).orElse(null));
         };
     }

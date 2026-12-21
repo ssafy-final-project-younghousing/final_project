@@ -4,6 +4,8 @@ import com.youthhousing.consultation.domain.AnalysisInput;
 import com.youthhousing.consultation.domain.AnalyzerOutput;
 import com.youthhousing.consultation.domain.CitationVerifier;
 import com.youthhousing.consultation.domain.CitationVerifier.VerifiedAnalysis;
+import com.youthhousing.consultation.domain.LegalAssessment;
+import com.youthhousing.consultation.domain.ResultGuard;
 import com.youthhousing.consultation.domain.ConsultationStatus;
 import com.youthhousing.consultation.domain.FactSheet;
 import com.youthhousing.consultation.domain.FailureCode;
@@ -76,7 +78,10 @@ public class ConsultationAnalysisRunner {
 
             List<SourceChunk> sources = retriever.retrieve(input);
             AnalyzerOutput output = analyzer.analyze(input, sources);
-            Optional<VerifiedAnalysis> verified = CitationVerifier.verify(output, sources, input.remaining());
+            // 인용 검증 → 사실·서버 판단 보조에 맞게 보정 (낙관적인 판단·모순된 조건 차단)
+            Optional<VerifiedAnalysis> verified = CitationVerifier.verify(output, sources, input.remaining())
+                    .map(v -> new VerifiedAnalysis(
+                            ResultGuard.apply(v.result(), input, LegalAssessment.of(input)), v.citations()));
             if (verified.isEmpty()) {
                 log.warn("analysis of case {} has no citation matching the sources", request.caseId());
                 fail(request, FailureCode.CITATION_UNVERIFIED);

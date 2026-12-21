@@ -58,11 +58,40 @@ class RuleBasedConsultationAnalyzerTest {
 
     @Test
     void 근저당이_내_순위_기준일보다_먼저면_선순위에서_밀리고_보증도_없으면_청구가_어렵다() {
-        // 전입 2025-01-02 → 대항력 2025-01-03, 확정일자 2025-01-02 → 순위 기준일 2025-01-03. 근저당 2025-01-03은 같은 날이라 밀린다
-        AnalyzerOutput output = analyzer.analyze(input(facts("EXISTS", "2025-01-03", "NOT_JOINED")), SOURCES);
+        // 전입 2025-01-02 → 대항력 2025-01-03, 확정일자 2025-01-02 → 순위 기준일 2025-01-03. 전입 당일 근저당은 앞선다
+        AnalyzerOutput output = analyzer.analyze(input(facts("EXISTS", "2025-01-02", "NOT_JOINED")), SOURCES);
 
         assertThat(seniority(output)).isEqualTo(ConditionStatus.NOT_MET);
         assertThat(output.judgement()).isEqualTo(Judgement.DIFFICULT);
+    }
+
+    @Test
+    void 근저당이_순위_기준일과_같은_날이면_접수_시각을_확인해야_해서_단정하지_않는다() {
+        AnalyzerOutput output = analyzer.analyze(input(facts("EXISTS", "2025-01-03", "NOT_JOINED")), SOURCES);
+
+        assertThat(seniority(output)).isEqualTo(ConditionStatus.UNKNOWN);
+        assertThat(output.judgement()).isNotEqualTo(Judgement.CLAIMABLE);
+    }
+
+    @Test
+    void 전입신고가_안_되는_집이면_대항력이_없고_보증도_없으면_청구가_어렵다() {
+        UserFacts user = facts("NONE", null, "NOT_JOINED").with(FactKey.BUILDING_STATUS, FactAnswer.known("NO_MOVE_IN"));
+
+        AnalyzerOutput output = analyzer.analyze(input(user), SOURCES);
+
+        assertThat(output.judgement()).isEqualTo(Judgement.DIFFICULT);
+        assertThat(output.conditions()).filteredOn(c -> c.description().contains("주거용"))
+                .extracting(Condition::status).containsExactly(ConditionStatus.NOT_MET);
+    }
+
+    @Test
+    void 위반건축물이면_법_적용_범위를_확인해야_해서_청구_가능으로_단정하지_않는다() {
+        UserFacts user = facts("NONE", null, "NOT_JOINED").with(FactKey.BUILDING_STATUS, FactAnswer.known("VIOLATION"));
+
+        AnalyzerOutput output = analyzer.analyze(input(user), SOURCES);
+
+        assertThat(output.judgement()).isEqualTo(Judgement.NEEDS_MORE_INFO);
+        assertThat(output.pendingChecks()).extracting("evidenceDocument").contains("건축물대장");
     }
 
     @Test

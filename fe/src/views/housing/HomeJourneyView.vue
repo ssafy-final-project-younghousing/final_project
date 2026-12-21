@@ -65,17 +65,30 @@ const keyFor = createRequestKeys()
 const canAdvance = computed(
   () => form.addressText.trim() && /^\d{10}$/.test(form.bjdCode) && form.umdName.trim(),
 )
+const searching = ref(false)
+const searched = ref(false)
+watch(search, () => {
+  searchController?.abort()
+  results.value = []
+  searched.value = searching.value = false
+  searchError.value = null
+})
 let searchController
 async function findAddress() {
   searchController?.abort()
+  if (!search.value.trim()) return
+  searching.value = true
+  results.value = []
   searchController = new AbortController()
   const signal = searchController.signal
   searchError.value = null
   try {
-    const response = await searchAddresses(search.value, signal)
-    if (!signal.aborted) results.value = response.items
+    const response = await searchAddresses(search.value.trim(), signal)
+    if (!signal.aborted) {results.value = response.items; searched.value = true}
   } catch (e) {
     if (!signal.aborted) searchError.value = e
+  } finally {
+    if (!signal.aborted) searching.value = false
   }
 }
 function choose(item) {
@@ -163,13 +176,14 @@ onBeforeRouteLeave(() => {
     <form v-if="step === 1" @submit.prevent="next">
       <div class="housing-filter-grid">
         <div class="stack">
-          <FormField v-model="search" label="주소 검색" placeholder="도로명·지번 주소" /><button
+          <p v-if="auth.developerMode" class="notice">주소 검색과 지도는 상단에서 실제 API로 전환한 뒤 이용해 주세요.</p>
+          <FormField @keydown.enter.prevent="!$event.isComposing && !auth.developerMode && findAddress()" maxlength="100" v-model="search" label="주소 검색" placeholder="도로명·지번 주소" /><button
             class="button button-secondary"
             type="button"
-            :disabled="!search.trim()"
+            :disabled="!search.trim() || searching || auth.developerMode"
             @click="findAddress"
           >
-            주소 찾기
+            {{ searching ? '검색 중…' : '주소 찾기' }}
           </button>
         </div>
         <SelectField
@@ -181,6 +195,7 @@ onBeforeRouteLeave(() => {
       <p v-if="searchError" role="status" class="notice">
         주소 자료를 불러오지 못했어요. 아래에서 주소를 직접 입력할 수 있습니다.
       </p>
+      <p v-if="searched && !results.length && !searchError && !searching" role="status">검색 결과가 없어요. 도로명과 건물 번호를 확인해 주세요.</p>
       <ul v-if="results.length" class="address-results">
         <li v-for="item in results" :key="item.addressText">
           <button type="button" @click="choose(item)">{{ item.addressText }}</button>

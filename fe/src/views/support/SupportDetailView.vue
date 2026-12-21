@@ -239,6 +239,7 @@ const blockLabels = {
               .join(' · ')
           }}
         </p>
+        <p v-if="!isNotice && data.data.value.blocks?.summaryText && !Object.entries(data.data.value.blocks).some(([key,value]) => key !== 'summaryText' && value)" class="notice">현재 공식 목록 요약만 제공돼요. 자격과 신청 서류는 공식 페이지에서 확인해 주세요.</p>
         <template v-if="!applying"
           ><section
             v-for="(value, key) in data.data.value.blocks || {}"
@@ -507,7 +508,7 @@ const blockLabels = {
         >
       </div>
       <AiSupportDrawer
-        :policy-title="data.data.value.title"
+        :key="route.path" :hide-briefing="isNotice" :policy-title="data.data.value.title"
         :busy="busy"
         :answer="answer"
         :error="error"

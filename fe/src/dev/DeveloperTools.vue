@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '../stores/auth.js'
 const auth = useAuthStore()
+const localEnabled = Boolean(import.meta.env.VITE_DEV_USER_ID)
 const pending = ref(false)
 const error = ref('')
 async function enter(reset = false) {
@@ -15,9 +16,16 @@ async function enter(reset = false) {
     pending.value = false
   }
 }
-function exit() {
-  auth.leaveDeveloperMode()
-  window.location.assign('/login')
+async function exit() {
+  pending.value = true
+  error.value = ''
+  try {
+    await auth.leaveDeveloperMode()
+    window.location.assign(auth.user ? (location.pathname.startsWith('/homes') || location.pathname.startsWith('/support') ? location.href : '/leases') : '/login')
+  } catch (failure) {
+    error.value = failure.message || '실제 API에 연결하지 못했어요.'
+    pending.value = false
+  }
 }
 </script>
 <template>
@@ -31,13 +39,14 @@ function exit() {
     >
       개발자 모드로 시작
     </button>
-    <template v-if="auth.developerMode && auth.user">
+    <template v-if="auth.developerMode">
       <RouterLink to="/leases/1">계약 상세</RouterLink>
       <RouterLink to="/consultations/1">상담 결과</RouterLink>
       <RouterLink to="/consultations/1/chat">상담 대화</RouterLink>
       <button type="button" :disabled="pending" @click="enter(true)">목 데이터 초기화</button>
-      <button type="button" @click="exit">실제 API로 전환</button>
+      <button type="button" :disabled="pending" @click="exit">실제 API로 전환</button>
     </template>
+    <button v-if="!auth.developerMode && !auth.user && localEnabled" type="button" :disabled="pending" @click="exit">로컬 API로 시작</button>
     <span v-if="error" role="alert">{{ error }}</span>
   </aside>
 </template>

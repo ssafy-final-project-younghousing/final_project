@@ -3,9 +3,10 @@ import { defineStore } from 'pinia'
 import { developerMockMode, setDeveloperMockMode } from '../dev/session.js'
 import { endSession, getMe, kakaoLogin, refreshAccess, updateMe, withdraw } from '../api/auth.js'
 
-const configuredDevUserId = import.meta.env.DEV ? Number(import.meta.env.VITE_DEV_USER_ID || 0) : 0
-const localDevUserId =
-  Number.isSafeInteger(configuredDevUserId) && configuredDevUserId > 0 ? configuredDevUserId : null
+function configuredLocalDevUserId() {
+  const id = import.meta.env.DEV ? Number(import.meta.env.VITE_DEV_USER_ID || 0) : 0
+  return Number.isSafeInteger(id) && id > 0 ? id : null
+}
 
 function withCookieLock(action) {
   // A second tab must wait for the browser to receive the rotated cookie.
@@ -22,7 +23,7 @@ export const useAuthStore = defineStore('auth', () => {
   const signingOut = ref(false)
   const devUserId = computed(() =>
     status.value === 'authenticated' && !accessToken.value && !developerMockMode.value
-      ? localDevUserId
+      ? configuredLocalDevUserId()
       : null,
   )
   const canRefresh = computed(
@@ -66,10 +67,31 @@ export const useAuthStore = defineStore('auth', () => {
   function restore() {
     if (restoreFlight) return restoreFlight
     if (status.value !== 'unknown') return Promise.resolve()
+    const realApiUserId = configuredLocalDevUserId()
+    if (
+      import.meta.env.DEV &&
+      realApiUserId &&
+      (localStorage.getItem('housing-dev-real-api-v1') === 'on' ||
+        (import.meta.env.VITE_LOCAL_API === 'true' && !localStorage.getItem('housing-dev-real-api-v1') && !developerMockMode.value))
+    ) {
+      setDeveloperMockMode(false)
+      status.value = 'authenticated'
+      restoreFlight = getMe()
+        .then((profile) => {
+          user.value = profile
+        })
+        .catch(() => {
+          clearSession()
+        })
+        .finally(() => {
+          restoreFlight = undefined
+        })
+      return restoreFlight
+    }
     if (
       import.meta.env.DEV &&
       (developerMockMode.value ||
-        (localDevUserId && localStorage.getItem('housing-dev-real-api-v1') !== 'on'))
+        (realApiUserId && !localStorage.getItem('housing-dev-real-api-v1')))
     ) {
       restoreFlight = import('../dev/mockApi.js')
         .then((mock) => {
@@ -112,11 +134,25 @@ export const useAuthStore = defineStore('auth', () => {
     status.value = 'authenticated'
   }
 
-  function leaveDeveloperMode() {
+  async function leaveDeveloperMode(useLocal = true) {
     if (!import.meta.env.DEV) return
     setDeveloperMockMode(false)
-    localStorage.setItem('housing-dev-real-api-v1', 'on')
-    clearSession()
+    localStorage.setItem('housing-dev-real-api-v1', useLocal ? 'on' : 'oauth')
+    const userId = configuredLocalDevUserId()
+    if (!useLocal || !userId) {
+      clearSession()
+      return
+    }
+    sessionVersion.value += 1
+    setAccessToken(null)
+    user.value = { userId, nickname: '로컬 개발 사용자' }
+    status.value = 'authenticated'
+    try {
+      user.value = await getMe()
+    } catch (error) {
+      clearSession()
+      throw error
+    }
   }
 
   async function login(authorizationCode, redirectUri) {
@@ -137,6 +173,7 @@ export const useAuthStore = defineStore('auth', () => {
       })
     }
     if (devUserId.value) {
+      localStorage.setItem('housing-dev-real-api-v1', 'oauth')
       clearSession()
       return Promise.resolve()
     }
@@ -167,6 +204,7 @@ export const useAuthStore = defineStore('auth', () => {
    */
   async function withdrawAccount() {
     await withdraw()
+    if (devUserId.value) localStorage.setItem('housing-dev-real-api-v1', 'oauth')
     clearSession()
   }
 

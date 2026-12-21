@@ -30,7 +30,7 @@ const notices = {
 const message = ref(Object.hasOwn(notices, route.query.reason) ? notices[route.query.reason] : '')
 
 function login() {
-  if (auth.developerMode) auth.leaveDeveloperMode()
+  if (import.meta.env.DEV) void auth.leaveDeveloperMode(false)
   const clientId = import.meta.env.VITE_KAKAO_REST_API_KEY?.trim()
   if (!clientId) {
     message.value = '카카오 로그인 설정이 없어 지금은 로그인할 수 없어요.'

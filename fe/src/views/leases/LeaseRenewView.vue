@@ -1,12 +1,12 @@
 <script setup>
-import { reactive, ref, watch } from 'vue'
-import { onBeforeRouteLeave, RouterLink, useRoute, useRouter } from 'vue-router'
-import { fieldError } from '../../api/http.js'
+import { nextTick, reactive, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import UnsavedChangesDialog from '../../components/common/UnsavedChangesDialog.vue'
 import { getLease, renewLease } from '../../api/leases.js'
-import FormField from '../../components/common/FormField.vue'
+import LeaseTermsFields from '../../components/leases/LeaseTermsFields.vue'
 import ResourceState from '../../components/common/ResourceState.vue'
 import { useResource } from '../../composables/useResource.js'
-import { displayDate, homeName } from '../../utils/lease.js'
+import { displayDate, homeName, won } from '../../utils/lease.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -20,6 +20,7 @@ const terms = reactive({ startDate: '', endDate: '', deposit: '', monthlyRent: '
 const error = ref(null)
 const busy = ref(false)
 const dirty = ref(false)
+const baseline = ref({})
 
 function nextDay(date) {
   const next = new Date(date + 'T00:00:00Z')
@@ -32,11 +33,8 @@ watch(lease, (record) => {
   if (!record) return
   const { endDate, deposit, monthlyRent } = record.currentTerms
   Object.assign(terms, { startDate: nextDay(endDate), endDate: '', deposit, monthlyRent })
+  baseline.value = { ...terms }
   dirty.value = false
-})
-
-onBeforeRouteLeave((to) => {
-  if (dirty.value && to.name !== 'login') return window.confirm('입력한 내용을 저장하지 않을까요?')
 })
 
 async function save() {
@@ -68,8 +66,16 @@ async function save() {
 }
 
 async function reloadLatest() {
+  const changed = Object.fromEntries(
+    Object.entries(terms).filter(([key, value]) => value !== baseline.value[key]),
+  )
   error.value = null
   await reload()
+  await nextTick()
+  if (lease.value) {
+    Object.assign(terms, changed)
+    dirty.value = Object.keys(changed).length > 0
+  }
 }
 </script>
 
@@ -80,7 +86,7 @@ async function reloadLatest() {
         >내 계약 상세</RouterLink
       >
     </p>
-    <h1 id="renew-title">계약 갱신</h1>
+    <h1 id="renew-title">새 계약 조건을 등록해요</h1>
     <ResourceState
       v-if="loading || loadError"
       :loading="loading"
@@ -94,45 +100,23 @@ async function reloadLatest() {
         {{ displayDate(lease.currentTerms.endDate) }}
       </p>
       <p class="notice">
-        갱신하면 새 계약 조건이 {{ lease.currentTerms.versionNo + 1 }}차 계약으로 저장되고, 만료
-        알림은 새 종료일 기준으로 다시 잡혀요. 오타만 고치려면 '수정'을 써 주세요.
+        갱신하면 {{ lease.currentTerms.versionNo + 1 }}차 계약으로 저장돼요. 기존 조건은 이력으로
+        남고 새 조건이 현재 계약에 반영돼요.
       </p>
       <form class="stack form-body" @submit.prevent="save" @input="dirty = true">
-        <div class="form-columns">
-          <FormField
-            v-model="terms.startDate"
-            label="새 계약 시작일"
-            type="date"
-            :min="nextDay(lease.currentTerms.endDate)"
-            required
-            :error="fieldError(error, 'startDate')"
-          />
-          <FormField
-            v-model="terms.endDate"
-            label="새 계약 종료일"
-            type="date"
-            required
-            :error="fieldError(error, 'endDate')"
-          />
-          <FormField
-            v-model="terms.deposit"
-            label="보증금 (원)"
-            type="number"
-            min="0"
-            :max="Number.MAX_SAFE_INTEGER"
-            required
-            :error="fieldError(error, 'deposit')"
-          />
-          <FormField
-            v-model="terms.monthlyRent"
-            label="월세 (원)"
-            type="number"
-            min="0"
-            :max="Number.MAX_SAFE_INTEGER"
-            required
-            :error="fieldError(error, 'monthlyRent')"
-          />
-        </div>
+        <LeaseTermsFields
+          :model-value="terms"
+          money-first
+          renew
+          :disabled="busy"
+          :error="error"
+          :min-start-date="nextDay(lease.currentTerms.endDate)"
+          @update:model-value="Object.assign(terms, $event)"
+        />
+        <p class="muted">
+          보증금 {{ won(lease.currentTerms.deposit) }} → {{ won(Number(terms.deposit) || 0) }} ·
+          계약 이력 v{{ lease.currentTerms.versionNo }} → v{{ lease.currentTerms.versionNo + 1 }}
+        </p>
         <div v-if="error?.code === 'LEASE_REVISION_CONFLICT'" class="panel stack">
           <h2>계약 정보가 먼저 변경됐어요</h2>
           <p class="status-error" role="alert">{{ error.message }}</p>
@@ -159,6 +143,7 @@ async function reloadLatest() {
         </div>
       </form>
     </template>
+    <UnsavedChangesDialog :dirty="dirty" :pending="busy" />
   </section>
 </template>
 

@@ -16,8 +16,19 @@ watch(
 <template>
   <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
   <AppHeader :auth-layout="Boolean(route.meta.authLayout)" />
-  <main id="main-content" ref="content" tabindex="-1">
+  <main
+    id="main-content"
+    ref="content"
+    tabindex="-1"
+    :class="{
+      'f34-area':
+        ['leases', 'refunds', 'profile'].includes(route.meta.area) ||
+        ['profile', 'logout'].includes(route.name),
+    }"
+  >
     <RouterView />
   </main>
-  <MobileNavigation v-if="route.name && !route.meta.authLayout" />
+  <MobileNavigation
+    v-if="route.name && !route.meta.authLayout && route.name !== 'consultation-chat'"
+  />
 </template>

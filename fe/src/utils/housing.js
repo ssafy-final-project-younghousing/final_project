@@ -32,3 +32,18 @@ export function expenseInput(values) {
       values.loanRepaymentType === 'MANUAL' ? Number(values.manualLoanPaymentManwon) : null,
   }
 }
+
+// 처음 연 집의 계산에는 다른 집의 대출 예시를 섞지 않는다.
+export function expenseDraftForHome(detail) {
+  const saved = detail.latestExpenseSummary
+  return {
+    monthlyRentManwon: detail.card.monthlyRentManwon,
+    maintenanceFeeManwon: detail.card.maintenanceFeeManwon,
+    loanPrincipalManwon: saved?.loanPrincipalManwon ?? 0,
+    loanAnnualRatePct: saved?.loanAnnualRatePct ?? 0,
+    loanRepaymentType: saved?.loanRepaymentType ?? 'INTEREST_ONLY',
+    loanTermMonths: saved?.loanTermMonths ?? null,
+    manualLoanPaymentManwon: saved?.manualLoanPaymentManwon ?? null,
+    incomeBand: saved?.incomeBand ?? null,
+  }
+}

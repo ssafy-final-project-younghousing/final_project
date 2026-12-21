@@ -27,11 +27,14 @@ export const expenseHistory = (id, signal, page = 0) =>
   request(home(id) + '/expenses' + query({ page, size: 20 }), { signal })
 export const searchAddresses = (q, signal) =>
   request('/addresses/search' + query({ query: q, size: 10 }), { signal })
-export const getRates = (signal) =>
-  request('/reference/jeonse-loan-rates' + query({ propertyType: 'OFFICETEL' }), { signal })
+export const getRates = (signal, propertyType = 'ALL') =>
+  request('/reference/jeonse-loan-rates' + query({ propertyType }), { signal })
 export const housingAnalysis = (id, json, key) =>
   request(home(id) + '/ai-analysis', { method: 'POST', json, headers: { 'Idempotency-Key': key } })
 export const getBuilding = (values, signal) =>
   request('/buildings/lookup' + query(values), { signal })
 export const getTransactions = (bjdCode, values, signal) =>
   request('/map/dongs/' + encodeURIComponent(bjdCode) + '/transactions' + query(values), { signal })
+
+export const getDongClusters = (bounds, signal) =>
+  request('/map/dong-clusters' + query(bounds), { signal })

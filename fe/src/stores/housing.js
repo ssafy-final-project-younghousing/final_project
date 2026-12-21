@@ -1,8 +1,14 @@
-import { reactive, watch } from 'vue'
+import { reactive, watch, ref } from 'vue'
 import { useAuthStore } from './auth.js'
 import { defineStore } from 'pinia'
 
 export const useHousingStore = defineStore('housing-journey', () => {
+  const selectedHomeId = ref(null)
+  const expenseHomeId = ref(null)
+  function setExpenseDraft(homeId, values) {
+    expenseHomeId.value = homeId == null ? null : String(homeId)
+    Object.assign(expense, values)
+  }
   const home = reactive({
     cardLabel: '',
     addressText: '',
@@ -48,6 +54,8 @@ export const useHousingStore = defineStore('housing-journey', () => {
     () => {
       // Keep an anonymous draft through login, clear private drafts after sign-out.
       if (auth.status === 'anonymous') {
+        selectedHomeId.value = null
+        expenseHomeId.value = null
         Object.assign(home, initialHome)
         Object.assign(expense, initialExpense)
         Object.assign(profile, { ...initialProfile, preferredRegions: [] })
@@ -55,5 +63,5 @@ export const useHousingStore = defineStore('housing-journey', () => {
     },
     { flush: 'post' },
   )
-  return { home, expense, profile }
+  return { home, expense, profile, expenseHomeId, setExpenseDraft, selectedHomeId }
 })

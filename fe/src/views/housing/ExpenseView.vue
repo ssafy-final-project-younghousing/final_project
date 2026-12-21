@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useHousingStore } from '../../stores/housing.js'
 import { useAuthStore } from '../../stores/auth.js'
 import {
+  getHome,
   previewExpense,
   simulateExpense,
   saveExpense,
@@ -15,7 +16,7 @@ import { useResource } from '../../composables/useResource.js'
 import ExpenseFields from '../../components/housing/ExpenseFields.vue'
 import ResourceState from '../../components/common/ResourceState.vue'
 import PageHeading from '../../components/housing/PageHeading.vue'
-import { expenseInput, won } from '../../utils/housing.js'
+import { expenseInput, expenseDraftForHome, won } from '../../utils/housing.js'
 const route = useRoute(),
   router = useRouter(),
   store = useHousingStore(),
@@ -33,6 +34,10 @@ const result = ref(null),
   ratesError = ref(null),
   ratesOpen = ref(false)
 const keyFor = createRequestKeys()
+const contextReady = ref(false),
+  contextLoading = ref(false),
+  contextError = ref(null)
+let contextController
 let controller, timer
 const history = useResource(
   (value, signal) => (value ? expenseHistory(value, signal) : Promise.resolve(null)),
@@ -62,23 +67,55 @@ async function calculate() {
     if (!signal.aborted) busy.value = false
   }
 }
-watch(simulator, (isSim) => {
-  if (isSim) {
-    baseline.value = expenseInput({ ...store.expense })
-    Object.assign(values, baseline.value)
+async function loadContext() {
+  contextController?.abort()
+  controller?.abort()
+  clearTimeout(timer)
+  result.value = null
+  contextReady.value = false
+  contextError.value = null
+  if (!id.value || historyMode.value) {
+    contextReady.value = true
+    contextLoading.value = false
+    return
   }
+  contextLoading.value = true
+  contextController = new AbortController()
+  const signal = contextController.signal
+  try {
+    const detail = await getHome(id.value, signal)
+    if (signal.aborted) return
+    const draft =
+      store.expenseHomeId === String(id.value)
+        ? expenseInput(store.expense)
+        : expenseDraftForHome(detail)
+    Object.assign(values, draft)
+    baseline.value = expenseInput(draft)
+    store.setExpenseDraft(id.value, draft)
+    contextReady.value = true
+  } catch (failure) {
+    if (!signal.aborted) contextError.value = failure
+  } finally {
+    if (!signal.aborted) contextLoading.value = false
+  }
+}
+watch([id, historyMode], loadContext, { immediate: true })
+watch(simulator, () => {
+  Object.assign(values, store.expense)
+  baseline.value = expenseInput(store.expense)
 })
 watch(
-  [values, simulator],
+  [values, simulator, contextReady],
   () => {
     clearTimeout(timer)
-    if (!historyMode.value) timer = setTimeout(calculate, 350)
+    if (!historyMode.value && contextReady.value) timer = setTimeout(calculate, 350)
   },
   { deep: true, immediate: true },
 )
 onScopeDispose(() => {
   clearTimeout(timer)
   controller?.abort()
+  contextController?.abort()
 })
 const current = computed(() => (simulator.value ? result.value?.scenarios?.[0] : result.value))
 const total = computed(() => current.value?.totalMonthlyBurdenWon ?? 0)
@@ -91,7 +128,7 @@ async function save() {
   try {
     const json = expenseInput(values)
     await saveExpense(id.value, json, keyFor({ id: id.value, ...json }))
-    Object.assign(store.expense, json)
+    store.setExpenseDraft(id.value, json)
     saved.value = true
   } catch (e) {
     error.value = e
@@ -100,7 +137,7 @@ async function save() {
   }
 }
 function apply() {
-  Object.assign(store.expense, expenseInput(values))
+  store.setExpenseDraft(id.value, expenseInput(values))
   router.push(
     id.value
       ? { name: 'expenses', params: { homeCardId: id.value } }
@@ -141,6 +178,7 @@ function reset() {
       "
       :back="id ? { name: 'home-detail', params: { homeCardId: id } } : { name: 'homes' }"
     />
+    <ResourceState :loading="contextLoading" :error="contextError" @retry="loadContext" />
     <template v-if="historyMode"
       ><ResourceState
         :loading="history.loading.value"
@@ -204,7 +242,9 @@ function reset() {
         </div>
         <aside class="housing-burden-result stack" aria-live="polite" :aria-busy="busy">
           <p>예상 월 부담</p>
-          <strong class="housing-number">{{ current ? won(total) : '계산 중…' }}</strong>
+          <strong class="housing-number">{{
+            current ? won(total) : busy ? '계산 중…' : '조건을 확인해 주세요'
+          }}</strong>
           <p>
             {{
               simulator && current
@@ -278,7 +318,7 @@ function reset() {
           v-else
           class="button button-secondary"
           :to="{ name: 'expense-simulator', query: id ? { homeCardId: id } : {} }"
-          @click="Object.assign(store.expense, expenseInput(values))"
+          @click="store.setExpenseDraft(id.value, expenseInput(values))"
           >조건 바꿔보기</RouterLink
         ><button
           v-if="simulator"

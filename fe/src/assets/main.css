@@ -814,3 +814,126 @@ button:disabled {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Figma Feat3·4: content grows naturally; controls share a centered action row. */
+.f34-area .page {
+  padding-top: 56px;
+}
+.f34-area h1 {
+  font-size: 32px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.f34-area .page-intro {
+  margin-top: 7px;
+  margin-bottom: 28px;
+}
+.f34-area .button-row {
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+.f34-area .button-row > .button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+}
+.f34-area .stack > .form-field + .form-field {
+  margin-top: 8px;
+}
+.f34-area .detail-rows > div {
+  min-width: 0;
+  gap: 20px;
+}
+.f34-area .detail-rows dt {
+  flex: 1 1 40%;
+  min-width: 0;
+}
+.f34-area .detail-rows dd {
+  flex: 1 1 60%;
+  min-width: 0;
+}
+.f34-area input,
+.f34-area select {
+  max-width: 100%;
+}
+.flow-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.flow-actions > .button {
+  width: min(100%, 320px);
+  min-height: 52px;
+}
+.agreement {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-block: 12px;
+}
+.agreement input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+.text-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+}
+@media (max-width: 720px) {
+  .f34-area .page {
+    padding-top: 32px;
+  }
+  .f34-area h1 {
+    font-size: 26px;
+  }
+  .f34-area .button-row > .button {
+    padding-inline: 12px;
+  }
+  .f34-area .detail-rows > div {
+    gap: 12px;
+  }
+}
+
+.f34-area .form-field {
+  gap: 8px;
+}
+.f34-area .form-field input {
+  min-height: 56px;
+  padding: 14px 16px;
+}
+.f34-area .form-field label,
+.f34-area .select-field {
+  color: var(--muted);
+  font-weight: 400;
+}
+.f34-area .select-field select {
+  color: var(--text);
+}
+.f34-area .subject-highlight {
+  box-shadow: inset 0 -0.2em rgb(49 87 232 / 16%);
+}
+
+.f34-area .select-field select {
+  appearance: none;
+  background-image: url('../assets/select-chevron.svg');
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 16px 16px;
+  padding-right: 44px;
+}
+
+@media (max-width: 720px) {
+  .f34-area .page {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  }
+}

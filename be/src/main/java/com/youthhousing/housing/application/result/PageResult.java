@@ -2,4 +2,9 @@ package com.youthhousing.housing.application.result;
 
 import java.util.List;
 
-public record PageResult<T>(List<T> items, int page, int size, long total, boolean hasMore) {}
+public record PageResult<T>(
+    List<T> items,
+    int page,
+    int size,
+    long total,
+    boolean hasMore) {}

@@ -4,7 +4,6 @@ import com.youthhousing.housing.application.exception.FeatureNotImplementedExcep
 import com.youthhousing.housing.application.port.out.expense.LoanRateReferencePort;
 import com.youthhousing.housing.application.query.PropertyType;
 import com.youthhousing.housing.application.result.expense.RateResult;
-
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -12,13 +11,14 @@ import org.springframework.stereotype.Component;
 @Component
 @Profile("api-contract")
 public final class UnavailableExpenseDataAdapter implements LoanRateReferencePort {
+
     @Override
     public RateResult jeonseLoanRates(
-            String loanYm,
-            PropertyType propertyType,
-            String houseSubType,
-            String ageBand,
-            String jobCode) {
+        String loanYm,
+        PropertyType propertyType,
+        String houseSubType,
+        String ageBand,
+        String jobCode) {
         throw new FeatureNotImplementedException("jeonseLoanRates");
     }
 }

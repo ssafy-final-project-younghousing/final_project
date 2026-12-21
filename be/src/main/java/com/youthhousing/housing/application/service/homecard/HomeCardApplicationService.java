@@ -15,6 +15,7 @@ import com.youthhousing.housing.application.result.homecard.HomeItem;
 import com.youthhousing.housing.application.result.homecard.HousingAnswer;
 
 public final class HomeCardApplicationService implements HomeCardUseCase {
+
     private final HomeCardDataPort dataPort;
 
     public HomeCardApplicationService(HomeCardDataPort dataPort) {
@@ -28,7 +29,7 @@ public final class HomeCardApplicationService implements HomeCardUseCase {
 
     @Override
     public HomeDetail createHome(
-            Long userId, String idempotencyKey, CreateHomeCardCommand request) {
+        Long userId, String idempotencyKey, CreateHomeCardCommand request) {
         return dataPort.createHome(userId, idempotencyKey, request);
     }
 
@@ -54,19 +55,19 @@ public final class HomeCardApplicationService implements HomeCardUseCase {
 
     @Override
     public PageResult<ExpenseSnapshot> expenseHistory(
-            Long userId, Long homeCardId, int page, int size) {
+        Long userId, Long homeCardId, int page, int size) {
         return dataPort.expenseHistory(userId, homeCardId, page, size);
     }
 
     @Override
     public ExpenseSnapshot saveExpense(
-            Long userId, Long homeCardId, String idempotencyKey, ExpenseCommand request) {
+        Long userId, Long homeCardId, String idempotencyKey, ExpenseCommand request) {
         return dataPort.saveExpense(userId, homeCardId, idempotencyKey, request);
     }
 
     @Override
     public HousingAnswer housingAnalysis(
-            Long userId, Long homeCardId, String idempotencyKey, HousingAnalysisCommand request) {
+        Long userId, Long homeCardId, String idempotencyKey, HousingAnalysisCommand request) {
         return dataPort.housingAnalysis(userId, homeCardId, idempotencyKey, request);
     }
 }

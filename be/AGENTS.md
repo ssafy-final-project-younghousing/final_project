@@ -10,7 +10,7 @@
 - **프레임워크**: Spring Boot 4.2.0
 - **영속성**: MyBatis 4.1.0 (Spring Data JPA 사용 안 함), MySQL 8.4
 - **마이그레이션**: Flyway (`src/main/resources/db/migration/V{n}__*.sql`)
-- **AI**: Spring AI (Ollama) + Chroma 벡터 스토어 — 주거비 AI 분석(F1), 정책 Q&A(F2), 보증금 반환 법률 RAG 상담(F4)
+- **AI**: F1·2는 GMS Gemini 프록시의 서버 전용 `GMS_API_KEY`로 원문·계산 근거를 전달한다. 기존 F4 Spring AI(Ollama)·Chroma 구성과 코드는 유지한다. 금액·자격 판정은 서버 규칙이 소유하고 LLM이 새 수치나 자격을 확정하지 않는다. 질문·키·외부 오류 본문을 로그에 남기지 않는다.
 - **그룹/패키지**: `com.youthhousing` (사내 조직명 등 노출 금지)
 
 ## 2. 로컬 개발 환경
@@ -93,7 +93,11 @@ com/youthhousing/
 │   └── config/HousingContractConfig
 ├── housingsupport/                       # Feature 2 MVC/계층형
 │   ├── api/HousingSupportController
-│   │   └── dto/request, response/ # HTTP 입력·출력
+│   ├── api/profile/dto/{request,response}/
+│   ├── api/policy/dto/{request,response}/
+│   ├── api/notice/dto/{request,response}/
+│   ├── api/reference/dto/response/
+│   └── api/common/dto/response/ # 업무별 HTTP 입력·출력
 │   ├── application/HousingSupportService
 │   └── domain/                    # 지원 조건 enum 등
 ├── config/ContractOpenApiConfig    # F1·2 Swagger 문서 집계
@@ -110,12 +114,12 @@ com/youthhousing/
 - 실제 I/O 어댑터가 출력 포트를 구현한다. DB Row·공급자·AI 클라이언트 타입과 변환은 adapter/out에 둔다. 계산·소유권 등 실제 규칙은 application/domain에서 독립 검증한다.
 - Bean 조립은 housing/config/HousingContractConfig가 담당한다. core는 Spring 애너테이션을 사용하지 않는다. 현재 api-contract의 unavailable 출력 어댑터는 미구현503을 명시하며 가짜 성공 데이터를 만들지 않는다.
 
-### Feature 2: support의 MVC 책임
+### Feature 2: housingsupport의 MVC 책임
 
 - `housingsupport/api/HousingSupportController → housingsupport/application/HousingSupportService → persistence(MyBatis, 실제 DB 구현 시)`의 기존 팀 계층형 규칙을 따른다.
 - Controller는 구체 HousingSupportService를 생성자 주입받고 요청 DTO를 전달한다. 서비스에서 API 응답 DTO를 반환할 수 있다. 이는 F2의 합의된 MVC 규칙이며 F1 core에 적용하지 않는다.
-- support에는 UseCase/port/in/port/out/adapter/unavailable/Command를 만들지 않는다. HTTP DTO와 동일한 command/result 계층을 형식적으로 중복하지 않는다.
-- HTTP DTO는 housingsupport/api/dto/request/*Request, dto/response/*Response에 둔다. 응답 조건 스냅샷은 HousingProfileConditionsResponse이며 요청 타입을 응답 타입으로 재사용하지 않는다.
+- housingsupport에는 UseCase/port/in/port/out/adapter/unavailable/Command를 만들지 않는다. HTTP DTO와 동일한 command/result 계층을 형식적으로 중복하지 않는다.
+- HTTP DTO는 housingsupport/api/{profile,policy,notice,reference,common}/dto/{request,response}에 업무 영역별로 둔다. 응답 조건 스냅샷은 profile 응답 DTO인 HousingProfileConditionsResponse이며 요청 타입을 응답 타입으로 재사용하지 않는다.
 - 현재 HousingSupportService는 api-contract 검토용이며 미구현 업무에 공통 BusinessException(SERVICE_UNAVAILABLE)을 반환한다. DB/추천/AI가 구현되지 않은 상태에서 빈 Repository/Mapper나 가짜 응답을 추가하지 않는다. 실제 영속성 구현 시 housingsupport/persistence에 Mapper·Row·XML을 추가한다.
 - 정책 조건 변경의 생략/null/false 의미는 HousingProfileChangesRequest.providedFields()로 보존한다. 포트를 제거해도 해당 계약을 유지한다.
 
@@ -127,7 +131,7 @@ com/youthhousing/
 - Swagger 구현 정본은 /v3/api-docs, 구현 전 설계는 Feature별 YAML이다. F1 헥사고날/F2 MVC 양쪽의27개 계약은 전역 ContractOpenApiConfig가 집계하고 미구현 operation은 구현 정본에서 제외한다.
 - `./gradlew test --tests '*HousingContractControllerTest' --tests '*Feature12ArchitectureTest'`로 F1 inward 경계, F2 직접 Service 호출, DTO 의미와 HTTP 계약을 검증한다. 실제 I/O는 별도 통합 테스트로 검증한다.
 - auth/lease/refund의 Java·매퍼·테스트를 일괄 수정하지 않는다. 기존 모듈 간 포트 계약은 해당 소유자와 조율한다.
-- 작업 브랜치는 feature/be-feat12-api-contract(PR29, develop 대상)다. 사용자 검토 중인 파일은 U/M 상태를 유지하고 요청 없이 커밋·푸시하지 않는다. 다른 worktree의 이전 구조로 현재 변경을 덮어쓰지 않는다.
+- PR29는 develop에 머지되었으며 후속 컨벤션 PR 브랜치는 refactor/be-feat12-conventions다. 사용자 검토 중인 파일은 U/M 상태를 유지하고 요청 없이 커밋·푸시하지 않는다. 다른 worktree의 이전 구조로 현재 변경을 덮어쓰지 않는다.
 
 ### 도메인 명명
 
@@ -136,5 +140,57 @@ com/youthhousing/
 
 ### Java 줄바꿈과 가독성
 
-- Feat1·2 Java 코드는 google-java-format 1.24.0의 AOSP(4칸 들여쓰기) 형식을 기준으로 통일한다. 긴 선언·호출·애너테이션은 자동 줄바꿈하고 import 정렬과 불필요한 import 제거를 함께 적용한다. 컨트롤러·DTO·포트·서비스·설정·테스트 모두 같은 기준을 적용한다.
+- Feat1·2 Java 코드는 기본·연속 줄·중첩 인자 모두 단계당 4칸 들여쓴다. google-java-format AOSP의 8칸 continuation을 그대로 적용하지 않는다. `content = @Content(`, `examples = @ExampleObject(`처럼 명명 인자와 값을 같은 줄에 두고, 중첩 인자는 다음 줄에서 4칸 추가한다. 컨트롤러·DTO·포트·서비스·설정·테스트 모두 같은 기준을 적용한다.
 - 생성자·메서드 본문을 선언과 한 줄에 압축하지 않는다. 짧은 대입문도 본문 안에서 줄바꿈한다. 문자열 값에 개행 문자를 삽입하는 것이 아니라 소스 코드 줄바꿈으로 정리한다.
+
+- 람다 본문이 길거나 중첩될 때는 `.forEach(path -> {`처럼 호출과 매개변수를 같은 줄에 두고, 본문을 다음 줄로 내린다. 중간 결과를 지역 변수로 분리해 과도한 연속 들여쓰기를 피한다. 이 가독성 규칙은 자동 formatter 결과보다 우선한다.
+
+
+### Java 클래스 구역 주석
+
+- 구역 주석은 Spring 표준이 아닌 팀 가독성 규칙이며 일반 `//`를 사용한다. `/// Entry`처럼 모호한 표시는 쓰지 않는다.
+- 짧고 구조가 명확한 클래스·단순 record·enum에는 구역 주석을 생략한다. 긴 클래스에서 여러 멤버를 묶어 탐색하는 데 도움이 될 때만 사용하며 빈 구역을 만들지 않는다.
+- 의존성은 `// Dependencies`, 생성자는 `// Constructor`, Controller 요청 처리는 `// API endpoints`, Service 업무 메서드는 `// Business methods`, 설정은 `// Bean definitions`, 변환은 `// Mapping`, 검증은 `// Validation`, private 보조 메서드는 `// Private helpers`로 표시한다.
+- 메서드마다 반복하지 않고 해당 멤버 묶음 앞에 한 번 둔다. 주석과 멤버 사이의 불필요한 빈 줄은 생략한다. 메서드 애너테이션·Javadoc 앞에 놓아 선언을 끊지 않는다.
+- 계약·타입·공개 메서드 문서화는 `/** ... */` Javadoc, HTTP 명세는 Swagger를 유지한다. 구역 주석이 설명을 대체하지 않는다.
+- IDE 접기가 실제 필요할 때만 `//region API endpoints` / `//endregion`을 선택적으로 사용한다. 전 클래스에 region을 강제하지 않는다.
+
+```java
+public class HousingSupportController {
+
+    // Dependencies
+    private final HousingSupportService service;
+
+    // Constructor
+    public HousingSupportController(HousingSupportService service) {
+        this.service = service;
+    }
+
+    // API endpoints
+    // 요청 처리 메서드들
+}
+```
+
+
+### Java import 컨벤션
+
+- 타입·애너테이션·생성자·클래스 리터럴은 명시적 import 후 짧은 이름으로 쓴다. 본문에 `java.util.Set`, `@com.fasterxml.jackson.annotation.JsonIgnore` 같은 전체 패키지명을 반복하지 않는다.
+- wildcard import는 피하고 사용하지 않는 import는 제거한다. 기존 프로젝트의 import 그룹·정렬 규칙을 유지한다.
+- 같은 단순 이름의 타입이 충돌할 때만 한쪽의 전체 이름을 허용한다. 예: Spring `RequestBody`와 Swagger `RequestBody`. 어설픈 치환으로 잘못된 애너테이션을 import하지 않는다.
+- 문자열 속 패키지명, reflection/컴포넌트 스캔 대상, 문서 예시는 타입 참조가 아니므로 변경하지 않는다.
+- import 정리 후 컴파일·관련 테스트로 타입 충돌과 누락을 확인한다. 이미 사용자가 정리한 코드는 보존한다.
+
+
+### Java record 선언
+
+- record는 필드가 적더라도 여는 괄호 다음 줄부터 컴포넌트를 한 줄에 하나씩 배치한다. 기본 들여쓰기는 4칸이며 마지막 필드 뒤에 닫는 괄호를 붙인다.
+- 본문이 비어 있으면 마지막 필드 줄에서 `) {}`로 닫는다. 변환·검증 메서드가 있으면 기존 본문을 유지한다.
+- 컴포넌트의 애너테이션·타입·순서·이름과 JSON 계약은 포맷 정리만으로 변경하지 않는다.
+
+```java
+public record Citation(
+    Long resourceId,
+    String sectionLabel,
+    String excerpt,
+    String sourceUrl) {}
+```

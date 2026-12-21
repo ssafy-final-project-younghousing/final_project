@@ -2,12 +2,8 @@ package com.youthhousing.common.error;
 
 import org.springframework.http.HttpStatus;
 
-/**
- * 오류 코드 카탈로그. Feature 1·2와 겹치는 코드는 같은 이름을 쓴다 (DEC-44).
- * 새 기능을 구현할 때 필요한 코드만 추가한다.
- */
+/** 오류 코드 카탈로그. Feature 1·2와 겹치는 코드는 같은 이름을 쓴다 (DEC-44). 새 기능을 구현할 때 필요한 코드만 추가한다. */
 public enum ErrorCode {
-
     INVALID_REQUEST(HttpStatus.BAD_REQUEST, "요청 형식을 확인해 주세요."),
     LEASE_VALIDATION(HttpStatus.BAD_REQUEST, "입력값을 확인해 주세요."),
     REFUND_VALIDATION(HttpStatus.BAD_REQUEST, "입력값을 확인해 주세요."),
@@ -17,6 +13,10 @@ public enum ErrorCode {
     AUTH_REQUIRED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
     AUTH_REFRESH_INVALID(HttpStatus.UNAUTHORIZED, "로그인이 만료되었습니다. 다시 로그인해 주세요."),
     KAKAO_CODE_INVALID(HttpStatus.UNAUTHORIZED, "카카오 로그인 정보가 만료되었습니다. 다시 로그인해 주세요."),
+
+    POLICY_NOT_FOUND(HttpStatus.NOT_FOUND, "정책을 찾을 수 없습니다."),
+    NOTICE_NOT_FOUND(HttpStatus.NOT_FOUND, "모집공고를 찾을 수 없습니다."),
+    POLICY_VERSION_CONFLICT(HttpStatus.CONFLICT, "정책 자료가 변경되었습니다. 비교를 다시 실행해 주세요."),
 
     HOME_CARD_NOT_FOUND(HttpStatus.NOT_FOUND, "집 카드를 찾을 수 없습니다."),
     LEASE_NOT_FOUND(HttpStatus.NOT_FOUND, "계약을 찾을 수 없습니다."),

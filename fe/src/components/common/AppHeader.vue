@@ -21,7 +21,21 @@ const route = useRoute()
       >
       <template v-else>
         <nav class="site-nav" aria-label="주 메뉴">
-          <RouterLink :to="{ name: 'home' }">홈</RouterLink>
+          <RouterLink
+            :class="{ 'area-active': route.name === 'home' }"
+            :to="{ name: 'home' }"
+            >홈</RouterLink
+          >
+          <RouterLink
+            :class="{ 'area-active': route.meta.area === 'homes' }"
+            :to="{ name: 'homes' }"
+            >집 찾기</RouterLink
+          >
+          <RouterLink
+            :class="{ 'area-active': route.meta.area === 'support' }"
+            :to="{ name: 'support-profile' }"
+            >주거 지원</RouterLink
+          >
           <RouterLink
             :class="{ 'area-active': route.meta.area === 'leases' }"
             :to="{ name: 'leases' }"
@@ -50,7 +64,13 @@ const route = useRoute()
 
 <style scoped>
 .app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
 }
 .header-inner {
   display: flex;
@@ -58,7 +78,7 @@ const route = useRoute()
   justify-content: space-between;
   gap: 24px;
   width: min(calc(100% - 32px), 1120px);
-  min-height: 79px;
+  height: 60px;
   margin-inline: auto;
 }
 .brand,
@@ -72,9 +92,16 @@ const route = useRoute()
 }
 .brand {
   flex: none;
-  gap: 10px;
-  font-size: 17px;
+  gap: 9px;
+  font-size: 16px;
   font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.brand img {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  object-fit: contain;
 }
 .profile-link {
   gap: 8px;
@@ -91,10 +118,21 @@ const route = useRoute()
 }
 .site-nav {
   display: flex;
-  gap: clamp(24px, 5vw, 88px);
+  align-items: stretch;
+  height: 100%;
+  gap: clamp(18px, 2.5vw, 36px);
 }
 .site-nav a {
+  position: relative;
+  height: 100%;
+  padding-inline: 4px;
   color: var(--muted);
+  font-size: 15px;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+.site-nav a:hover {
+  color: var(--text);
 }
 .router-link-exact-active:not(.brand),
 .site-nav .area-active {
@@ -104,7 +142,7 @@ const route = useRoute()
 
 @media (max-width: 720px) {
   .header-inner {
-    min-height: 63px;
+    height: 56px;
     gap: 12px;
   }
   .brand {
@@ -113,6 +151,30 @@ const route = useRoute()
   }
   .site-nav {
     display: none;
+  }
+}
+</style>
+
+<style scoped>
+.site-nav .area-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2.5px;
+  border-radius: 2px 2px 0 0;
+  background: var(--primary);
+}
+@media (min-width: 721px) and (max-width: 1000px) {
+  .brand {
+    font-size: 14px;
+  }
+  .site-nav {
+    gap: 16px;
+  }
+  .header-inner {
+    gap: 16px;
   }
 }
 </style>

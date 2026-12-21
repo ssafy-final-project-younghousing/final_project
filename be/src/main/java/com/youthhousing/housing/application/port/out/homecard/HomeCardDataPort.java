@@ -14,6 +14,7 @@ import com.youthhousing.housing.application.result.homecard.HousingAnswer;
 
 /** 애플리케이션이 필요로 하는 외부 데이터 접근 계약입니다. */
 public interface HomeCardDataPort {
+
     PageResult<HomeItem> listHomes(Long userId, int page, int size);
 
     HomeDetail createHome(Long userId, String idempotencyKey, CreateHomeCardCommand request);
@@ -29,8 +30,8 @@ public interface HomeCardDataPort {
     PageResult<ExpenseSnapshot> expenseHistory(Long userId, Long homeCardId, int page, int size);
 
     ExpenseSnapshot saveExpense(
-            Long userId, Long homeCardId, String idempotencyKey, ExpenseCommand request);
+        Long userId, Long homeCardId, String idempotencyKey, ExpenseCommand request);
 
     HousingAnswer housingAnalysis(
-            Long userId, Long homeCardId, String idempotencyKey, HousingAnalysisCommand request);
+        Long userId, Long homeCardId, String idempotencyKey, HousingAnalysisCommand request);
 }

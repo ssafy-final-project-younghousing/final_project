@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 
-/** 현재 탭의 최근 대화를 전달한다. 대화는 검증된 계약 사실을 덮어쓰지 않는다. */
+/** 질문을 전달한다. history는 구버전 호환 필드이며 모델 맥락은 서버 저장 대화를 사용한다. */
 public record ConsultationMessageRequest(
     @NotBlank @Size(min = 2, max = 1000) String question,
     @Size(max = 6) List<@Valid Turn> history) {

@@ -37,6 +37,33 @@ class ConsultationFollowupServiceTest {
     }
 
     @Test
+    void 관련근거가_없으면_모델을_호출하지않고_명시적_상태를_저장한다() {
+        var consultations = mock(ConsultationService.class);
+        var sources = mock(SourceRetriever.class);
+        var limiter = mock(AnalysisRateLimiter.class);
+        var client = mock(GmsResponsesClient.class);
+        var chats = mock(ConsultationChatHistory.class);
+        var input = new com.youthhousing.consultation.domain.AnalysisInput(7, 1, 8, 100, 50, List.of());
+        when(consultations.followupInput(1, 7)).thenReturn(input);
+        when(chats.contextVersion(input)).thenReturn("context");
+        when(chats.recent(1, 7, "context")).thenReturn(List.of());
+        when(sources.retrieve(input, "우주여행 피자")).thenReturn(List.of());
+        when(chats.save(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.eq(input),
+            org.mockito.ArgumentMatchers.eq("key"), org.mockito.ArgumentMatchers.eq("우주여행 피자"), org.mockito.ArgumentMatchers.any()))
+            .thenAnswer(call -> {
+                ConsultationFollowupService.Reply reply = call.getArgument(4);
+                assertThat(reply.status()).isEqualTo("NO_RELEVANT_EVIDENCE");
+                return new ConsultationChatHistory.Exchange(9, "우주여행 피자", reply.answer(), List.of(), null,
+                    reply.status(), java.time.Instant.now());
+            });
+        var service = new ConsultationFollowupService(consultations, sources, limiter, client, JsonMapper.builder().build(), chats);
+        var reply = service.reply(1, 7, "우주여행 피자", List.of(), "key");
+        assertThat(reply.status()).isEqualTo("NO_RELEVANT_EVIDENCE");
+        assertThat(reply.citations()).isEmpty();
+        verifyNoInteractions(client);
+    }
+
+    @Test
     @SuppressWarnings("unchecked")
     void 소유권_확인에_실패하면_모델을_호출하지_않는다() {
         ConsultationService consultations = mock(ConsultationService.class);
@@ -44,7 +71,7 @@ class ConsultationFollowupServiceTest {
         AnalysisRateLimiter limiter = mock(AnalysisRateLimiter.class);
         GmsResponsesClient client = mock(GmsResponsesClient.class);
         when(consultations.followupInput(2L, 1L)).thenThrow(new BusinessException(ErrorCode.CONSULTATION_NOT_FOUND));
-        var service = new ConsultationFollowupService(consultations, sources, limiter, client, JsonMapper.builder().build());
+        var service = new ConsultationFollowupService(consultations, sources, limiter, client, JsonMapper.builder().build(), mock(ConsultationChatHistory.class));
         assertThatThrownBy(() -> service.reply(2L, 1L, "준비 서류는 무엇인가요?"))
                 .extracting("errorCode").isEqualTo(ErrorCode.CONSULTATION_NOT_FOUND);
         verifyNoInteractions(sources, limiter, client);

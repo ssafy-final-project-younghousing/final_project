@@ -1,6 +1,12 @@
 package com.youthhousing.housing.adapter.out.market;
 
 import com.youthhousing.common.external.PublicDataClient;
+import com.youthhousing.housing.adapter.out.persistence.HousingMapper;
+import com.youthhousing.housing.application.port.out.market.GeocodingPort;
+import java.time.YearMonth;
+import tools.jackson.databind.json.JsonMapper;
+import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.*;
 import com.youthhousing.housing.application.query.PropertyType;
 import com.youthhousing.housing.application.query.LeaseType;
 import org.junit.jupiter.api.Test;
@@ -8,6 +14,32 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RentCollectionServiceTest {
+    @Test
+    void incompleteProviderPagesNeverReplaceExistingCache() {
+        var client = mock(PublicDataClient.class);
+        var mapper = mock(HousingMapper.class);
+        var service = new RentCollectionService(client, mapper, JsonMapper.builder().build(),
+            mock(GeocodingPort.class));
+        when(client.get(anyString(), anyMap()))
+            .thenReturn("<response><resultCode>000</resultCode><totalCount>2</totalCount></response>");
+        assertThrows(IllegalStateException.class,
+            () -> service.collect("11620", PropertyType.APARTMENT, YearMonth.of(2026, 12)));
+        verifyNoInteractions(mapper);
+    }
+
+    @Test
+    void confirmedEmptyMonthIsCachedAsEmptyRatherThanMissing() {
+        var client = mock(PublicDataClient.class);
+        var mapper = mock(HousingMapper.class);
+        var service = new RentCollectionService(client, mapper, JsonMapper.builder().build(),
+            mock(GeocodingPort.class));
+        when(client.get(anyString(), anyMap()))
+            .thenReturn("<response><resultCode>000</resultCode><totalCount>0</totalCount></response>");
+        assertEquals(0, service.collect("11620", PropertyType.APARTMENT, YearMonth.of(2026, 12)));
+        verify(mapper).cache(eq("rent-month:11620:APARTMENT:2026-12"),
+            eq("[]"), anyString());
+    }
+
     @Test
     void publicAmountsDatesAndAreaAreNormalizedWithoutInventingFields() {
         var document = PublicDataClient.xml("""

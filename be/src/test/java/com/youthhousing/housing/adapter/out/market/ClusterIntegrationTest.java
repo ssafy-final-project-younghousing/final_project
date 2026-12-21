@@ -23,6 +23,20 @@ import static org.mockito.ArgumentMatchers.startsWith;
 
 class ClusterIntegrationTest {
     @Test
+    void cachedDongsOutsideViewportReturnEmptyInsteadOfServerFailure() {
+        var mapper = mock(HousingMapper.class);
+        var service = new CachedMarketAdapter(mapper, JsonMapper.builder().build(),
+            mock(KakaoAddressAdapter.class), mock(BuildingLedgerAdapter.class));
+        when(mapper.dongCenters()).thenReturn(List.of("{\"centerLat\":37.48,\"centerLng\":126.95}"));
+        var result = service.dongClusters(new BigDecimal("35.1"), new BigDecimal("129.0"),
+            new BigDecimal("35.3"), new BigDecimal("129.2"), PropertyType.OFFICETEL, LeaseType.ALL, "ALL", 12);
+        assertEquals(0, result.items().size());
+        when(mapper.dongCenters()).thenReturn(List.of());
+        assertThrows(BusinessException.class, () -> service.dongClusters(new BigDecimal("35.1"), new BigDecimal("129.0"),
+            new BigDecimal("35.3"), new BigDecimal("129.2"), PropertyType.OFFICETEL, LeaseType.ALL, "ALL", 12));
+    }
+
+    @Test
     void clustersKeepJeonseAndMonthlyRentSeparateAndRejectMissingMonths() {
         var mapper = mock(HousingMapper.class);
         var json = JsonMapper.builder().build();

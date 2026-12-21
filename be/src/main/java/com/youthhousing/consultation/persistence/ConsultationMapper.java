@@ -64,6 +64,8 @@ public interface ConsultationMapper {
 
     List<CitationRow> findCitations(@Param("analysisId") long analysisId);
 
+    List<SourceChunkRow> searchSourceChunks(@Param("query") String query, @Param("focus") String focus, @Param("limit") int limit);
+
     // ── 근거 자료 ──
     List<SourceChunkRow> findSourceChunks(@Param("limit") int limit);
 }

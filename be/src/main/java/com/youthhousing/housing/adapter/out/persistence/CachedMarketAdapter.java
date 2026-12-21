@@ -66,8 +66,10 @@ public class CachedMarketAdapter implements MarketDataPort {
             || neLat.subtract(swLat).compareTo(BigDecimal.valueOf(2)) > 0
             || neLng.subtract(swLng).compareTo(BigDecimal.valueOf(2)) > 0
             || !"ALL".equals(bucket)) throw new IllegalArgumentException("지도 범위·면적 구간을 확인하세요.");
+        var centers = mapper.dongCenters();
+        if (centers.isEmpty()) throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
         var items = new ArrayList<ClusterItem>();
-        for (String payload : mapper.dongCenters()) {
+        for (String payload : centers) {
             var dong = json.readTree(payload);
             var lat = new BigDecimal(dong.path("centerLat").asText());
             var lng = new BigDecimal(dong.path("centerLng").asText());
@@ -86,7 +88,6 @@ public class CachedMarketAdapter implements MarketDataPort {
                 lease == LeaseType.ALL || transactions.summary() == null ? null : transactions.summary().medianRentManwon(),
                 monthly, jeonse, transactions.sampleStatus()));
         }
-        if (items.isEmpty()) throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
         return new ClusterResult(lease, bucket, months, items);
     }
 

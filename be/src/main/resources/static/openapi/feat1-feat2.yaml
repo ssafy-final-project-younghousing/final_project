@@ -2106,6 +2106,52 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiEnvelopeAddressSearchResponse'
       security: []
+  /api/policies/bookmarks:
+    get:
+      tags: [F12-HousingSupport]
+      summary: 내 관심 정책 목록
+      operationId: listPolicyBookmarks
+      parameters:
+      - {name: page, in: query, schema: {type: integer, minimum: 0, default: 0}}
+      - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 50, default: 20}}
+      responses:
+        '200': {description: 'ApiEnvelope: data.items에 저장 정책 및 page/size/total/hasMore'}
+        '401': {description: 로그인 필요}
+  /api/policies/{policyId}/bookmark:
+    parameters:
+    - {name: policyId, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+    get:
+      tags: [F12-HousingSupport]
+      summary: 내 관심 정책 저장 여부
+      operationId: getPolicyBookmark
+      responses:
+        '200': {description: 'ApiEnvelope: data.saved와 data.policyVersionId'}
+        '401': {description: 로그인 필요}
+    put:
+      tags: [F12-HousingSupport]
+      summary: 정책 버전 저장·갱신 (멱등)
+      operationId: savePolicyBookmark
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                policyVersionId: {type: [integer, 'null'], format: int64, minimum: 1}
+      responses:
+        '200': {description: 저장 상태·버전}
+        '400': {description: 잘못된 입력}
+        '401': {description: 로그인 필요}
+        '404': {description: 정책 또는 버전 없음}
+    delete:
+      tags: [F12-HousingSupport]
+      summary: 내 관심 정책 해제 (멱등)
+      operationId: deletePolicyBookmark
+      responses:
+        '204': {description: 해제 완료}
+        '401': {description: 로그인 필요}
+
 components:
   schemas:
     HousingProfileRequest:

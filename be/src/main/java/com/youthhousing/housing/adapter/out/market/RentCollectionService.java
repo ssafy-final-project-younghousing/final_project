@@ -1,5 +1,8 @@
 package com.youthhousing.housing.adapter.out.market;
 
+import com.youthhousing.common.error.BusinessException;
+import com.youthhousing.housing.application.port.out.market.GeocodingPort;
+
 import java.nio.ByteBuffer;
 import java.security.NoSuchAlgorithmException;
 
@@ -30,15 +33,18 @@ public class RentCollectionService {
     private final PublicDataClient client;
     private final HousingMapper mapper;
     private final JsonMapper json;
+    private final GeocodingPort geocoding;
 
     public record TradeRow(
         String umdName,
         TransactionItem transaction) {}
 
-    public RentCollectionService(PublicDataClient client, HousingMapper mapper, JsonMapper json) {
+    public RentCollectionService(PublicDataClient client, HousingMapper mapper, JsonMapper json,
+        GeocodingPort geocoding) {
         this.client = client;
         this.mapper = mapper;
         this.json = json;
+        this.geocoding = geocoding;
     }
 
     public int collect(String sgg, PropertyType type, YearMonth month) {
@@ -59,7 +65,7 @@ public class RentCollectionService {
             var document = PublicDataClient.xml(client.get(endpoint, Map.of(
                 "LAWD_CD", sgg, "DEAL_YMD", month.format(DateTimeFormatter.ofPattern("yyyyMM")),
                 "pageNo", String.valueOf(page), "numOfRows", "1000")));
-            if (type == PropertyType.OFFICETEL && mapper.cached("legal-dong-list:" + sgg) == null) {
+            if (type == PropertyType.OFFICETEL && mapper.cached("legal-dong-list:v2:" + sgg) == null) {
                 var items = PublicDataClient.elements(document, "item");
                 if (!items.isEmpty()) collectLegalDongs(sgg, text(items.getFirst(), "sggNm"));
             }
@@ -92,10 +98,15 @@ public class RentCollectionService {
             if (code.startsWith(sgg) && code.length() == 10 && !code.endsWith("00000")) {
                 mapper.cache("legal-dong:" + code, json.writeValueAsString(Map.of(
                     "umdName", row.path("locallow_nm").asText())), endpoint);
+                try {
+                    geocoding.coordinates(row.path("locatadd_nm").asText());
+                } catch (BusinessException unavailable) {
+                    // A missing coordinate must not discard a complete rental month.
+                }
                 count++;
             }
         }
-        if (count > 0) mapper.cache("legal-dong-list:" + sgg, "{}", endpoint);
+        if (count > 0) mapper.cache("legal-dong-list:v2:" + sgg, "{}", endpoint);
     }
 
     public static String key(String sgg, PropertyType type, YearMonth month) {

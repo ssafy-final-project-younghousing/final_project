@@ -82,6 +82,17 @@ public class KakaoAddressAdapter implements GeocodingPort {
         var documents = fetch(address, 1).path("documents");
         if (documents.isEmpty()) throw new BusinessException(ErrorCode.INVALID_REQUEST);
         var item = documents.get(0);
+        var legal = item.path("address");
+        String code = legal.path("b_code").asText();
+        if (code.length() == 10 && legal.path("main_address_no").asText("").isBlank()) {
+            mapper.cache("dong-center:" + code, json.writeValueAsString(Map.of(
+                "bjdCode", code, "umdName", legal.path("region_3depth_name").asText(),
+                "sidoName", legal.path("region_1depth_name").asText(),
+                "sigunguName", legal.path("region_2depth_name").asText(),
+                "centerLat", new BigDecimal(item.path("y").asText()),
+                "centerLng", new BigDecimal(item.path("x").asText()))),
+                "https://developers.kakao.com/docs/ko/local/dev-guide");
+        }
         return new AddressCoordinates(
             item.path("address_name").asText(),
             new BigDecimal(item.path("y").asText()),

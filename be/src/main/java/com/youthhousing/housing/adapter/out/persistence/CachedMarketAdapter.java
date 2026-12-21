@@ -10,6 +10,8 @@ import com.youthhousing.housing.application.query.PropertyType;
 import com.youthhousing.housing.application.result.market.AddressResult;
 import com.youthhousing.housing.application.result.market.BuildingView;
 import com.youthhousing.housing.application.result.market.ClusterResult;
+import com.youthhousing.housing.application.result.market.ClusterItem;
+import com.youthhousing.housing.application.result.market.ClusterSummary;
 import com.youthhousing.housing.application.result.market.Dong;
 import com.youthhousing.housing.application.result.market.RentSummary;
 import com.youthhousing.housing.application.result.market.TransactionItem;
@@ -58,24 +60,40 @@ public class CachedMarketAdapter implements MarketDataPort {
         LeaseType lease,
         String bucket,
         int months) {
-        return cached(
-                "clusters:"
-                + swLat
-                + ":"
-                + swLng
-                + ":"
-                + neLat
-                + ":"
-                + neLng
-                + ":"
-                + type
-                + ":"
-                + lease
-                + ":"
-                + bucket
-                + ":"
-                + months,
-            ClusterResult.class);
+        if (swLat.compareTo(neLat) >= 0 || swLng.compareTo(neLng) >= 0
+            || swLat.compareTo(BigDecimal.valueOf(-90)) < 0 || neLat.compareTo(BigDecimal.valueOf(90)) > 0
+            || swLng.compareTo(BigDecimal.valueOf(-180)) < 0 || neLng.compareTo(BigDecimal.valueOf(180)) > 0
+            || neLat.subtract(swLat).compareTo(BigDecimal.valueOf(2)) > 0
+            || neLng.subtract(swLng).compareTo(BigDecimal.valueOf(2)) > 0
+            || !"ALL".equals(bucket)) throw new IllegalArgumentException("지도 범위·면적 구간을 확인하세요.");
+        var items = new ArrayList<ClusterItem>();
+        for (String payload : mapper.dongCenters()) {
+            var dong = json.readTree(payload);
+            var lat = new BigDecimal(dong.path("centerLat").asText());
+            var lng = new BigDecimal(dong.path("centerLng").asText());
+            if (lat.compareTo(swLat) < 0 || lat.compareTo(neLat) > 0
+                || lng.compareTo(swLng) < 0 || lng.compareTo(neLng) > 0) continue;
+            String code = dong.path("bjdCode").asText(), name = dong.path("umdName").asText();
+            var transactions = transactions(code, name, type, lease, months, null, null, 0, Integer.MAX_VALUE);
+            var monthly = clusterSummary(transactions.items().stream()
+                .filter(item -> item.leaseType() == LeaseType.MONTHLY_RENT).toList());
+            var jeonse = clusterSummary(transactions.items().stream()
+                .filter(item -> item.leaseType() == LeaseType.JEONSE).toList());
+            items.add(new ClusterItem(code, code.substring(0, 5), code.substring(5),
+                dong.path("sidoName").asText(), dong.path("sigunguName").asText(), name, lat, lng,
+                "KAKAO_LEGAL_DONG", transactions.sampleCount(),
+                lease == LeaseType.ALL || transactions.summary() == null ? null : transactions.summary().medianDepositManwon(),
+                lease == LeaseType.ALL || transactions.summary() == null ? null : transactions.summary().medianRentManwon(),
+                monthly, jeonse, transactions.sampleStatus()));
+        }
+        if (items.isEmpty()) throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
+        return new ClusterResult(lease, bucket, months, items);
+    }
+
+    private static ClusterSummary clusterSummary(List<TransactionItem> items) {
+        if (items.isEmpty()) return new ClusterSummary(0, null, null);
+        return new ClusterSummary(items.size(), percentile(items.stream().map(TransactionItem::depositManwon).sorted().toList(), .5),
+            percentile(items.stream().map(TransactionItem::monthlyRentManwon).sorted().toList(), .5));
     }
 
     public TransactionResult dongTransactions(
@@ -88,6 +106,7 @@ public class CachedMarketAdapter implements MarketDataPort {
         String bucket,
         int page,
         int size) {
+        if (!bjdCode.matches("[0-9]{10}") || !"ALL".equals(bucket)) throw new IllegalArgumentException("법정동·면적 구간을 확인하세요.");
         return transactions(bjdCode, null, type, lease, months, area, tolerance, page, size);
     }
 

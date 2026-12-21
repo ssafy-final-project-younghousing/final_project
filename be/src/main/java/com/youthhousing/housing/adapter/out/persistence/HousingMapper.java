@@ -8,6 +8,10 @@ import org.apache.ibatis.annotations.Update;
 
 @Mapper
 public interface HousingMapper {
+    @Select("SELECT payload FROM housing_source_cache WHERE cache_key LIKE 'dong-center:%' "
+        + "AND (expires_at IS NULL OR expires_at>UTC_TIMESTAMP(6)) ORDER BY cache_key LIMIT 500")
+    List<String> dongCenters();
+
     @Insert("INSERT INTO housing_source_cache(cache_key,payload,source_url,checked_at,expires_at) "
         + "VALUES(#{key},#{payload},#{source},UTC_TIMESTAMP(6),TIMESTAMPADD(SECOND,#{ttlSeconds},UTC_TIMESTAMP(6))) "
         + "ON DUPLICATE KEY UPDATE payload=#{payload},source_url=#{source},checked_at=UTC_TIMESTAMP(6),expires_at=TIMESTAMPADD(SECOND,#{ttlSeconds},UTC_TIMESTAMP(6))")

@@ -47,6 +47,10 @@ const choiceLabels = {
   EXISTS: '있음',
   JOINED: '가입',
   NOT_JOINED: '미가입',
+  NORMAL: '주거용·위반 없음',
+  VIOLATION: '위반건축물',
+  NON_RESIDENTIAL: '주거용 아닌 용도',
+  NO_MOVE_IN: '전입신고 불가',
 }
 
 /** ISO 시각을 한국 날짜·시각으로 */

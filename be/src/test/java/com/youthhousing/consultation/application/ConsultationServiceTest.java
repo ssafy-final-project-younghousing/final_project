@@ -89,7 +89,8 @@ class ConsultationServiceTest {
     }
 
     static UserFacts movedOut() {
-        return UserFacts.empty().with(FactKey.MOVE_OUT_DATE, FactAnswer.known("2026-12-31"));
+        return UserFacts.empty().with(FactKey.MOVE_OUT_DATE, FactAnswer.known("2026-12-31"))
+                .with(FactKey.BUILDING_STATUS, FactAnswer.known("NORMAL"));
     }
 
     static FactEntry fact(ConsultationView view, FactKey key) {
@@ -108,8 +109,8 @@ class ConsultationServiceTest {
 
             assertThat(view.status()).isEqualTo(ConsultationStatus.NEEDS_INFO);
             assertThat(view.revision()).isZero();
-            assertThat(view.question().questionId()).isEqualTo(FactKey.SENIOR_MORTGAGE_DATE);
-            assertThat(view.pendingQuestionCount()).isEqualTo(2);   // 근저당 설정일, 반환보증
+            assertThat(view.question().questionId()).isEqualTo(FactKey.BUILDING_STATUS);
+            assertThat(view.pendingQuestionCount()).isEqualTo(3);   // 건물 상태, 근저당 설정일, 반환보증
             assertThat(fact(view, FactKey.SENIOR_RIGHTS).state()).isEqualTo(FactState.UNKNOWN);
             assertThat(fact(view, FactKey.REMAINING).value()).isEqualTo("8000000");
             verify(events, never()).publishEvent(any());
@@ -117,27 +118,17 @@ class ConsultationServiceTest {
         }
 
         @Test
-        void 사실이_다_있으면_ANALYZING으로_저장하고_커밋_후_분석_이벤트를_낸다() {
+        void 시작_때_다른_사실을_다_알려도_건물_상태는_따로_묻는다() {
             givenInsertAssignsId();
 
             ConsultationView view = service.start(USER, LEASE,
                     new ConsultationStartRequest(LocalDate.of(2026, 12, 31), SeniorRights.NONE, DepositInsurance.JOINED));
 
-            assertThat(view.status()).isEqualTo(ConsultationStatus.ANALYZING);
-            assertThat(view.question()).isNull();
-            assertThat(view.pendingQuestionCount()).isZero();
-            verify(rateLimiter).acquire(USER);
-            verify(events).publishEvent(new AnalysisRequested(CASE, NOW_UTC));
-        }
-
-        @Test
-        void 분석_한도를_넘으면_429이고_상담을_만들지_않는다() {
-            doThrow(new BusinessException(ErrorCode.AI_RATE_LIMITED)).when(rateLimiter).acquire(USER);
-
-            assertThatThrownBy(() -> service.start(USER, LEASE,
-                    new ConsultationStartRequest(LocalDate.of(2026, 12, 31), SeniorRights.NONE, DepositInsurance.JOINED)))
-                    .extracting("errorCode").isEqualTo(ErrorCode.AI_RATE_LIMITED);
-            verify(mapper, never()).insertCase(any());
+            assertThat(view.status()).isEqualTo(ConsultationStatus.NEEDS_INFO);
+            assertThat(view.question().questionId()).isEqualTo(FactKey.BUILDING_STATUS);
+            assertThat(view.pendingQuestionCount()).isEqualTo(1);
+            verify(rateLimiter, never()).acquire(anyLong());
+            verify(events, never()).publishEvent(any());
         }
 
         @Test
@@ -177,6 +168,17 @@ class ConsultationServiceTest {
             assertThat(view.revision()).isEqualTo(3);
             verify(rateLimiter).acquire(USER);
             verify(events).publishEvent(new AnalysisRequested(CASE, NOW_UTC));
+        }
+
+        @Test
+        void 마지막_답에서_분석_한도를_넘으면_429이고_답을_저장하지_않는다() {
+            givenCase(ConsultationStatus.NEEDS_INFO, 2, movedOut()
+                    .with(FactKey.SENIOR_RIGHTS, FactAnswer.known("NONE")));
+            doThrow(new BusinessException(ErrorCode.AI_RATE_LIMITED)).when(rateLimiter).acquire(USER);
+
+            assertThatThrownBy(() -> service.answer(USER, CASE, new ConsultationAnswerRequest(FactKey.DEPOSIT_INSURANCE, "JOINED", false)))
+                    .extracting("errorCode").isEqualTo(ErrorCode.AI_RATE_LIMITED);
+            verify(mapper, never()).updateAnswer(anyLong(), anyString(), any(), anyInt(), any());
         }
 
         @Test

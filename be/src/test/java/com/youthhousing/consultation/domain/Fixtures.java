@@ -22,7 +22,9 @@ public final class Fixtures {
                 null, null);
     }
 
+    /** 퇴거일과 건물 상태(주거용·위반 없음)까지 답한 상태 */
     public static UserFacts startedWith(String moveOutDate) {
-        return UserFacts.empty().with(FactKey.MOVE_OUT_DATE, FactAnswer.known(moveOutDate));
+        return UserFacts.empty().with(FactKey.MOVE_OUT_DATE, FactAnswer.known(moveOutDate))
+                .with(FactKey.BUILDING_STATUS, FactAnswer.known("NORMAL"));
     }
 }

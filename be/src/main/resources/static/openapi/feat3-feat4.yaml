@@ -1500,13 +1500,27 @@ components:
         - `FAILED`: 분석 실패 (`failure` 참고, 재분석 가능)
     FactKey:
       type: string
-      enum: [DEPOSIT, REMAINING, LEASE_START_DATE, LEASE_END_DATE, MOVE_IN_REPORT_DATE, FIXED_DATE,
+      enum: [DEPOSIT, REMAINING, LEASE_START_DATE, LEASE_END_DATE, BUILDING_STATUS, MOVE_IN_REPORT_DATE, FIXED_DATE,
              MOVE_OUT_DATE, SENIOR_RIGHTS, SENIOR_MORTGAGE_DATE, DEPOSIT_INSURANCE]
       description: |
         상담 사실 항목. 출처별로 나뉩니다.
         - 계약(`LEASE`, 자동): `DEPOSIT`, `REMAINING`, `LEASE_START_DATE`, `LEASE_END_DATE`
         - 입주 체크(`MOVE_IN_CHECK`, 자동, 없으면 질문): `MOVE_IN_REPORT_DATE`, `FIXED_DATE`
         - 사용자(`USER`): `MOVE_OUT_DATE`(필수, "모름" 불가), `SENIOR_RIGHTS`, `SENIOR_MORTGAGE_DATE`(선순위 권리가 `NONE`이 아니면 질문), `DEPOSIT_INSURANCE`
+        - 사용자(`USER`): `BUILDING_STATUS`(건축물대장 기준 건물 상태, 값은 `BuildingStatus`, 가장 먼저 질문). `NO_MOVE_IN`이면 전입신고일·확정일자는 묻지 않습니다.
+
+        분석 결과는 인용 검증 뒤 서버 규칙으로 한 번 더 보정합니다. 사실과 어긋난 충족(예: 반환보증 미가입인데 충족)은 `NOT_MET`,
+        "모름"에 기댄 충족은 `UNKNOWN`으로 바꿉니다. 근저당이 앞서거나 전입신고가 안 되는데 반환보증도 없으면 `CLAIMABLE`을 `DIFFICULT`로,
+        주거용이 아닌 건물이면 `NEEDS_MORE_INFO`로 낮춥니다. `pendingChecks`가 비면 "모름"인 사실에서 채웁니다.
+    BuildingStatus:
+      type: string
+      enum: [NORMAL, VIOLATION, NON_RESIDENTIAL, NO_MOVE_IN]
+      description: |
+        건물 상태(건축물대장 기준). 여러 개에 해당하면 아래쪽 값을 고릅니다.
+        - `NORMAL`: 주거용, 위반 표시 없음
+        - `VIOLATION`: 위반건축물로 표시됨
+        - `NON_RESIDENTIAL`: 주거용이 아닌 용도(근린생활시설·사무실 등)
+        - `NO_MOVE_IN`: 전입신고가 안 되는 곳
     SeniorRights:
       type: string
       enum: [NONE, EXISTS, UNKNOWN]

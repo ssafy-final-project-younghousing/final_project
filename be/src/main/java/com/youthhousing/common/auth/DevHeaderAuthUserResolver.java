@@ -1,5 +1,6 @@
 package com.youthhousing.common.auth;
 
+import com.youthhousing.auth.persistence.UserMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Optional;
 import org.springframework.core.Ordered;
@@ -17,17 +18,23 @@ import org.springframework.stereotype.Component;
 @Order(Ordered.LOWEST_PRECEDENCE)
 public class DevHeaderAuthUserResolver implements AuthUserResolver {
 
+    private final UserMapper users;
+
+    public DevHeaderAuthUserResolver(UserMapper users) {
+        this.users = users;
+    }
+
     public static final String HEADER = "X-Dev-User-Id";
 
     @Override
     public Optional<Long> resolve(HttpServletRequest request) {
         String value = request.getHeader(HEADER);
-        if (value == null) {
+        if (value == null || request.getHeader("Authorization") != null) {
             return Optional.empty();
         }
         try {
             long userId = Long.parseLong(value.trim());
-            return userId > 0 ? Optional.of(userId) : Optional.empty();
+            return userId > 0 && users.findActiveById(userId).isPresent() ? Optional.of(userId) : Optional.empty();
         } catch (NumberFormatException e) {
             return Optional.empty();
         }

@@ -2,7 +2,8 @@
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useHousingStore } from '../../stores/housing.js'
-import { getPolicies, searchPolicies, getNotices } from '../../api/support.js'
+import { createRequestKeys } from "../../api/requestKeys.js"
+import { askSupport, getPolicies, searchPolicies, getNotices } from '../../api/support.js'
 import { useResource } from '../../composables/useResource.js'
 import FormField from '../../components/common/FormField.vue'
 import ResourceState from '../../components/common/ResourceState.vue'
@@ -23,6 +24,8 @@ const notices = computed(() => route.name === 'notices')
 const analyzing = ref(false)
 const progress = ref(0)
 let progressTimer = null
+let analyzeStartedAt = 0
+const minimumAnalyzeDuration = 15_000
 const analyzeSteps = [
   { at: 28, label: '입력한 연령·가구·지역 조건을 확인하고 있어요' },
   { at: 68, label: '중앙부처·지자체 주거 지원 정책을 대조하고 있어요' },
@@ -40,6 +43,11 @@ function stepState(index) {
 function finishAnalyze() {
   clearTimeout(progressTimer)
   progress.value = 100
+  const remaining = minimumAnalyzeDuration - (Date.now() - analyzeStartedAt)
+  if (remaining > 0) {
+    progressTimer = setTimeout(finishAnalyze, remaining)
+    return
+  }
   analyzing.value = false
   if (route.query.analyze) {
     const nextQuery = { ...route.query }
@@ -55,37 +63,16 @@ const analyzeMood = computed(() => {
 })
 
 function scheduleNextTick() {
-  if (progress.value >= 100) {
-    progressTimer = setTimeout(finishAnalyze, 520)
+  const elapsed = Date.now() - analyzeStartedAt
+  if (elapsed >= minimumAnalyzeDuration) {
+    finishAnalyze()
     return
   }
-  // 최소 ~20초 내외의 자연스러운 비선형(가속·잠시 멈춤·버스트) 진행 연출
-  const cur = progress.value
-  let inc
-  let delay
-  if (cur < 26) {
-    inc = 2 + Math.floor(Math.random() * 4)
-    delay = 550 + Math.floor(Math.random() * 450)
-  } else if (cur < 40) {
-    // 1단계 완료 후 잠시 고민하는 구간
-    inc = 1 + Math.floor(Math.random() * 2)
-    delay = 950 + Math.floor(Math.random() * 650)
-  } else if (cur < 74) {
-    // 정책 대조 구간: 버스트
-    inc = 3 + Math.floor(Math.random() * 5)
-    delay = 520 + Math.floor(Math.random() * 480)
-  } else if (cur < 90) {
-    // 막판 정밀 정리: 살짝 뜸들이기
-    inc = 1 + Math.floor(Math.random() * 3)
-    delay = 880 + Math.floor(Math.random() * 620)
-  } else {
-    inc = 2 + Math.floor(Math.random() * 4)
-    delay = 420 + Math.floor(Math.random() * 320)
-  }
-  progressTimer = setTimeout(() => {
-    progress.value = Math.min(100, progress.value + inc)
-    scheduleNextTick()
-  }, delay)
+  const fraction = elapsed / minimumAnalyzeDuration
+  const eased =
+    fraction < 0.82 ? (fraction / 0.82) * 0.9 : 0.9 + ((fraction - 0.82) / 0.18) * 0.1
+  progress.value = Math.min(99, 6 + Math.floor(94 * eased))
+  progressTimer = setTimeout(scheduleNextTick, 250)
 }
 
 watch(
@@ -95,6 +82,7 @@ watch(
     if (val === '1' && !notices.value) {
       analyzing.value = true
       progress.value = 6
+      analyzeStartedAt = Date.now()
       scheduleNextTick()
     } else {
       analyzing.value = false
@@ -164,6 +152,37 @@ const data = useResource(
   },
   () => [notices.value, submitted.value, page.value, route.query.all],
 )
+const selectedIndex = ref(0)
+const selected = computed(() => data.data.value?.items?.[selectedIndex.value])
+const reply = ref(null), asking = ref(false), failure = ref(null)
+const keyFor = createRequestKeys()
+let active
+watch(selected, () => {
+  active?.abort()
+  asking.value = false
+  reply.value = failure.value = null
+}, { flush: 'sync' })
+watch(data.data, () => { selectedIndex.value = 0 })
+onBeforeUnmount(() => active?.abort())
+async function ask(userQuestion) {
+  const item = selected.value
+  if (!item || asking.value) return
+  const kind = notices.value ? 'notices' : 'policies'
+  const id = item.noticeId || item.policyId
+  const json = notices.value ? { userQuestion } : { userQuestion, policyVersionId: item.policyVersionId }
+  active = new AbortController()
+  const { signal } = active
+  asking.value = true
+  failure.value = reply.value = null
+  try {
+    const result = await askSupport(kind, id, json, keyFor({kind,id,json}), signal)
+    if (!signal.aborted) reply.value = result
+  } catch (e) {
+    if (!signal.aborted) failure.value = e
+  } finally {
+    if (!signal.aborted) asking.value = false
+  }
+}
 function search() {
   if (query.value.trim() && query.value.trim().length < 2) return
   submitted.value = query.value.trim()
@@ -235,7 +254,6 @@ function search() {
             <span>{{ item.label }}</span>
           </li>
         </ul>
-        <button type="button" class="analyze-skip" @click="finishAnalyze">바로 결과 보기</button>
       </div>
     </div>
 
@@ -326,17 +344,15 @@ function search() {
         >
       </section>
     </div>
-    <AiSupportDrawer
-      v-if="!analyzing"
-      :policy-title="notices ? '모집공고 탐색' : '맞춤 주거 지원'"
-      :answer="
-        data.data.value?.items?.length
-          ? {
-              answer: `현재 조건으로 ${data.data.value.total}건의 지원을 찾았어요. 관심 있는 정책 카드를 눌러 상세 화면에 들어가면, 해당 정책 원문을 바탕으로 서류·자격·신청 방법을 바로 답변해 드릴게요!`,
-            }
-          : null
-      "
-    />
+    <AiSupportDrawer v-if="!analyzing && selected" :policy-title="notices ? '모집공고' : '지원 정책'"
+      :busy="asking" :answer="reply" :error="failure" :context-id="String(selected.policyId || selected.noticeId)"
+      @ask="ask">
+      <label class="stack">상담 대상
+        <select v-model="selectedIndex" class="button button-outline" style="width:100%; min-width:0">
+          <option v-for="(item,index) in data.data.value.items" :key="item.policyId || item.noticeId" :value="index">{{ item.title }}</option>
+        </select>
+      </label>
+    </AiSupportDrawer>
   </section>
 </template>
 
@@ -465,21 +481,6 @@ function search() {
     opacity: 1;
   }
 }
-.analyze-skip {
-  justify-self: end;
-  border: 0;
-  background: transparent;
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.analyze-skip:hover {
-  background: var(--background);
-  color: var(--text);
-}
-
 .reveal-item {
   opacity: 0;
   transform: translateY(20px);

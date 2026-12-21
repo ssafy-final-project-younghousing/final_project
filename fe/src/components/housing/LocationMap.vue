@@ -94,6 +94,7 @@ watch(
     ready.value = false
     coordinates.value = null
     clusterMessage.value = ''
+    message.value = address ? '위치를 확인하고 있어요.' : '주소를 선택하면 위치를 확인할 수 있어요.'
     if (!address) return
     const timer = setTimeout(async () => {
       try {
@@ -149,10 +150,14 @@ onScopeDispose(() => {
       :class="{ visible: ready }"
       aria-label="선택한 주소의 실제 위치"
     />
-    <img v-if="!ready" :src="mapPreview" alt="지도 미리보기 예시" loading="lazy" />
+    <div v-if="!ready && coordinates" class="map-location">
+      <strong>{{ coordinates.addressText }}</strong>
+      <a class="button button-primary" :href="'https://map.kakao.com/link/map/' + encodeURIComponent(coordinates.addressText) + ',' + coordinates.latitude + ',' + coordinates.longitude" target="_blank" rel="noopener noreferrer">카카오맵에서 위치 보기 ↗</a>
+    </div>
+    <img v-else-if="!ready" :src="mapPreview" alt="지도 미리보기 예시" loading="lazy" />
     <figcaption>
-      <span>{{ ready ? message : '예시 지도 · ' + message }}</span><a
-        v-if="coordinates"
+      <span>{{ ready || coordinates ? message : '예시 지도 · ' + message }}</span><a
+        v-if="coordinates && ready"
         :href="
           'https://map.kakao.com/link/map/' +
           encodeURIComponent(coordinates.addressText) +
@@ -170,6 +175,7 @@ onScopeDispose(() => {
   </figure>
 </template>
 <style scoped>
+.map-location { display:grid; justify-items:center; gap:16px; padding:40px 16px; text-align:center; }
 .location-map {
   position: relative;
   margin: 0;

@@ -38,6 +38,7 @@ public class SupportCollectionService {
             : "https://apis.data.go.kr/B554287/NationalWelfareInformationsV001";
         String operation = local ? "LcgvWelfarelist" : "NationalWelfarelistV001";
         int seen = 0, saved = 0;
+        boolean summaryOnly = false;
         for (int page = 1; page <= 200; page++) {
             var document = PublicDataClient.xml(client.get(base + "/" + operation, Map.of(
                 "callTp", "L", "pageNo", String.valueOf(page), "numOfRows", "100",
@@ -49,7 +50,12 @@ public class SupportCollectionService {
                 String title = text(item, "servNm");
                 // Provider search may match unrelated text; only retain the explicit housing theme/title.
                 if (!themes.contains("주거") && !title.matches(".*(주택|주거|월세|전세|임대).*")) continue;
-                collectPolicy(base, item, local);
+                try {
+                    collectPolicy(base, item, local, summaryOnly);
+                } catch (PublicDataClient.QuotaExceeded exhausted) {
+                    summaryOnly = true;
+                    collectPolicy(base, item, local, true);
+                }
                 saved++;
             }
             seen += items.size();
@@ -59,16 +65,18 @@ public class SupportCollectionService {
         throw new IllegalStateException("정책 목록 수집 한도 초과");
     }
 
-    private void collectPolicy(String base, Element item, boolean local) {
+    private void collectPolicy(String base, Element item, boolean local, boolean summaryOnly) {
         String sourceId = text(item, "servId");
-        var doc = PublicDataClient.xml(client.get(base + "/" + (local ? "LcgvWelfaredetailed" : "NationalWelfaredetailedV001"),
+        var doc = summaryOnly ? null : PublicDataClient.xml(client.get(base + "/" + (local ? "LcgvWelfaredetailed" : "NationalWelfaredetailedV001"),
             Map.of("callTp", "D", "servId", sourceId)));
-        var detail = doc.getDocumentElement();
+        var detail = summaryOnly ? item : doc.getDocumentElement();
         if (!sourceId.equals(text(detail, "servId"))) throw new IllegalStateException("정책 상세 식별자 불일치");
         String source = local ? "BOKJIRO_LOCAL" : "BOKJIRO_NATIONAL";
         long id = id(source + ":" + sourceId);
+        // 상세 조회 한도를 소진해도 기존 상세 원문은 요약으로 덮어쓰지 않는다.
+        if (summaryOnly && (mapper.currentVersion("POLICY", id) != null || text(item, "servDgst").isBlank())) return;
         String url = text(item, "servDtlLink");
-        var blocks = map("summaryText", text(detail, local ? "servDgst" : "wlfareInfoOutlCn"),
+        var blocks = map("summaryText", summaryOnly ? text(item, "servDgst") : text(detail, local ? "servDgst" : "wlfareInfoOutlCn"),
             "targetText", text(detail, local ? "sprtTrgtCn" : "tgtrDtlCn"),
             "selectionText", text(detail, "slctCritCn"), "benefitText", text(detail, "alwServCn"),
             "applicationText", local ? text(detail, "aplyMtdCn") : text(detail, "applmetList"),

@@ -19,6 +19,7 @@ afterEach(() => {
   setDeveloperMockMode(false)
   configureHttpAuth(null)
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
 describe('backend-free developer mode', () => {
@@ -109,16 +110,58 @@ describe('backend-free developer mode', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
   it('초기화는 브라우저 목 데이터만 복구하고 실제 API 전환은 자동 목 로그인을 끈다', async () => {
+    vi.stubEnv('VITE_DEV_USER_ID', '')
     const auth = useAuthStore()
     await auth.enterDeveloperMode()
     await mockRequest('/leases/1', { method: 'DELETE' })
     expect((await mockRequest('/leases')).items).toHaveLength(0)
     await auth.enterDeveloperMode({ reset: true })
     expect((await mockRequest('/leases')).items).toHaveLength(1)
-    auth.leaveDeveloperMode()
+    await auth.leaveDeveloperMode()
     expect(developerMockMode.value).toBe(false)
     expect(localStorage.getItem('housing-dev-real-api-v1')).toBe('on')
     expect(auth.status).toBe('anonymous')
+  })
+  it('실제 API 전환은 로컬 개발 사용자로 프로필을 읽고 인증 상태를 유지한다', async () => {
+    vi.stubEnv('VITE_DEV_USER_ID', '1')
+    const auth = useAuthStore()
+    configureHttpAuth(auth)
+    await auth.enterDeveloperMode()
+    const profile = { userId: 1, nickname: 'Local Dev' }
+    fetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ data: profile }),
+    })
+
+    await auth.leaveDeveloperMode()
+
+    expect(developerMockMode.value).toBe(false)
+    expect(localStorage.getItem('housing-dev-real-api-v1')).toBe('on')
+    expect(auth.status).toBe('authenticated')
+    expect(auth.user).toEqual(profile)
+    expect(auth.devUserId).toBe(1)
+    const [, options] = fetch.mock.calls.at(-1)
+    expect(new Headers(options.headers).get('X-Dev-User-Id')).toBe('1')
+  })
+  it('실제 API 개발 모드는 새로고침 후에도 로컬 사용자로 복원한다', async () => {
+    vi.stubEnv('VITE_DEV_USER_ID', '1')
+    localStorage.setItem('housing-dev-real-api-v1', 'on')
+    const auth = useAuthStore()
+    configureHttpAuth(auth)
+    const profile = { userId: 1, nickname: 'Local Dev' }
+    fetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ data: profile }),
+    })
+
+    await auth.restore()
+
+    expect(auth.status).toBe('authenticated')
+    expect(auth.user).toEqual(profile)
+    const [, options] = fetch.mock.calls.at(-1)
+    expect(new Headers(options.headers).get('X-Dev-User-Id')).toBe('1')
   })
   it('중복 저장은 같은 목 요청 키에 같은 결과를 반환한다', async () => {
     const options = {

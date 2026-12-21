@@ -1,11 +1,13 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth.js'
 import { safeExternalUrl } from '../../utils/housing.js'
 import AiAdvisorAvatar from './AiAdvisorAvatar.vue'
 
-defineProps({
+const props = defineProps({
+  contextId: String,
+  hideBriefing: Boolean,
   policyTitle: { type: String, default: '' },
   busy: { type: Boolean, default: false },
   answer: { type: Object, default: null },
@@ -19,6 +21,7 @@ const open = ref(false)
 const input = ref('')
 const lastQuestion = ref('')
 
+watch(() => props.contextId, () => { lastQuestion.value = input.value = '' })
 const suggestions = [
   { label: '어떤 서류가 필요한가요?', desc: '신청 전 챙겨야 할 필수 서류 확인' },
   { label: '신청 방법을 알려주세요', desc: '온라인·방문 신청 절차 안내' },
@@ -27,13 +30,14 @@ const suggestions = [
 
 function submitQuestion(text) {
   const trimmed = (text ?? input.value).trim()
-  if (trimmed.length < 2) return
+  if (props.busy || trimmed.length < 2) return
   lastQuestion.value = trimmed
   input.value = ''
   emit('ask', trimmed)
 }
 
 function submitBriefing() {
+  if (props.busy) return
   lastQuestion.value = '내 조건으로 신청 가능할지 브리핑해 주세요'
   emit('briefing')
 }
@@ -78,11 +82,12 @@ function submitBriefing() {
             <h2>무엇을 도와드릴까요?</h2>
           </div>
 
+          <slot />
           <!-- 추천 질문 리스트 (아래→위 순차 등장) -->
           <div v-if="!lastQuestion && !busy" class="ai-suggestions">
             <button
               type="button"
-              class="ai-suggest-row highlight"
+              v-if="!contextId && !props.hideBriefing" class="ai-suggest-row highlight"
               style="--stagger: 0"
               @click="submitBriefing"
             >
@@ -120,6 +125,7 @@ function submitBriefing() {
               </button>
             </div>
             <div v-else-if="answer" class="ai-bubble bot">
+              <p v-if="answer.disclaimer">{{ answer.disclaimer }}</p>
               <p class="ai-answer-text">{{ answer.answer }}</p>
               <div v-if="answer.citations?.length" class="ai-citations">
                 <a

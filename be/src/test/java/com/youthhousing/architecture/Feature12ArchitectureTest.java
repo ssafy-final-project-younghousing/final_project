@@ -40,7 +40,7 @@ class Feature12ArchitectureTest {
         for (String feature : FEATURES) {
             try (var paths = Files.walk(SOURCE.resolve(feature))) {
                 for (Path path : paths.filter(p -> p.toString().endsWith(".java")).toList()) {
-                    String relative = SOURCE.relativize(path).toString();
+                    String relative = SOURCE.relativize(path).toString().replace('\\', '/');
                     if (!relative.contains("/application/") && !relative.contains("/domain/"))
                     continue;
                     for (String line : Files.readAllLines(path)) {
@@ -156,9 +156,9 @@ class Feature12ArchitectureTest {
         }
         try (var paths = Files.walk(SOURCE.resolve("housing"))) {
             for (Path path : paths.filter(p -> p.toString().endsWith(".java")).toList()) {
-                String relative = SOURCE.relativize(path).toString();
+                String relative = SOURCE.relativize(path).toString().replace('\\', '/');
                 String expectedPackage = "package com.youthhousing."
-                    + SOURCE.relativize(path.getParent()).toString().replace('/', '.')
+                    + SOURCE.relativize(path.getParent()).toString().replace('\\', '.').replace('/', '.')
                     + ";";
                 assertTrue(
                     Files.readString(path).contains(expectedPackage),

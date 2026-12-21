@@ -35,6 +35,12 @@ public class PublicDataClient {
         this.key = key;
     }
 
+    public static final class QuotaExceeded extends BusinessException {
+        public QuotaExceeded() {
+            super(ErrorCode.SERVICE_UNAVAILABLE);
+        }
+    }
+
     public String get(String endpoint, Map<String, String> params) {
         if (key.isBlank()) throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
         String query = params.entrySet().stream()
@@ -47,6 +53,7 @@ public class PublicDataClient {
             var request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(20)).GET().build();
             var response = client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            if (response.statusCode() == 429) throw new QuotaExceeded();
             if (response.statusCode() != 200 || response.body().length() > 16_000_000) {
                 throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
             }

@@ -1,5 +1,6 @@
 package com.youthhousing.auth.token;
 
+import com.youthhousing.auth.persistence.UserMapper;
 import com.youthhousing.common.auth.AuthUserResolver;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Optional;
@@ -17,7 +18,10 @@ public class BearerTokenAuthUserResolver implements AuthUserResolver {
 
     private final AccessTokenProvider accessTokenProvider;
 
-    public BearerTokenAuthUserResolver(AccessTokenProvider accessTokenProvider) {
+    private final UserMapper users;
+
+    public BearerTokenAuthUserResolver(AccessTokenProvider accessTokenProvider, UserMapper users) {
+        this.users = users;
         this.accessTokenProvider = accessTokenProvider;
     }
 
@@ -28,6 +32,7 @@ public class BearerTokenAuthUserResolver implements AuthUserResolver {
             return Optional.empty();
         }
         String token = header.substring(PREFIX.length()).strip();
-        return token.isEmpty() ? Optional.empty() : accessTokenProvider.verify(token);
+        return token.isEmpty() ? Optional.empty() : accessTokenProvider.verify(token)
+                .filter(id -> users.findActiveById(id).isPresent());
     }
 }

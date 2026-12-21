@@ -1,69 +1,144 @@
 <script setup>
 import { ref, watch, onScopeDispose } from 'vue'
 import { request } from '../../api/http.js'
-import { query } from '../../api/housing.js'
+import { query, getDongClusters } from '../../api/housing.js'
+import { loadKakaoMaps } from '../../utils/kakaoMaps.js'
 import mapPreview from '../../assets/housing/map-preview.png'
-const props = defineProps({ address: { type: String, default: '' } })
+const props = defineProps({
+  address: { type: String, default: '' },
+  explore: Boolean,
+  propertyType: { type: String, default: 'ALL' },
+  leaseType: { type: String, default: 'MONTHLY_RENT' },
+})
+const emit = defineEmits(['select-dong'])
 const target = ref(null),
   coordinates = ref(null),
-  ready = ref(false),
-  message = ref('주소를 선택하면 위치를 확인할 수 있어요.')
+  ready = ref(false)
+const message = ref('주소를 선택하면 위치를 확인할 수 있어요.'),
+  clusterMessage = ref('')
 let controller,
   observer,
   map,
+  kakao,
+  idle,
+  clusterController,
+  clusterTimer,
   disposed = false
-function sdk() {
-  if (globalThis.kakao?.maps?.Map) return Promise.resolve(globalThis.kakao)
-  const appkey = import.meta.env.VITE_KAKAO_MAP_APP_KEY
-  if (!appkey) return Promise.reject(new Error('지도를 열어 정확한 위치를 확인해 주세요.'))
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script')
-    script.src =
-      'https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&appkey=' + encodeURIComponent(appkey)
-    script.onload = () => globalThis.kakao.maps.load(() => resolve(globalThis.kakao))
-    script.onerror = () => reject(new Error('지도 공급자에 연결하지 못했어요.'))
-    document.head.append(script)
-  })
+let overlays = []
+function clearOverlays() {
+  overlays.forEach((overlay) => overlay.setMap(null))
+  overlays = []
 }
+function releaseMap() {
+  if (map && idle && kakao) kakao.maps.event.removeListener(map, 'idle', idle)
+  observer?.disconnect()
+  clusterController?.abort()
+  clearTimeout(clusterTimer)
+  clearOverlays()
+}
+async function loadClusters() {
+  if (!props.explore || !map || !ready.value) return
+  clusterController?.abort()
+  clusterController = new AbortController()
+  const signal = clusterController.signal
+  const bounds = map.getBounds(),
+    sw = bounds.getSouthWest(),
+    ne = bounds.getNorthEast()
+  clearOverlays()
+  clusterMessage.value = '주변 동의 실거래를 확인하고 있어요.'
+  try {
+    const result = await getDongClusters(
+      {
+        swLat: sw.getLat(),
+        swLng: sw.getLng(),
+        neLat: ne.getLat(),
+        neLng: ne.getLng(),
+        propertyType: props.propertyType,
+        leaseType: props.leaseType,
+        months: 12,
+        areaBucket: 'ALL',
+      },
+      signal,
+    )
+    if (signal.aborted || disposed) return
+    result.items.forEach((item) => {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'location-map-cluster'
+      button.textContent = item.umdName + ' · ' + item.txCount + '건'
+      button.setAttribute('aria-label', item.umdName + ' 실거래 ' + item.txCount + '건 보기')
+      button.addEventListener('click', () => emit('select-dong', item))
+      overlays.push(
+        new kakao.maps.CustomOverlay({
+          map,
+          position: new kakao.maps.LatLng(item.centerLat, item.centerLng),
+          content: button,
+          yAnchor: 1.2,
+        }),
+      )
+    })
+    clusterMessage.value = '동 중심의 12개월 실거래 통계예요. 현재 나온 매물 수가 아닙니다.'
+  } catch {
+    if (!signal.aborted)
+      clusterMessage.value = '이 범위의 거래가 미수집 상태이거나 통계를 불러오지 못했어요.'
+  }
+}
+watch(() => [props.propertyType, props.leaseType], loadClusters)
 watch(
   () => props.address,
-  async (address) => {
+  (address, _previous, onCleanup) => {
     controller?.abort()
-    controller = new AbortController()
-    const signal = controller.signal
+    releaseMap()
+    const abort = new AbortController()
+    controller = abort
     ready.value = false
     coordinates.value = null
+    clusterMessage.value = ''
     if (!address) return
-    try {
-      const result = await request('/addresses/coordinates' + query({ query: address }), { signal })
-      if (signal.aborted || disposed) return
-      coordinates.value = result
-      const kakao = await sdk()
-      if (signal.aborted || disposed || !target.value) return
-      const center = new kakao.maps.LatLng(result.latitude, result.longitude)
-      map = new kakao.maps.Map(target.value, { center, level: 4 })
-      new kakao.maps.Marker({ map, position: center })
-      observer?.disconnect()
-      observer = new ResizeObserver(() => {
-        map.relayout()
-        map.setCenter(center)
-      })
-      observer.observe(target.value)
-      ready.value = true
-      message.value = 'Kakao Local에서 확인한 주소 위치'
-    } catch {
-      if (!signal.aborted)
-        message.value = coordinates.value
-          ? '확인된 위치는 지도 링크에서 열 수 있어요.'
-          : '위치를 확인하지 못했어요. 주소를 다시 확인해 주세요.'
-    }
+    const timer = setTimeout(async () => {
+      try {
+        const result = await request('/addresses/coordinates' + query({ query: address }), {
+          signal: abort.signal,
+        })
+        if (abort.signal.aborted || disposed) return
+        coordinates.value = result
+        kakao = await loadKakaoMaps()
+        if (abort.signal.aborted || disposed || !target.value) return
+        const center = new kakao.maps.LatLng(result.latitude, result.longitude)
+        map = new kakao.maps.Map(target.value, { center, level: props.explore ? 6 : 4 })
+        new kakao.maps.Marker({ map, position: center })
+        observer = new ResizeObserver(() => {
+          map.relayout()
+        })
+        observer.observe(target.value)
+        ready.value = true
+        message.value = '확인된 주소 위치'
+        idle = () => {
+          clearTimeout(clusterTimer)
+          clusterTimer = setTimeout(loadClusters, 250)
+        }
+        if (props.explore) {
+          kakao.maps.event.addListener(map, 'idle', idle)
+          void loadClusters()
+        }
+      } catch {
+        if (!abort.signal.aborted)
+          message.value = coordinates.value
+            ? '확인된 위치는 지도 링크에서 열 수 있어요.'
+            : '위치를 확인하지 못했어요. 주소를 다시 확인해 주세요.'
+      }
+    }, 350)
+    onCleanup(() => {
+      clearTimeout(timer)
+      abort.abort()
+    })
   },
   { immediate: true },
 )
 onScopeDispose(() => {
   disposed = true
   controller?.abort()
-  observer?.disconnect()
+  releaseMap()
 })
 </script>
 <template>
@@ -90,6 +165,7 @@ onScopeDispose(() => {
         rel="noopener noreferrer"
         >지도에서 위치 확인 ↗</a
       >
+      <span v-if="clusterMessage" role="status">{{ clusterMessage }}</span>
     </figcaption>
   </figure>
 </template>
@@ -131,5 +207,19 @@ onScopeDispose(() => {
   .location-map > img {
     height: 260px;
   }
+}
+</style>
+
+<style scoped>
+.location-map :deep(.location-map-cluster) {
+  border: 1px solid #3157e8;
+  border-radius: 999px;
+  padding: 10px 14px;
+  min-height: 44px;
+  color: #fff;
+  background: #3157e8;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px #191f2820;
 }
 </style>

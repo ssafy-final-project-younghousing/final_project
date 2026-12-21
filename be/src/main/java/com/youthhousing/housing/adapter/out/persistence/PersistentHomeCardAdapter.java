@@ -1,6 +1,6 @@
 package com.youthhousing.housing.adapter.out.persistence;
 
-import com.youthhousing.common.external.GmsGeminiClient;
+import com.youthhousing.common.external.GmsResponsesClient;
 import com.youthhousing.common.external.IdempotentAiResponse;
 import com.youthhousing.housing.application.result.homecard.GroundedNumbers;
 import com.youthhousing.housing.application.result.homecard.HousingAnswerStatus;
@@ -56,12 +56,12 @@ public class PersistentHomeCardAdapter implements HomeCardDataPort {
     private final JsonMapper json;
     private final ExpenseUseCase expenses;
     private final CachedMarketAdapter market;
-    private final GmsGeminiClient ai;
+    private final GmsResponsesClient ai;
     private final IdempotentAiResponse aiCache;
 
     public PersistentHomeCardAdapter(
         HousingMapper mapper, JsonMapper json, ExpenseUseCase expenses, CachedMarketAdapter market,
-        GmsGeminiClient ai,
+        GmsResponsesClient ai,
         IdempotentAiResponse aiCache) {
         this.mapper = mapper;
         this.json = json;

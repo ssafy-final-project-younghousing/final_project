@@ -2,7 +2,7 @@ package com.youthhousing.housingsupport.application;
 
 import com.youthhousing.common.error.BusinessException;
 import com.youthhousing.common.error.ErrorCode;
-import com.youthhousing.common.external.GmsGeminiClient;
+import com.youthhousing.common.external.GmsResponsesClient;
 import com.youthhousing.common.external.IdempotentAiResponse;
 import com.youthhousing.housingsupport.api.common.dto.response.PageResponse;
 import com.youthhousing.housingsupport.api.notice.dto.request.NoticeQuestionRequest;
@@ -57,11 +57,11 @@ public class RuntimeHousingSupportService extends HousingSupportService {
     private final HousingSupportMapper mapper;
     private final JsonMapper json;
     private final MedianIncomeService medianIncome;
-    private final GmsGeminiClient ai;
+    private final GmsResponsesClient ai;
     private final IdempotentAiResponse aiCache;
 
     public RuntimeHousingSupportService(HousingSupportMapper mapper, JsonMapper json,
-        GmsGeminiClient ai,
+        GmsResponsesClient ai,
         IdempotentAiResponse aiCache, MedianIncomeService medianIncome) {
         this.mapper = mapper;
         this.json = json;

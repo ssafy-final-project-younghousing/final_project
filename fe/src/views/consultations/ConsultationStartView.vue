@@ -1,34 +1,92 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { startConsultation } from '../../api/consultations.js'
+import {
+  getConsultation,
+  listConsultations,
+  saveConsultationFacts,
+  startConsultation,
+} from '../../api/consultations.js'
 import { fieldError } from '../../api/http.js'
 import { getLease } from '../../api/leases.js'
 import FormField from '../../components/common/FormField.vue'
 import ResourceState from '../../components/common/ResourceState.vue'
+import UnsavedChangesDialog from '../../components/common/UnsavedChangesDialog.vue'
 import { useResource } from '../../composables/useResource.js'
+import { factValue } from '../../utils/consultation.js'
 import { displayDate, homeName, won } from '../../utils/lease.js'
-
-const route = useRoute()
-const router = useRouter()
-const moveOutDate = ref('')
-const seniorRights = ref('')
-const depositInsurance = ref('')
-const starting = ref(false)
-const startError = ref(null)
-const { data: lease, loading, error, reload } = useResource(getLease, () => route.params.leaseId)
-
+const route = useRoute(),
+  router = useRouter()
+const editing = computed(() => route.name === 'consultation-info')
+const form = reactive({ moveOutDate: '', seniorRights: '', depositInsurance: '' })
+const initial = ref(''),
+  savedCase = ref(null),
+  saved = ref(false)
+const starting = ref(false),
+  startError = ref(null)
+const resource = useResource(
+  async (key, signal) => {
+    const lease = await getLease(key[0], signal)
+    if (!key[1]) return { lease, consultation: null }
+    const items = await listConsultations(key[0], signal)
+    const selectedId = key[2] || items[0]?.caseId
+    const consultation = selectedId ? await getConsultation(selectedId, signal) : null
+    if (consultation && String(consultation.leaseId) !== String(lease.leaseId))
+      throw new Error('이 계약의 상담 정보가 아니에요.')
+    return { lease, consultation }
+  },
+  () => [route.params.leaseId, editing.value, route.query.caseId],
+)
+const lease = computed(() => resource.data.value?.lease)
+const dirty = computed(() => Boolean(initial.value) && initial.value !== JSON.stringify(form))
+const checks = computed(() =>
+  Object.fromEntries(
+    (lease.value?.checks || []).map((check) => [check.checkType, check.confirmedDate]),
+  ),
+)
+watch(
+  () => resource.data.value,
+  (value) => {
+    if (!value) return
+    savedCase.value = value.consultation
+    const facts = Object.fromEntries(
+      (value.consultation?.facts || []).map((fact) => [fact.key, fact]),
+    )
+    function choice(key) {
+      return facts[key]?.state === 'UNKNOWN' ? 'UNKNOWN' : facts[key]?.value || ''
+    }
+    Object.assign(form, {
+      moveOutDate: facts.MOVE_OUT_DATE?.value || value.lease.currentTerms.endDate,
+      seniorRights: choice('SENIOR_RIGHTS'),
+      depositInsurance: choice('DEPOSIT_INSURANCE'),
+    })
+    initial.value = JSON.stringify(form)
+  },
+  { immediate: true },
+)
+watch(form, () => (saved.value = false))
 async function start() {
   if (starting.value) return
   starting.value = true
   startError.value = null
   try {
-    // 고르지 않은 항목은 보내지 않는다. 서버가 추가 질문으로 다시 묻는다.
-    const body = { moveOutDate: moveOutDate.value }
-    if (seniorRights.value) body.seniorRights = seniorRights.value
-    if (depositInsurance.value) body.depositInsurance = depositInsurance.value
-    const created = await startConsultation(lease.value.leaseId, body)
-    await router.replace({ name: 'consultation-case', params: { caseId: created.caseId } })
+    const body = {
+      moveOutDate: form.moveOutDate,
+      seniorRights: form.seniorRights || null,
+      depositInsurance: form.depositInsurance || null,
+    }
+    if (editing.value && savedCase.value) {
+      savedCase.value = await saveConsultationFacts(savedCase.value.caseId, {
+        ...body,
+        revision: savedCase.value.revision,
+      })
+      initial.value = JSON.stringify(form)
+      saved.value = true
+    } else {
+      const created = await startConsultation(lease.value.leaseId, body)
+      initial.value = JSON.stringify(form)
+      await router.replace({ name: 'consultation-case', params: { caseId: created.caseId } })
+    }
   } catch (failure) {
     startError.value = failure
   } finally {
@@ -36,79 +94,147 @@ async function start() {
   }
 }
 </script>
-
 <template>
-  <section class="page page-form" aria-labelledby="consultation-title">
+  <section class="page page-form">
     <p class="breadcrumb">
-      <RouterLink :to="{ name: 'lease-detail', params: { leaseId: route.params.leaseId } }"
-        >내 계약 상세</RouterLink
+      <RouterLink
+        :to="
+          editing
+            ? { name: 'profile' }
+            : { name: 'lease-detail', params: { leaseId: route.params.leaseId } }
+        "
+        >이전</RouterLink
       >
     </p>
-    <h1 id="consultation-title">보증금 반환 상담을 시작해요</h1>
+    <h1>{{ editing ? '저장한 상담 정보' : '저장한 계약으로 상담을 시작해요' }}</h1>
     <p class="muted page-intro">
-      저장된 계약·반환·입주 체크 정보는 자동으로 채워져요. 모르는 항목은 비워 두면 다음 단계에서
-      다시 물어볼게요.
+      {{
+        editing
+          ? '계약별로 입력한 정보를 확인하고 수정해요.'
+          : '주소와 보증금은 다시 입력할 필요가 없어요.'
+      }}
     </p>
     <ResourceState
-      v-if="loading || error"
-      :loading="loading"
-      :error="error"
+      v-if="resource.loading.value || resource.error.value"
+      :loading="resource.loading.value"
+      :error="resource.error.value"
       back="/refunds"
-      @retry="reload"
+      @retry="resource.reload"
     />
     <form v-else class="stack" @submit.prevent="start">
-      <section class="panel">
-        <h2>저장된 계약 정보</h2>
-        <p class="muted">{{ homeName(lease.homeCard) }}</p>
+      <dl class="detail-rows">
+        <div>
+          <dt>선택한 계약</dt>
+          <dd>{{ homeName(lease.homeCard) }}</dd>
+        </div>
+        <div>
+          <dt>미반환 보증금</dt>
+          <dd>{{ won(lease.remaining) }}</dd>
+        </div>
+        <div>
+          <dt>전입신고</dt>
+          <dd>
+            <RouterLink
+              :to="{
+                name: 'lease-checks-edit',
+                params: { leaseId: lease.leaseId },
+                query: { from: route.name, caseId: savedCase?.caseId },
+              }"
+              >{{ displayDate(checks.MOVE_IN_REPORT) }}</RouterLink
+            >
+          </dd>
+        </div>
+        <div>
+          <dt>확정일자</dt>
+          <dd>
+            <RouterLink
+              :to="{
+                name: 'lease-checks-edit',
+                params: { leaseId: lease.leaseId },
+                query: { from: route.name, caseId: savedCase?.caseId },
+              }"
+              >{{ displayDate(checks.FIXED_DATE) }}</RouterLink
+            >
+          </dd>
+        </div>
+      </dl>
+      <section v-if="editing && savedCase" class="stack" aria-labelledby="saved-facts-title">
+        <h2 id="saved-facts-title">상담에서 확인한 정보</h2>
         <dl class="detail-rows">
-          <div>
-            <dt>계약 종료일</dt>
-            <dd>{{ displayDate(lease.currentTerms.endDate) }}</dd>
-          </div>
-          <div>
-            <dt>보증금</dt>
-            <dd>{{ won(lease.currentTerms.deposit) }}</dd>
-          </div>
-          <div>
-            <dt>미반환액</dt>
-            <dd>{{ won(lease.remaining) }}</dd>
+          <div
+            v-for="fact in savedCase.facts.filter((item) =>
+              ['BUILDING_STATUS', 'SENIOR_MORTGAGE_DATE'].includes(item.key),
+            )"
+            :key="fact.key"
+          >
+            <dt>{{ fact.label }}</dt>
+            <dd>{{ factValue(fact) }}</dd>
           </div>
         </dl>
+        <p class="muted">추가 확인이 필요한 정보는 상담 질문에서 이어서 입력할 수 있어요.</p>
       </section>
+      <p v-if="editing && !savedCase" class="notice">
+        아직 저장한 상담 정보가 없어요. 아래 내용을 확인하고 첫 상담을 시작하세요.
+      </p>
       <FormField
-        v-model="moveOutDate"
+        v-model="form.moveOutDate"
         label="퇴거일 (예정일 포함)"
         type="date"
         required
         :disabled="starting"
         :error="fieldError(startError, 'moveOutDate')"
       />
-      <div class="form-columns">
-        <label class="select-field">
-          등기상 선순위 권리 (근저당 등)
-          <select v-model="seniorRights" :disabled="starting">
-            <option value="">나중에 답할게요</option>
-            <option value="NONE">없어요</option>
-            <option value="EXISTS">있어요</option>
-            <option value="UNKNOWN">모름</option>
-          </select>
-        </label>
-        <label class="select-field">
-          전세보증금 반환보증(HUG) 가입
-          <select v-model="depositInsurance" :disabled="starting">
-            <option value="">나중에 답할게요</option>
-            <option value="JOINED">가입했어요</option>
-            <option value="NOT_JOINED">가입하지 않았어요</option>
-            <option value="UNKNOWN">모름</option>
-          </select>
-        </label>
-      </div>
-      <p v-if="startError && !startError.fields?.length" class="status-error" role="alert">
-        {{ startError.message }}
+      <label class="select-field"
+        >등기 권리<select v-model="form.seniorRights" :disabled="starting">
+          <option value="">나중에 답할게요</option>
+          <option value="NONE">없어요</option>
+          <option value="EXISTS">있어요</option>
+          <option value="UNKNOWN">모름</option>
+        </select></label
+      >
+      <label class="select-field"
+        >보증 가입<select v-model="form.depositInsurance" :disabled="starting">
+          <option value="">나중에 답할게요</option>
+          <option value="JOINED">가입했어요</option>
+          <option value="NOT_JOINED">가입하지 않았어요</option>
+          <option value="UNKNOWN">모름</option>
+        </select></label
+      >
+      <p class="muted">모르는 항목은 ‘모름’으로 선택해도 괜찮아요.</p>
+      <p v-if="saved" role="status" class="notice">
+        상담 정보를 저장했어요. 바뀐 정보는 다시 확인한 후 분석해 주세요. 지난 결과는 수정 전
+        기준이에요.
       </p>
-      <button class="button button-primary" type="submit" :disabled="starting">
-        {{ starting ? '상담을 만드는 중…' : '상담 시작' }}
+      <p v-if="startError" class="status-error" role="alert">{{ startError.message }}</p>
+      <button
+        v-if="startError?.status === 409"
+        type="button"
+        class="button button-secondary"
+        @click="resource.reload"
+      >
+        최신 상담 정보 불러오기
       </button>
+      <div class="flow-actions">
+        <button
+          class="button button-primary"
+          type="submit"
+          :disabled="
+            starting || savedCase?.status === 'ANALYZING' || (editing && savedCase && !dirty)
+          "
+        >
+          {{ starting ? '처리 중…' : editing && savedCase ? '저장' : '상담 시작' }}
+        </button>
+      </div>
+      <p v-if="savedCase?.status === 'ANALYZING'" class="muted">
+        분석 중에는 정보를 수정할 수 없어요. 분석이 끝난 뒤 다시 불러오세요.
+      </p>
+      <RouterLink
+        v-if="savedCase"
+        class="text-action"
+        :to="{ name: 'consultation-case', params: { caseId: savedCase.caseId } }"
+        >{{ saved ? '수정한 정보로 상담 이어가기' : '이 상담 열기' }} →</RouterLink
+      >
     </form>
+    <UnsavedChangesDialog :dirty="dirty" :pending="starting" />
   </section>
 </template>

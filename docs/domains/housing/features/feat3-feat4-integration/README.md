@@ -56,3 +56,8 @@ Feature 1·2(`DEC-01`~`DEC-20`, `REQ-01`~`REQ-18`, `FAIL-01`~`FAIL-12`, `WAVE-1`
 ## 재현과 검증
 
 - HTML·패키지·문서 검증은 완료된 산출물과 evidence 문서를 기준으로 확인한다.
+
+## 2026-12-21 Figma 화면 통합
+
+- [웹·모바일 71개 프레임 구현·API·검증](./delivery/2026-12-21_figma-screen-integration.md)
+- [프레임별 실제 라우트와 상태](./delivery/2026-12-21_figma-frame-map.md)

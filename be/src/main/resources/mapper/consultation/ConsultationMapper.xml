@@ -37,6 +37,15 @@
            AND revision = #{expectedRevision}
     </update>
 
+    <update id="updateFacts">
+        UPDATE consultation_case
+           SET facts = #{facts}, status = 'NEEDS_INFO', failure_code = NULL,
+               revision = revision + 1, updated_at = #{now}
+         WHERE case_id = #{caseId}
+           AND status != 'ANALYZING'
+           AND revision = #{expectedRevision}
+    </update>
+
     <update id="startAnalysis">
         UPDATE consultation_case
            SET status = 'ANALYZING',

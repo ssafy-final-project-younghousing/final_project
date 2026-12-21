@@ -1,9 +1,9 @@
 <script setup>
-import { computed, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { computed } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import { listConsultations } from '../../api/consultations.js'
-import { deleteLease, getLease } from '../../api/leases.js'
-import ConfirmDialog from '../../components/common/ConfirmDialog.vue'
+import { getLease } from '../../api/leases.js'
+import ContractDocuments from '../../components/leases/ContractDocuments.vue'
 import ResourceState from '../../components/common/ResourceState.vue'
 import RefundHistory from '../../components/leases/RefundHistory.vue'
 import { useResource } from '../../composables/useResource.js'
@@ -11,7 +11,6 @@ import { displayDateTime, judgementLabels, statusLabels } from '../../utils/cons
 import { checkLabels, dDayLabel, daysUntil, displayDate, homeName, won } from '../../utils/lease.js'
 
 const route = useRoute()
-const router = useRouter()
 const { data: lease, loading, error, reload } = useResource(getLease, () => route.params.leaseId)
 const {
   data: consultations,
@@ -20,40 +19,17 @@ const {
   reload: reloadConsultations,
 } = useResource(listConsultations, () => route.params.leaseId)
 const daysLeft = computed(() => (lease.value ? daysUntil(lease.value.currentTerms.endDate) : null))
-const dialog = ref(null)
-const deleting = ref(false)
-const deleteError = ref('')
 const checks = computed(() =>
   Object.fromEntries(
     (lease.value?.checks ?? []).map((check) => [check.checkType, check.confirmedDate]),
   ),
 )
-
-function confirmDelete() {
-  deleteError.value = ''
-  dialog.value.open()
-}
-
-async function remove() {
-  if (deleting.value) return
-  deleting.value = true
-  deleteError.value = ''
-  try {
-    await deleteLease(lease.value.leaseId)
-    dialog.value?.close()
-    await router.replace({ name: 'leases' })
-  } catch (failure) {
-    deleteError.value = failure.message
-  } finally {
-    deleting.value = false
-  }
-}
 </script>
 
 <template>
   <section class="page page-detail" aria-labelledby="lease-detail-title">
     <p class="breadcrumb"><RouterLink :to="{ name: 'leases' }">내 계약</RouterLink></p>
-    <h1 id="lease-detail-title">내 계약 상세</h1>
+    <h1 id="lease-detail-title"><span class="subject-highlight">내 계약</span> 상세</h1>
     <ResourceState
       v-if="loading || error"
       :loading="loading"
@@ -78,11 +54,6 @@ async function remove() {
         <div class="section-heading">
           <h2>현재 계약</h2>
           <span class="heading-links">
-            <RouterLink
-              :to="{ name: 'lease-renew', params: { leaseId: lease.leaseId } }"
-              aria-label="계약 갱신"
-              >갱신</RouterLink
-            >
             <RouterLink
               :to="{ name: 'lease-edit', params: { leaseId: lease.leaseId } }"
               aria-label="계약 조건 수정"
@@ -122,7 +93,7 @@ async function remove() {
         <div class="section-heading">
           <h2>입주 체크</h2>
           <RouterLink
-            :to="{ name: 'lease-checks', params: { leaseId: lease.leaseId } }"
+            :to="{ name: 'lease-checks-edit', params: { leaseId: lease.leaseId } }"
             aria-label="입주 체크 수정"
             >수정</RouterLink
           >
@@ -134,15 +105,7 @@ async function remove() {
           </div>
         </dl>
       </section>
-      <section v-if="lease.versions.length > 1">
-        <h2>계약 이력</h2>
-        <dl class="detail-rows">
-          <div v-for="version in lease.versions" :key="version.leaseVersionId">
-            <dt>{{ version.versionNo }}차 계약</dt>
-            <dd>{{ displayDate(version.startDate) }} – {{ displayDate(version.endDate) }}</dd>
-          </div>
-        </dl>
-      </section>
+      <ContractDocuments />
       <RefundHistory :lease="lease" @changed="reload" />
       <section aria-labelledby="consultations-title">
         <h2 id="consultations-title">반환 상담 기록</h2>
@@ -156,7 +119,11 @@ async function remove() {
         <ul v-else class="consultation-list">
           <li v-for="item in consultations" :key="item.caseId">
             <RouterLink :to="{ name: 'consultation-case', params: { caseId: item.caseId } }">
-              {{ item.judgement ? judgementLabels[item.judgement] : statusLabels[item.status] }}
+              {{
+                item.status === 'COMPLETED' && item.judgement
+                  ? judgementLabels[item.judgement]
+                  : statusLabels[item.status]
+              }}
             </RouterLink>
             <small class="muted">{{ displayDateTime(item.createdAt) }}</small>
           </li>
@@ -175,20 +142,30 @@ async function remove() {
           >반환 상담</RouterLink
         >
       </div>
+      <details v-if="lease.versions.length > 1" class="contract-history">
+        <summary>계약 이력 {{ lease.versions.length }}건</summary>
+        <dl v-for="version in lease.versions" :key="version.leaseVersionId" class="detail-rows">
+          <div>
+            <dt>{{ version.versionNo }}차 계약</dt>
+            <dd>
+              {{ displayDate(version.startDate) }} – {{ displayDate(version.endDate) }}<br />보증금
+              {{ won(version.deposit) }} · 월세 {{ won(version.monthlyRent) }}
+            </dd>
+          </div>
+        </dl>
+      </details>
       <details class="lease-management">
         <summary>계약 관리</summary>
-        <button class="button button-danger" type="button" @click="confirmDelete">계약 삭제</button>
+        <RouterLink
+          class="button button-secondary"
+          :to="{ name: 'lease-renew', params: { leaseId: lease.leaseId } }"
+          >계약 갱신</RouterLink
+        ><RouterLink
+          class="button button-danger"
+          :to="{ name: 'lease-delete', params: { leaseId: lease.leaseId } }"
+          >계약 삭제</RouterLink
+        >
       </details>
-      <ConfirmDialog
-        ref="dialog"
-        title="계약을 삭제할까요?"
-        confirm-label="계약 삭제"
-        :pending="deleting"
-        :error="deleteError"
-        @confirm="remove"
-      >
-        <p>삭제하면 내 계약 목록과 계약 상세에서 이 계약을 볼 수 없어요.</p>
-      </ConfirmDialog>
     </div>
   </section>
 </template>
@@ -243,5 +220,13 @@ async function remove() {
   cursor: pointer;
   color: var(--primary-text);
   padding-block: 10px;
+}
+</style>
+
+<style scoped>
+.detail-content .page-intro a {
+  color: var(--muted);
+  font-weight: 400;
+  text-decoration: none;
 }
 </style>

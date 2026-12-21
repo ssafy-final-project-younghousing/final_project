@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.youthhousing.MySqlTestcontainersConfiguration;
 import com.youthhousing.lease.domain.CheckType;
 import com.youthhousing.lease.persistence.LeaseMapper.SummarySort;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -13,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
@@ -172,6 +173,17 @@ class LeaseMapperIntegrationTest {
 
         assertThatThrownBy(() -> mapper.insertVersion(new LeaseVersionRow(null, lease.getLeaseId(), 1, 1L, 0L,
                 LocalDate.of(2025, 1, 1), LocalDate.of(2025, 1, 1), NOW, NOW)))
-                .isInstanceOf(DataIntegrityViolationException.class);
+                // MySQL 8.4의 CHECK(3819/HY000)는 번역기 버전에 따라 UncategorizedSQLException이 된다.
+                .isInstanceOf(DataAccessException.class)
+                .rootCause()
+                .isInstanceOf(SQLException.class)
+                .satisfies(cause -> {
+                    SQLException sql = (SQLException) cause;
+                    assertThat(sql.getErrorCode()).isEqualTo(3819);
+                    assertThat(sql.getSQLState()).isEqualTo("HY000");
+                    assertThat(sql.getMessage()).contains("ck_lease_version_period");
+                });
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM lease_version WHERE lease_id = ?",
+                Long.class, lease.getLeaseId())).isZero();
     }
 }

@@ -1,11 +1,12 @@
 <script setup>
-import { computed, onScopeDispose, onWatcherCleanup, ref, shallowRef, watch } from 'vue'
+import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import {
   answerConsultation,
   getConsultation,
   reanalyzeConsultation,
 } from '../../api/consultations.js'
+import { getLease } from '../../api/leases.js'
 import { fieldError } from '../../api/http.js'
 import ResourceState from '../../components/common/ResourceState.vue'
 import {
@@ -22,23 +23,35 @@ const POLL_INTERVAL_MS = 2000
 
 const route = useRoute()
 const consultation = shallowRef(null)
+const lease = shallowRef(null)
 const loading = ref(true)
 const loadError = shallowRef(null)
 const pollError = shallowRef(null)
 const answerValue = ref('')
+const unknownRequested = ref(false)
 const submitting = ref(false)
 const actionError = shallowRef(null)
 let controller
+let pollTimer
+let actionController
 
 const question = computed(() => consultation.value?.question)
 const analysis = computed(() => consultation.value?.analysis)
-const result = computed(() => analysis.value?.result)
+const analysisStale = computed(
+  () =>
+    Boolean(analysis.value) &&
+    (analysis.value.caseRevision !== consultation.value?.revision ||
+      analysis.value.leaseVersionId !== lease.value?.currentTerms.leaseVersionId ||
+      analysis.value.result?.remaining !== lease.value?.remaining),
+)
+const result = computed(() => (analysisStale.value ? null : analysis.value?.result))
 // 근거 번호: 응답의 citations 순서대로 [1], [2] …
 const citationNumbers = computed(
   () => new Map((analysis.value?.citations ?? []).map((c, index) => [c.citationId, index + 1])),
 )
 
 async function load({ silent = false } = {}) {
+  clearTimeout(pollTimer)
   controller?.abort()
   controller = new AbortController()
   const { signal } = controller
@@ -49,6 +62,9 @@ async function load({ silent = false } = {}) {
   try {
     const data = await getConsultation(route.params.caseId, signal)
     if (signal.aborted) return
+    const currentLease = await getLease(data.leaseId, signal)
+    if (signal.aborted) return
+    lease.value = currentLease
     consultation.value = data
     pollError.value = null
   } catch (failure) {
@@ -56,50 +72,73 @@ async function load({ silent = false } = {}) {
     if (silent) pollError.value = failure
     else loadError.value = failure
   } finally {
-    if (!signal.aborted) loading.value = false
+    if (!signal.aborted) {
+      loading.value = false
+      schedulePoll()
+    }
   }
 }
 
 watch(
   () => route.params.caseId,
   () => {
+    actionController?.abort()
+    clearTimeout(pollTimer)
+    submitting.value = false
+    actionError.value = null
     consultation.value = null
+    lease.value = null
     void load()
   },
   { immediate: true },
 )
 
-// 분석 중이면 2초마다 다시 읽는다. 응답마다 새 객체가 들어오므로 다음 폴링이 다시 예약된다.
-watch(consultation, (current) => {
-  if (current?.status !== 'ANALYZING') return
-  const timer = setTimeout(() => load({ silent: true }), POLL_INTERVAL_MS)
-  onWatcherCleanup(() => clearTimeout(timer))
-})
+// 조회 실패에도 분석 상태를 다시 확인한다. 화면 이탈 시 예약을 해제한다.
+function schedulePoll() {
+  clearTimeout(pollTimer)
+  if (consultation.value?.status === 'ANALYZING')
+    pollTimer = setTimeout(() => load({ silent: true }), POLL_INTERVAL_MS)
+}
 
 // 질문이 바뀌면 입력값을 비운다
 watch(
   () => question.value?.questionId,
   () => {
+    unknownRequested.value = false
     answerValue.value = ''
     actionError.value = null
   },
 )
 
-onScopeDispose(() => controller?.abort())
+onScopeDispose(() => {
+  clearTimeout(pollTimer)
+  controller?.abort()
+  actionController?.abort()
+})
 
 async function act(action) {
   if (submitting.value) return
+  const active = new AbortController()
+  actionController = active
   submitting.value = true
   actionError.value = null
   try {
     controller?.abort()
-    consultation.value = await action()
+    clearTimeout(pollTimer)
+    const data = await action(active.signal)
+    if (active.signal.aborted) return
+    consultation.value = data
+    await load({ silent: true })
   } catch (failure) {
+    if (active.signal.aborted) return
     actionError.value = failure
     // 다른 탭에서 먼저 답했으면 최신 상태를 다시 읽는다
     if (failure.code === 'CONSULTATION_STATE_CONFLICT') await load({ silent: true })
   } finally {
-    submitting.value = false
+    if (!active.signal.aborted) {
+      submitting.value = false
+      schedulePoll()
+    }
   }
 }
 
@@ -107,12 +146,12 @@ function answer(unknown) {
   const caseId = consultation.value.caseId
   const body = { questionId: question.value.questionId, unknown }
   if (!unknown) body.value = answerValue.value
-  return act(() => answerConsultation(caseId, body))
+  return act((signal) => answerConsultation(caseId, body, signal))
 }
 
 function reanalyze() {
   const caseId = consultation.value.caseId
-  return act(() => reanalyzeConsultation(caseId))
+  return act((signal) => reanalyzeConsultation(caseId, signal))
 }
 
 function citationRefs(ids) {
@@ -134,7 +173,15 @@ function citationRefs(ids) {
       >
       <RouterLink v-else :to="{ name: 'refunds' }">반환 상담</RouterLink>
     </p>
-    <h1 id="case-title">보증금 반환 상담</h1>
+    <h1 id="case-title">
+      {{
+        result
+          ? judgementLabels[result.judgement]
+          : consultation?.status === 'NEEDS_INFO'
+            ? '한 가지만 더 확인할게요'
+            : '보증금 반환 상담'
+      }}
+    </h1>
 
     <ResourceState
       v-if="loading || loadError"
@@ -144,10 +191,16 @@ function citationRefs(ids) {
       @retry="load()"
     />
     <div v-else class="case-content">
+      <p v-if="pollError && consultation.status !== 'ANALYZING'" class="status-error" role="alert">
+        최신 정보를 확인하지 못했어요. {{ pollError.message }}
+        <button class="button button-secondary" type="button" @click="load({ silent: true })">
+          다시 확인
+        </button>
+      </p>
       <!-- B-09 추가 질문 -->
       <form
         v-if="consultation.status === 'NEEDS_INFO' && question"
-        class="panel stack"
+        class="stack"
         @submit.prevent="answer(false)"
       >
         <p class="muted">남은 질문 {{ consultation.pendingQuestionCount }}개</p>
@@ -182,15 +235,39 @@ function citationRefs(ids) {
             class="button button-outline"
             type="button"
             :disabled="submitting"
-            @click="answer(true)"
+            @click="unknownRequested = true"
           >
             모름
           </button>
           <button class="button button-primary" type="submit" :disabled="submitting">
-            답변 제출
+            {{ consultation.pendingQuestionCount === 1 ? '결과 확인' : '다음' }}
           </button>
         </div>
       </form>
+      <section v-if="unknownRequested" class="notice stack" aria-labelledby="unknown-title">
+        <h2 id="unknown-title">모르는 정보는 확인할 수 있게 도와드려요</h2>
+        <p>
+          답을 추측하지 않아도 괜찮아요. {{ question?.text }}는 확인이 필요한 항목으로 남겨 둘게요.
+        </p>
+        <p v-if="question?.evidenceDocument">확인할 자료: {{ question.evidenceDocument }}</p>
+        <div class="button-row">
+          <button
+            class="button button-secondary"
+            type="button"
+            :disabled="submitting"
+            @click="unknownRequested = false"
+          >
+            답변 입력으로</button
+          ><button
+            class="button button-primary"
+            type="button"
+            :disabled="submitting"
+            @click="answer(true)"
+          >
+            모름으로 계속
+          </button>
+        </div>
+      </section>
 
       <section
         v-else-if="consultation.status === 'ANALYZING'"
@@ -223,18 +300,62 @@ function citationRefs(ids) {
         </button>
       </section>
 
+      <section v-if="consultation.status === 'NEEDS_INFO' && !question" class="stack">
+        <h2>저장된 정보를 확인했어요</h2>
+        <p class="muted">현재 정보로 분석을 시작할 수 있어요.</p>
+        <button
+          class="button button-primary"
+          type="button"
+          :disabled="submitting"
+          @click="reanalyze"
+        >
+          이 정보로 분석
+        </button>
+        <p v-if="actionError" class="status-error" role="alert">{{ actionError.message }}</p>
+      </section>
+      <p v-if="analysisStale" class="notice">
+        상담 정보가 바뀌었어요. 계약 조건 또는 반환금이 달라졌다면 최신 정보로 다시 분석하세요.
+      </p>
+      <button
+        v-if="analysisStale && consultation.status === 'COMPLETED'"
+        class="button button-primary"
+        type="button"
+        :disabled="submitting"
+        @click="reanalyze"
+      >
+        최신 정보로 다시 분석
+      </button>
       <!-- B-10 결과 -->
       <template v-if="result && consultation.status !== 'ANALYZING'">
         <section class="result-head" aria-labelledby="judgement-title">
-          <p class="muted">판단 결과</p>
+          <p class="muted">보증금 반환 상담 결과 · 분석 당시 기준</p>
           <h2 id="judgement-title" :class="'judgement judgement-' + result.judgement">
             {{ judgementLabels[result.judgement] }}
           </h2>
           <p>{{ result.summary }}</p>
           <dl class="detail-rows">
             <div>
-              <dt>돌려받아야 할 보증금</dt>
+              <dt>미반환 보증금</dt>
               <dd>{{ won(result.remaining) }}</dd>
+            </div>
+            <div>
+              <dt>회수 예상액</dt>
+              <dd>산정하지 않아요</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="used-facts-title">
+          <h2 id="used-facts-title">판단에 사용한 사실</h2>
+          <dl class="detail-rows">
+            <div
+              v-for="fact in consultation.facts.filter((fact) =>
+                result.usedFactKeys?.includes(fact.key),
+              )"
+              :key="fact.key"
+            >
+              <dt>{{ fact.label }}</dt>
+              <dd>{{ factValue(fact) }}</dd>
             </div>
           </dl>
         </section>
@@ -255,7 +376,7 @@ function citationRefs(ids) {
         </section>
 
         <section v-if="result.procedures.length" aria-labelledby="procedures-title">
-          <h2 id="procedures-title">이렇게 진행해 보세요</h2>
+          <h2 id="procedures-title">회수 절차와 준비 서류</h2>
           <ol class="procedure-list">
             <li v-for="step in result.procedures" :key="step.order">
               <h3>
@@ -283,7 +404,7 @@ function citationRefs(ids) {
         </section>
 
         <section v-if="result.precedentComparisons.length" aria-labelledby="precedent-title">
-          <h2 id="precedent-title">비슷한 판례와 다른 점</h2>
+          <h2 id="precedent-title">판례와 내 계약의 차이</h2>
           <ul class="plain-list">
             <li v-for="item in result.precedentComparisons" :key="item.citationId">
               {{ citationRefs([item.citationId]) }} {{ item.difference }}
@@ -292,7 +413,7 @@ function citationRefs(ids) {
         </section>
 
         <section v-if="analysis.citations.length" aria-labelledby="citations-title">
-          <h2 id="citations-title">근거</h2>
+          <h2 id="citations-title">관련 법령과 판례</h2>
           <ol class="citation-list">
             <li v-for="citation in analysis.citations" :key="citation.citationId">
               <p>
@@ -309,7 +430,8 @@ function citationRefs(ids) {
 
         <p class="notice">{{ result.disclaimer }}</p>
         <p class="muted analyzed-at">
-          {{ displayDateTime(analysis.createdAt) }} 분석 · {{ analysis.modelVersion }}
+          {{ displayDateTime(analysis.createdAt) }} 분석 · 입력 정보가 바뀌었다면 다시 분석해
+          주세요.
         </p>
         <div v-if="consultation.status === 'COMPLETED'" class="button-row">
           <RouterLink
@@ -331,6 +453,22 @@ function citationRefs(ids) {
         </p>
       </template>
 
+      <div v-if="consultation.status !== 'ANALYZING'" class="flow-actions">
+        <RouterLink
+          class="button button-primary"
+          :to="{ name: 'consultation-chat', params: { caseId: consultation.caseId } }"
+          >대화로 이어서 상담</RouterLink
+        >
+      </div>
+      <RouterLink
+        class="text-action"
+        :to="{
+          name: 'consultation-info',
+          params: { leaseId: consultation.leaseId },
+          query: { caseId: consultation.caseId },
+        }"
+        >저장한 상담 정보 확인·수정 →</RouterLink
+      >
       <details class="facts">
         <summary>상담에 쓴 정보 보기</summary>
         <dl class="detail-rows">

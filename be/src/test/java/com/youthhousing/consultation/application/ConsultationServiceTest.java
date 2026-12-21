@@ -17,6 +17,7 @@ import static org.mockito.Mockito.when;
 import com.youthhousing.common.error.BusinessException;
 import com.youthhousing.common.error.ErrorCode;
 import com.youthhousing.consultation.api.dto.ConsultationAnswerRequest;
+import com.youthhousing.consultation.api.dto.ConsultationFactsRequest;
 import com.youthhousing.consultation.api.dto.ConsultationStartRequest;
 import com.youthhousing.consultation.api.dto.ConsultationView;
 import com.youthhousing.consultation.domain.ConsultationStatus;
@@ -252,4 +253,31 @@ class ConsultationServiceTest {
             verify(rateLimiter, never()).acquire(anyLong());
         }
     }
+    @Test
+    void 저장_정보_수정은_이전_사용자_답변을_초기화하고_분석을_시작하지_않는다() {
+        givenCase(ConsultationStatus.COMPLETED, 3, movedOut()
+                .with(FactKey.SENIOR_MORTGAGE_DATE, FactAnswer.known("2024-01-01")));
+        when(mapper.updateFacts(eq(CASE), anyString(), eq(3), eq(NOW_UTC))).thenReturn(1);
+        ConsultationView view = service.updateFacts(USER, CASE, new ConsultationFactsRequest(3,
+                LocalDate.of(2026, 12, 20), SeniorRights.NONE, DepositInsurance.UNKNOWN));
+        assertThat(view.status()).isEqualTo(ConsultationStatus.NEEDS_INFO);
+        assertThat(view.revision()).isEqualTo(4);
+        assertThat(fact(view, FactKey.MOVE_OUT_DATE).value()).isEqualTo("2026-12-20");
+        assertThat(fact(view, FactKey.SENIOR_MORTGAGE_DATE).state()).isEqualTo(FactState.MISSING);
+        verify(rateLimiter, never()).acquire(anyLong());
+        verify(events, never()).publishEvent(any(AnalysisRequested.class));
+    }
+
+    @Test
+    void 오래된_revision이나_분석_중_수정은_거부한다() {
+        var request = new ConsultationFactsRequest(2, LocalDate.of(2026, 12, 31), null, null);
+        givenCase(ConsultationStatus.COMPLETED, 3, movedOut());
+        assertThatThrownBy(() -> service.updateFacts(USER, CASE, request))
+                .extracting("errorCode").isEqualTo(ErrorCode.CONSULTATION_STATE_CONFLICT);
+        givenCase(ConsultationStatus.ANALYZING, 2, movedOut());
+        assertThatThrownBy(() -> service.updateFacts(USER, CASE, request))
+                .extracting("errorCode").isEqualTo(ErrorCode.CONSULTATION_STATE_CONFLICT);
+        verify(mapper, never()).updateFacts(anyLong(), anyString(), anyInt(), any());
+    }
+
 }

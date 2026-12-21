@@ -1,8 +1,16 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch, onScopeDispose } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useAuthStore } from '../../stores/auth.js'
 import { useHousingStore } from '../../stores/housing.js'
-import { getPolicy, getNotice, askSupport } from '../../api/support.js'
+import {
+  getPolicy,
+  getNotice,
+  askSupport,
+  getPolicyBookmark,
+  savePolicyBookmark,
+  removePolicyBookmark,
+} from '../../api/support.js'
 import { useResource } from '../../composables/useResource.js'
 import { createRequestKeys } from '../../api/requestKeys.js'
 import { safeExternalUrl, won } from '../../utils/housing.js'
@@ -14,6 +22,7 @@ import AiSupportDrawer from '../../components/housing/AiSupportDrawer.vue'
 const route = useRoute(),
   router = useRouter(),
   store = useHousingStore(),
+  auth = useAuthStore(),
   isNotice = computed(() => Boolean(route.params.noticeId)),
   applying = computed(() => route.name === 'policy-apply'),
   id = computed(() => route.params.noticeId || route.params.policyId)
@@ -33,21 +42,41 @@ const source = computed(() =>
   busy = ref(false),
   keyFor = createRequestKeys(),
   checks = ref([])
+let answerController
+watch(
+  () => [id.value, route.query.version],
+  () => {
+    answerController?.abort()
+    answer.value = null
+    question.value = ''
+    error.value = null
+    busy.value = false
+    checks.value = []
+  },
+)
+onScopeDispose(() => answerController?.abort())
 async function ask() {
+  if (busy.value || question.value.trim().length < 2 || !data.data.value) return
+  answerController = new AbortController()
+  const signal = answerController.signal
   busy.value = true
   error.value = null
   try {
-    const json = { userQuestion: question.value, policyVersionId: data.data.value?.policyVersionId }
-    answer.value = await askSupport(
+    const json = isNotice.value
+      ? { userQuestion: question.value.trim() }
+      : { userQuestion: question.value.trim(), policyVersionId: data.data.value?.policyVersionId }
+    const result = await askSupport(
       isNotice.value ? 'notices' : 'policies',
       id.value,
       json,
-      keyFor(json),
+      keyFor({ kind: isNotice.value ? 'notices' : 'policies', id: id.value, json }),
+      signal,
     )
+    if (!signal.aborted) answer.value = result
   } catch (e) {
-    error.value = e
+    if (!signal.aborted) error.value = e
   } finally {
-    busy.value = false
+    if (!signal.aborted) busy.value = false
   }
 }
 const sourceLabels = {
@@ -98,34 +127,39 @@ const docChecklist = [
 const allChecked = computed(() => checks.value.length === docChecklist.length)
 const checkProgress = computed(() => Math.round((checks.value.length / docChecklist.length) * 100))
 
-// 관심 정책 북마크 (로컬 저장)
-const BOOKMARK_KEY = 'savedSupportPolicies'
-function loadBookmarks() {
-  try {
-    return JSON.parse(localStorage.getItem(BOOKMARK_KEY) || '[]')
-  } catch {
-    return []
+// 저장은 로그인 사용자 소유의 서버 데이터로만 판단한다.
+const bookmark = useResource(
+  (key, signal) => (key ? getPolicyBookmark(key, signal) : Promise.resolve({ saved: false })),
+  () => (auth.user && !isNotice.value ? id.value : null),
+)
+const bookmarkBusy = ref(false),
+  bookmarkError = ref(null)
+const isBookmarked = computed(() => bookmark.data.value?.saved === true)
+async function toggleBookmark() {
+  if (!auth.user) {
+    await router.push({ name: 'login', query: { redirect: route.fullPath } })
+    return
   }
-}
-const savedIds = ref(loadBookmarks())
-const isBookmarked = computed(() => savedIds.value.includes(String(id.value)))
-function toggleBookmark() {
-  const target = String(id.value)
-  const next = isBookmarked.value
-    ? savedIds.value.filter((item) => item !== target)
-    : [...savedIds.value, target]
-  savedIds.value = next
+  bookmarkBusy.value = true
+  bookmarkError.value = null
   try {
-    localStorage.setItem(BOOKMARK_KEY, JSON.stringify(next))
-  } catch {
-    // ignore storage errors
+    if (isBookmarked.value) await removePolicyBookmark(id.value)
+    else await savePolicyBookmark(id.value, data.data.value?.policyVersionId)
+    await bookmark.reload()
+  } catch (failure) {
+    bookmarkError.value = failure
+  } finally {
+    bookmarkBusy.value = false
   }
 }
 
 // 설문 조건 기반 AI 비서 맞춤 브리핑 요청
 const assumedSupportManwon = ref(20)
 const baseMonthlyWon = computed(
-  () => (Number(store.expense.monthlyRentManwon || 0) + Number(store.expense.maintenanceFeeManwon || 0)) * 10000,
+  () =>
+    (Number(store.expense.monthlyRentManwon || 0) +
+      Number(store.expense.maintenanceFeeManwon || 0)) *
+    10000,
 )
 const simulatedMonthlyWon = computed(() =>
   Math.max(0, baseMonthlyWon.value - assumedSupportManwon.value * 10000),
@@ -253,7 +287,8 @@ const blockLabels = {
               </button>
             </div>
             <p v-if="!answer && !error" class="muted housing-caption">
-              방금 입력한 조건과 정책 원문을 대조해 핵심 자격·준비 서류·신청 방법을 한눈에 정리해 드려요.
+              방금 입력한 조건과 정책 원문을 대조해 핵심 자격·준비 서류·신청 방법을 한눈에 정리해
+              드려요.
             </p>
             <ResourceState :error="error" @retry="requestBriefing" />
             <div v-if="answer" class="housing-burden-result stack">
@@ -285,16 +320,22 @@ const blockLabels = {
                 type="button"
                 class="button apply-compact-btn"
                 :class="isBookmarked ? 'button-secondary' : 'button-outline'"
+                :disabled="bookmarkBusy || bookmark.loading.value"
                 @click="toggleBookmark"
               >
-                {{ isBookmarked ? '관심 정책 저장됨 ✓' : '관심 정책 저장' }}
+                {{ bookmarkBusy ? '저장 중…' : isBookmarked ? '관심 정책 해제' : '관심 정책 저장' }}
               </button>
             </div>
+            <ResourceState
+              :error="bookmarkError || bookmark.error.value"
+              @retry="bookmark.reload"
+            />
             <div class="apply-progress">
               <span :style="{ width: checkProgress + '%' }"></span>
             </div>
             <div v-if="allChecked" class="notice" role="status">
-              <strong>모든 준비 항목을 확인했어요!</strong> 아래 공식 신청 페이지에서 바로 진행해 보세요.
+              <strong>모든 준비 항목을 확인했어요!</strong> 아래 공식 신청 페이지에서 바로 진행해
+              보세요.
             </div>
             <div class="stack">
               <div v-for="doc in docChecklist" :key="doc.id" class="apply-doc-row">
@@ -472,8 +513,7 @@ const blockLabels = {
         :error="error"
         @ask="quickAsk"
         @briefing="requestBriefing"
-      /></template
-    >
+    /></template>
   </section>
 </template>
 

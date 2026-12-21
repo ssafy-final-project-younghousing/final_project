@@ -21,7 +21,7 @@
 - MyBatis Framework (`mybatis-spring-boot-starter:4.1.0`)
 - MySQL Driver
 - Flyway Migration
-- Spring AI Ollama 스타터 (`spring-ai-starter-model-ollama`)
+- 서버 공통 GMS Responses API (`GMS_API_KEY`, `GMS_MODEL`)
 - Lombok
 - DevTools, Actuator
 - Testcontainers (테스트 전용)
@@ -37,19 +37,19 @@ DB 설계 근거(PK/FK/UK, ERD)는 `docs/domains/housing/features/feat1-feat2-in
 
 ## 로컬 개발 환경 — Docker
 
-이 프로젝트는 **MySQL**과 **Ollama**(Feature 4 AI 상담 모델 서버)가 필요합니다. 앱(Spring Boot) 자체는 컨테이너화하지 않고 로컬 JVM에서 직접 돌리며, Docker는 MySQL·Ollama 두 개를 띄우는 용도로만 씁니다.
+이 프로젝트는 **MySQL**과 **GMS API 키**가 필요합니다. 앱(Spring Boot) 자체는 컨테이너화하지 않고 로컬 JVM에서 직접 돌리며, Docker는 MySQL을 띄우는 용도로만 씁니다.
 
 | | 내용 |
 |---|---|
 | 설치 | Docker Desktop (Mac/Windows 설치 과정 동일) |
-| 띄우는 것 | MySQL 8.4, Ollama |
+| 띄우는 것 | MySQL 8.4 |
 | 테스트 | `./gradlew test` 실행 시 Testcontainers가 테스트 중에만 자동으로 컨테이너를 띄우고 끝나면 정리 (코드 수정 불필요) |
-| 상시 개발 DB | 레포 루트의 `docker-compose.dev.yml`로 MySQL(+Ollama)을 띄워두고 `bootRun` |
+| 상시 개발 DB | 레포 루트의 `docker-compose.dev.yml`로 MySQL을 띄워두고 `bootRun` |
 
 ## 로컬 실행
 
 ```bash
-# 레포 루트에서 MySQL·Ollama 기동 (로컬 네이티브 MySQL과 충돌 방지를 위해 호스트 포트 3307 사용)
+# 레포 루트에서 MySQL 기동 (로컬 네이티브 MySQL과 충돌 방지를 위해 호스트 포트 3307 사용)
 docker compose -f docker-compose.dev.yml up -d
 
 # be/ 에서
@@ -98,3 +98,15 @@ be 전용 작업 규칙은 [`AGENTS.md`](./AGENTS.md)를 참고합니다. 전역
 | Swagger 집계 | config/ContractOpenApiConfig.java |
 
 F2의 UseCase/port/Command/unavailable 어댑터는 제거했습니다. 실제 DB/정책 매칭/AI는 아직 미구현이라 검토 프로필의 서비스가503을 반환합니다. 구조 정리가 실제 업무 구현 완료를 뜻하지 않습니다.
+
+### AI·카카오 환경변수
+
+루트 `.env.example`을 `.env`로 복사해 채웁니다. `be/` 또는 저장소 루트에서 실행하면 Spring이 루트 `.env`를 읽습니다. 배포 환경변수가 우선하며 실제 값은 커밋하지 않습니다.
+
+- `GMS_API_KEY` / `GMS_MODEL=gpt-6-sol`: F1·F2·F4 공통 GMS Responses API. Ollama와 별도 Python 서버는 사용하지 않습니다.
+- `KAKAO_MAP_REST_API_KEY`: 기존 지도 앱의 주소·법정동 검색용 REST 키(서버).
+- `KAKAO_JAVASCRIPT_API_KEY`: 지도 SDK 공개 키. FE의 `VITE_KAKAO_MAP_APP_KEY`와 맞추고 허용 도메인을 등록합니다.
+- `KAKAO_REST_API_KEY` / `KAKAO_CLIENT_SECRET`: 동료의 로그인 앱 OAuth 키(서버). 지도 앱 키와 섞지 않습니다.
+- `AUTH_JWT_SECRET`: 우리 서비스 JWT 서명 키. `DATA_GO_KR_SERVICE_KEY`는 공공데이터 수집 키이며 별도로 유지합니다.
+
+상담은 기존 원문 검색·서버 계산·인용 검증을 유지하고 모델 호출만 공통 클라이언트로 교체했습니다. 키가 없거나 공급자 응답이 거절/미완료이면 503 또는 분석 실패를 표시하며 다른 모델로 자동 대체하지 않습니다.

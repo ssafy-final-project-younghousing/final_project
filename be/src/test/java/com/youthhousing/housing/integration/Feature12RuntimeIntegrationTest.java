@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import com.youthhousing.housingsupport.persistence.HousingSupportMapper;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -37,6 +38,7 @@ import java.util.UUID;
 class Feature12RuntimeIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired JsonMapper json;
+    @Autowired HousingSupportMapper supportMapper;
     @MockitoBean AuthUserResolver auth;
 
     static final String HOME =
@@ -157,4 +159,36 @@ class Feature12RuntimeIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.regionSigungu").value("관악구"));
     }
+    @Test
+    void policyBookmarksAreIdempotentAndIsolatedPerAccount() throws Exception {
+        var row = new java.util.HashMap<String, Object>();
+        row.put("id", 9001L); row.put("kind", "POLICY"); row.put("version", 2L);
+        row.put("title", "통합 검증 정책"); row.put("source", "TEST");
+        row.put("list", "{}"); row.put("hash", "a".repeat(64));
+        row.put("url", "https://www.bokjiro.go.kr/");
+        row.put("detail", "{\"policyId\":9001,\"policyVersionId\":2,\"versionNo\":1,\"title\":\"통합 검증 정책\"}");
+        supportMapper.saveCatalog(row);
+        mvc.perform(get("/api/policies/bookmarks")).andExpect(status().isUnauthorized());
+        for (int retry = 0; retry < 2; retry++) {
+            mvc.perform(put("/api/policies/9001/bookmark").header("X-Test-User", "1")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"policyVersionId\":2}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.saved").value(true));
+        }
+        mvc.perform(get("/api/policies/bookmarks").header("X-Test-User", "1"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.total").value(1))
+            .andExpect(jsonPath("$.data.items[0].policyVersionId").value(2));
+        mvc.perform(delete("/api/policies/9001/bookmark").header("X-Test-User", "2"))
+            .andExpect(status().isNoContent());
+        mvc.perform(get("/api/policies/9001/bookmark").header("X-Test-User", "1"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.saved").value(true));
+        mvc.perform(get("/api/policies/bookmarks").header("X-Test-User", "2"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.total").value(0));
+        mvc.perform(put("/api/policies/9001/bookmark").header("X-Test-User", "1")
+            .contentType(MediaType.APPLICATION_JSON).content("{\"policyVersionId\":999}"))
+            .andExpect(status().isNotFound());
+        mvc.perform(delete("/api/policies/9001/bookmark").header("X-Test-User", "1"))
+            .andExpect(status().isNoContent());
+        mvc.perform(get("/api/policies/9001")).andExpect(status().isOk());
+    }
+
 }

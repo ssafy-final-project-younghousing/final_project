@@ -25,6 +25,9 @@ async function send(path, options, accessToken) {
   const { headers, json, ...init } = options
   const requestHeaders = new Headers(headers)
   requestHeaders.set('Accept', 'application/json')
+  if (import.meta.env.DEV && auth?.devUserId && !path.startsWith('/auth/')) {
+    requestHeaders.set('X-Dev-User-Id', String(auth.devUserId))
+  }
   if (accessToken) requestHeaders.set('Authorization', `Bearer ${accessToken}`)
   if (json !== undefined) requestHeaders.set('Content-Type', 'application/json')
 

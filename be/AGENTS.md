@@ -10,12 +10,12 @@
 - **프레임워크**: Spring Boot 4.2.0
 - **영속성**: MyBatis 4.1.0 (Spring Data JPA 사용 안 함), MySQL 8.4
 - **마이그레이션**: Flyway (`src/main/resources/db/migration/V{n}__*.sql`)
-- **AI**: F1·2는 GMS Gemini 프록시의 서버 전용 `GMS_API_KEY`로 원문·계산 근거를 전달한다. 기존 F4 Spring AI(Ollama)·Chroma 구성과 코드는 유지한다. 금액·자격 판정은 서버 규칙이 소유하고 LLM이 새 수치나 자격을 확정하지 않는다. 질문·키·외부 오류 본문을 로그에 남기지 않는다.
+- **AI**: F1·2는 GMS Responses 프록시의 서버 전용 `GMS_API_KEY`로 원문·계산 근거를 전달한다. F4도 같은 클라이언트를 사용하며 원문 검색·인용 검증은 유지한다. 금액·자격 판정은 서버 규칙이 소유하고 LLM이 새 수치나 자격을 확정하지 않는다. 질문·키·외부 오류 본문을 로그에 남기지 않는다.
 - **그룹/패키지**: `com.youthhousing` (사내 조직명 등 노출 금지)
 
 ## 2. 로컬 개발 환경
 
-앱 자체는 컨테이너화하지 않고 로컬 JVM(IntelliJ Run/Debug 또는 `./gradlew bootRun`)에서 직접 돌립니다. MySQL·Ollama만 레포 루트의 `docker-compose.dev.yml`로 띄웁니다.
+앱 자체는 컨테이너화하지 않고 로컬 JVM(IntelliJ Run/Debug 또는 `./gradlew bootRun`)에서 직접 돌립니다. MySQL만 레포 루트의 `docker-compose.dev.yml`로 띄웁니다.
 
 ```bash
 # 레포 루트에서
@@ -24,7 +24,7 @@ docker compose -f docker-compose.dev.yml up -d
 # be/ 에서
 cd be
 ./gradlew bootRun      # 앱 직접 실행 (application.yml 기본값으로 바로 붙음)
-./gradlew test         # Testcontainers가 자체 MySQL/Ollama를 띄워 통합 테스트 (Docker 데몬 필요)
+./gradlew test         # Testcontainers가 자체 MySQL를 띄워 통합 테스트 (Docker 데몬 필요)
 ```
 
 Docker를 쓰는 이유, dev/prod 구분, `be/Dockerfile`이 prod 전용인 이유는 `be/README.md`를 참고합니다.
@@ -35,7 +35,7 @@ Docker를 쓰는 이유, dev/prod 구분, `be/Dockerfile`이 prod 전용인 이�
 be/
 ├── src/main/java/com/youthhousing/      # 애플리케이션 코드
 ├── src/main/resources/
-│   ├── application.yml                   # datasource/flyway/mybatis/ollama 설정
+│   ├── application.yml                   # datasource/flyway/mybatis/GMS 설정
 │   ├── db/migration/                      # Flyway DDL (V1, V2, ...)
 │   └── mapper/                            # MyBatis XML 매퍼
 ├── src/test/java/com/youthhousing/       # 테스트 (Testcontainers 전제)

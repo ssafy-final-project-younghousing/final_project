@@ -1,5 +1,8 @@
 package com.youthhousing.consultation.ai;
 
+import com.youthhousing.common.external.GmsResponsesClient;
+import com.youthhousing.common.error.BusinessException;
+import com.youthhousing.common.error.ErrorCode;
 import com.youthhousing.consultation.application.ConsultationAnalyzer;
 import com.youthhousing.consultation.domain.AnalysisInput;
 import com.youthhousing.consultation.domain.AnalyzerOutput;
@@ -10,27 +13,16 @@ import com.youthhousing.consultation.domain.LegalAssessment;
 import com.youthhousing.consultation.domain.SeniorRights;
 import com.youthhousing.consultation.domain.SourceChunk;
 import java.util.List;
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.converter.BeanOutputConverter;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.cfg.EnumFeature;
 import tools.jackson.databind.json.JsonMapper;
 
-/**
- * Spring AI 채팅 모델 분석기 (DEC-46). 연결은 spring.ai.model.chat으로 고른다: ollama(로컬) 또는 openai(SSAFY GMS). 구조화 출력: BeanOutputConverter가 응답 형식(JSON 스키마)을 프롬프트에 붙이고
- * 모델 응답 JSON을 레코드로 바꾼다. 결과는 초안이며 서버가 인용을 다시 검증한다.
- * <p>
- * 변환은 관대하게 한다: 모델이 enum에 없는 값(예 FactKey "SENARIUM"), 모르는 필드, 숫자 자리의 null을 내도
- * 응답 전체를 버리지 않고 그 값만 null·0으로 받는다. 그런 값은 {@link com.youthhousing.consultation.domain.CitationVerifier}가 걸러낸다.
- * <p>
- * 프롬프트에 중괄호를 쓰지 않는다: Spring AI 템플릿 변수 문법과 겹친다.
- */
+/** GMS Responses 분석 초안. 기존 서버의 사실·인용 검증을 통과한 결과만 사용한다. */
 @Component
-@ConditionalOnProperty(prefix = "consultation", name = "analyzer", havingValue = "ollama", matchIfMissing = true)
-public class OllamaConsultationAnalyzer implements ConsultationAnalyzer {
+@ConditionalOnProperty(prefix = "consultation", name = "analyzer", havingValue = "gms", matchIfMissing = true)
+public class GmsConsultationAnalyzer implements ConsultationAnalyzer {
 
     static final String SYSTEM_PROMPT = """
             당신은 한국 주택임대차 보증금 반환 상담을 돕는 보조자입니다. 법률 자문이 아니라 정보 정리를 합니다.
@@ -76,46 +68,42 @@ public class OllamaConsultationAnalyzer implements ConsultationAnalyzer {
             """;
 
     /** 모델 출력용 관대한 변환기. 스레드 안전하므로 하나를 재사용한다 */
-    static final BeanOutputConverter<AnalyzerOutput> OUTPUT = new BeanOutputConverter<>(AnalyzerOutput.class,
-            JsonMapper.builder()
+    static final JsonMapper OUTPUT = JsonMapper.builder()
                     .enable(EnumFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL)
                     .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
                     .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)   // Jackson 3 기본값은 켜짐
                     .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)    // 목록 대신 값 하나를 보내도 받는다
-                    .build());
+                    .build();
 
-    private final ChatClient chatClient;
-    private final String model;
+    private final GmsResponsesClient client;
 
-    public OllamaConsultationAnalyzer(ChatClient.Builder builder,
-                                      @Value("${spring.ai.model.chat:ollama}") String provider,
-                                      @Value("${spring.ai.ollama.chat.options.model:unknown}") String ollamaModel,
-                                      @Value("${spring.ai.openai.chat.options.model:unknown}") String openAiModel) {
-        this.chatClient = builder.build();
-        this.model = modelName(provider, ollamaModel, openAiModel);
-    }
-
-    /** ai_analysis.model_version에 남길 이름. GMS는 앞에 gms:를 붙여 로컬 모델과 구분한다 */
-    static String modelName(String provider, String ollamaModel, String openAiModel) {
-        return "openai".equals(provider) ? "gms:" + openAiModel : ollamaModel;
+    public GmsConsultationAnalyzer(GmsResponsesClient client) {
+        this.client = client;
     }
 
     @Override
     public AnalyzerOutput analyze(AnalysisInput input, List<SourceChunk> sources) {
-        AnalyzerOutput output = chatClient.prompt()
-                .system(SYSTEM_PROMPT)
-                .user(userPrompt(input, sources))
-                .call()
-                .entity(OUTPUT);
-        if (output == null) {
-            throw new IllegalStateException("model returned no analysis");
+        String format = """
+            JSON 필드: judgement, summary, usedFactKeys, conditions, procedures,
+            precedentComparisons, pendingChecks, citations.
+            conditions 각 항목: description, status(MET/NOT_MET/UNKNOWN), factKeys, citationIds.
+            procedures 각 항목: order, title, description, documents(문자열 목록), citationIds.
+            precedentComparisons 각 항목: citationId, difference.
+            pendingChecks 각 항목: description, evidenceDocument.
+            citations 각 항목: chunkId, quotedText. usedFactKeys/factKeys는 제공된 사실의 키만 사용하세요.
+            """;
+        var output = client.generate(SYSTEM_PROMPT + format, userPrompt(input, sources));
+        try {
+            return OUTPUT.treeToValue(output, AnalyzerOutput.class);
+        } catch (RuntimeException failure) {
+            // 변환 예외에 모델 답변 원문이 포함되어도 상위 분석 로그로 유출하지 않는다.
+            throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
         }
-        return output;
     }
 
     @Override
     public String modelVersion() {
-        return model;
+        return client.modelVersion();
     }
 
     static String userPrompt(AnalysisInput input, List<SourceChunk> sources) {

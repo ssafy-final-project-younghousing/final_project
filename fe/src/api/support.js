@@ -20,9 +20,22 @@ export const getNotice = (id, signal) => request('/notices/' + encodeURIComponen
 export const comparePolicies = (json, signal) =>
   request('/policies/comparisons', { method: 'POST', json, signal })
 export const medianIncome = (signal) => request('/reference/median-income', { signal })
-export const askSupport = (kind, id, json, key) =>
+export const askSupport = (kind, id, json, key, signal) =>
   request('/' + kind + '/' + encodeURIComponent(id) + '/ai-qa', {
     method: 'POST',
     json,
     headers: { 'Idempotency-Key': key },
+    signal,
   })
+
+export const getPolicyBookmark = (id, signal) =>
+  request('/policies/' + encodeURIComponent(id) + '/bookmark', { signal })
+export const savePolicyBookmark = (id, policyVersionId) =>
+  request('/policies/' + encodeURIComponent(id) + '/bookmark', {
+    method: 'PUT',
+    json: { policyVersionId },
+  })
+export const removePolicyBookmark = (id) =>
+  request('/policies/' + encodeURIComponent(id) + '/bookmark', { method: 'DELETE' })
+export const listPolicyBookmarks = (signal, page = 0) =>
+  request('/policies/bookmarks' + query({ page, size: 20 }), { signal })

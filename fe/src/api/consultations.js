@@ -20,11 +20,23 @@ export function getConsultation(caseId, signal) {
 }
 
 /** B-09 추가 질문 답변. unknown=true면 "모름". */
-export function answerConsultation(caseId, json) {
-  return request(casePath(caseId) + '/answers', { method: 'POST', json })
+export function answerConsultation(caseId, json, signal) {
+  return request(casePath(caseId) + '/answers', { method: 'POST', json, signal })
 }
 
 /** 재분석 (실패했거나 결과를 다시 받고 싶을 때) */
-export function reanalyzeConsultation(caseId) {
-  return request(casePath(caseId) + '/analyses', { method: 'POST' })
+export function reanalyzeConsultation(caseId, signal) {
+  return request(casePath(caseId) + '/analyses', { method: 'POST', signal })
+}
+
+export function saveConsultationFacts(caseId, json) {
+  return request(casePath(caseId) + '/facts', { method: 'PATCH', json })
+}
+
+export function sendConsultationMessage(caseId, question, signal, history = []) {
+  return request(casePath(caseId) + '/messages', {
+    method: 'POST',
+    json: { question, history },
+    signal,
+  })
 }

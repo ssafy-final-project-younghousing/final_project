@@ -91,7 +91,7 @@
 
 - **Frontend**: Vue 3 SPA (Vite, JavaScript, Pinia, Vue Router) — `fe/`
 - **Backend**: Spring Boot 4.2, Java 21, MyBatis, MySQL 8.4 — `be/`
-- **AI / RAG**: Feature 1 주거비 설명·Feature 2 정책 Q&A는 GMS Gemini를 서버에서 호출하고 계산/원문 근거를 주입합니다. Feature 4의 기존 Spring AI(Ollama)·Chroma 구성은 유지합니다. 별도 Python AI 서비스는 두지 않습니다. (`docs/` 설계 문서 일부에 남아 있는 Python FastAPI 전제는 정리 예정)
+- **AI / RAG**: Feature 1 주거비 설명·Feature 2 정책 Q&A는 GMS Responses를 서버에서 호출하고 계산/원문 근거를 주입합니다. Feature 4도 공통 GMS Responses 클라이언트를 사용하며 기존 원문 검색·인용 검증은 유지합니다. 별도 Python AI 서비스는 두지 않습니다. (`docs/` 설계 문서 일부에 남아 있는 Python FastAPI 전제는 정리 예정)
 - **외부 API 연동 원칙**:
   - 공공데이터(실거래가, 건축HUB, 마이홈, 복지로, 법제처 등)는 런타임 실시간 호출을 최소화하고, 배치 및 캐싱, 사전 임베딩(Pre-indexing)을 우선 고려합니다.
   - 데이터의 출처와 Swagger 명세는 `docs/` 하위의 evidence 문서로 근거를 보존합니다.

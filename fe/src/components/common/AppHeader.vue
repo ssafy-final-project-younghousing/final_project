@@ -21,9 +21,7 @@ const route = useRoute()
       >
       <template v-else>
         <nav class="site-nav" aria-label="주 메뉴">
-          <RouterLink
-            :class="{ 'area-active': route.name === 'home' }"
-            :to="{ name: 'home' }"
+          <RouterLink :class="{ 'area-active': route.name === 'home' }" :to="{ name: 'home' }"
             >홈</RouterLink
           >
           <RouterLink
@@ -46,15 +44,13 @@ const route = useRoute()
             :to="{ name: 'refunds' }"
             >반환 상담</RouterLink
           >
-          <RouterLink
-            :class="{ 'area-active': route.meta.area === 'reminders' }"
-            :to="{ name: 'reminders' }"
-            >알림</RouterLink
-          >
         </nav>
         <RouterLink v-if="auth.user" class="account-link profile-link" :to="{ name: 'profile' }">
           <UserAvatar :name="auth.user.nickname" :src="auth.user.profileImageUrl" />
-          <span>{{ auth.user.nickname }}<small>내 프로필</small></span>
+          <span class="profile-copy"
+            ><span class="profile-name">{{ auth.user.nickname }}</span
+            ><small>내 프로필</small></span
+          >
         </RouterLink>
         <RouterLink v-else class="account-link" :to="{ name: 'login' }">로그인</RouterLink>
       </template>
@@ -142,7 +138,7 @@ const route = useRoute()
 
 @media (max-width: 720px) {
   .header-inner {
-    height: 56px;
+    height: 64px;
     gap: 12px;
   }
   .brand {
@@ -175,6 +171,29 @@ const route = useRoute()
   }
   .header-inner {
     gap: 16px;
+  }
+}
+</style>
+
+<style scoped>
+@media (max-width: 720px) {
+  .profile-link > :first-child {
+    display: none;
+  }
+  .profile-link .profile-name {
+    display: none;
+  }
+  .profile-link {
+    flex: none;
+    gap: 0;
+  }
+  .profile-link small {
+    font-size: 13px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .profile-link.router-link-exact-active small {
+    color: var(--primary-text);
   }
 }
 </style>

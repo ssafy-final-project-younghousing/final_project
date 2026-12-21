@@ -1,10 +1,11 @@
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
-import { onBeforeRouteLeave, RouterLink, useRoute, useRouter } from 'vue-router'
-import { fieldError } from '../../api/http.js'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { getHome } from '../../api/housing.js'
+import UnsavedChangesDialog from '../../components/common/UnsavedChangesDialog.vue'
 import { createLease, getLease, updateLease } from '../../api/leases.js'
 import { createRequestKeys } from '../../api/requestKeys.js'
-import FormField from '../../components/common/FormField.vue'
+import LeaseTermsFields from '../../components/leases/LeaseTermsFields.vue'
 import ResourceState from '../../components/common/ResourceState.vue'
 import { useResource } from '../../composables/useResource.js'
 import { homeName } from '../../utils/lease.js'
@@ -30,9 +31,23 @@ const sourceHome = computed(() => {
 })
 const terms = reactive({ startDate: '', endDate: '', deposit: '', monthlyRent: '' })
 const homeCardId = ref(sourceHome.value)
+const home = useResource(
+  (id, signal) => (id ? getHome(id, signal) : Promise.resolve(null)),
+  () => (editing.value ? null : sourceHome.value),
+)
+watch(
+  () => home.data.value,
+  (value) => {
+    if (!value) return
+    terms.deposit = Number(value.card.depositManwon) * 10000
+    terms.monthlyRent = Number(value.card.monthlyRentManwon) * 10000
+    dirty.value = false
+  },
+)
 const error = ref(null)
 const busy = ref(false)
 const dirty = ref(false)
+const baseline = ref({})
 const keyFor = createRequestKeys()
 
 const cancelTo = computed(() => {
@@ -45,14 +60,11 @@ watch(lease, (record) => {
   if (!record) return
   const { startDate, endDate, deposit, monthlyRent } = record.currentTerms
   Object.assign(terms, { startDate, endDate, deposit, monthlyRent })
+  baseline.value = { ...terms }
   dirty.value = false
 })
 watch(sourceHome, (id) => {
   homeCardId.value = id
-})
-
-onBeforeRouteLeave((to) => {
-  if (dirty.value && to.name !== 'login') return window.confirm('수정한 내용을 저장하지 않을까요?')
 })
 
 async function save() {
@@ -98,17 +110,33 @@ async function save() {
 }
 
 async function reloadLatest() {
+  const changed = Object.fromEntries(
+    Object.entries(terms).filter(([key, value]) => value !== baseline.value[key]),
+  )
   error.value = null
   await reload()
+  await nextTick()
+  if (lease.value) {
+    Object.assign(terms, changed)
+    dirty.value = Object.keys(changed).length > 0
+  }
 }
 </script>
 
 <template>
   <section class="page page-form" aria-labelledby="lease-form-title">
     <p class="breadcrumb"><RouterLink :to="{ name: 'leases' }">내 계약</RouterLink></p>
-    <h1 id="lease-form-title">{{ editing ? '계약 조건 수정' : '계약 내용을 확인해 주세요' }}</h1>
+    <h1 id="lease-form-title">
+      {{ editing ? '계약 조건을 수정해요' : '계약 내용을 확인해 주세요' }}
+    </h1>
     <p v-if="lease" class="muted page-intro">{{ homeName(lease.homeCard) }}</p>
-    <p v-else class="muted page-intro">실제 계약서의 기간과 금액을 입력해 주세요.</p>
+    <p v-else class="muted page-intro">
+      {{
+        home.data.value?.card?.cardLabel ||
+        home.data.value?.card?.addressText ||
+        '계약을 연결할 집을 먼저 선택해 주세요.'
+      }}
+    </p>
 
     <ResourceState
       v-if="editing && (loading || loadError)"
@@ -117,52 +145,28 @@ async function reloadLatest() {
       back="/leases"
       @retry="reload"
     />
+    <template v-else-if="!editing && !sourceHome"
+      ><RouterLink
+        class="button button-primary"
+        :to="{ name: 'saved-homes', query: { for: 'lease' } }"
+        >저장한 집 선택하기</RouterLink
+      ></template
+    >
+    <ResourceState
+      v-else-if="!editing && (home.loading.value || home.error.value)"
+      :loading="home.loading.value"
+      :error="home.error.value"
+      back="/profile/homes?for=lease"
+      @retry="home.reload"
+    />
     <form v-else class="stack" @submit.prevent="save" @input="dirty = true">
-      <FormField
-        v-if="!editing && !sourceHome"
-        v-model="homeCardId"
-        label="집 카드 번호"
-        type="number"
-        min="1"
-        :max="Number.MAX_SAFE_INTEGER"
-        required
-        help="등록할 집 카드의 번호를 입력해 주세요."
-        :error="fieldError(error, 'homeCardId')"
+      <LeaseTermsFields
+        :model-value="terms"
+        :money-first="editing"
+        :disabled="busy"
+        :error="error"
+        @update:model-value="Object.assign(terms, $event)"
       />
-      <div class="form-columns">
-        <FormField
-          v-model="terms.startDate"
-          label="계약 시작일"
-          type="date"
-          required
-          :error="fieldError(error, 'startDate')"
-        />
-        <FormField
-          v-model="terms.endDate"
-          label="계약 종료일"
-          type="date"
-          required
-          :error="fieldError(error, 'endDate')"
-        />
-        <FormField
-          v-model="terms.deposit"
-          label="실제 보증금 (원)"
-          type="number"
-          min="0"
-          :max="Number.MAX_SAFE_INTEGER"
-          required
-          :error="fieldError(error, 'deposit')"
-        />
-        <FormField
-          v-model="terms.monthlyRent"
-          label="실제 월세 (원)"
-          type="number"
-          min="0"
-          :max="Number.MAX_SAFE_INTEGER"
-          required
-          :error="fieldError(error, 'monthlyRent')"
-        />
-      </div>
       <div v-if="error?.code === 'LEASE_REVISION_CONFLICT'" class="panel stack">
         <h2>계약 정보가 먼저 변경됐어요</h2>
         <p class="status-error" role="alert">{{ error.message }}</p>
@@ -171,6 +175,13 @@ async function reloadLatest() {
         </button>
       </div>
       <p v-else-if="error" class="status-error" role="alert">{{ error.message }}</p>
+      <p class="muted">
+        {{
+          editing
+            ? '입력 실수를 고치는 화면이에요. 재계약했다면 계약 갱신에서 새 조건을 등록하세요.'
+            : '저장한 집에서 불러온 금액이 실제 계약 내용과 같은지 확인해 주세요.'
+        }}
+      </p>
       <div class="button-row">
         <RouterLink class="button button-secondary" :to="cancelTo">취소</RouterLink>
         <button
@@ -178,9 +189,10 @@ async function reloadLatest() {
           type="submit"
           :disabled="busy || error?.code === 'LEASE_REVISION_CONFLICT'"
         >
-          계약 저장
+          {{ editing ? '변경 저장' : '계약 저장' }}
         </button>
       </div>
     </form>
+    <UnsavedChangesDialog :dirty="dirty" :pending="busy" />
   </section>
 </template>

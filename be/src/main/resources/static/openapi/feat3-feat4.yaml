@@ -1023,6 +1023,72 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+
+  /api/consultations/{caseId}/facts:
+    patch:
+      tags: [Consultations]
+      summary: 저장한 상담 정보 수정
+      description: revision 확인 후 사용자 사실을 교체한다. 분석 중은409. 저장만으로 분석하지 않는다.
+      parameters:
+        - in: path
+          name: caseId
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [revision, moveOutDate]
+              properties:
+                revision: { type: integer, minimum: 0 }
+                moveOutDate: { type: string, format: date }
+                seniorRights: { type: string, enum: [NONE, EXISTS, UNKNOWN] }
+                depositInsurance: { type: string, enum: [JOINED, NOT_JOINED, UNKNOWN] }
+      responses:
+        '200': { description: 수정한 ConsultationCase }
+        '400': { description: CONSULTATION_VALIDATION }
+        '401': { description: AUTH_REQUIRED }
+        '404': { description: CONSULTATION_NOT_FOUND }
+        '409': { description: CONSULTATION_STATE_CONFLICT }
+        '503': { description: SERVICE_UNAVAILABLE }
+  /api/consultations/{caseId}/messages:
+    post:
+      tags: [Consultations]
+      summary: 상담 후속 질문
+      description: GMS Responses와 기존 원문 검색을 사용한다. 원문 인용 검증 후 답변하며 계약 사실을 바꾸지 않는다. 현재 탭 대화만 제공한다.
+      parameters:
+        - in: path
+          name: caseId
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: { type: string, minLength: 2, maxLength: 1000 }
+                history:
+                  type: array
+                  maxItems: 6
+                  items:
+                    type: object
+                    required: [role, content]
+                    properties:
+                      role: { type: string, enum: [USER, ASSISTANT] }
+                      content: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        '200': { description: answer·citations·modelVersion을 포함하는 ApiEnvelope }
+        '400': { description: CONSULTATION_VALIDATION }
+        '401': { description: AUTH_REQUIRED }
+        '404': { description: CONSULTATION_NOT_FOUND }
+        '429': { description: AI_RATE_LIMITED }
+        '503': { description: 모델/원문 부재·인용 검증 실패 }
+
 components:
   securitySchemes:
     bearerAuth:

@@ -5,11 +5,13 @@ import com.youthhousing.common.error.ErrorCode;
 import com.youthhousing.consultation.api.dto.AnalysisView;
 import com.youthhousing.consultation.api.dto.CitationView;
 import com.youthhousing.consultation.api.dto.ConsultationAnswerRequest;
+import com.youthhousing.consultation.api.dto.ConsultationFactsRequest;
 import com.youthhousing.consultation.api.dto.ConsultationStartRequest;
 import com.youthhousing.consultation.api.dto.ConsultationSummary;
 import com.youthhousing.consultation.api.dto.ConsultationView;
 import com.youthhousing.consultation.api.dto.FailureView;
 import com.youthhousing.consultation.domain.ConsultationStatus;
+import com.youthhousing.consultation.domain.AnalysisInput;
 import com.youthhousing.consultation.domain.DepositInsurance;
 import com.youthhousing.consultation.domain.FactAnswer;
 import com.youthhousing.consultation.domain.FactKey;
@@ -179,6 +181,49 @@ public class ConsultationService {
         row.setUpdatedAt(now);
         events.publishEvent(new AnalysisRequested(caseId, now));
         return view(row, sheet, List.of());
+    }
+
+    /** 후속 질문용 사실 스냅샷. AI 호출 동안 DB 트랜잭션을 유지하지 않는다. */
+    @Transactional(readOnly = true)
+    public AnalysisInput followupInput(long userId, long caseId) {
+        ConsultationCaseRow row = mapper.findCase(caseId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.CONSULTATION_NOT_FOUND));
+        LeaseFactsForConsultation lease = loadOwnedLease(userId, row);
+        FactSheet sheet = new FactSheet(LeaseFactsMapping.toAutoFacts(lease), json.readFacts(row.getFacts()));
+        return new AnalysisInput(caseId, row.getRevision(), lease.leaseVersionId(), lease.deposit(), lease.remaining(), sheet.entries());
+    }
+
+    /** 저장된 사용자 사실 수정. 이전 분석은 이력이며 새 revision의 현재 결과가 아니다. */
+    public ConsultationView updateFacts(long userId, long caseId, ConsultationFactsRequest request) {
+        ConsultationCaseRow row = mapper.findCaseForUpdate(caseId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.CONSULTATION_NOT_FOUND));
+        LeaseFactsForConsultation lease = loadOwnedLease(userId, row);
+        if (row.getStatus() == ConsultationStatus.ANALYZING || row.getRevision() != request.revision().intValue()) {
+            throw new BusinessException(ErrorCode.CONSULTATION_STATE_CONFLICT);
+        }
+        UserFacts facts = UserFacts.empty().with(FactKey.MOVE_OUT_DATE, FactAnswer.known(request.moveOutDate().toString()));
+        var buildingStatus = json.readFacts(row.getFacts()).get(FactKey.BUILDING_STATUS);
+        if (buildingStatus.isPresent()) {
+            facts = facts.with(FactKey.BUILDING_STATUS, buildingStatus.get());
+        }
+        if (request.seniorRights() != null) {
+            facts = facts.with(FactKey.SENIOR_RIGHTS, request.seniorRights() == SeniorRights.UNKNOWN
+                    ? FactAnswer.unknown() : FactAnswer.known(request.seniorRights().name()));
+        }
+        if (request.depositInsurance() != null) {
+            facts = facts.with(FactKey.DEPOSIT_INSURANCE, request.depositInsurance() == DepositInsurance.UNKNOWN
+                    ? FactAnswer.unknown() : FactAnswer.known(request.depositInsurance().name()));
+        }
+        LocalDateTime now = now();
+        if (mapper.updateFacts(caseId, json.writeFacts(facts), request.revision(), now) != 1) {
+            throw new BusinessException(ErrorCode.CONSULTATION_STATE_CONFLICT);
+        }
+        row.setRevision(row.getRevision() + 1);
+        row.setStatus(ConsultationStatus.NEEDS_INFO);
+        row.setFailureCode(null);
+        row.setUpdatedAt(now);
+        FactSheet sheet = new FactSheet(LeaseFactsMapping.toAutoFacts(lease), facts);
+        return view(row, sheet, QuestionPlanner.pending(sheet));
     }
 
     // ───────────────────────── 내부 ─────────────────────────

@@ -2,6 +2,10 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { endSession, getMe, kakaoLogin, refreshAccess, updateMe, withdraw } from '../api/auth.js'
 
+const configuredDevUserId = import.meta.env.DEV ? Number(import.meta.env.VITE_DEV_USER_ID || 0) : 0
+const localDevUserId =
+  Number.isSafeInteger(configuredDevUserId) && configuredDevUserId > 0 ? configuredDevUserId : null
+
 function withCookieLock(action) {
   // A second tab must wait for the browser to receive the rotated cookie.
   const locks = globalThis.navigator?.locks
@@ -15,7 +19,12 @@ export const useAuthStore = defineStore('auth', () => {
   const sessionVersion = ref(0)
   const tokenVersion = ref(0)
   const signingOut = ref(false)
-  const canRefresh = computed(() => status.value === 'authenticated' && !signingOut.value)
+  const devUserId = computed(() =>
+    status.value === 'authenticated' && !accessToken.value ? localDevUserId : null,
+  )
+  const canRefresh = computed(
+    () => status.value === 'authenticated' && !signingOut.value && !devUserId.value,
+  )
   let restoreFlight
   let refreshFlight
   let logoutFlight
@@ -50,6 +59,20 @@ export const useAuthStore = defineStore('auth', () => {
   function restore() {
     if (restoreFlight) return restoreFlight
     if (status.value !== 'unknown') return Promise.resolve()
+    if (localDevUserId) {
+      user.value = {
+        id: localDevUserId,
+        userId: localDevUserId,
+        nickname: '개발 사용자',
+        provider: 'LOCAL',
+      }
+      status.value = 'authenticated'
+      return getMe()
+        .then((profile) => {
+          if (status.value === 'authenticated' && !accessToken.value) user.value = profile
+        })
+        .catch(() => undefined)
+    }
 
     const version = sessionVersion.value
     restoreFlight = (async () => {
@@ -80,6 +103,10 @@ export const useAuthStore = defineStore('auth', () => {
 
   function logout() {
     if (logoutFlight) return logoutFlight
+    if (devUserId.value) {
+      clearSession()
+      return Promise.resolve()
+    }
     signingOut.value = true
     logoutFlight = (async () => {
       try {
@@ -112,6 +139,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   return {
     accessToken,
+    devUserId,
     user,
     status,
     sessionVersion,

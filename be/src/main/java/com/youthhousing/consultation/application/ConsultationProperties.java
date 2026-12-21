@@ -7,10 +7,10 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 /**
  * application.yml의 {@code consultation.*}.
  *
- * @param analyzer 분석기 선택. {@code ollama}(기본, Spring AI + Ollama) 또는 {@code rule-based}(모델 없이 규칙으로, 개발·시연 대비용)
+ * @param analyzer 분석기 선택. {@code gms}(기본, GMS Responses) 또는 {@code rule-based}(모델 없이 규칙으로, 개발·시연 대비용)
  */
 @ConfigurationProperties("consultation")
-public record ConsultationProperties(@DefaultValue("ollama") String analyzer, @DefaultValue Analysis analysis) {
+public record ConsultationProperties(@DefaultValue("gms") String analyzer, @DefaultValue Analysis analysis) {
 
     /**
      * @param timeout        이보다 오래 ANALYZING이면 FAILED(AI_TIMEOUT)로 정리한다

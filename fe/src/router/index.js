@@ -130,7 +130,7 @@ const router = createRouter({
     {
       path: '/profile',
       name: 'profile',
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, area: 'profile' },
       component: () => import('../views/auth/ProfileView.vue'),
     },
     {
@@ -138,6 +138,48 @@ const router = createRouter({
       name: 'logout',
       meta: { requiresAuth: true },
       component: () => import('../views/auth/LogoutConfirmView.vue'),
+    },
+    {
+      path: '/profile/homes',
+      name: 'saved-homes',
+      meta: { requiresAuth: true, area: 'profile' },
+      component: () => import('../views/auth/SavedHomesView.vue'),
+    },
+    {
+      path: '/profile/edit',
+      name: 'profile-edit',
+      meta: { requiresAuth: true, area: 'profile' },
+      component: () => import('../views/auth/ProfileEditView.vue'),
+    },
+    {
+      path: '/profile/withdraw',
+      name: 'withdraw',
+      meta: { requiresAuth: true, area: 'profile' },
+      component: () => import('../views/auth/WithdrawView.vue'),
+    },
+    {
+      path: '/leases/:leaseId/delete',
+      name: 'lease-delete',
+      meta: { requiresAuth: true, area: 'leases' },
+      component: () => import('../views/leases/LeaseDeleteView.vue'),
+    },
+    {
+      path: '/leases/:leaseId/checks/edit',
+      name: 'lease-checks-edit',
+      meta: { requiresAuth: true, area: 'leases' },
+      component: () => import('../views/leases/LeaseChecksView.vue'),
+    },
+    {
+      path: '/leases/:leaseId/consultation-info',
+      name: 'consultation-info',
+      meta: { requiresAuth: true, area: 'profile' },
+      component: () => import('../views/consultations/ConsultationStartView.vue'),
+    },
+    {
+      path: '/consultations/:caseId/chat',
+      name: 'consultation-chat',
+      meta: { requiresAuth: true, area: 'refunds' },
+      component: () => import('../views/consultations/ConsultationChatView.vue'),
     },
     {
       path: '/leases',
@@ -149,12 +191,12 @@ const router = createRouter({
       path: '/homes/:homeCardId/leases',
       name: 'home-leases',
       meta: { requiresAuth: true, area: 'leases' },
-      component: () => import('../views/leases/LeaseListView.vue'),
+      component: () => import('../views/leases/LeaseHomeView.vue'),
     },
     {
       path: '/leases/new',
       name: 'lease-new',
-      meta: { area: 'leases' },
+      meta: { requiresAuth: true, area: 'leases' },
       component: () => import('../views/leases/LeaseFormView.vue'),
     },
     {
@@ -178,8 +220,7 @@ const router = createRouter({
     {
       path: '/reminders',
       name: 'reminders',
-      meta: { requiresAuth: true, area: 'reminders' },
-      component: () => import('../views/leases/RemindersView.vue'),
+      redirect: { name: 'leases' },
     },
     {
       path: '/leases/:leaseId/checks',

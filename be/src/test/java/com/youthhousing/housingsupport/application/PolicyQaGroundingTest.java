@@ -1,6 +1,6 @@
 package com.youthhousing.housingsupport.application;
 
-import com.youthhousing.common.external.GmsGeminiClient;
+import com.youthhousing.common.external.GmsResponsesClient;
 import com.youthhousing.common.external.IdempotentAiResponse;
 import com.youthhousing.common.external.AiResponseMapper;
 import com.youthhousing.housingsupport.persistence.HousingSupportMapper;
@@ -18,7 +18,7 @@ class PolicyQaGroundingTest {
     void generatedQuoteMustActuallyOccurInTheRequestedPolicyVersion() {
         var json = JsonMapper.builder().build();
         var mapper = mock(HousingSupportMapper.class);
-        var ai = mock(GmsGeminiClient.class);
+        var ai = mock(GmsResponsesClient.class);
         var cache = new IdempotentAiResponse(mock(AiResponseMapper.class), json);
         var detail = """
             {"policyId":1,"policyVersionId":5,"versionNo":1,"title":"검증 정책",

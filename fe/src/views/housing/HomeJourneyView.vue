@@ -3,7 +3,13 @@ import { computed, ref, watch } from 'vue'
 import { useRouter, useRoute, onBeforeRouteLeave } from 'vue-router'
 import { useHousingStore } from '../../stores/housing.js'
 import { useAuthStore } from '../../stores/auth.js'
-import { createHome, getHome, updateHome, searchAddresses } from '../../api/housing.js'
+import {
+  createHome,
+  getHome,
+  updateHome,
+  searchAddresses,
+  getTransactions,
+} from '../../api/housing.js'
 import { createRequestKeys } from '../../api/requestKeys.js'
 import FormField from '../../components/common/FormField.vue'
 import ResourceState from '../../components/common/ResourceState.vue'
@@ -11,11 +17,40 @@ import SelectField from '../../components/housing/SelectField.vue'
 import JourneyStepper from '../../components/housing/JourneyStepper.vue'
 import PageHeading from '../../components/housing/PageHeading.vue'
 import { propertyOptions, leaseOptions } from '../../utils/housing.js'
+import { useResource } from '../../composables/useResource.js'
 import LocationMap from '../../components/housing/LocationMap.vue'
 const router = useRouter(),
   route = useRoute(),
   auth = useAuthStore(),
   store = useHousingStore()
+const selectedDong = ref(null),
+  transactionPage = ref(0)
+const nearby = useResource(
+  (key, signal) =>
+    selectedDong.value
+      ? getTransactions(
+          selectedDong.value.bjdCode,
+          {
+            propertyType: store.home.propertyType,
+            leaseType: store.home.leaseType,
+            months: 12,
+            page: transactionPage.value,
+            size: 5,
+          },
+          signal,
+        )
+      : Promise.resolve(null),
+  () => [
+    selectedDong.value?.bjdCode,
+    store.home.propertyType,
+    store.home.leaseType,
+    transactionPage.value,
+  ],
+)
+function selectDong(dong) {
+  selectedDong.value = dong
+  transactionPage.value = 0
+}
 const form = store.home
 const step = ref(1),
   reached = ref(1),
@@ -34,11 +69,13 @@ let searchController
 async function findAddress() {
   searchController?.abort()
   searchController = new AbortController()
+  const signal = searchController.signal
   searchError.value = null
   try {
-    results.value = (await searchAddresses(search.value, searchController.signal)).items
+    const response = await searchAddresses(search.value, signal)
+    if (!signal.aborted) results.value = response.items
   } catch (e) {
-    if (!searchController.signal.aborted) searchError.value = e
+    if (!signal.aborted) searchError.value = e
   }
 }
 function choose(item) {
@@ -103,7 +140,7 @@ onBeforeRouteLeave(() => {
       :steps="['지역 선택', '주택 조건', '비교·지출', '계약 등록']"
       :current="step"
       :reachable="reached"
-      @select="step = $event"
+      @select="!editing && (step = $event)"
     /><PageHeading
       :title="
         editing
@@ -117,7 +154,11 @@ onBeforeRouteLeave(() => {
           ? '주소를 찾거나 알고 있는 주소와 법정동 코드를 직접 입력하세요.'
           : form.addressText
       "
-      :back="{ name: 'homes' }"
+      :back="
+        editing
+          ? { name: 'home-detail', params: { homeCardId: route.params.homeCardId } }
+          : { name: 'homes' }
+      "
     />
     <form v-if="step === 1" @submit.prevent="next">
       <div class="housing-filter-grid">
@@ -146,7 +187,45 @@ onBeforeRouteLeave(() => {
         </li>
       </ul>
       <div class="housing-layout">
-        <LocationMap :address="form.addressText" />
+        <div class="stack">
+          <LocationMap
+            :address="form.addressText"
+            explore
+            :property-type="form.propertyType"
+            :lease-type="form.leaseType"
+            @select-dong="selectDong"
+          />
+          <section v-if="selectedDong" class="stack" aria-label="선택한 동의 실거래">
+            <h2>{{ selectedDong.umdName }} 실거래</h2>
+            <p class="muted">현재 매물 목록이 아닌 신고된 거래 내역입니다.</p>
+            <ResourceState
+              :loading="nearby.loading.value"
+              :error="nearby.error.value"
+              @retry="nearby.reload"
+            />
+            <div v-for="item in nearby.data.value?.items || []" :key="item.id" class="detail-rows">
+              {{ item.dealDate }} · {{ item.areaM2 }}㎡ · 보증금 {{ item.depositManwon }}만 / 월세
+              {{ item.monthlyRentManwon }}만
+            </div>
+            <div class="housing-actions">
+              <button
+                type="button"
+                class="button button-secondary"
+                :disabled="transactionPage === 0"
+                @click="transactionPage--"
+              >
+                이전 거래</button
+              ><button
+                type="button"
+                class="button button-primary"
+                :disabled="!nearby.data.value?.hasMore"
+                @click="transactionPage++"
+              >
+                다음 거래
+              </button>
+            </div>
+          </section>
+        </div>
         <div class="panel stack">
           <h2>선택할 주소</h2>
           <FormField
@@ -166,7 +245,7 @@ onBeforeRouteLeave(() => {
             pattern="[0-9]{10}"
             maxlength="10"
             required
-            help="주소 공급자 연결 전에는 실제 주소의 법정동 코드를 확인해 입력하세요."
+            help="주소 검색 결과를 선택하면 자동으로 채워져요. 직접 입력할 때는 주소와 일치하는 코드를 확인하세요."
           />
         </div>
       </div>
@@ -222,8 +301,23 @@ onBeforeRouteLeave(() => {
       </div>
       <ResourceState :error="error" @retry="submit" />
       <div class="housing-actions">
-        <button type="button" class="button button-secondary" @click="step = 1">이전</button
-        ><button v-if="auth.user" class="button button-primary" :disabled="busy">
+        <button
+          type="button"
+          class="button button-secondary"
+          @click="
+            editing
+              ? router.push({
+                  name: 'home-detail',
+                  params: { homeCardId: route.params.homeCardId },
+                })
+              : (step = 1)
+          "
+        >
+          {{ editing ? '취소' : '이전' }}</button><button
+          v-if="auth.user"
+          class="button button-primary"
+          :disabled="busy"
+        >
           {{ busy ? '저장 중…' : '저장·비교' }}</button
         ><RouterLink
           v-else

@@ -30,6 +30,10 @@ public interface ConsultationMapper {
     int updateAnswer(@Param("caseId") long caseId, @Param("facts") String facts, @Param("status") ConsultationStatus status,
                      @Param("expectedRevision") int expectedRevision, @Param("now") LocalDateTime now);
 
+    /** 분석 중이 아니고 revision이 일치할 때만 사용자 사실을 교체한다. */
+    int updateFacts(@Param("caseId") long caseId, @Param("facts") String facts,
+                    @Param("expectedRevision") int expectedRevision, @Param("now") LocalDateTime now);
+
     /**
      * 분석 다시 시작: COMPLETED·FAILED(재분석) 또는 남은 질문이 없는 NEEDS_INFO일 때 ANALYZING으로 바꾸고 실패 사유를 지운다.
      * NEEDS_INFO의 "남은 질문 없음"은 서비스가 사건 행 잠금 안에서 확인한다.

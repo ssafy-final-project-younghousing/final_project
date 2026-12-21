@@ -1,30 +1,29 @@
 <script setup>
 import { RouterLink, useRoute } from 'vue-router'
-import map from '../../assets/housing/nav-map.png'
-import support from '../../assets/housing/nav-support.png'
+import map from '../../assets/nav-map.svg'
+import activeMap from '../../assets/housing/nav-map.png'
+import support from '../../assets/nav-support.svg'
+import activeSupport from '../../assets/housing/nav-support.png'
 import home from '../../assets/nav-home.svg'
 import activeHome from '../../assets/nav-home-active.svg'
 import leases from '../../assets/nav-leases.svg'
 import activeLeases from '../../assets/nav-leases-active.svg'
 import refunds from '../../assets/nav-refunds.svg'
 import activeRefunds from '../../assets/nav-refunds-active.svg'
-import reminders from '../../assets/nav-reminders.svg'
-import activeReminders from '../../assets/nav-reminders-active.svg'
 
 const route = useRoute()
 const items = [
   { name: 'home', label: '홈', icon: home, activeIcon: activeHome },
-  { name: 'homes', label: '집 찾기', icon: map, activeIcon: map },
+  { name: 'homes', label: '집 찾기', icon: map, activeIcon: activeMap },
   {
     name: 'support-profile',
     area: 'support',
     label: '주거 지원',
     icon: support,
-    activeIcon: support,
+    activeIcon: activeSupport,
   },
   { name: 'leases', label: '내 계약', icon: leases, activeIcon: activeLeases },
   { name: 'refunds', label: '반환 상담', icon: refunds, activeIcon: activeRefunds },
-  { name: 'reminders', label: '알림', icon: reminders, activeIcon: activeReminders },
 ]
 </script>
 

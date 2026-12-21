@@ -65,7 +65,11 @@ async function save() {
     <div v-else-if="result" class="panel stack">
       <dl class="detail-rows">
         <div>
-          <dt>반환 누계</dt>
+          <dt>현재 보증금</dt>
+          <dd>{{ won(lease.currentTerms.deposit) }}</dd>
+        </div>
+        <div>
+          <dt>돌려받은 금액</dt>
           <dd>{{ won(result.totalRefunded) }}</dd>
         </div>
         <div>
@@ -78,7 +82,7 @@ async function save() {
         <RouterLink
           class="button button-primary"
           :to="{ name: 'consultation-new', params: { leaseId: lease.leaseId } }"
-          >반환 상담</RouterLink
+          >반환 상담 시작</RouterLink
         >
       </div>
     </div>

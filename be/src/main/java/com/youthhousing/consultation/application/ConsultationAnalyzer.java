@@ -6,7 +6,7 @@ import com.youthhousing.consultation.domain.SourceChunk;
 import java.util.List;
 
 /**
- * 분석기 포트. 구현은 consultation.ai 패키지 (Ollama 또는 규칙 기반).
+ * 분석기 포트. 구현은 consultation.ai 패키지 (GMS Responses 또는 명시적 테스트용 규칙 기반).
  * 결과는 초안일 뿐이며, 서버가 인용을 검증한 뒤에 저장한다 ({@link com.youthhousing.consultation.domain.CitationVerifier}).
  */
 public interface ConsultationAnalyzer {

@@ -1,0 +1,9 @@
+# 로컬 전용 override. prod profile을 사용하므로 개발자 인증 헤더는 활성화하지 않는다.
+name: younghousing-rehearsal
+services:
+  backend:
+    environment:
+      AUTH_COOKIE_SECURE: 'false'
+  frontend:
+    ports: !override
+      - '127.0.0.1:3088:80'

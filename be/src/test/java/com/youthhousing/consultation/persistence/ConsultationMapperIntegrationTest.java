@@ -62,6 +62,67 @@ class ConsultationMapperIntegrationTest {
         return row.getAnalysisId();
     }
 
+    @Autowired
+    ChatExchangeMapper chats;
+
+    @Test
+    void 검증한_판례의_사건번호와_선고일과_원문링크를_검색한다() {
+        var sources = mapper.searchSourceChunks("2005다4529 임차권등기 말소", "", 20);
+        assertThat(sources).anySatisfy(row -> {
+            assertThat(row.getSourceType()).isEqualTo(SourceType.PRECEDENT);
+            assertThat(row.getLocator()).contains("2005다4529");
+            assertThat(row.getSourceVersion()).isEqualTo("2005-06-09");
+            assertThat(row.getSourceUrl()).isEqualTo("https://www.law.go.kr/LSW/precInfoP.do?precSeq=193797");
+            assertThat(row.getContent()).contains("먼저 이행되어야");
+        });
+    }
+
+    @Test
+    void 질문에_따라_관련_근거를_검색한다() {
+        var move = mapper.searchSourceChunks("임차권등기명령 등기 반환", "임차권등기명령", 3);
+        assertThat(move).isNotEmpty();
+        assertThat(move.getFirst().getTitle()).contains("임차권등기명령");
+        var entry = mapper.searchSourceChunks("전입신고 주민등록 인도 대항력", "대항력", 3);
+        assertThat(entry).isNotEmpty();
+        assertThat(entry.getFirst().getContent()).contains("주민등록");
+        assertThat(mapper.searchSourceChunks("쿼카 우주여행 피자", "", 3)).isEmpty();
+    }
+
+    @Test
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    void 늦게등록한_관련원문도_ID제한없이_찾는다() {
+        String title = "검색회귀전용" + java.util.UUID.randomUUID();
+        try {
+            jdbc.update("INSERT INTO source_chunk(source_type,title,source_version,locator,source_url,content,created_at) "
+                + "VALUES ('GUIDE',?,'test','test','https://example.invalid','산호초고양이검색검증',?)", title, T0);
+            var result = mapper.searchSourceChunks("산호초고양이검색검증", "", 1);
+            assertThat(result).hasSize(1);
+            assertThat(result.getFirst().getTitle()).isEqualTo(title);
+        } finally {
+            jdbc.update("DELETE FROM source_chunk WHERE title=?", title);
+        }
+    }
+
+    @Test
+    void 대화는_계정과_사례와_사실버전으로_분리하고_커서로_조회한다() {
+        long caseId = insertCase(ConsultationStatus.NEEDS_INFO, T0);
+        String context = "a".repeat(64);
+        var first = new ChatExchangeRow(null, 101L, caseId, context, "request-1", "첫 질문", "첫 답변", "[]", "test", "ANSWERED", T0);
+        var second = new ChatExchangeRow(null, 101L, caseId, context, "request-2", "다음 질문", "다음 답변", "[]", "test", "ANSWERED", T0);
+        chats.insert(first);
+        chats.insert(second);
+        assertThat(chats.findPage(101, caseId, context, null, 1)).extracting(ChatExchangeRow::getExchangeId)
+            .containsExactly(second.getExchangeId());
+        assertThat(chats.findPage(101, caseId, context, second.getExchangeId(), 20)).extracting(ChatExchangeRow::getExchangeId)
+            .containsExactly(first.getExchangeId());
+        assertThat(chats.findPage(102, caseId, context, null, 20)).isEmpty();
+        assertThat(chats.findPage(101, caseId, "b".repeat(64), null, 20)).isEmpty();
+        assertThat(chats.findRequest(101, caseId, "request-1").getQuestion()).isEqualTo("첫 질문");
+        assertThat(chats.findRequest(102, caseId, "request-1")).isNull();
+        assertThat(chats.deleteByUser(101)).isEqualTo(2);
+        assertThat(chats.findPage(101, caseId, context, null, 20)).isEmpty();
+    }
+
     @Test
     void 사건을_저장하고_JSON과_마이크로초_시각을_그대로_읽는다() {
         long caseId = insertCase(ConsultationStatus.NEEDS_INFO, T0);

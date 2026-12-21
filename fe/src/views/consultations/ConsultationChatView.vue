@@ -1,7 +1,11 @@
 <script setup>
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { getConsultation, sendConsultationMessage } from '../../api/consultations.js'
+import {
+  getConsultation,
+  sendConsultationMessage,
+  listConsultationMessages,
+} from '../../api/consultations.js'
 import { useConsultationChatStore } from '../../stores/consultationChat.js'
 import { getLease } from '../../api/leases.js'
 import ResourceState from '../../components/common/ResourceState.vue'
@@ -13,7 +17,8 @@ const resource = useResource(
   async (id, signal) => {
     const consultation = await getConsultation(id, signal)
     const lease = await getLease(consultation.leaseId, signal)
-    return { consultation, lease }
+    const history = await listConsultationMessages(id, {}, signal)
+    return { consultation, lease, history }
   },
   () => route.params.caseId,
 )
@@ -23,8 +28,11 @@ const messages = ref([]),
   question = ref(''),
   busy = ref(false),
   failure = ref(null),
-  log = ref(null)
-let controller
+  log = ref(null),
+  olderCursor = ref(null),
+  loadingOlder = ref(false),
+  historyFailure = ref(null)
+let controller, historyController
 const prompts = ['어떤 서류를 준비해야 하나요?', '지금 할 수 있는 다음 행동은 무엇인가요?']
 const opening = computed(
   () =>
@@ -41,6 +49,10 @@ watch(
   () => route.params.caseId,
   () => {
     controller?.abort()
+    historyController?.abort()
+    loadingOlder.value = false
+    historyFailure.value = null
+    olderCursor.value = null
     messages.value = []
     failure.value = null
     busy.value = false
@@ -50,10 +62,60 @@ watch(
 watch(
   () => resource.data.value,
   (value) => {
-    if (value) messages.value = chatStore.messagesFor(value.consultation, value.lease)
+    if (value) {
+      const cached = chatStore.messagesFor(value.consultation, value.lease)
+      cached.splice(0, cached.length, ...flatten(value.history?.items || []))
+      messages.value = cached
+      olderCursor.value = value.history?.nextBeforeId || null
+    }
   },
 )
-onScopeDispose(() => controller?.abort())
+onScopeDispose(() => {
+  controller?.abort()
+  historyController?.abort()
+})
+function flatten(items) {
+  return items.flatMap((item) => [
+    { role: 'user', text: item.question },
+    { role: 'assistant', text: item.answer, citations: item.citations },
+  ])
+}
+async function loadOlder() {
+  if (loadingOlder.value || !olderCursor.value) return
+  const caseId = consultation.value.caseId
+  const contextVersion = resource.data.value.history?.contextVersion
+  const active = new AbortController()
+  historyController = active
+  loadingOlder.value = true
+  historyFailure.value = null
+  try {
+    const page = await listConsultationMessages(
+      caseId,
+      { beforeId: olderCursor.value },
+      active.signal,
+    )
+    if (active.signal.aborted || String(route.params.caseId) !== String(caseId)) return
+    if (page.contextVersion !== contextVersion) {
+      await reloadConversation()
+      return
+    }
+    messages.value.unshift(...flatten(page.items))
+    olderCursor.value = page.nextBeforeId
+  } catch (error) {
+    if (!active.signal.aborted) historyFailure.value = error.message
+  } finally {
+    if (!active.signal.aborted) loadingOlder.value = false
+  }
+}
+async function reloadConversation() {
+  controller?.abort()
+  historyController?.abort()
+  busy.value = false
+  loadingOlder.value = false
+  failure.value = null
+  historyFailure.value = null
+  await resource.reload()
+}
 function onComposerKeydown(event) {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
     event.preventDefault()
@@ -71,11 +133,13 @@ async function send(text = question.value, retry = false) {
   controller = active
   const signal = AbortSignal.any([active.signal, AbortSignal.timeout(90000)])
   busy.value = true
+  const retryKey = failure.value?.requestKey
   failure.value = null
   const history = messages.value
     .filter((message) => !message.failed)
     .slice(-6)
     .map((message) => ({ role: message.role.toUpperCase(), content: message.text.slice(0, 2000) }))
+  const requestKey = retry ? retryKey || crypto.randomUUID() : crypto.randomUUID()
   if (!retry) messages.value.push({ role: 'user', text: value })
   question.value = ''
   void scrollEnd()
@@ -85,6 +149,7 @@ async function send(text = question.value, retry = false) {
       value,
       signal,
       history,
+      requestKey,
     )
     if (!signal.aborted) {
       const previous = messages.value.at(-1)
@@ -94,7 +159,6 @@ async function send(text = question.value, retry = false) {
         text: response.answer,
         citations: response.citations,
       })
-      if (messages.value.length > 30) messages.value.splice(0, messages.value.length - 30)
       void scrollEnd()
     }
   } catch (error) {
@@ -103,6 +167,8 @@ async function send(text = question.value, retry = false) {
     if (!active.signal.aborted)
       failure.value = {
         question: value,
+        requestKey,
+        contextChanged: error.status === 409,
         message: signal.aborted
           ? '답변이 늦어지고 있어요. 잠시 후 다시 보내 주세요.'
           : error.message,
@@ -162,6 +228,16 @@ async function send(text = question.value, retry = false) {
           >
         </div>
         <div ref="log" class="chat-messages" role="log" aria-live="polite" aria-label="상담 대화">
+          <button
+            v-if="olderCursor"
+            type="button"
+            class="housing-text-action"
+            :disabled="loadingOlder"
+            @click="loadOlder"
+          >
+            이전 대화 보기
+          </button>
+          <p v-if="historyFailure" role="alert" class="chat-error">{{ historyFailure }}</p>
           <article class="chat-message assistant">
             <small>주거안심 AI</small>
             <p>{{ opening }}</p>
@@ -187,7 +263,20 @@ async function send(text = question.value, retry = false) {
           <p v-if="busy" role="status" class="muted">계약과 근거를 확인하고 있어요…</p>
           <div v-if="failure" role="alert" class="chat-error">
             <p>{{ failure.message }}</p>
-            <button class="housing-text-action" type="button" @click="send(failure.question, true)">
+            <button
+              v-if="failure.contextChanged"
+              class="housing-text-action"
+              type="button"
+              @click="reloadConversation"
+            >
+              최신 상담 불러오기
+            </button>
+            <button
+              v-else
+              class="housing-text-action"
+              type="button"
+              @click="send(failure.question, true)"
+            >
               다시 보내기
             </button>
           </div>
@@ -261,6 +350,10 @@ async function send(text = question.value, retry = false) {
   min-height: 660px;
   flex-direction: column;
 }
+.chat-heading {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .chat-heading p {
   margin-top: 7px;
 }
@@ -299,12 +392,17 @@ async function send(text = question.value, retry = false) {
 }
 .chat-composer {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
   gap: 10px;
   background: var(--surface);
   padding-top: 12px;
 }
 .suggested-questions {
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   gap: 8px;
   flex-wrap: wrap;
 }

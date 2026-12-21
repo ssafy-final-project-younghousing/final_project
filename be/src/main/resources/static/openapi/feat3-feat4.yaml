@@ -1054,11 +1054,32 @@ paths:
         '409': { description: CONSULTATION_STATE_CONFLICT }
         '503': { description: SERVICE_UNAVAILABLE }
   /api/consultations/{caseId}/messages:
+    get:
+      tags: [Consultations]
+      summary: 현재 사실 버전의 상담 대화 복원
+      parameters:
+        - in: path
+          name: caseId
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+        - in: query
+          name: beforeId
+          schema: { type: integer, format: int64, minimum: 1 }
+        - in: query
+          name: size
+          description: 질문·답변 쌍 수
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        '200': { description: 'ApiEnvelope(data={items:[{exchangeId,question,answer,citations,modelVersion,status,createdAt}],hasMore,nextBeforeId,contextVersion}). items는 오래된 순.' }
+        '400': { description: CONSULTATION_VALIDATION }
+        '401': { description: AUTH_REQUIRED }
+        '404': { description: CONSULTATION_NOT_FOUND }
     post:
       tags: [Consultations]
       summary: 상담 후속 질문
-      description: GMS Responses와 기존 원문 검색을 사용한다. 원문 인용 검증 후 답변하며 계약 사실을 바꾸지 않는다. 현재 탭 대화만 제공한다.
+      description: GMS Responses와 기존 원문 검색을 사용한다. 원문 인용 검증 후 답변하며 계약 사실을 바꾸지 않는다. 서버에 저장된 최근 대화를 맥락으로 사용하며 계정·사례·사실 버전별로 분리해 저장한다. 관련 원문 부재는 NO_RELEVANT_EVIDENCE로 표시하며 모델을 호출하지 않는다.
       parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
         - in: path
           name: caseId
           required: true
@@ -1073,6 +1094,7 @@ paths:
               properties:
                 question: { type: string, minLength: 2, maxLength: 1000 }
                 history:
+                  description: 구버전 호환용. 모델 맥락에는 서버 저장 대화만 사용한다.
                   type: array
                   maxItems: 6
                   items:
@@ -1082,12 +1104,13 @@ paths:
                       role: { type: string, enum: [USER, ASSISTANT] }
                       content: { type: string, minLength: 1, maxLength: 2000 }
       responses:
-        '200': { description: answer·citations·modelVersion을 포함하는 ApiEnvelope }
+        '200': { description: answer·citations·modelVersion·status(ANSWERED/NO_RELEVANT_EVIDENCE)·exchangeId·contextVersion을 포함하는 ApiEnvelope }
         '400': { description: CONSULTATION_VALIDATION }
         '401': { description: AUTH_REQUIRED }
         '404': { description: CONSULTATION_NOT_FOUND }
+        '409': { description: IDEMPOTENCY_CONFLICT 또는 CONSULTATION_STATE_CONFLICT }
         '429': { description: AI_RATE_LIMITED }
-        '503': { description: 모델/원문 부재·인용 검증 실패 }
+        '503': { description: 모델 장애·인용 검증 실패 }
 
 components:
   securitySchemes:

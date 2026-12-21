@@ -1,0 +1,64 @@
+name: Verify
+on:
+  pull_request:
+    branches: [develop, master]
+  push:
+    branches: [develop]
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test and package (MySQL Testcontainers)
+        working-directory: be
+        run: ./gradlew test bootJar --no-daemon
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-test-results
+          path: be/build/reports/tests/test
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: fe/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Production bundle excludes developer credentials
+        run: '! rg "X-Dev-User-Id|housing-dev-mock-data|브라우저 개발 사용자|GMS_API_KEY|KAKAO_CLIENT_SECRET" dist'
+  local-config:
+    runs-on: ubuntu-latest
+    env:
+      DB_USER: ci
+      DB_PASSWORD: ci-placeholder
+      DB_ROOT_PASSWORD: ci-placeholder-root
+      AUTH_JWT_SECRET: ci-placeholder-at-least-32-characters
+      KAKAO_REST_API_KEY: ci-placeholder
+      KAKAO_MAP_REST_API_KEY: ci-placeholder
+      KAKAO_JAVASCRIPT_API_KEY: ci-placeholder
+      DATA_GO_KR_SERVICE_KEY: ci-placeholder
+      GMS_API_KEY: ci-placeholder
+      KAKAO_ALLOWED_REDIRECT_URIS: http://localhost:3088/auth/kakao/callback
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n scripts/local-rehearsal.sh
+      - run: python3 -m py_compile scripts/copy-public-data.py scripts/integration-smoke.py
+      - run: docker compose -f docker-compose.prod.yml -f docker-compose.rehearsal.yml config --quiet

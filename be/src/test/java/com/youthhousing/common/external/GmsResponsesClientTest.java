@@ -61,6 +61,31 @@ class GmsResponsesClientTest {
     }
 
     @Test
+    void 공급자429와_잘못된JSON은_실패로_전달하고_자동재호출하지_않는다() throws Exception {
+        for (int status : new int[] {429, 200}) {
+            HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            var calls = new java.util.concurrent.atomic.AtomicInteger();
+            server.createContext("/responses", exchange -> {
+                calls.incrementAndGet();
+                byte[] response = "invalid-json".getBytes(StandardCharsets.UTF_8);
+                exchange.sendResponseHeaders(status, response.length);
+                exchange.getResponseBody().write(response);
+                exchange.close();
+            });
+            server.start();
+            try {
+                var client = new GmsResponsesClient("test", "test", json,
+                    java.net.URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/responses"));
+                assertThatThrownBy(() -> client.generate("지시", "사실"))
+                    .extracting("errorCode").isEqualTo(ErrorCode.SERVICE_UNAVAILABLE);
+                assertThat(calls.get()).isEqualTo(1);
+            } finally {
+                server.stop(0);
+            }
+        }
+    }
+
+    @Test
     void 키가_없으면_네트워크_호출없이_503이다() {
         assertThatThrownBy(() -> new GmsResponsesClient("", "gpt-6-sol", json).generate("지시", "사실"))
             .extracting("errorCode").isEqualTo(ErrorCode.SERVICE_UNAVAILABLE);

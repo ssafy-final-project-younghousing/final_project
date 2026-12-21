@@ -1,3 +1,5 @@
+> 현재 실행 기준: [로컬 시연 구성](../../deploy/README.md). 아래 Python/Ollama/Chroma·구 ERD·구 CI 설명은 과거 설계이며 현재 구현 완료를 뜻하지 않습니다. 2026-12-21 현재는 Spring GMS·MySQL RAG·GitHub Actions를 사용하고, 외부 배포는 사용자 요청으로 보류했습니다.
+
 # 관측성 · 배포 · 마이그레이션 · 운영 런북 · Feature 1·2
 
 | 항목 | 내용 |

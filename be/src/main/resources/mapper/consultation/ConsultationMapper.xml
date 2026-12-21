@@ -142,4 +142,13 @@
          ORDER BY chunk_id
          LIMIT #{limit}
     </select>
+    <select id="searchSourceChunks" resultType="com.youthhousing.consultation.persistence.SourceChunkRow">
+        SELECT chunk_id, source_type, title, source_version, locator, source_url, content
+          FROM source_chunk
+         WHERE MATCH(title, locator, content) AGAINST(#{query} IN NATURAL LANGUAGE MODE) &gt; 0
+         ORDER BY (CASE WHEN #{focus} != '' AND LOCATE(#{focus}, title) &gt; 0 THEN 10 ELSE 0 END
+             + MATCH(title, locator, content) AGAINST(#{query} IN NATURAL LANGUAGE MODE)) DESC,
+             source_version DESC, chunk_id DESC
+         LIMIT #{limit}
+    </select>
 </mapper>

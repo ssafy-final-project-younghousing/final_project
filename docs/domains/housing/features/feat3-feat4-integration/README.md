@@ -61,3 +61,8 @@ Feature 1·2(`DEC-01`~`DEC-20`, `REQ-01`~`REQ-18`, `FAIL-01`~`FAIL-12`, `WAVE-1`
 
 - [웹·모바일 71개 프레임 구현·API·검증](./delivery/2026-12-21_figma-screen-integration.md)
 - [프레임별 실제 라우트와 상태](./delivery/2026-12-21_figma-frame-map.md)
+
+## 2026-12-21 상담 지속성·검색 보완
+
+- [질문 기반 검색·대화 저장 계약](specs/2026-12-21_v1.0_rag-and-persistent-chat.md)
+- [F1~F4 실제 API·GMS 검증과 외부 제한](evidence/2026-12-21_api-rag-runtime.md)

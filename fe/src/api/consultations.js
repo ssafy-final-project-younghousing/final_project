@@ -33,10 +33,18 @@ export function saveConsultationFacts(caseId, json) {
   return request(casePath(caseId) + '/facts', { method: 'PATCH', json })
 }
 
-export function sendConsultationMessage(caseId, question, signal, history = []) {
+export function sendConsultationMessage(caseId, question, signal, history = [], requestKey) {
   return request(casePath(caseId) + '/messages', {
     method: 'POST',
+    headers: requestKey ? { 'Idempotency-Key': requestKey } : undefined,
     json: { question, history },
     signal,
   })
+}
+
+/** 서버에 저장된 현재 사실 버전의 대화를 복원한다. */
+export function listConsultationMessages(caseId, { beforeId, size = 20 } = {}, signal) {
+  const query = new URLSearchParams({ size })
+  if (beforeId) query.set('beforeId', beforeId)
+  return request(casePath(caseId) + '/messages?' + query, { signal })
 }

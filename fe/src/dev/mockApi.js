@@ -401,13 +401,38 @@ function route(path, options) {
       if (!caseView(item).question) analyze(item)
     }
     if (area === 'analyses') analyze(item)
-    if (area === 'messages')
-      return {
+    if (area === 'messages') {
+      const context = `${item.revision}:${lease(item.leaseId).revision}`
+      item.messages ||= []
+      if (method === 'GET') {
+        const before = Number(new URL(path, 'http://mock').searchParams.get('beforeId')) || Infinity
+        const size = Math.min(
+          50,
+          Number(new URL(path, 'http://mock').searchParams.get('size')) || 20,
+        )
+        const all = item.messages.filter(
+          (entry) => entry.contextVersion === context && entry.exchangeId < before,
+        )
+        const items = all.slice(-size)
+        return {
+          items,
+          hasMore: all.length > size,
+          nextBeforeId: all.length > size ? items[0].exchangeId : null,
+          contextVersion: context,
+        }
+      }
+      const reply = {
         answer:
           '개발 목 답변이에요. 실제 AI 호출 없이 대화 말풍선·추천 질문·입력창 배치를 확인할 수 있어요.',
         citations: [],
         modelVersion: 'dev-mock',
+        status: 'ANSWERED',
+        exchangeId: item.messages.length + 1,
+        contextVersion: context,
       }
+      item.messages.push({ ...reply, question: body.question, createdAt: now() })
+      return reply
+    }
     return caseView(item)
   }
   if (p === '/policies/bookmarks') return page([])

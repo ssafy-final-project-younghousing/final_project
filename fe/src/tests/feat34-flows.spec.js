@@ -10,6 +10,7 @@ import {
   answerConsultation,
   getConsultation,
   listConsultations,
+  listConsultationMessages,
   saveConsultationFacts,
   sendConsultationMessage,
   startConsultation,
@@ -34,6 +35,9 @@ vi.mock('../api/consultations.js', () => ({
   listConsultations: vi.fn(),
   saveConsultationFacts: vi.fn(),
   sendConsultationMessage: vi.fn(),
+  listConsultationMessages: vi
+    .fn()
+    .mockResolvedValue({ items: [], hasMore: false, nextBeforeId: null }),
   startConsultation: vi.fn(),
   answerConsultation: vi.fn(),
   reanalyzeConsultation: vi.fn(),
@@ -245,9 +249,68 @@ describe('Feat4 saved facts and follow-up chat', () => {
       '준비 서류가 궁금해요',
       expect.any(AbortSignal),
       expect.any(Array),
+      expect.any(String),
     )
     expect(wrapper.text()).toContain('등기사항증명서를 확인하세요.')
     expect(wrapper.find('a[href="https://www.law.go.kr"]').exists()).toBe(true)
+  })
+  it('서버 대화를 복원하고 이전 대화를 커서로 추가한다', async () => {
+    listConsultationMessages
+      .mockResolvedValueOnce({
+        items: [{ exchangeId: 12, question: '저장한 질문', answer: '저장한 답변', citations: [] }],
+        hasMore: true,
+        nextBeforeId: 12,
+      })
+      .mockResolvedValueOnce({
+        items: [{ exchangeId: 11, question: '이전 질문', answer: '이전 답변', citations: [] }],
+        hasMore: false,
+        nextBeforeId: null,
+      })
+    await open('/consultations/8/chat')
+    expect(wrapper.text()).toContain('저장한 답변')
+    await wrapper
+      .findAll('button')
+      .find((item) => item.text() === '이전 대화 보기')
+      .trigger('click')
+    await flushPromises()
+    expect(listConsultationMessages).toHaveBeenLastCalledWith(
+      8,
+      { beforeId: 12 },
+      expect.any(AbortSignal),
+    )
+    expect(wrapper.findAll('.chat-message.user').map((item) => item.text())).toEqual([
+      '이전 질문',
+      '저장한 질문',
+    ])
+    expect(sendConsultationMessage).not.toHaveBeenCalled()
+  })
+  it('상담 사실이 바뀐 충돌은 재전송 대신 최신 상담을 불러온다', async () => {
+    sendConsultationMessage.mockRejectedValueOnce(
+      Object.assign(new Error('상담 정보가 변경되었어요.'), { status: 409 }),
+    )
+    await open('/consultations/8/chat')
+    await wrapper.find('textarea').setValue('준비 서류를 알려주세요')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    const action = wrapper.find('[role="alert"] button')
+    expect(action.text()).toBe('최신 상담 불러오기')
+    await action.trigger('click')
+    await flushPromises()
+    expect(sendConsultationMessage).toHaveBeenCalledTimes(1)
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.findAll('.chat-message.user')).toHaveLength(0)
+  })
+  it('한글 조합과 Shift+Enter는 보내지 않고 Enter만 전송한다', async () => {
+    sendConsultationMessage.mockResolvedValue({ answer: '확인한 답변', citations: [] })
+    await open('/consultations/8/chat')
+    const field = wrapper.find('textarea')
+    await field.setValue('준비 서류를 알려주세요')
+    await field.trigger('keydown', { key: 'Enter', isComposing: true })
+    await field.trigger('keydown', { key: 'Enter', shiftKey: true })
+    expect(sendConsultationMessage).not.toHaveBeenCalled()
+    await field.trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+    expect(sendConsultationMessage).toHaveBeenCalledTimes(1)
   })
   it('모델 장애를 가짜 답변으로 바꾸지 않고 같은 질문을 재전송한다', async () => {
     sendConsultationMessage
@@ -262,6 +325,7 @@ describe('Feat4 saved facts and follow-up chat', () => {
     await wrapper.find('[role="alert"] button').trigger('click')
     await flushPromises()
     expect(sendConsultationMessage).toHaveBeenCalledTimes(2)
+    expect(sendConsultationMessage.mock.calls[1][4]).toBe(sendConsultationMessage.mock.calls[0][4])
     expect(wrapper.findAll('.chat-message.user')).toHaveLength(1)
     expect(wrapper.text()).toContain('확인된 답변')
   })

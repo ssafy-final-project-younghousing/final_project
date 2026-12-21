@@ -2,15 +2,14 @@ import { reactive, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useAuthStore } from './auth.js'
 
-// Memory only: preserve a conversation during navigation, clear it on sign-out.
+// Rendering cache only: server history is restored on entry; clear on every session change.
 export const useConsultationChatStore = defineStore('consultation-chat', () => {
   const conversations = reactive({})
   const auth = useAuthStore()
   watch(
     () => auth.sessionVersion,
     () => {
-      if (auth.status === 'anonymous')
-        Object.keys(conversations).forEach((key) => delete conversations[key])
+      Object.keys(conversations).forEach((key) => delete conversations[key])
     },
   )
   function messagesFor(consultation, lease) {

@@ -151,4 +151,12 @@
              source_version DESC, chunk_id DESC
          LIMIT #{limit}
     </select>
+    <select id="searchSourceChunks" databaseId="tidb" resultType="com.youthhousing.consultation.persistence.SourceChunkRow">
+        SELECT chunk_id, source_type, title, source_version, locator, source_url, content
+          FROM source_chunk
+         WHERE FTS_MATCH_WORD(#{query}, title, locator, content)
+         ORDER BY FTS_MATCH_WORD(#{query}, title, locator, content) DESC,
+             source_version DESC, chunk_id DESC
+         LIMIT #{limit}
+    </select>
 </mapper>

@@ -12,6 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -22,6 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 @Profile("!api-contract")
 public class OpenStreetSearchClient {
+    private static final Logger log = LoggerFactory.getLogger(OpenStreetSearchClient.class);
     private final JsonMapper json;
     private final String baseUrl;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
@@ -60,7 +63,7 @@ public class OpenStreetSearchClient {
                 .header("User-Agent", "YoungHousing/1.0 (+https://ssafy-youth-housing.vercel.app)")
                 .timeout(Duration.ofSeconds(7)).GET().build();
             var response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) throw new IOException("Photon unavailable");
+            if (response.statusCode() != 200) throw new IOException("Photon HTTP " + response.statusCode());
             var data = json.readTree(response.body());
             if (cache.size() >= 200) cache.remove(cache.keySet().iterator().next());
             cache.put(parameters, new Entry(data, System.currentTimeMillis() + 600000));
@@ -69,6 +72,7 @@ public class OpenStreetSearchClient {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("OSM 검색 중단", exception);
         } catch (Exception exception) {
+            log.warn("OpenStreet search failed: {}: {}", exception.getClass().getSimpleName(), exception.getMessage());
             throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
         }
     }

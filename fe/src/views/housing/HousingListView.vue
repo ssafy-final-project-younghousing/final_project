@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { useResource } from '../../composables/useResource.js'
 import { listHomes } from '../../api/housing.js'
 import { useAuthStore } from '../../stores/auth.js'
@@ -21,12 +22,12 @@ const resource = useResource(
       <h2>관심 주택</h2>
       <RouterLink class="button button-primary" :to="{ name: 'home-new' }">집 카드 추가</RouterLink>
     </div>
-    <ResourceState
+    <ResourceState :has-content="Boolean(resource.data.value?.items.length)" skeleton="homes"
       :loading="resource.loading.value"
       :error="resource.error.value"
       @retry="resource.reload"
     />
-    <div v-if="resource.data.value?.items.length" class="housing-card-grid">
+    <div v-skeleton="resource.loading.value" v-if="resource.data.value?.items.length" class="housing-card-grid">
       <HomeCard v-for="card in resource.data.value.items" :key="card.homeCardId" :card="card" />
     </div>
     <div v-else-if="!resource.loading.value && !resource.error.value" class="housing-empty">

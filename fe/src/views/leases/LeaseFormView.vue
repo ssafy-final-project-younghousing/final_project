@@ -138,7 +138,7 @@ async function reloadLatest() {
       }}
     </p>
 
-    <ResourceState
+    <ResourceState skeleton="lease-form"
       v-if="editing && (loading || loadError)"
       :loading="loading"
       :error="loadError"
@@ -152,7 +152,7 @@ async function reloadLatest() {
         >저장한 집 선택하기</RouterLink
       ></template
     >
-    <ResourceState
+    <ResourceState skeleton="lease-form"
       v-else-if="!editing && (home.loading.value || home.error.value)"
       :loading="home.loading.value"
       :error="home.error.value"

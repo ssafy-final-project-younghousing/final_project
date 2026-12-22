@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { housingAnalysis } from '../../api/housing.js'
@@ -34,8 +35,8 @@ async function send() {
       :back="{ name: 'home-detail', params: { homeCardId: route.params.homeCardId } }"
     />
     <div class="housing-burden-result">월세·관리비·대출 납입액을 나누어 살펴볼까요?</div>
-    <p v-if="busy" role="status">저장한 계산과 주변 거래를 확인하고 있어요…</p>
-    <div v-if="answer" class="stack" aria-live="polite">
+    <ResourceState skeleton="answer" :loading="busy" :has-content="Boolean(answer)" :error="error" label="저장한 계산과 주변 거래를 확인하고 있어요." @retry="send" />
+    <div v-skeleton="busy" v-if="answer" class="stack" aria-live="polite">
       <p v-if="answer.reason">{{ answer.reason }}</p>
       <p v-for="text in [...(answer.pros || []), ...(answer.cautions || [])]" :key="text">
         {{ text }}
@@ -48,7 +49,6 @@ async function send() {
       </template>
       <p v-if="answer.disclaimer" class="muted">{{ answer.disclaimer }}</p>
     </div>
-    <ResourceState :error="error" @retry="send" />
     <div class="housing-inline-actions">
       <button class="button button-secondary" @click="question = '월 부담 계산 근거를 알려주세요'">
         계산 근거</button

@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { getHome, getBuilding, getTransactions } from '../../api/housing.js'
@@ -55,11 +56,11 @@ const transactions = useResource(
       title="거래 근거와 건물 정보"
       description="같은 지역·주택 유형·전용면적을 기준으로 비교합니다."
       :back="{ name: 'home-detail', params: { homeCardId: route.params.homeCardId } }"
-    /><ResourceState :loading="home.loading.value" :error="home.error.value" @retry="home.reload" />
-    <div v-if="card" class="housing-evidence-layout">
+    /><ResourceState :has-content="Boolean(home.data.value)" skeleton="evidence" :loading="home.loading.value" :error="home.error.value" @retry="home.reload" />
+    <div v-skeleton="home.loading.value" v-if="card" class="housing-evidence-layout">
       <section class="stack">
         <h2>건축물대장 요약</h2>
-        <ResourceState
+        <ResourceState :has-content="Boolean(building.data.value)" skeleton="rows"
           :loading="building.loading.value"
           :error="building.error.value"
           @retry="building.reload"
@@ -67,7 +68,7 @@ const transactions = useResource(
         <p v-if="!card.bun" class="notice">
           상세 지번이 없어 건물을 특정할 수 없어요. 집 카드에서 상세 주소를 선택해 주세요.
         </p>
-        <dl v-if="building.data.value" class="detail-rows">
+        <dl v-skeleton="building.loading.value" v-if="building.data.value" class="detail-rows">
           <div
             v-for="(value, key) in {
               건물명: building.data.value.buildingName,
@@ -110,11 +111,11 @@ const transactions = useResource(
             </select></label
           >
         </div>
-        <ResourceState
+        <ResourceState :has-content="Boolean(transactions.data.value)" skeleton="table"
           :loading="transactions.loading.value"
           :error="transactions.error.value"
           @retry="transactions.reload"
-        /><template v-if="transactions.data.value"
+        /><div class="skeleton-inline" v-skeleton="transactions.loading.value" v-if="transactions.data.value"
           ><div class="housing-table-wrap">
             <table>
               <thead>
@@ -148,8 +149,7 @@ const transactions = useResource(
             >
               거래 더 보기
             </button>
-          </div></template
-        >
+          </div></div>
       </section>
     </div>
   </section>

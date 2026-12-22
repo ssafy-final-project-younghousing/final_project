@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { nextTick, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import UnsavedChangesDialog from '../../components/common/UnsavedChangesDialog.vue'
@@ -87,14 +88,14 @@ async function reloadLatest() {
       >
     </p>
     <h1 id="renew-title">새 계약 조건을 등록해요</h1>
-    <ResourceState
-      v-if="loading || loadError"
+    <ResourceState :has-content="Boolean(lease)" skeleton="lease-form"
+
       :loading="loading"
       :error="loadError"
       back="/leases"
       @retry="reload"
     />
-    <template v-else>
+    <div class="skeleton-inline" v-skeleton="loading" v-if="(lease) && !(loadError)">
       <p class="muted page-intro">
         {{ homeName(lease.homeCard) }} · 지금 계약 {{ displayDate(lease.currentTerms.startDate) }} –
         {{ displayDate(lease.currentTerms.endDate) }}
@@ -142,7 +143,7 @@ async function reloadLatest() {
           </button>
         </div>
       </form>
-    </template>
+    </div>
     <UnsavedChangesDialog :dirty="dirty" :pending="busy" />
   </section>
 </template>

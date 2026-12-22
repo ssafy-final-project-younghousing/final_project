@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { getLease, saveLeaseCheck } from '../../api/leases.js'
@@ -83,14 +84,14 @@ async function save() {
             : '전입신고와 확정일자를 확인해 주세요.'
       }}
     </p>
-    <ResourceState
-      v-if="loading || error"
+    <ResourceState :has-content="Boolean(lease)" skeleton="checks"
+
       :loading="loading"
       :error="error"
       back="/leases"
       @retry="reload"
     />
-    <form v-else-if="editing" class="stack" @submit.prevent="save">
+    <form v-skeleton="loading" v-if="(lease) && !(error) && (editing)" class="stack" @submit.prevent="save">
       <FormField
         v-for="(label, key) in checkLabels"
         :key="key"
@@ -115,7 +116,7 @@ async function save() {
         </button>
       </div>
     </form>
-    <div v-else class="stack">
+    <div v-skeleton="loading" v-if="(lease) && !(error) && !(editing)" class="stack">
       <dl class="detail-rows">
         <div v-for="(label, key) in checkLabels" :key="key">
           <dt>{{ label }} 확인일</dt>

@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
@@ -114,14 +115,14 @@ async function start() {
           : '주소와 보증금은 다시 입력할 필요가 없어요.'
       }}
     </p>
-    <ResourceState
-      v-if="resource.loading.value || resource.error.value"
+    <ResourceState :has-content="Boolean(resource.data.value)" skeleton="form"
+
       :loading="resource.loading.value"
       :error="resource.error.value"
       back="/refunds"
       @retry="resource.reload"
     />
-    <form v-else class="stack" @submit.prevent="start">
+    <form v-skeleton="resource.loading.value" v-if="(resource.data.value) && !(resource.error.value)" class="stack" @submit.prevent="start">
       <dl class="detail-rows">
         <div>
           <dt>선택한 계약</dt>

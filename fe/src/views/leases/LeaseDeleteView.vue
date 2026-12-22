@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { deleteLease, getLease } from '../../api/leases.js'
@@ -33,14 +34,14 @@ async function remove() {
     </p>
     <h1>계약을 삭제할까요?</h1>
     <p class="page-intro muted">삭제할 계약과 연결된 기록을 확인하세요.</p>
-    <ResourceState
-      v-if="loading || error"
+    <ResourceState :has-content="Boolean(lease)" skeleton="detail"
+
       :loading="loading"
       :error="error"
       back="/leases"
       @retry="reload"
     />
-    <form v-else class="stack" @submit.prevent="remove">
+    <form v-skeleton="loading" v-if="(lease) && !(error)" class="stack" @submit.prevent="remove">
       <section>
         <h2>{{ homeName(lease.homeCard) }}</h2>
         <dl class="detail-rows">

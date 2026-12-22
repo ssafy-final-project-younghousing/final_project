@@ -190,8 +190,8 @@
           FROM lease l
           JOIN lease_version v
             ON v.lease_id = l.lease_id
-           AND v.version_no = (SELECT MAX(v2.version_no) FROM lease_version v2 WHERE v2.lease_id = l.lease_id)
-         WHERE l.deleted_at IS NULL
+         WHERE v.version_no = (SELECT MAX(v2.version_no) FROM lease_version v2 WHERE v2.lease_id = l.lease_id)
+           AND l.deleted_at IS NULL
     </sql>
 
     <select id="findSummary" resultType="com.youthhousing.lease.persistence.LeaseSummaryRow">
@@ -255,8 +255,8 @@
           FROM lease l
           JOIN lease_version v
             ON v.lease_id = l.lease_id
-           AND v.version_no = (SELECT MAX(v2.version_no) FROM lease_version v2 WHERE v2.lease_id = l.lease_id)
-         WHERE l.deleted_at IS NULL
+         WHERE v.version_no = (SELECT MAX(v2.version_no) FROM lease_version v2 WHERE v2.lease_id = l.lease_id)
+           AND l.deleted_at IS NULL
            AND v.end_date &gt; #{today}
            AND NOT EXISTS (SELECT 1 FROM reminder r WHERE r.lease_version_id = v.lease_version_id)
          ORDER BY v.lease_version_id

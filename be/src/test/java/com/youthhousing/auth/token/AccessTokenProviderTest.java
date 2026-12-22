@@ -17,7 +17,8 @@ public class AccessTokenProviderTest {
     static final Instant NOW = Instant.parse("2026-12-14T03:00:00Z");
 
     static AccessTokenProvider provider(String secret, String issuer, Duration ttl, Instant now) {
-        AuthProperties properties = new AuthProperties(new AuthProperties.Jwt(secret, issuer, ttl), null, null);
+        AuthProperties properties = new AuthProperties(new AuthProperties.Jwt(secret, issuer, ttl), null,
+            new AuthProperties.Kakao("test", "", null, null, null, null, null));
         return new AccessTokenProvider(properties, Clock.fixed(now, ZoneOffset.UTC));
     }
 

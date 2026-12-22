@@ -26,6 +26,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.util.UriComponentsBuilder;
 
 /** 공통 Auth · 카카오 로그인. 설계 원본은 static/openapi/feat3-feat4.yaml의 Auth 태그. */
 @Tag(name = "Auth", description = "카카오 소셜 로그인, 토큰 재발급, 로그아웃")
@@ -60,6 +63,40 @@ public class AuthController {
                         refreshTokenCookies.issue(outcome.refreshToken()).toString())
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")
                 .body(ApiEnvelope.ok(outcome.result()));
+    }
+
+    /** 카카오가 인가 코드를 전달하는 서버 전용 콜백. 토큰 교환과 자체 JWT 발급을 모두 백엔드에서 수행한다. */
+    @GetMapping("/kakao/callback")
+    public ResponseEntity<Void> kakaoCallback(@RequestParam(required = false) String code,
+            @RequestParam(required = false) String error,
+            @RequestParam(required = false) String state) {
+        String callbackUri = authService.kakaoCallbackUri();
+        if (error != null || code == null || code.isBlank()) {
+            return redirect(frontendUrl("/auth/kakao/callback?reason=cancelled"));
+        }
+        try {
+            LoginOutcome outcome = authService.loginWithKakao(new KakaoLoginRequest(code, callbackUri));
+            var targetBuilder = UriComponentsBuilder.fromUriString(authService.frontendBaseUrl())
+                    .path("/auth/kakao/callback")
+                    .queryParam("state", state == null ? "" : state)
+                    .build().encode();
+            String target = targetBuilder.toUriString();
+            return ResponseEntity.status(302)
+                    .header(HttpHeaders.LOCATION, target)
+                    .header(HttpHeaders.SET_COOKIE, refreshTokenCookies.issue(outcome.refreshToken()).toString())
+                    .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                    .build();
+        } catch (RuntimeException failure) {
+            return redirect(frontendUrl("/auth/kakao/callback?reason=failed"));
+        }
+    }
+
+    private ResponseEntity<Void> redirect(String location) {
+        return ResponseEntity.status(302).header(HttpHeaders.LOCATION, location).build();
+    }
+
+    private String frontendUrl(String path) {
+        return authService.frontendBaseUrl() + path;
     }
 
     @Operation(operationId = "refreshAccessToken", summary = "Access 토큰 재발급", description = """

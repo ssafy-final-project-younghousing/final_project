@@ -9,7 +9,8 @@ import org.junit.jupiter.api.Test;
 class RefreshTokenCookiesTest {
 
     RefreshTokenCookies cookies = new RefreshTokenCookies(
-            new AuthProperties(null, new AuthProperties.RefreshToken(Duration.ofDays(14), true), null));
+            new AuthProperties(null, new AuthProperties.RefreshToken(Duration.ofDays(14), true),
+                new AuthProperties.Kakao("test", "", null, null, null, null, null)));
 
     @Test
     void 발급_쿠키는_14일_HttpOnly_Secure_SameSite_Lax이고_auth_경로에만_실린다() {

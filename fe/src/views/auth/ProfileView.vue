@@ -41,7 +41,8 @@ const selectedHome = computed(
         <h2>{{ auth.user.nickname }}님</h2>
         <p class="muted">내 정보와 주거 기록을 관리해요.</p>
         <nav class="profile-actions" aria-label="계정 관리">
-          <RouterLink :to="{ name: 'profile-edit' }">내 정보 수정</RouterLink>
+          <RouterLink v-if="auth.user.nickname === '사용자'" to="/profile/edit?setup=1&redirect=/profile">닉네임 등록</RouterLink>
+          <RouterLink v-else :to="{ name: 'profile-edit' }">내 정보 수정</RouterLink>
           <RouterLink :to="{ name: 'logout' }">로그아웃</RouterLink>
           <RouterLink class="danger" :to="{ name: 'withdraw' }">회원탈퇴</RouterLink>
         </nav>

@@ -30,13 +30,15 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Kakao Local 응답을 앱 계약으로 변환하며 키는 서버에만 유지합니다. */
+/** 검색·좌표는 OSM·Photon을 사용하고 국내 법정동 코드·수동 지번을 검증한다. */
 @Component
 @Profile("!api-contract")
 public class KakaoAddressAdapter implements GeocodingPort {
     private final String key;
     private final JsonMapper json;
     private final HousingMapper mapper;
+    private final OpenStreetSearchClient openSearch;
+    private final Map<String, AddressCoordinates> openCoordinates = new LinkedHashMap<>();
     private final HttpClient client =
         HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
     private final Map<String, Cached> cache = new LinkedHashMap<>();
@@ -45,13 +47,51 @@ public class KakaoAddressAdapter implements GeocodingPort {
         JsonNode value,
         long expires) {}
 
-    public KakaoAddressAdapter(@Value("${KAKAO_MAP_REST_API_KEY:}") String key, JsonMapper json, HousingMapper mapper) {
+    public KakaoAddressAdapter(@Value("${KAKAO_MAP_REST_API_KEY:}") String key, JsonMapper json, HousingMapper mapper, OpenStreetSearchClient openSearch) {
         this.key = key;
         this.json = json;
         this.mapper = mapper;
+        this.openSearch = openSearch;
     }
 
     public AddressResult search(String query, int size) {
+        var items = new LinkedHashMap<String, AddressItem>();
+        var features = openSearch.search(query, size, "&bbox=124,33,132,39").path("features");
+        for (var feature : features) {
+            var property = feature.path("properties");
+            if (!"KR".equalsIgnoreCase(property.path("countrycode").asText())) continue;
+            String city = property.path("city").asText("");
+            String district = property.path("county").asText("");
+            String locality = property.path("locality").asText("");
+            String name = property.path("name").asText(property.path("street").asText(""));
+            String number = property.path("housenumber").asText("");
+            String label = String.join(" ", city, district, locality, name, number).replaceAll("\\s+", " ").strip();
+            if (label.isBlank() || locality.isBlank() || items.containsKey(label)) continue;
+            // OSM에는 한국 법정동 코드가 없으므로 기존 국내 주소 검증으로 행정 코드만 보완한다.
+            var verified = domesticSearch(city + " " + district + " " + locality, 1);
+            if (verified.items().isEmpty()) continue;
+            var legal = verified.items().get(0);
+            if (legal.umdName() == null || legal.umdName().isBlank()) continue;
+            items.putIfAbsent(label, new AddressItem(label, label, name,
+                legal.bjdCode(), legal.sggCode(), legal.bjdongCode(), "0", null, null,
+                legal.umdName(), false));
+            var point = feature.path("geometry").path("coordinates");
+            var coordinate = new AddressCoordinates(label,
+                new BigDecimal(point.get(1).asText()), new BigDecimal(point.get(0).asText()),
+                "OPENSTREETMAP", "STREET_OR_PLACE");
+            mapper.cache("osm-coordinate:" + Integer.toHexString(label.hashCode()),
+                json.writeValueAsString(coordinate), "https://www.openstreetmap.org/copyright");
+            synchronized (openCoordinates) {
+                if (openCoordinates.size() >= 200) openCoordinates.remove(openCoordinates.keySet().iterator().next());
+                openCoordinates.put(label, new AddressCoordinates(label,
+                    new BigDecimal(point.get(1).asText()), new BigDecimal(point.get(0).asText()),
+                    "OPENSTREETMAP", "STREET_OR_PLACE"));
+            }
+        }
+        return new AddressResult(new ArrayList<>(items.values()), features.size() >= size);
+    }
+
+    private AddressResult domesticSearch(String query, int size) {
         var data = fetch(query, size);
         if (!data.path("documents").isEmpty()) return addresses(data);
 
@@ -104,6 +144,15 @@ public class KakaoAddressAdapter implements GeocodingPort {
 
     @Override
     public AddressCoordinates coordinates(String address) {
+        synchronized (openCoordinates) {
+            var point = openCoordinates.get(address);
+            if (point != null) return point;
+        }
+        var saved = mapper.cached("osm-coordinate:" + Integer.toHexString(address.hashCode()));
+        if (saved != null) {
+            var coordinate = json.readValue(saved, AddressCoordinates.class);
+            if (address.equals(coordinate.addressText())) return coordinate;
+        }
         var documents = fetch(address, 1).path("documents");
         if (documents.isEmpty()) throw new BusinessException(ErrorCode.INVALID_REQUEST);
         var item = documents.get(0);

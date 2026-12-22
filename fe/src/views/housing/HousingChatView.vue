@@ -12,8 +12,9 @@ const route = useRoute(),
   answer = ref(null),
   keyFor = createRequestKeys()
 async function send() {
-  if (!question.value.trim()) return
+  if (busy.value || !question.value.trim()) return
   busy.value = true
+  answer.value = null
   error.value = null
   try {
     const json = { focusQuestion: question.value.trim() }
@@ -33,10 +34,19 @@ async function send() {
       :back="{ name: 'home-detail', params: { homeCardId: route.params.homeCardId } }"
     />
     <div class="housing-burden-result">월세·관리비·대출 납입액을 나누어 살펴볼까요?</div>
-    <div v-if="answer" class="stack">
+    <p v-if="busy" role="status">저장한 계산과 주변 거래를 확인하고 있어요…</p>
+    <div v-if="answer" class="stack" aria-live="polite">
+      <p v-if="answer.reason">{{ answer.reason }}</p>
       <p v-for="text in [...(answer.pros || []), ...(answer.cautions || [])]" :key="text">
         {{ text }}
       </p>
+      <template v-if="answer.preContractChecklist?.length">
+        <h2>계약 전 확인할 사항</h2>
+        <ul>
+          <li v-for="item in answer.preContractChecklist" :key="item">{{ item }}</li>
+        </ul>
+      </template>
+      <p v-if="answer.disclaimer" class="muted">{{ answer.disclaimer }}</p>
     </div>
     <ResourceState :error="error" @retry="send" />
     <div class="housing-inline-actions">

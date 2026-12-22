@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getHome, compareHome, deleteHome } from '../../api/housing.js'
@@ -51,11 +52,11 @@ async function remove() {
       :current="3"
       :reachable="3"
       @select="$event < 3 && router.push({ name: 'homes' })"
-    /><ResourceState
+    /><ResourceState :has-content="Boolean(detail.data.value)" skeleton="home-detail"
       :loading="detail.loading.value"
       :error="detail.error.value"
       @retry="detail.reload"
-    /><template v-if="card"
+    /><div class="skeleton-inline" v-skeleton="detail.loading.value" v-if="card"
       ><PageHeading
         :title="card.cardLabel || card.addressText"
         :description="card.addressText + ' · 내가 저장한 집'"
@@ -80,11 +81,11 @@ async function remove() {
           </div>
           <section class="housing-section stack">
             <h2>주변 거래와 비교</h2>
-            <ResourceState
+            <ResourceState :has-content="Boolean(comparison.data.value)" skeleton="stats"
               :loading="comparison.loading.value"
               :error="comparison.error.value"
               @retry="comparison.reload"
-            /><template v-if="comparison.data.value"
+            /><div class="skeleton-inline" v-skeleton="comparison.loading.value" v-if="comparison.data.value"
               ><p v-if="comparison.data.value.status !== 'NORMAL'" class="notice">
                 비교할 거래 자료가 아직 충분하지 않아요. 입력한 조건의 월 부담은 계산할 수 있어요.
               </p>
@@ -99,8 +100,7 @@ async function remove() {
                 <div>
                   <small>거래 표본</small><strong>{{ comparison.data.value.sampleCount }}건</strong>
                 </div>
-              </div></template
-            ><RouterLink
+              </div></div><RouterLink
               class="button button-primary"
               :to="{ name: 'home-evidence', params: { homeCardId: id } }"
               >거래 근거와 건물 상세</RouterLink
@@ -148,7 +148,6 @@ async function remove() {
         :error="deleteError?.message || ''"
         @confirm="remove"
         >기존 계약과 반환 기록은 유지됩니다.</ConfirmDialog
-      ></template
-    >
+      ></div>
   </section>
 </template>

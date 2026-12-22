@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { fieldError } from '../../api/http.js'
@@ -55,14 +56,14 @@ async function save() {
           : '입금일과 실제 받은 금액을 입력하세요.'
       }}
     </p>
-    <ResourceState
-      v-if="loading || loadError"
+    <ResourceState :has-content="Boolean(lease)" skeleton="refund-form"
+
       :loading="loading"
       :error="loadError"
       back="/leases"
       @retry="reload"
     />
-    <div v-else-if="result" class="panel stack">
+    <div v-skeleton="loading" v-if="(lease) && !(loadError) && (result)" class="panel stack">
       <dl class="detail-rows">
         <div>
           <dt>현재 보증금</dt>
@@ -86,11 +87,11 @@ async function save() {
         >
       </div>
     </div>
-    <div v-else-if="lease.remaining <= 0" class="panel stack">
+    <div v-skeleton="loading" v-if="(lease) && !(loadError) && !(result) && (lease.remaining <= 0)" class="panel stack">
       <h2>남은 보증금이 없어요</h2>
       <RouterLink class="button button-secondary" :to="detail">계약 상세</RouterLink>
     </div>
-    <form v-else class="stack" @submit.prevent="save">
+    <form v-skeleton="loading" v-if="(lease) && !(loadError) && !(result) && !(lease.remaining <= 0)" class="stack" @submit.prevent="save">
       <FormField
         v-model="paidOn"
         label="입금일"

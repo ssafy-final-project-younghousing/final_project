@@ -1,4 +1,6 @@
 <script setup>
+import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue'
+import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, ref, watch, onScopeDispose } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth.js'
@@ -222,11 +224,11 @@ const blockLabels = {
       :title="applying ? '신청 전에 확인하세요' : isNotice ? '모집공고 상세' : '정책 상세'"
       description="원문을 확인한 뒤 공식 신청으로 이어가세요."
       :back="{ name: isNotice ? 'notices' : 'policies' }"
-    /><ResourceState
+    /><ResourceState :has-content="Boolean(data.data.value)" skeleton="policy-detail"
       :loading="data.loading.value"
       :error="data.error.value"
       @retry="data.reload"
-    /><template v-if="data.data.value"
+    /><div class="skeleton-inline" v-skeleton="data.loading.value" v-if="data.data.value"
       ><article class="stack">
         <h2>{{ data.data.value.title }}</h2>
         <p class="muted">
@@ -291,8 +293,8 @@ const blockLabels = {
               방금 입력한 조건과 정책 원문을 대조해 핵심 자격·준비 서류·신청 방법을 한눈에 정리해
               드려요.
             </p>
-            <ResourceState :error="error" @retry="requestBriefing" />
-            <div v-if="answer" class="housing-burden-result stack">
+            <LoadingSkeleton v-if="busy && !answer" layout="answer" label="신청 안내를 정리하고 있어요." /><ResourceState :error="error" @retry="requestBriefing" />
+            <div v-skeleton="busy" v-if="answer" class="housing-burden-result stack">
               <p class="apply-answer">{{ answer.answer }}</p>
               <ul v-if="answer.citations?.length" class="apply-citations">
                 <li v-for="citation in answer.citations" :key="citation.resourceId">
@@ -328,7 +330,7 @@ const blockLabels = {
               </button>
             </div>
             <ResourceState
-              :error="bookmarkError || bookmark.error.value"
+              skeleton="rows" :rows="2" :loading="bookmark.loading.value" :error="bookmarkError || bookmark.error.value"
               @retry="bookmark.reload"
             />
             <div class="apply-progress">
@@ -471,8 +473,8 @@ const blockLabels = {
             내 조건으로 가능할까?
           </button>
         </div>
-        <p v-if="busy" class="notice" role="status">AI 비서가 정책 원문을 확인하고 있어요…</p>
-        <p v-if="answer" class="housing-burden-result apply-answer">{{ answer.answer }}</p>
+        <LoadingSkeleton v-if="busy && !answer" layout="answer" label="AI 비서가 정책 원문을 확인하고 있어요." />
+        <p v-skeleton="busy" v-if="answer" class="housing-burden-result apply-answer">{{ answer.answer }}</p>
         <ul v-if="answer?.citations?.length">
           <li v-for="citation in answer.citations" :key="citation.resourceId">
             <a
@@ -514,7 +516,7 @@ const blockLabels = {
         :error="error"
         @ask="quickAsk"
         @briefing="requestBriefing"
-    /></template>
+    /></div>
   </section>
 </template>
 

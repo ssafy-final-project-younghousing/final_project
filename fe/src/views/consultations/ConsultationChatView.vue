@@ -1,4 +1,6 @@
 <script setup>
+import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue'
+import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import {
@@ -185,14 +187,14 @@ async function send(text = question.value, retry = false) {
         >이전</RouterLink
       >
     </p>
-    <ResourceState
-      v-if="resource.loading.value || resource.error.value"
+    <ResourceState :has-content="Boolean(resource.data.value)" skeleton="chat"
+
       :loading="resource.loading.value"
       :error="resource.error.value"
       back="/refunds"
       @retry="resource.reload"
     />
-    <div v-else class="chat-layout">
+    <div v-skeleton="resource.loading.value" v-if="(resource.data.value) && !(resource.error.value)" class="chat-layout">
       <aside class="chat-context stack">
         <h2>내 계약과 함께<br />이어서 상담해요</h2>
         <strong>{{ homeName(lease.homeCard) }}</strong>
@@ -237,6 +239,7 @@ async function send(text = question.value, retry = false) {
           >
             이전 대화 보기
           </button>
+          <LoadingSkeleton v-if="loadingOlder" layout="answer" label="이전 대화를 불러오고 있어요." />
           <p v-if="historyFailure" role="alert" class="chat-error">{{ historyFailure }}</p>
           <article class="chat-message assistant">
             <small>주거안심 AI</small>
@@ -260,7 +263,7 @@ async function send(text = question.value, retry = false) {
               </div>
             </details>
           </article>
-          <p v-if="busy" role="status" class="muted">계약과 근거를 확인하고 있어요…</p>
+          <LoadingSkeleton v-if="busy" layout="answer" label="계약과 근거를 확인하고 있어요." />
           <div v-if="failure" role="alert" class="chat-error">
             <p>{{ failure.message }}</p>
             <button

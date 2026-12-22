@@ -1,4 +1,6 @@
 <script setup>
+import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue'
+import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import {
@@ -183,14 +185,14 @@ function citationRefs(ids) {
       }}
     </h1>
 
-    <ResourceState
-      v-if="loading || loadError"
+    <ResourceState :has-content="Boolean(consultation)" skeleton="detail"
+
       :loading="loading"
       :error="loadError"
       back="/refunds"
       @retry="load()"
     />
-    <div v-else class="case-content">
+    <div v-skeleton="loading" v-if="(consultation) && !(loadError)" class="case-content">
       <p v-if="pollError && consultation.status !== 'ANALYZING'" class="status-error" role="alert">
         최신 정보를 확인하지 못했어요. {{ pollError.message }}
         <button class="button button-secondary" type="button" @click="load({ silent: true })">
@@ -276,7 +278,7 @@ function citationRefs(ids) {
         aria-live="polite"
       >
         <h2>계약과 근거를 함께 확인하고 있어요</h2>
-        <p class="muted">잠시만 기다려 주세요. 결과가 나오면 이 화면에 바로 보여 드려요.</p>
+        <p class="muted">잠시만 기다려 주세요. 결과가 나오면 이 화면에 바로 보여 드려요.</p><LoadingSkeleton layout="detail" :rows="4" label="상담 결과를 분석하고 있어요." />
         <p v-if="pollError" class="status-error" role="alert">
           {{ pollError.message }}
           <button class="button button-secondary" type="button" @click="load({ silent: true })">

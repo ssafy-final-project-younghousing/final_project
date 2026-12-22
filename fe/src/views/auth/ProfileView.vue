@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { listPolicyBookmarks } from '../../api/support.js'
@@ -53,19 +54,19 @@ const selectedHome = computed(
             <h2>내가 선택한 집</h2>
             <RouterLink :to="{ name: 'saved-homes' }">집 카드 관리 →</RouterLink>
           </div>
-          <ResourceState
+          <ResourceState :has-content="Boolean(selectedHome)" skeleton="home"
             :loading="homes.loading.value"
             :error="homes.error.value"
             @retry="homes.reload"
           />
-          <HomeCard v-if="selectedHome" :card="selectedHome" />
+          <HomeCard v-skeleton="homes.loading.value" v-if="selectedHome" :card="selectedHome" />
           <div v-else-if="!homes.loading.value && !homes.error.value" class="stack">
             <p class="muted">아직 저장한 집이 없어요.</p>
             <RouterLink class="button button-secondary" :to="{ name: 'home-new' }"
               >첫 집 카드 추가</RouterLink
             >
           </div>
-          <RouterLink
+          <RouterLink v-skeleton="homes.loading.value"
             v-if="selectedHome"
             class="text-action"
             :to="{ name: 'lease-new', query: { homeCardId: selectedHome.homeCardId } }"
@@ -77,13 +78,13 @@ const selectedHome = computed(
             <h2>내 계약</h2>
             <RouterLink :to="{ name: 'leases' }">전체 보기</RouterLink>
           </div>
-          <ResourceState
+          <ResourceState :has-content="Boolean(resource.data.value)" skeleton="records"
             :loading="resource.loading.value"
             :error="resource.error.value"
             @retry="resource.reload"
           />
-          <p v-if="resource.data.value?.leases.length === 0" class="muted">등록된 계약이 없어요.</p>
-          <article
+          <p v-skeleton="resource.loading.value" v-if="resource.data.value?.leases.length === 0" class="muted">등록된 계약이 없어요.</p>
+          <article v-skeleton="resource.loading.value"
             v-for="lease in resource.data.value?.leases.slice(0, 3) || []"
             :key="lease.leaseId"
             class="profile-record"
@@ -109,11 +110,12 @@ const selectedHome = computed(
             <h2>저장한 상담 정보</h2>
             <RouterLink :to="{ name: 'refunds' }">반환 상담 시작</RouterLink>
           </div>
+          <ResourceState skeleton="records" :loading="resource.loading.value" :has-content="Boolean(resource.data.value)" :error="resource.error.value" @retry="resource.reload" />
           <p v-if="resource.data.value?.records.length === 0" class="muted">
             계약을 등록하면 상담 정보도 여기에서 관리할 수 있어요.
           </p>
           <article
-            v-for="record in resource.data.value?.records || []"
+            v-skeleton="resource.loading.value" v-for="record in resource.data.value?.records || []"
             :key="record.lease.leaseId"
             class="profile-record"
           >
@@ -136,15 +138,15 @@ const selectedHome = computed(
             <h2>관심 정책</h2>
             <RouterLink :to="{ name: 'policies' }">정책 탐색</RouterLink>
           </div>
-          <ResourceState
+          <ResourceState :has-content="Boolean(savedPolicies.data.value)" skeleton="records"
             :loading="savedPolicies.loading.value"
             :error="savedPolicies.error.value"
             @retry="savedPolicies.reload"
           />
-          <p v-if="savedPolicies.data.value?.total === 0" class="muted">
+          <p v-skeleton="savedPolicies.loading.value" v-if="savedPolicies.data.value?.total === 0" class="muted">
             아직 저장한 정책이 없어요.
           </p>
-          <RouterLink
+          <RouterLink v-skeleton="savedPolicies.loading.value"
             v-for="policy in savedPolicies.data.value?.items || []"
             :key="policy.policyId"
             :to="{

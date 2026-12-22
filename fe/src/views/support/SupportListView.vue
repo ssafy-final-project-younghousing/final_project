@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useHousingStore } from '../../stores/housing.js'
@@ -278,11 +279,11 @@ function search() {
       </aside>
       <section class="stack">
         <h2>{{ notices ? '모집공고' : '추천 정책' }} {{ data.data.value?.total ?? 0 }}건</h2>
-        <ResourceState
+        <ResourceState :has-content="Boolean(data.data.value?.items.length)" skeleton="policies"
           :loading="data.loading.value"
           :error="data.error.value"
           @retry="data.reload"
-        /><template v-if="data.data.value"
+        /><div class="skeleton-inline" v-skeleton="data.loading.value" v-if="data.data.value"
           ><article
             v-for="(item, idx) in data.data.value.items"
             :key="item.policyId || item.noticeId"
@@ -340,8 +341,7 @@ function search() {
             >
               다음
             </button>
-          </div></template
-        >
+          </div></div>
       </section>
     </div>
     <AiSupportDrawer v-if="!analyzing && selected" :policy-title="notices ? '모집공고' : '지원 정책'"

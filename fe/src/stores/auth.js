@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { developerMockMode, setDeveloperMockMode } from '../dev/session.js'
+import { presenting, developerMockMode, setDeveloperMockMode } from '../dev/session.js'
 import { endSession, getMe, kakaoLogin, refreshAccess, updateMe, withdraw } from '../api/auth.js'
 
 function configuredLocalDevUserId() {
@@ -67,7 +67,7 @@ export const useAuthStore = defineStore('auth', () => {
   function restore() {
     if (restoreFlight) return restoreFlight
     if (status.value !== 'unknown') return Promise.resolve()
-    const realApiUserId = configuredLocalDevUserId()
+    const realApiUserId = presenting ? null : configuredLocalDevUserId()
     if (
       import.meta.env.DEV &&
       realApiUserId &&
@@ -124,7 +124,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function enterDeveloperMode(options) {
-    if (!import.meta.env.DEV) return
+    if (!import.meta.env.DEV || presenting) return
     const mock = await import('../dev/mockApi.js')
     const profile = mock.activateMockMode(options)
     localStorage.removeItem('housing-dev-real-api-v1')
@@ -135,7 +135,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function leaveDeveloperMode(useLocal = true) {
-    if (!import.meta.env.DEV) return
+    if (!import.meta.env.DEV || presenting) return
     setDeveloperMockMode(false)
     localStorage.setItem('housing-dev-real-api-v1', useLocal ? 'on' : 'oauth')
     const userId = configuredLocalDevUserId()

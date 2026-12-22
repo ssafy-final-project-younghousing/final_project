@@ -1,5 +1,5 @@
 // Loaded only by Vite development builds. Mock writes never reach the backend.
-import { setDeveloperMockMode } from './session.js'
+import { presenting, setDeveloperMockMode } from './session.js'
 
 const key = 'housing-dev-mock-data-v1'
 const now = () => new Date().toISOString()
@@ -95,6 +95,11 @@ function fresh() {
 }
 function state() {
   if (memory) return memory
+  if (presenting) {
+    memory = fresh()
+    analyze(memory.cases[0])
+    return memory
+  }
   try {
     memory = JSON.parse(localStorage.getItem(key))
   } catch {
@@ -104,6 +109,7 @@ function state() {
   return memory
 }
 function persist() {
+  if (presenting) return
   localStorage.setItem(key, JSON.stringify(state()))
 }
 export function activateMockMode({ reset = false } = {}) {

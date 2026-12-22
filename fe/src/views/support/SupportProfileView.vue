@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onScopeDispose } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHousingStore } from '../../stores/housing.js'
 import { useAuthStore } from '../../stores/auth.js'
@@ -7,6 +7,7 @@ import { getProfile, saveProfile, medianIncome } from '../../api/support.js'
 import SupportConditionsForm from '../../components/housing/SupportConditionsForm.vue'
 import PageHeading from '../../components/housing/PageHeading.vue'
 import JourneyStepper from '../../components/housing/JourneyStepper.vue'
+import { vSkeleton } from '../../directives/skeleton.js'
 import ResourceState from '../../components/common/ResourceState.vue'
 import { won } from '../../utils/housing.js'
 const store = useHousingStore(),
@@ -17,18 +18,26 @@ const store = useHousingStore(),
   income = ref(null),
   incomeError = ref(null),
   canSubmit = ref(false),
-  subStep = ref(1)
+  subStep = ref(1),
+  profileLoading = ref(Boolean(auth.user)),
+  incomeLoading = ref(false)
+const profileController = new AbortController()
+let incomeController
+onScopeDispose(() => { profileController.abort(); incomeController?.abort() })
 onMounted(async () => {
   if (auth.user) {
     try {
-      const profile = await getProfile()
+      const profile = await getProfile(profileController.signal)
+      if (profileController.signal.aborted) return
       if (profile.exists) {
         Object.keys(store.profile).forEach((key) => {
           if (Object.hasOwn(profile, key)) store.profile[key] = profile[key]
         })
       }
     } catch (e) {
-      error.value = e
+      if (!profileController.signal.aborted) error.value = e
+    } finally {
+      if (!profileController.signal.aborted) profileLoading.value = false
     }
   }
 })
@@ -45,11 +54,18 @@ async function next() {
   }
 }
 async function showIncome() {
+  incomeController?.abort()
+  incomeController = new AbortController()
+  const signal = incomeController.signal
   incomeError.value = null
+  incomeLoading.value = true
   try {
-    income.value = await medianIncome()
+    const response = await medianIncome(signal)
+    if (!signal.aborted) income.value = response
   } catch (e) {
-    incomeError.value = e
+    if (!signal.aborted) incomeError.value = e
+  } finally {
+    if (!signal.aborted) incomeLoading.value = false
   }
 }
 </script>
@@ -72,14 +88,14 @@ async function showIncome() {
         >
       </template>
     </PageHeading>
-    <form @submit.prevent="next">
+    <ResourceState skeleton="form" :has-content="true" :loading="profileLoading" /><form v-skeleton="profileLoading" @submit.prevent="next">
       <SupportConditionsForm
         :values="store.profile"
         conversational
         @complete="next"
         @ready-change="canSubmit = $event"
         @step-change="subStep = $event"
-        ><button type="button" class="button button-outline" @click="showIncome">
+        ><button type="button" class="button button-outline" :disabled="incomeLoading" @click="showIncome">
           소득 구간 기준 안내
         </button></SupportConditionsForm
       ><ResourceState :error="error" @retry="next" />
@@ -92,8 +108,8 @@ async function showIncome() {
         </button>
       </div>
     </form>
-    <ResourceState :error="incomeError" @retry="showIncome" />
-    <section v-if="income" class="panel housing-section stack">
+    <ResourceState skeleton="table" :loading="incomeLoading" :error="incomeError" @retry="showIncome" />
+    <section v-if="income && !incomeLoading" class="panel housing-section stack">
       <h2>{{ income.baseYear }}년 소득 기준</h2>
       <p class="muted">{{ income.sourceNotice }}</p>
       <a

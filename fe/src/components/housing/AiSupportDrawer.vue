@@ -1,4 +1,5 @@
 <script setup>
+import LoadingSkeleton from '../common/LoadingSkeleton.vue'
 import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth.js'
@@ -110,9 +111,7 @@ function submitBriefing() {
           <!-- 대화 영역 -->
           <div v-if="lastQuestion" class="ai-chat-flow">
             <div class="ai-bubble user">{{ lastQuestion }}</div>
-            <div v-if="busy" class="ai-bubble bot loading">
-              정책 원문을 꼼꼼히 확인하고 있어요…
-            </div>
+            <LoadingSkeleton v-if="busy" layout="answer" label="정책 원문을 꼼꼼히 확인하고 있어요." />
             <div v-else-if="error" class="ai-bubble bot error">
               <p>{{ error.message || '답변을 불러오지 못했어요.' }}</p>
               <button

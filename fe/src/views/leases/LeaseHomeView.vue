@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { RouterLink, useRoute } from 'vue-router'
 import { getHome } from '../../api/housing.js'
 import { listLeases } from '../../api/leases.js'
@@ -20,14 +21,14 @@ const { data, loading, error, reload } = useResource(
     <p class="breadcrumb"><RouterLink :to="{ name: 'saved-homes' }">이전</RouterLink></p>
     <h1>내 집 카드</h1>
     <p class="muted page-intro">저장한 집과 연결된 계약을 확인하세요.</p>
-    <ResourceState
-      v-if="loading || error"
+    <ResourceState :has-content="Boolean(data)" skeleton="detail"
+
       :loading="loading"
       :error="error"
       back="/profile/homes"
       @retry="reload"
     />
-    <div v-else class="stack">
+    <div v-skeleton="loading" v-if="(data) && !(error)" class="stack">
       <section class="stack">
         <h2>{{ data.home.cardLabel || data.home.addressText }}</h2>
         <p class="muted">{{ data.home.addressText }}</p>

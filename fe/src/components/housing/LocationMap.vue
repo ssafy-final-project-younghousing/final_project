@@ -3,6 +3,7 @@ import { computed, ref, watch, onScopeDispose } from 'vue'
 import { request } from '../../api/http.js'
 import { query, getDongClusters } from '../../api/housing.js'
 import { createLocationMap } from '../../utils/locationMapEngine.js'
+import LoadingSkeleton from '../common/LoadingSkeleton.vue'
 import mapPreview from '../../assets/housing/map-preview.png'
 const props = defineProps({
   address: { type: String, default: '' },
@@ -13,7 +14,8 @@ const props = defineProps({
 const emit = defineEmits(['select-dong', 'select-place'])
 const target = ref(null),
   coordinates = ref(null),
-  ready = ref(false)
+  ready = ref(false),
+  mapLoading = ref(false)
 const message = ref('주소를 선택하면 위치를 확인할 수 있어요.'),
   clusterMessage = ref('')
 const category = ref('APT'),
@@ -155,6 +157,7 @@ watch(
     const abort = new AbortController()
     controller = abort
     ready.value = false
+    mapLoading.value = Boolean(address)
     coordinates.value = null
     placeSource.value = ''
     places.value = []
@@ -197,6 +200,8 @@ watch(
           message.value = coordinates.value
             ? '확인된 위치는 지도 링크에서 열 수 있어요.'
             : '위치를 확인하지 못했어요. 주소를 다시 확인해 주세요.'
+      } finally {
+        if (!abort.signal.aborted) mapLoading.value = false
       }
     }, 350)
     onCleanup(() => {
@@ -214,14 +219,15 @@ onScopeDispose(() => {
 </script>
 <template>
   <figure class="location-map" :class="{ 'map-ready': ready }">
+    <div v-if="mapLoading" class="map-skeleton"><LoadingSkeleton layout="map" label="지도와 주소 위치를 불러오고 있어요." /></div>
     <div ref="target" class="location-map-canvas" aria-label="선택한 주소의 실제 위치" />
-    <div v-if="!ready && coordinates" class="map-location">
+    <div v-if="!mapLoading && !ready && coordinates" class="map-location">
       <strong>{{ coordinates.addressText }}</strong>
       <a class="button button-primary" :href="mapLink" target="_blank" rel="noopener noreferrer"
         >OpenStreetMap에서 위치 보기 ↗</a
       >
     </div>
-    <img v-else-if="!ready" :src="mapPreview" alt="지도 미리보기 예시" loading="lazy" />
+    <img v-else-if="!mapLoading && !ready" :src="mapPreview" alt="지도 미리보기 예시" loading="lazy" />
     <figcaption>
       <span>{{ ready || coordinates ? message : '예시 지도 · ' + message }}</span><a
         v-if="coordinates && ready"
@@ -252,7 +258,7 @@ onScopeDispose(() => {
         {{ label }}
       </button>
     </div>
-    <p v-if="placesBusy" role="status">주변 시설을 확인하고 있어요.</p>
+    <LoadingSkeleton v-if="placesBusy" layout="places" :count="5" label="주변 시설을 확인하고 있어요." />
     <div v-else-if="placesError" role="alert">
       {{ placesError }} <button type="button" @click="loadPlaces">다시 시도</button>
     </div>
@@ -278,6 +284,8 @@ onScopeDispose(() => {
   </section>
 </template>
 <style scoped>
+.map-skeleton { position: absolute; inset: 0; z-index: 2; }
+.map-skeleton :deep(.skeleton-layout), .map-skeleton :deep(.skeleton-map) { height: 100%; border-radius: inherit; }
 .map-location {
   display: grid;
   justify-items: center;
@@ -327,6 +335,8 @@ onScopeDispose(() => {
 </style>
 
 <style scoped>
+.map-skeleton { position: absolute; inset: 0; z-index: 2; }
+.map-skeleton :deep(.skeleton-layout), .map-skeleton :deep(.skeleton-map) { height: 100%; border-radius: inherit; }
 .location-map :deep(.location-map-cluster) {
   border: 1px solid #3157e8;
   border-radius: 999px;
@@ -341,6 +351,8 @@ onScopeDispose(() => {
 </style>
 
 <style scoped>
+.map-skeleton { position: absolute; inset: 0; z-index: 2; }
+.map-skeleton :deep(.skeleton-layout), .map-skeleton :deep(.skeleton-map) { height: 100%; border-radius: inherit; }
 .nearby-places {
   margin-top: 20px;
   min-width: 0;
@@ -423,6 +435,8 @@ onScopeDispose(() => {
 </style>
 
 <style scoped>
+.map-skeleton { position: absolute; inset: 0; z-index: 2; }
+.map-skeleton :deep(.skeleton-layout), .map-skeleton :deep(.skeleton-map) { height: 100%; border-radius: inherit; }
 .location-map :deep(.location-poi-icon) {
   width: max-content !important;
   border: 0;

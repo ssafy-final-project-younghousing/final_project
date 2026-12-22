@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { reactive, ref, computed, onScopeDispose } from 'vue'
 import { useHousingStore } from '../../stores/housing.js'
 import { comparePolicies } from '../../api/support.js'
@@ -23,20 +24,24 @@ const changes = computed(() =>
 async function compare() {
   controller?.abort()
   controller = new AbortController()
+  const signal = controller.signal
   busy.value = true
   error.value = null
   try {
-    result.value = await comparePolicies(
+    const response = await comparePolicies(
       { baseline, changes: changes.value, page: 0, size: 50 },
-      controller.signal,
+      signal,
     )
+    if (!signal.aborted) result.value = response
   } catch (e) {
-    if (!controller.signal.aborted) error.value = e
+    if (!signal.aborted) error.value = e
   } finally {
-    if (!controller.signal.aborted) busy.value = false
+    if (!signal.aborted) busy.value = false
   }
 }
 function reset() {
+  controller?.abort()
+  busy.value = false
   Object.assign(scenario, JSON.parse(JSON.stringify(baseline)))
   result.value = null
   error.value = null
@@ -59,8 +64,8 @@ onScopeDispose(() => controller?.abort())
         </button>
       </div>
     </form>
-    <ResourceState :error="error" @retry="compare" />
-    <section v-if="result" class="housing-section stack" aria-live="polite">
+    <ResourceState skeleton="policies" :loading="busy" :has-content="Boolean(result)" :error="error" label="조건별 정책을 비교하고 있어요." @retry="compare" />
+    <section v-skeleton="busy" v-if="result" class="housing-section stack" aria-live="polite">
       <PageHeading
         :title="
           result.status === 'NO_CHANGE'

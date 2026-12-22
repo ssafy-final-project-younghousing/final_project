@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { listReminders } from '../../api/reminders.js'
@@ -23,11 +24,11 @@ const upcoming = computed(() => (reminders.value ?? []).filter((r) => !r.arrived
     <p class="breadcrumb"><RouterLink :to="{ name: 'leases' }">내 계약</RouterLink></p>
     <h1 id="reminders-title">일정 · 알림</h1>
     <p class="muted page-intro">계약 종료 60일·30일·7일 전 오전 9시에 이 화면으로 알려 드려요.</p>
-    <ResourceState v-if="loading || error" :loading="loading" :error="error" @retry="reload" />
-    <p v-else-if="!reminders.length" class="panel muted">
+    <ResourceState :has-content="Boolean(reminders)" skeleton="records"  :loading="loading" :error="error" @retry="reload" />
+    <p v-skeleton="loading" v-if="(reminders) && !(error) && (!reminders.length)" class="panel muted">
       예정된 알림이 없어요. 계약을 등록하면 종료일 기준으로 알림이 잡혀요.
     </p>
-    <div v-else class="reminder-groups">
+    <div v-skeleton="loading" v-if="(reminders) && !(error) && !(!reminders.length)" class="reminder-groups">
       <section v-if="arrived.length" aria-labelledby="arrived-title">
         <h2 id="arrived-title">받은 알림</h2>
         <ul class="reminder-list">

@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { listLeases } from '../../api/leases.js'
@@ -35,14 +36,14 @@ const registerRoute = computed(() => ({
     <p v-if="!loading && !error" class="muted page-intro">
       전체 {{ leases.length }}건 · 만료가 가까운 순
     </p>
-    <ResourceState
-      v-if="loading || error"
+    <ResourceState :has-content="Boolean(data)" skeleton="leases"
+
       :loading="loading"
       :error="error"
       :back="homeCardId ? { name: 'leases' } : undefined"
       @retry="reload"
     />
-    <div v-else class="lease-list-layout">
+    <div v-skeleton="loading" v-if="(data) && !(error)" class="lease-list-layout">
       <div v-if="leases.length" class="stack">
         <LeaseCard v-for="lease in leases" :key="lease.leaseId" :lease="lease" />
       </div>

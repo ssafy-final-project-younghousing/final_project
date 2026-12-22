@@ -1,4 +1,6 @@
 <script setup>
+import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue'
+import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter, useRoute, onBeforeRouteLeave } from 'vue-router'
 import { useHousingStore } from '../../stores/housing.js'
@@ -59,7 +61,8 @@ const step = ref(1),
   busy = ref(false),
   error = ref(null),
   searchError = ref(null),
-  saved = ref(false)
+  saved = ref(false),
+  editLoading = ref(false)
 const editing = computed(() => Boolean(route.params.homeCardId))
 const keyFor = createRequestKeys()
 const canAdvance = computed(
@@ -134,6 +137,7 @@ watch(
   () => route.params.homeCardId,
   async (id) => {
     if (id) {
+      editLoading.value = true
       busy.value = true
       try {
         Object.assign(form, (await getHome(id)).card)
@@ -142,6 +146,7 @@ watch(
       } catch (e) {
         error.value = e
       } finally {
+        editLoading.value = false
         busy.value = false
       }
     }
@@ -192,6 +197,7 @@ onBeforeRouteLeave(() => {
           </button>
         </div>
       </div>
+      <LoadingSkeleton v-if="searching" layout="addresses" :count="3" label="주소를 검색하고 있어요." />
       <p v-if="searchError" role="status" class="notice">
         주소 자료를 불러오지 못했어요. 아래에서 주소를 직접 입력할 수 있습니다.
       </p>
@@ -214,12 +220,12 @@ onBeforeRouteLeave(() => {
           <section v-if="selectedDong" class="stack" aria-label="선택한 동의 실거래">
             <h2>{{ selectedDong.umdName }} 실거래</h2>
             <p class="muted">현재 매물 목록이 아닌 신고된 거래 내역입니다.</p>
-            <ResourceState
+            <ResourceState :has-content="Boolean(nearby.data.value?.items.length)" skeleton="table"
               :loading="nearby.loading.value"
               :error="nearby.error.value"
               @retry="nearby.reload"
             />
-            <div v-for="item in nearby.data.value?.items || []" :key="item.id" class="detail-rows">
+            <div v-skeleton="nearby.loading.value" v-for="item in nearby.data.value?.items || []" :key="item.id" class="detail-rows">
               {{ item.dealDate }} · {{ item.areaM2 }}㎡ · 보증금 {{ item.depositManwon }}만 / 월세
               {{ item.monthlyRentManwon }}만
             </div>
@@ -276,7 +282,7 @@ onBeforeRouteLeave(() => {
         ><button class="button button-primary" :disabled="!canAdvance">다음</button>
       </div>
     </form>
-    <form v-else @submit.prevent="submit" class="housing-form">
+    <LoadingSkeleton v-else-if="editLoading" layout="form" :rows="7" label="저장한 주택 조건을 불러오고 있어요." /><form v-else @submit.prevent="submit" class="housing-form">
       <div class="form-columns">
         <FormField
           v-model="form.cardLabel"

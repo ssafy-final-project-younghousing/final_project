@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { listConsultations } from '../../api/consultations.js'
@@ -30,14 +31,14 @@ const checks = computed(() =>
   <section class="page page-detail" aria-labelledby="lease-detail-title">
     <p class="breadcrumb"><RouterLink :to="{ name: 'leases' }">내 계약</RouterLink></p>
     <h1 id="lease-detail-title"><span class="subject-highlight">내 계약</span> 상세</h1>
-    <ResourceState
-      v-if="loading || error"
+    <ResourceState :has-content="Boolean(lease)" skeleton="lease-detail"
+
       :loading="loading"
       :error="error"
       back="/leases"
       @retry="reload"
     />
-    <div v-else class="detail-content">
+    <div v-skeleton="loading" v-if="(lease) && !(error)" class="detail-content">
       <p class="muted page-intro">
         <RouterLink
           v-if="!lease.homeCard?.deleted && lease.homeCard?.homeCardId"
@@ -109,14 +110,14 @@ const checks = computed(() =>
       <RefundHistory :lease="lease" @changed="reload" />
       <section aria-labelledby="consultations-title">
         <h2 id="consultations-title">반환 상담 기록</h2>
-        <ResourceState
-          v-if="consultationsLoading || consultationsError"
+        <ResourceState :has-content="Boolean(consultations)" skeleton="records"
+
           :loading="consultationsLoading"
           :error="consultationsError"
           @retry="reloadConsultations"
         />
-        <p v-else-if="!consultations.length" class="muted">아직 상담 기록이 없어요.</p>
-        <ul v-else class="consultation-list">
+        <p v-skeleton="consultationsLoading" v-if="(consultations) && !(consultationsError) && (!consultations.length)" class="muted">아직 상담 기록이 없어요.</p>
+        <ul v-skeleton="consultationsLoading" v-if="(consultations) && !(consultationsError) && !(!consultations.length)" class="consultation-list">
           <li v-for="item in consultations" :key="item.caseId">
             <RouterLink :to="{ name: 'consultation-case', params: { caseId: item.caseId } }">
               {{

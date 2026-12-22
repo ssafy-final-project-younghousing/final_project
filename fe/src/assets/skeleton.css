@@ -1,0 +1,151 @@
+:root {
+  --skeleton-base: #e8ebf0;
+  --skeleton-shine: #f6f7f9;
+}
+.skeleton-block,
+.skeleton-content
+  :where(h1, h2, h3, h4, p, span, small, strong, dt, dd, a, label, button, legend, li, td, th):not(
+    :has(*)
+  ):not(:empty),
+.skeleton-content :where(input, select, textarea, img, svg, canvas) {
+  color: transparent !important;
+  text-shadow: none !important;
+  background: linear-gradient(
+    100deg,
+    var(--skeleton-base) 30%,
+    var(--skeleton-shine) 50%,
+    var(--skeleton-base) 70%
+  ) !important;
+  background-size: 220% 100% !important;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  border-color: transparent !important;
+  border-radius: 5px;
+  box-shadow: none !important;
+}
+.skeleton-block {
+  display: inline-block;
+  flex: none;
+  max-width: 100%;
+  vertical-align: middle;
+  line-height: 1;
+}
+.skeleton-circle {
+  border-radius: 50%;
+}
+.skeleton-content {
+  pointer-events: none;
+  user-select: none;
+  color: transparent !important;
+}
+.skeleton-content * {
+  color: transparent !important;
+  text-shadow: none !important;
+  caret-color: transparent;
+}
+.skeleton-content :where(img, svg, canvas) {
+  object-position: -9999px;
+}
+.skeleton-content :where(input, textarea)::placeholder {
+  color: transparent;
+}
+.skeleton-content :where(p, h1, h2, h3, dt, dd):not(:has(*)) {
+  width: fit-content;
+  min-width: 5ch;
+  max-width: 100%;
+}
+.skeleton-layout {
+  min-width: 0;
+}
+.skeleton-layout .skeleton-lines {
+  display: grid;
+  gap: 12px;
+}
+.skeleton-layout .skeleton-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+}
+.skeleton-layout .skeleton-field {
+  display: grid;
+  gap: 6px;
+}
+.skeleton-layout .skeleton-rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  min-height: 49px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.skeleton-layout .skeleton-chat {
+  min-height: 360px;
+  display: grid;
+  align-content: start;
+  gap: 24px;
+}
+.skeleton-layout .skeleton-bubble {
+  width: 82%;
+  max-width: 640px;
+  border-radius: 16px;
+  padding: 20px;
+  background: var(--surface-soft, #f7f8fb);
+}
+.skeleton-layout .skeleton-bubble:nth-child(even) {
+  justify-self: end;
+  width: 55%;
+}
+.skeleton-layout .skeleton-map {
+  width: 100%;
+  height: 340px;
+  border-radius: 16px;
+}
+.skeleton-layout .skeleton-card {
+  display: grid;
+  gap: 12px;
+}
+.skeleton-layout .skeleton-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.skeleton-layout .skeleton-table :where(th, td) {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.skeleton-layout .skeleton-table th {
+  background: var(--surface-soft, #f7f8fb);
+}
+.skeleton-layout .skeleton-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 35%);
+  gap: 24px;
+  align-items: start;
+}
+.skeleton-layout .skeleton-section {
+  display: grid;
+  gap: 24px;
+}
+.skeleton-inline {
+  display: contents;
+}
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+@media (max-width: 720px) {
+  .skeleton-layout .skeleton-fields,
+  .skeleton-layout .skeleton-split {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block,
+  .skeleton-content * {
+    animation: none !important;
+  }
+}

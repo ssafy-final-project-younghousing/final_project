@@ -1,4 +1,5 @@
 <script setup>
+import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { deleteHome, listHomes } from '../../api/housing.js'
@@ -60,8 +61,8 @@ async function remove() {
           : '살펴볼 집을 선택하고 같은 기준으로 비교해 보세요.'
       }}
     </p>
-    <ResourceState v-if="loading || error" :loading="loading" :error="error" @retry="reload" />
-    <div v-else class="saved-homes-grid">
+    <ResourceState :has-content="Boolean(data)" skeleton="homes"  :loading="loading" :error="error" @retry="reload" />
+    <div v-skeleton="loading" v-if="(data) && !(error)" class="saved-homes-grid">
       <article v-for="home in data?.items || []" :key="home.homeCardId" class="stack saved-home">
         <HomeCard :card="home" />
         <div class="button-row">

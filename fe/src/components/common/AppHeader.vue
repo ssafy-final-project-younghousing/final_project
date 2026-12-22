@@ -2,6 +2,7 @@
 import { RouterLink, useRoute } from 'vue-router'
 import brandSymbol from '../../assets/brand-symbol.png'
 import { useAuthStore } from '../../stores/auth.js'
+import SkeletonBlock from './SkeletonBlock.vue'
 import UserAvatar from './UserAvatar.vue'
 
 defineProps({ authLayout: Boolean })
@@ -45,7 +46,8 @@ const route = useRoute()
             >반환 상담</RouterLink
           >
         </nav>
-        <RouterLink v-if="auth.user" class="account-link profile-link" :to="{ name: 'profile' }">
+        <span v-if="auth.status === 'unknown'" class="account-link profile-link" aria-hidden="true" inert><SkeletonBlock width="32px" height="32px" circle /><SkeletonBlock width="64px" /></span>
+        <RouterLink v-else-if="auth.user" class="account-link profile-link" :to="{ name: 'profile' }">
           <UserAvatar :name="auth.user.nickname" :src="auth.user.profileImageUrl" />
           <span class="profile-copy"
             ><span class="profile-name">{{ auth.user.nickname }}</span

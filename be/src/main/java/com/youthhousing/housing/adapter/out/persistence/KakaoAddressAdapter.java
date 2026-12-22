@@ -27,6 +27,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -177,11 +178,16 @@ public class KakaoAddressAdapter implements GeocodingPort {
 
     public NearbyPlaces nearby(
         BigDecimal latitude, BigDecimal longitude, String category, int radius) {
-        var data = fetchUrl("https://dapi.kakao.com/v2/local/search/category.json?category_group_code="
-            + category + "&x=" + longitude + "&y=" + latitude + "&radius=" + radius
+        String endpoint = "APT".equals(category)
+            ? "https://dapi.kakao.com/v2/local/search/keyword.json?query=" + URLEncoder.encode("아파트", StandardCharsets.UTF_8)
+            : "https://dapi.kakao.com/v2/local/search/category.json?category_group_code=" + category;
+        var data = fetchUrl(endpoint + "&x=" + longitude + "&y=" + latitude + "&radius=" + radius
             + "&sort=distance&size=15");
         var items = new ArrayList<NearbyPlaces.Place>();
         for (var item : data.path("documents")) {
+            if ("APT".equals(category) && (!item.path("category_name").asText("").contains("주거시설")
+                || !item.path("category_name").asText("").contains("아파트")
+                || item.path("place_name").asText("").matches(".*(상가|정문|후문|관리사무소).*"))) continue;
             items.add(new NearbyPlaces.Place(
                 item.path("id").asText(), item.path("place_name").asText(),
                 item.path("road_address_name").asText("").isBlank()
@@ -189,6 +195,7 @@ public class KakaoAddressAdapter implements GeocodingPort {
                 new BigDecimal(item.path("y").asText()), new BigDecimal(item.path("x").asText()),
                 item.path("distance").asInt(), "https://place.map.kakao.com/" + item.path("id").asText()));
         }
+        items.sort(Comparator.comparingInt(NearbyPlaces.Place::distanceMeters));
         return new NearbyPlaces(
             category, items, !data.path("meta").path("is_end").asBoolean(true), "KAKAO_LOCAL");
     }

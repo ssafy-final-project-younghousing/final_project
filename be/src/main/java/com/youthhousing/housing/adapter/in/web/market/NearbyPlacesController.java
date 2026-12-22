@@ -24,7 +24,7 @@ public class NearbyPlacesController {
         this.places = places;
     }
 
-    @Operation(summary = "선택 위치 주변 아파트·생활 시설 조회", description = "APT는 OpenStreetMap·Photon의 아파트 단지, 나머지 카테고리는 OpenStreetMap 또는 카카오 Local · 거리순 최대 15건. 거리 단위는 m이며 보행 거리가 아닌 직선 거리입니다.")
+    @Operation(summary = "선택 위치 주변 아파트·생활 시설 조회", description = "APT는 OpenStreetMap·Photon/Overpass의 아파트 단지이며 장애 시 카카오 Local로 보완, 나머지 카테고리는 OpenStreetMap 또는 카카오 Local · 거리순 최대 15건. 거리 단위는 m이며 보행 거리가 아닌 직선 거리입니다.")
     @GetMapping("/api/places/nearby")
     public ApiEnvelope<NearbyPlaces> nearby(
         @RequestParam @DecimalMin("33") @DecimalMax("39") BigDecimal latitude,

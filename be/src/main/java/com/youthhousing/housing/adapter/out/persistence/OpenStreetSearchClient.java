@@ -1,0 +1,75 @@
+package com.youthhousing.housing.adapter.out.persistence;
+
+import com.youthhousing.common.error.BusinessException;
+import com.youthhousing.common.error.ErrorCode;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Photon의 OSM 검색을 서버에서 제한하고 캐시한다. 자동완성 요청은 보내지 않는다. */
+@Component
+@Profile("!api-contract")
+public class OpenStreetSearchClient {
+    private final JsonMapper json;
+    private final String baseUrl;
+    private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+    private final Map<String, Entry> cache = new LinkedHashMap<>();
+    private long nextRequest;
+
+    private record Entry(JsonNode data, long expires) {}
+
+    public OpenStreetSearchClient(JsonMapper json,
+        @Value("${OPENSTREET_SEARCH_URL:https://photon.komoot.io/api/}") String baseUrl) {
+        this.json = json;
+        this.baseUrl = baseUrl;
+    }
+
+    public synchronized JsonNode search(String query, int limit, String extra) {
+        String parameters = "q=" + URLEncoder.encode(query.strip(), StandardCharsets.UTF_8)
+            + "&limit=" + Math.min(limit, 30) + extra;
+        return request(baseUrl, parameters);
+    }
+
+    public synchronized JsonNode apartments(double lat, double lng, int radius) {
+        return request(baseUrl.replaceFirst("/api/?$", "/reverse"),
+            "lat=" + lat + "&lon=" + lng + "&radius=" + radius / 1000.0
+                + "&limit=30&osm_tag=landuse:residential&osm_tag=building:apartments");
+    }
+
+    private JsonNode request(String endpoint, String parameters) {
+        parameters = endpoint + "?" + parameters;
+        var saved = cache.get(parameters);
+        if (saved != null && saved.expires() > System.currentTimeMillis()) return saved.data();
+        try {
+            long delay = nextRequest - System.currentTimeMillis();
+            if (delay > 0) Thread.sleep(delay);
+            nextRequest = System.currentTimeMillis() + 1100;
+            var request = HttpRequest.newBuilder(URI.create(parameters))
+                .header("User-Agent", "YoungHousing/1.0 (+https://ssafy-youth-housing.vercel.app)")
+                .timeout(Duration.ofSeconds(7)).GET().build();
+            var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) throw new IOException("Photon unavailable");
+            var data = json.readTree(response.body());
+            if (cache.size() >= 200) cache.remove(cache.keySet().iterator().next());
+            cache.put(parameters, new Entry(data, System.currentTimeMillis() + 600000));
+            return data;
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("OSM 검색 중단", exception);
+        } catch (Exception exception) {
+            throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
+        }
+    }
+}

@@ -54,7 +54,7 @@ describe('주변 생활 시설', () => {
     expect(wrapper.text()).toContain('직선 거리')
     expect(wrapper.text()).toContain('동 중심 기준')
     expect(wrapper.find('a[href="https://place.map.kakao.com/1"]').exists()).toBe(true)
-    await wrapper.findAll('.place-categories button')[1].trigger('click')
+    await wrapper.findAll('.place-categories button').find(button => button.text() === '편의점').trigger('click')
     await flushPromises()
     expect(request.mock.calls.at(-1)[0]).toContain('category=CS2')
   })

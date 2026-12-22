@@ -26,6 +26,7 @@ import java.util.Map;
 @Profile("!api-contract")
 public class OpenStreetPlacesAdapter implements NearbyPlacesPort {
     private static final Map<String, String> FILTERS = Map.of(
+        "APT", "[building=apartments]",
         "SW8", "[railway=station][station=subway]",
         "CS2", "[shop=convenience]",
         "MT1", "[shop=supermarket]",
@@ -34,15 +35,17 @@ public class OpenStreetPlacesAdapter implements NearbyPlacesPort {
         "PK6", "[amenity=parking]");
     private final KakaoAddressAdapter local;
     private final JsonMapper json;
+    private final OpenStreetSearchClient openSearch;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
     private final Map<String, Entry> cache = new LinkedHashMap<>();
     private volatile long retryAfter;
 
     private record Entry(JsonNode data, long expires) {}
 
-    public OpenStreetPlacesAdapter(KakaoAddressAdapter local, JsonMapper json) {
+    public OpenStreetPlacesAdapter(KakaoAddressAdapter local, JsonMapper json, OpenStreetSearchClient openSearch) {
         this.local = local;
         this.json = json;
+        this.openSearch = openSearch;
     }
 
     @Override
@@ -50,6 +53,24 @@ public class OpenStreetPlacesAdapter implements NearbyPlacesPort {
         BigDecimal latitude, BigDecimal longitude, String category, int radius) {
         double lat = latitude.doubleValue();
         double lng = longitude.doubleValue();
+        if ("APT".equals(category)) {
+            var features = openSearch.apartments(lat, lng, radius);
+            var elements = new ArrayList<Map<String, Object>>();
+            for (var feature : features.path("features")) {
+                var point = feature.path("geometry").path("coordinates");
+                var tags = feature.path("properties");
+                if (!"KR".equalsIgnoreCase(tags.path("countrycode").asText()) || point.size() != 2) continue;
+                String name = tags.path("name").asText("").strip();
+                if (name.isBlank() || name.matches("[0-9]+\\s*동?")) continue;
+                String type = tags.path("osm_type").asText("W");
+                elements.add(Map.of("type", "N".equals(type) ? "node" : "R".equals(type) ? "relation" : "way",
+                    "id", tags.path("osm_id").asLong(), "lat", point.get(1).asDouble(), "lon", point.get(0).asDouble(),
+                    "tags", Map.of("name", tags.path("name").asText(""),
+                        "addr:full", String.join(" ", tags.path("city").asText(""), tags.path("locality").asText(""),
+                            tags.path("street").asText(""), tags.path("housenumber").asText("")).strip())));
+            }
+            return places(json.readTree(json.writeValueAsString(Map.of("elements", elements))), category, lat, lng, radius);
+        }
         // 조회 중심은 0.001도 격자로 공유하고 최종 거리는 원래 좌표로 계산합니다.
         String query = "[out:json][timeout:3];nwr(around:" + (radius + 100) + ","
             + Math.round(lat * 1000) / 1000.0 + "," + Math.round(lng * 1000) / 1000.0
@@ -66,6 +87,7 @@ public class OpenStreetPlacesAdapter implements NearbyPlacesPort {
         } catch (IOException | tools.jackson.core.JacksonException e) {
             retryAfter = System.currentTimeMillis() + 60000;
         }
+        if ("APT".equals(category)) return new NearbyPlaces(category, java.util.List.of(), false, "OPENSTREETMAP");
         return local.nearby(latitude, longitude, category, radius);
     }
 
@@ -108,7 +130,8 @@ public class OpenStreetPlacesAdapter implements NearbyPlacesPort {
             String name = tags.path("name:ko").asText(tags.path("name").asText(""));
             if (name.isBlank()) continue;
             String id = element.path("type").asText() + "/" + element.path("id").asText();
-            String address = (tags.path("addr:street").asText("") + " "
+            String address = tags.path("addr:full").asText("");
+            if (address.isBlank()) address = (tags.path("addr:street").asText("") + " "
                 + tags.path("addr:housenumber").asText("")).strip();
             items.add(new NearbyPlaces.Place(
                 id, name, address, BigDecimal.valueOf(y), BigDecimal.valueOf(x),

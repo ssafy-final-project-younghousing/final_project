@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter, useRoute, onBeforeRouteLeave } from 'vue-router'
 import { useHousingStore } from '../../stores/housing.js'
 import { useAuthStore } from '../../stores/auth.js'
@@ -91,6 +91,11 @@ async function findAddress() {
     if (!signal.aborted) searching.value = false
   }
 }
+async function selectPlace(place) {
+  search.value = place.name
+  await nextTick()
+  await findAddress()
+}
 function choose(item) {
   Object.assign(form, item, { bun: item.bun || null, ji: item.ji || null })
   search.value = item.addressText
@@ -164,7 +169,7 @@ onBeforeRouteLeave(() => {
       "
       :description="
         step === 1
-          ? '주소를 찾거나 알고 있는 주소와 법정동 코드를 직접 입력하세요.'
+          ? '도로명이나 아파트명을 검색하고 지도에서 위치를 확인하세요.'
           : form.addressText
       "
       :back="
@@ -174,7 +179,7 @@ onBeforeRouteLeave(() => {
       "
     />
     <form v-if="step === 1" @submit.prevent="next">
-      <div class="housing-filter-grid">
+      <div class="address-search-row">
         <div class="stack">
           <p v-if="auth.developerMode" class="notice">주소 검색과 지도는 상단에서 실제 API로 전환한 뒤 이용해 주세요.</p>
           <FormField @keydown.enter.prevent="!$event.isComposing && !auth.developerMode && findAddress()" maxlength="100" v-model="search" label="주소 검색" placeholder="아파트명·도로명·지번 주소" /><button
@@ -186,11 +191,6 @@ onBeforeRouteLeave(() => {
             {{ searching ? '검색 중…' : '주소 찾기' }}
           </button>
         </div>
-        <SelectField
-          v-model="form.propertyType"
-          label="주택 유형"
-          :options="propertyOptions"
-        /><SelectField v-model="form.leaseType" label="계약 형태" :options="leaseOptions" />
       </div>
       <p v-if="searchError" role="status" class="notice">
         주소 자료를 불러오지 못했어요. 아래에서 주소를 직접 입력할 수 있습니다.
@@ -206,9 +206,10 @@ onBeforeRouteLeave(() => {
           <LocationMap
             :address="form.addressText"
             explore
-            :property-type="form.propertyType"
+            property-type="ALL"
             :lease-type="form.leaseType"
             @select-dong="selectDong"
+            @select-place="selectPlace"
           />
           <section v-if="selectedDong" class="stack" aria-label="선택한 동의 실거래">
             <h2>{{ selectedDong.umdName }} 실거래</h2>
@@ -242,7 +243,12 @@ onBeforeRouteLeave(() => {
           </section>
         </div>
         <div class="panel stack">
-          <h2>선택할 주소</h2>
+          <h2>선택한 주소</h2>
+          <p v-if="form.addressText"><strong>{{ form.addressText }}</strong><br />{{ form.umdName }}</p>
+          <p v-else class="muted">검색 결과에서 주소를 선택해 주세요.</p>
+          <p class="muted">검색: OpenStreetMap · Photon. 법정동 코드는 국내 주소 자료로 검증합니다.</p>
+          <details>
+            <summary>검색이 안 되나요? 직접 입력</summary>
           <FormField
             v-model="form.addressText"
             label="주소"
@@ -260,8 +266,9 @@ onBeforeRouteLeave(() => {
             pattern="[0-9]{10}"
             maxlength="10"
             required
-            help="주소 검색 결과를 선택하면 자동으로 채워져요. 직접 입력할 때는 주소와 일치하는 코드를 확인하세요."
+            help="직접 입력할 때는 주소와 일치하는 코드를 확인하세요."
           />
+          </details>
         </div>
       </div>
       <div class="housing-actions">
@@ -344,3 +351,10 @@ onBeforeRouteLeave(() => {
     </form>
   </section>
 </template>
+
+<style scoped>
+.address-search-row { max-width: 760px; margin-bottom: 20px; }
+.address-search-row > .stack { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+.address-search-row .notice { grid-column: 1 / -1; }
+@media (max-width: 600px) { .address-search-row > .stack { grid-template-columns: 1fr; } }
+</style>

@@ -12,6 +12,9 @@ import com.youthhousing.housing.application.service.expense.ExpenseApplicationSe
 import com.youthhousing.housing.application.service.homecard.HomeCardApplicationService;
 import com.youthhousing.housing.application.service.market.GeocodingApplicationService;
 import com.youthhousing.housing.application.service.market.MarketApplicationService;
+import com.youthhousing.housing.application.port.in.market.NearbyPlacesUseCase;
+import com.youthhousing.housing.application.port.out.market.NearbyPlacesPort;
+import com.youthhousing.housing.application.service.market.NearbyPlacesApplicationService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -19,6 +22,12 @@ import org.springframework.context.annotation.Profile;
 @Configuration
 @Profile("!api-contract")
 public class HousingRuntimeConfig {
+    @Bean
+    NearbyPlacesUseCase nearbyPlacesUseCase(
+        NearbyPlacesPort port) {
+        return new NearbyPlacesApplicationService(port);
+    }
+
     @Bean
     ExpenseUseCase expenseUseCase(LoanRateReferencePort rates) {
         return new ExpenseApplicationService(rates);

@@ -80,8 +80,12 @@ public class HfLoanRateAdapter implements LoanRateReferencePort {
             mapper.cacheFor(key, json.writeValueAsString(result), SOURCE, 86400);
             return result;
         } catch (RuntimeException unavailable) {
+            String message = unavailable instanceof PublicDataClient.ProviderDenied denied
+                && "SERVICE_KEY_IS_NOT_REGISTERED_ERROR".equals(denied.providerCode())
+                ? "공공데이터 포털의 서비스키가 HF 전세자금보증 API에 등록되지 않았어요. 관리자에게 HF API 활용신청 승인을 확인해 주세요. "
+                : "HF 자료를 조회하지 못했어요. API 권한·공급자 상태를 확인하거나 금리를 직접 입력하세요. ";
             return new RateResult("HF", period, null, RateStatus.UNAVAILABLE, applied, omitted, List.of(),
-                "HF 자료를 조회하지 못했어요. API 권한·공급자 상태를 확인하거나 금리를 직접 입력하세요. " + DISCLAIMER);
+                message + DISCLAIMER);
         }
     }
 

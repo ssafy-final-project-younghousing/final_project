@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { consumeKakaoAttempt, kakaoRedirectUri } from '../../auth/kakao.js'
+import { consumeKakaoAttempt } from '../../auth/kakao.js'
 import { safeRedirect } from '../../router/index.js'
 import { useAuthStore } from '../../stores/auth.js'
 import brandSymbol from '../../assets/brand-symbol.png'
@@ -13,47 +13,21 @@ const message = ref('')
 const redirect = ref()
 
 onMounted(async () => {
-  const { code, state, error } = route.query
-  const cleanCallback = { name: 'kakao-callback' }
-
-  try {
-    const attempt = consumeKakaoAttempt()
-    const matches = typeof state === 'string' && attempt?.state === state
-    if (matches) redirect.value = safeRedirect(router, attempt.redirect)
-
-    if (error) {
-      await router.replace({
-        name: 'login',
-        query: { reason: 'cancelled', redirect: redirect.value },
-      })
-      return
-    }
-
-    if (!matches || typeof code !== 'string' || !code) {
-      if (!code && auth.status === 'authenticated') {
-        await router.replace({ name: 'home' })
-        return
-      }
-      await router.replace(cleanCallback)
-      message.value = '로그인 요청을 확인할 수 없어요. 다시 로그인해 주세요.'
-      return
-    }
-
-    const login = auth.login(code, kakaoRedirectUri())
-    const [isNewUser] = await Promise.all([login, router.replace(cleanCallback)])
-    if (router.currentRoute.value.name === 'kakao-callback') {
-      await router.replace((!isNewUser && redirect.value) || { name: 'home' })
-    }
-  } catch (failure) {
-    if (router.currentRoute.value.name !== 'kakao-callback') return
-    await router.replace(cleanCallback)
-    message.value =
-      failure.status === 502
-        ? `${failure.message} 잠시 후 다시 시도해 주세요.`
-        : failure.status !== undefined
-          ? failure.message
-          : '로그인을 완료할 수 없어요. 다시 로그인해 주세요.'
+  const attempt = consumeKakaoAttempt()
+  if (route.query.reason === 'cancelled') {
+    await router.replace({ name: 'login', query: { reason: 'cancelled' } })
+    return
   }
+  if (!attempt || attempt.state !== route.query.state || auth.status !== 'authenticated') {
+    message.value = '로그인 요청을 확인할 수 없어요. 다시 로그인해 주세요.'
+    return
+  }
+  redirect.value = safeRedirect(router, attempt.redirect)
+  if (auth.user?.nickname === '사용자') {
+    await router.replace({ name: 'profile-edit', query: { setup: '1', redirect: redirect.value } })
+    return
+  }
+  await router.replace(redirect.value || { name: 'home' })
 })
 </script>
 

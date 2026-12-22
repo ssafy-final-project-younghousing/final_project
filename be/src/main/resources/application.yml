@@ -36,10 +36,11 @@ auth:
   kakao:
     rest-api-key: ${KAKAO_REST_API_KEY:}
     client-secret: ${KAKAO_CLIENT_SECRET:}
-    # 카카오 개발자 콘솔에 등록한 Redirect URI와 같아야 한다. fe 개발 서버 포트(3000~3007)만큼 둔다.
-    allowed-redirect-uris: ${KAKAO_ALLOWED_REDIRECT_URIS:http://localhost:3000/auth/kakao/callback,http://localhost:3001/auth/kakao/callback,http://localhost:3002/auth/kakao/callback,http://localhost:3003/auth/kakao/callback,http://localhost:3004/auth/kakao/callback,http://localhost:3005/auth/kakao/callback,http://localhost:3006/auth/kakao/callback,http://localhost:3007/auth/kakao/callback}
+    # 카카오 개발자 콘솔에 등록한 백엔드 콜백 URI만 허용한다.
+    allowed-redirect-uris: ${KAKAO_ALLOWED_REDIRECT_URIS:http://localhost:3088/api/auth/kakao/callback}
     auth-base-url: https://kauth.kakao.com
     api-base-url: https://kapi.kakao.com
+    frontend-base-url: ${AUTH_FRONTEND_BASE_URL:http://localhost:3000}
     connect-timeout: 3s
     read-timeout: 5s
 

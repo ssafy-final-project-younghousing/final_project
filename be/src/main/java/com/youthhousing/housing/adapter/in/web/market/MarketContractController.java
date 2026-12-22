@@ -128,7 +128,7 @@ public class MarketContractController {
         operationId = "contract_addressSearch",
         summary = "주소 검색 · 등록 드로어",
         description = "설계 단계. ADDRESS_QUERY_INVALID, ADDRESS_RATE_LIMITED, ADDRESS_PROVIDER_ERROR,"
-            + " ADDRESS_TIMEOUT. 좌표 비반환. POI·정확한 핀은 별도 공급 계약이 필요합니다.")
+            + " ADDRESS_TIMEOUT. 주소 후보는 지번 정보를 반환합니다. 좌표는 /addresses/coordinates, 주변 시설은 /places/nearby에서 조회합니다.")
     @ApiResponse(responseCode = "200", description = "구현 후 성공 계약")
     @SecurityRequirements
     @GetMapping("/addresses/search")

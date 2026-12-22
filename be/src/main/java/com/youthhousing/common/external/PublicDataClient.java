@@ -41,6 +41,26 @@ public class PublicDataClient {
         }
     }
 
+    /** 공공데이터 포털이 서비스키·API 권한을 거부한 경우입니다. 응답 본문은 외부에 노출하지 않습니다. */
+    public static final class ProviderDenied extends BusinessException {
+        private final int status;
+        private final String providerCode;
+
+        public ProviderDenied(int status, String providerCode) {
+            super(ErrorCode.SERVICE_UNAVAILABLE);
+            this.status = status;
+            this.providerCode = providerCode;
+        }
+
+        public int status() {
+            return status;
+        }
+
+        public String providerCode() {
+            return providerCode;
+        }
+    }
+
     public String get(String endpoint, Map<String, String> params) {
         if (key.isBlank()) throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
         String query = params.entrySet().stream()
@@ -54,6 +74,9 @@ public class PublicDataClient {
                 .timeout(Duration.ofSeconds(20)).GET().build();
             var response = client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (response.statusCode() == 429) throw new QuotaExceeded();
+            if (response.statusCode() == 401 || response.statusCode() == 403) {
+                throw new ProviderDenied(response.statusCode(), providerErrorCode(response.body()));
+            }
             if (response.statusCode() != 200 || response.body().length() > 16_000_000) {
                 throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
             }
@@ -104,5 +127,15 @@ public class PublicDataClient {
 
     private static String encode(String value) {
         return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
+    private static String providerErrorCode(String body) {
+        if (body.contains("SERVICE_KEY_IS_NOT_REGISTERED_ERROR")) {
+            return "SERVICE_KEY_IS_NOT_REGISTERED_ERROR";
+        }
+        if (body.contains("SERVICE_ACCESS_DENIED_ERROR")) {
+            return "SERVICE_ACCESS_DENIED_ERROR";
+        }
+        return "PROVIDER_AUTH_ERROR";
     }
 }

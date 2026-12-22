@@ -164,6 +164,14 @@ export const useAuthStore = defineStore('auth', () => {
     return data.isNewUser
   }
 
+  function acceptAccessToken(accessToken, isNewUser = false) {
+    sessionVersion.value += 1
+    setAccessToken(accessToken)
+    status.value = 'authenticated'
+    void getMe().then((profile) => { user.value = profile }).catch(() => clearSession())
+    return isNewUser
+  }
+
   function logout() {
     if (logoutFlight) return logoutFlight
     if (import.meta.env.DEV && developerMockMode.value) {
@@ -223,6 +231,7 @@ export const useAuthStore = defineStore('auth', () => {
     refresh,
     restore,
     login,
+    acceptAccessToken,
     logout,
     updateNickname,
     withdrawAccount,

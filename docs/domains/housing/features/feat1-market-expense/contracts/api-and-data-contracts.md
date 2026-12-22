@@ -27,3 +27,14 @@
 - **핵심 테이블**: `legal_dong`, `ingest_run`, `building_ledger`, `home_card`, `rent_transaction`, `rent_stat`, `expense_analysis`, `ai_analysis_log`.
 - **실거래 중복 방지 및 Lock**: XML 고유 ID 부재로 인해 `UNIQUE(source, sgg_code, deal_ym, dedupe_hash, occurrence_seq)`를 사용하며, 배치 배타 잠금은 `ingest_run.active_source` 생성 컬럼과 Web Cache Evict(`/internal/v1/cache/evict` + 30s 워터마크)로 처리한다.
 - **전체 MySQL 8.4 DDL과 컬럼 제약**: [`../../feat1-feat2-integration/contracts/mvp-erd.md`](../../feat1-feat2-integration/contracts/mvp-erd.md)를 단일 정본으로 따른다.
+
+## 주변 생활 시설 (2026-12-21 구현)
+
+- `GET /api/places/nearby?latitude=37.484&longitude=126.93&category=SW8&radius=1000`
+- 위도 33~39, 경도 124~132, 반경 100~2000m(기본1000). category: `SW8` 지하철(기본), `CS2` 편의점, `MT1` 마트, `HP8` 병원, `PM9` 약국, `PK6` 주차장.
+- 응답 `data`: `category`, `items`, `hasMore`, `source=OPENSTREETMAP|KAKAO_LOCAL`. 각 시설: `id`, `name`, `address`, `latitude`, `longitude`, `distanceMeters`(직선 거리, m), `sourceUrl`(OSM 또는 카카오맵 상세).
+- 거리순 최대15곳. `hasMore=true`는 추가 시설이 존재함을 나타내며 화면은 최대15곳임을 명시한다. 빈 결과는200/빈items, 잘못된 입력400, 키 미설정·공급자 오류·타임아웃503. 외부 오류 본문·키는 노출하지 않는다.
+- 좌표 응답 `/api/addresses/coordinates`는 `precision=DONG_CENTER|PARCEL`을 추가로 반환한다. 동 중심이면 화면에 해당 기준을 명시한다.
+- 지도 탐색·집 상세의 공통 LocationMap에서 선택 주소를 좌표로 변환한 뒤 호출한다. 동 단위 입력은 동 중심이며 개별 건물 위치로 표현하지 않는다. 보행 거리·시설 운영 여부는 확정하지 않는다.
+- REST키는 서버에서만 사용, 동일 질의는10분/최대200개 메모리 캐시. Overpass 장애나 빈 결과 시 카카오 Local을 사용한다. MapLibre/OpenFreeMap 초기화 실패 시 Leaflet/OSM 대체 지도에 동일한 마커를 표시한다(지도 출처 표시). 양쪽 실패 시 시설 목록·상세 링크는 유지하고 실패/빈결과/로딩/재시도를 분리한다. 범주·주소 변경과 화면 이탈 시 이전 요청을 취소한다.
+- 근거: [카카오 Local 공식 API](https://developers.kakao.com/docs/ko/local/dev-guide#search-by-category). Swagger 구현 정본 `/v3/api-docs`에 노출한다.

@@ -57,6 +57,7 @@ public class AuthService {
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
     private final List<String> allowedRedirectUris;
+    private final String propertiesFrontendBaseUrl;
     private final Duration refreshTokenTtl;
 
     public AuthService(KakaoOAuthClient kakaoClient, UserMapper userMapper, RefreshTokenMapper refreshTokenMapper,
@@ -69,6 +70,7 @@ public class AuthService {
         this.transactionTemplate = transactionTemplate;
         this.clock = clock;
         this.allowedRedirectUris = properties.kakao().allowedRedirectUris();
+        this.propertiesFrontendBaseUrl = properties.kakao().frontendBaseUrl();
         this.refreshTokenTtl = properties.refreshToken().ttl();
     }
 
@@ -87,6 +89,10 @@ public class AuthService {
             return transactionTemplate.execute(status -> login(kakaoUser));
         }
     }
+
+    public String kakaoCallbackUri() { return allowedRedirectUris.getFirst(); }
+
+    public String frontendBaseUrl() { return propertiesFrontendBaseUrl; }
 
     /** POST /api/auth/refresh. 쿠폰을 새 쿠폰으로 바꾸고 새 손목 밴드를 준다. */
     public RefreshOutcome refresh(String refreshToken) {

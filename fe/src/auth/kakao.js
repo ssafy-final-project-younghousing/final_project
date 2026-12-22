@@ -1,7 +1,7 @@
 const attemptKey = 'kakao-login-attempt'
 
 export function kakaoRedirectUri() {
-  return `${window.location.origin}/auth/kakao/callback`
+  return import.meta.env.VITE_KAKAO_REDIRECT_URI?.trim() || 'http://localhost:3088/api/auth/kakao/callback'
 }
 
 export function startKakaoLogin(clientId, redirect) {

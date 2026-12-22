@@ -34,3 +34,5 @@
 ## 컨트롤러·Swagger 검토판 (2026-12-15)
 
 [27개 API·실행 방법·화면 매핑](../feat1-feat2-integration/specs/2026-12-15_v1.1_controller-openapi-contract.md) — 설계 전용이며 업무 기능은 후속 이슈에서 구현합니다.
+
+- [2026-12-21 POI 연동·Feat1~4 실제 검증과 외부 설정 제한](evidence/2026-12-21_poi-integration-verification.md)

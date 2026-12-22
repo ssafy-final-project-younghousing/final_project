@@ -177,7 +177,7 @@ onBeforeRouteLeave(() => {
       <div class="housing-filter-grid">
         <div class="stack">
           <p v-if="auth.developerMode" class="notice">주소 검색과 지도는 상단에서 실제 API로 전환한 뒤 이용해 주세요.</p>
-          <FormField @keydown.enter.prevent="!$event.isComposing && !auth.developerMode && findAddress()" maxlength="100" v-model="search" label="주소 검색" placeholder="도로명·지번 주소" /><button
+          <FormField @keydown.enter.prevent="!$event.isComposing && !auth.developerMode && findAddress()" maxlength="100" v-model="search" label="주소 검색" placeholder="아파트명·도로명·지번 주소" /><button
             class="button button-secondary"
             type="button"
             :disabled="!search.trim() || searching || auth.developerMode"
@@ -198,7 +198,7 @@ onBeforeRouteLeave(() => {
       <p v-if="searched && !results.length && !searchError && !searching" role="status">검색 결과가 없어요. 도로명과 건물 번호를 확인해 주세요.</p>
       <ul v-if="results.length" class="address-results">
         <li v-for="item in results" :key="item.addressText">
-          <button type="button" @click="choose(item)">{{ item.addressText }}</button>
+          <button type="button" @click="choose(item)"><strong v-if="item.buildingName">{{ item.buildingName }} · </strong>{{ item.addressText }}<span v-if="item.roadAddressText"> ({{ item.roadAddressText }})</span></button>
         </li>
       </ul>
       <div class="housing-layout">

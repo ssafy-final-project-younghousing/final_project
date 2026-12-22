@@ -68,6 +68,16 @@ try:
     req('/users/me', user=None, expected=401)
     req('/users/me', expired=True, expected=401)
     passed('two active fixture accounts; signed bearer accepted, missing/expired token 401 (not Kakao OAuth)')
+    coords = req('/addresses/coordinates?' + urllib.parse.urlencode({'query': '서울 관악구 신림동'}), user=None)
+    for category in ['SW8', 'CS2', 'MT1', 'HP8', 'PM9']:
+        places = req('/places/nearby?' + urllib.parse.urlencode({'latitude': coords['latitude'], 'longitude': coords['longitude'], 'category': category}), user=None)
+        prefix = {'KAKAO_LOCAL': 'https://place.map.kakao.com/',
+                  'OPENSTREETMAP': 'https://www.openstreetmap.org/'}[places['source']]
+        distances = [p['distanceMeters'] for p in places['items']]
+        assert distances == sorted(distances) and all(0 <= d <= 1000 for d in distances)
+        assert all(p['sourceUrl'].startswith(prefix) for p in places['items'])
+    req('/places/nearby?latitude=0&longitude=0', user=None, expected=400)
+    passed('F1 actual geocoding + five POI categories, distance ordering, source links, invalid coordinates400')
     home = req('/home-cards', 'POST', {'cardLabel': tag, 'addressText': '서울특별시 관악구 신림동', 'bjdCode': '1162010200', 'sggCode': '11620', 'bjdongCode': '10200', 'umdName': '신림동', 'propertyType': 'MULTI_FAMILY', 'leaseType': 'JEONSE', 'areaM2': 33, 'depositManwon': 4800, 'monthlyRentManwon': 0, 'maintenanceFeeManwon': 5}, key=str(uuid.uuid4()))
     home_id = home['card']['homeCardId']
     lease = req('/leases', 'POST', {'homeCardId': home_id, 'startDate': '2025-01-01', 'endDate': '2026-12-31', 'deposit': 48000000, 'monthlyRent': 0}, expected=201, key=str(uuid.uuid4()))
@@ -81,6 +91,9 @@ try:
     expense = {'monthlyRentManwon': 45, 'maintenanceFeeManwon': 8, 'loanPrincipalManwon': 1500, 'loanAnnualRatePct': 4, 'loanRepaymentType': 'INTEREST_ONLY'}
     preview = req('/expenses/preview', 'POST', expense, user=None)
     assert preview['calculatedLoanPaymentWon'] == 50000 and preview['totalMonthlyBurdenWon'] == 580000
+    saved = req(f'/home-cards/{home_id}/expenses', 'POST', expense, key=str(uuid.uuid4()))
+    assert saved['expenseAnalysisId']
+    assert req(f'/home-cards/{home_id}/expenses')['items'][0]['totalMonthlyBurdenWon'] == 580000
     changed = dict(expense, loanAnnualRatePct=6)
     comparison = req('/expenses/simulations', 'POST', {'baseline': expense, 'scenarios': [{'scenarioKey': 'rate-up', 'input': changed}]}, user=None)
     assert comparison['scenarios'][0]['deltaMonthlyBurdenWon'] == 25000
@@ -126,11 +139,13 @@ try:
     passed('unrelated query no model/no invented evidence; cursor pagination; revised facts separate old conversation')
     if args.with_ai:
         analysis = req(f'/home-cards/{home_id}/ai-analysis', 'POST', {'focusQuestion': '월 부담 계산 근거와 주의할 점을 알려주세요.'}, key=str(uuid.uuid4()))
+        assert analysis['status'] == 'SUCCEEDED'
         passed('F1 real GMS analysis ' + str(analysis.get('status')))
         policies = req('/policies/search?size=1')['items']
         if policies:
             policy = req('/policies/' + str(policies[0]['policyId']))
             answer = req('/policies/' + str(policy['policyId']) + '/ai-qa', 'POST', {'policyVersionId': policy['policyVersionId'], 'userQuestion': '이 정책의 지원 대상과 신청 방법을 원문에 근거해 알려주세요.'}, key=str(uuid.uuid4()))
+            assert answer['status'] == 'SUCCEEDED' and answer['citations']
             passed('F2 real GMS policy Q&A ' + str(answer.get('status')) + ' citations=' + str(len(answer.get('citations', []))))
         else:
             passed('F2 search empty; no fake policy injected')

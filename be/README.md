@@ -105,7 +105,7 @@ F2의 UseCase/port/Command/unavailable 어댑터는 제거했습니다. 실제 D
 
 - `GMS_API_KEY` / `GMS_MODEL=gpt-6-sol`: F1·F2·F4 공통 GMS Responses API. Ollama와 별도 Python 서버는 사용하지 않습니다.
 - `KAKAO_MAP_REST_API_KEY`: 기존 지도 앱의 주소·법정동 검색용 REST 키(서버).
-- `KAKAO_JAVASCRIPT_API_KEY`: 지도 SDK 공개 키. FE의 `VITE_KAKAO_MAP_APP_KEY`와 맞추고 허용 도메인을 등록합니다.
+- 지도는 MapLibre + OpenFreeMap, 대체 지도는 Leaflet + OpenStreetMap을 사용합니다. 주변 시설은 Overpass에서 조회하며 장애 또는 빈 결과일 때 카카오 Local을 사용합니다. 주소·단지명과 법정동 코드 확인에는 서버의 카카오 Local 키가 필요합니다.
 - `KAKAO_REST_API_KEY` / `KAKAO_CLIENT_SECRET`: 동료의 로그인 앱 OAuth 키(서버). 지도 앱 키와 섞지 않습니다.
 - `AUTH_JWT_SECRET`: 우리 서비스 JWT 서명 키. `DATA_GO_KR_SERVICE_KEY`는 공공데이터 수집 키이며 별도로 유지합니다.
 

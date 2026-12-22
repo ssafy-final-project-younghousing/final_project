@@ -17,14 +17,15 @@ if root.exists():
         if '=' in line and not line.lstrip().startswith('#'):
             key, value = line.split('=', 1)
             values[key.strip()] = value.strip().strip('"').strip("'")
-required = ['KAKAO_REST_API_KEY', 'KAKAO_MAP_REST_API_KEY', 'KAKAO_JAVASCRIPT_API_KEY', 'DATA_GO_KR_SERVICE_KEY', 'GMS_API_KEY']
+required = ['KAKAO_REST_API_KEY', 'KAKAO_MAP_REST_API_KEY', 'DATA_GO_KR_SERVICE_KEY', 'GMS_API_KEY']
 missing = [key for key in required if not values.get(key)]
 if missing:
     raise SystemExit('루트 .env에 필요한 설정: ' + ', '.join(missing))
 local = {key: values.get(key, '') for key in required + ['KAKAO_CLIENT_SECRET']}
 local.update(DB_USER='youthhousing', DB_PASSWORD=secrets.token_hex(24), DB_ROOT_PASSWORD=secrets.token_hex(24),
     AUTH_JWT_SECRET=secrets.token_hex(32), GMS_MODEL=values.get('GMS_MODEL') or 'gpt-6-sol',
-    KAKAO_ALLOWED_REDIRECT_URIS='http://localhost:3088/auth/kakao/callback',
+    KAKAO_ALLOWED_REDIRECT_URIS='http://localhost:3088/api/auth/kakao/callback',
+    AUTH_FRONTEND_BASE_URL='http://localhost:3088',
     HOUSING_COLLECTION_ENABLED='false', APP_HTTP_PORT='3088')
 fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
 with os.fdopen(fd, 'w') as file:

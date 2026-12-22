@@ -16,7 +16,7 @@ scripts/local-rehearsal.sh down
 - 최초 실행은 root `.env`의 필요한 키만 `deploy/.env.local`에 복사하고, 별도 DB 암호/JWT 키를 생성한다. 값은 출력하지 않고 파일 권한600으로 저장한다. 이미 있으면 덮어쓰지 않는다. `.env.local`은 Git/Docker context에서 제외된다.
 - `down` 뒤 다시 `up`해도 DB 볼륨은 유지된다. `down -v`는 데이터 삭제이므로 이 스크립트에 포함하지 않는다.
 - prod profile·동일한 API 프록시로 실행하며 개발자 목 인증을 포함하지 않는다. 개발 목 사용자/집 카드로 화면을 볼 때는 기존 `npm --prefix fe run dev`와 개발 모드 도구를 사용한다.
-- 실제 카카오 로그인은 앱 콘솔에 `http://localhost:3088/auth/kakao/callback`을 등록해야 한다. 등록하지 않은 상태를 로그인 성공이라고 표현하지 않는다. 로컬 전용 override만 Secure cookie=false이다.
+- 실제 카카오 로그인은 앱 콘솔에 `http://localhost:3088/api/auth/kakao/callback`을 등록해야 한다. 등록하지 않은 상태를 로그인 성공이라고 표현하지 않는다. 로컬 전용 override만 Secure cookie=false이다.
 - 수집 배치는 기본 비활성화다. 최초 실거래 수집은 설정한 지역/기간별 공공 API 권한과 한도를 확인한 뒤 한 인스턴스에서 `HOUSING_COLLECTION_ENABLED=true`로 활성화한다. 법령5개·판례2개 원문 근거는 Flyway로 적재되며, 빈 거래/정책 DB를 실데이터가 있는 것처럼 채우지 않는다.
 - Nginx는 Docker DNS를 재조회해 백엔드 재생성 후 이전 IP를 계속 사용하지 않는다. FE는 backend readiness 이후 시작한다.
 - `/healthz`는 API readiness(DB 포함), `/actuator/health/liveness`는 JVM 상태다. AI 공급자 실패는 전체 웹 readiness를 내리지 않는다. 운영 Swagger는 비활성화한다.
@@ -40,3 +40,9 @@ python3 scripts/integration-smoke.py --with-ai
 ## 마이그레이션·복구
 
 앱 시작 시 Flyway가 검증/적용한다. 공유 DB의 이미 적용된 파일은 수정하지 않는다. 배포 전 MySQL dump를 별도 저장소에 백업하고, 앱 롤백은 이전 이미지 태그를 사용한다. V404/V405는 새 테이블/인덱스·원문 추가이므로 이전 앱과 공존하지만, DB까지 되돌릴 때는 대화 백업 후 새 forward migration을 사용한다. 운영 데이터에서 검증하지 않은 무중단 롤백을 보장하지 않는다.
+
+## 지도와 주소 검색
+
+MapLibre와 OpenFreeMap을 기본으로 사용하고 초기화 실패 시 Leaflet과 OpenStreetMap으로 전환합니다. JavaScript 지도 키가 필요하지 않습니다. 서버의 `KAKAO_MAP_REST_API_KEY`는 국내 주소·단지명 검색과 Overpass 장애 또는 빈 결과 시 주변 시설 조회에 사용합니다.
+
+대체 지도는 [OSM 타일 사용 정책](https://operations.osmfoundation.org/policies/tiles/)에 따라 HTTPS·출처 표시·브라우저 캐시·정상 Referer를 사용합니다. 사전 수집/다운로드/오프라인 저장은 하지 않습니다. 대규모 운영 시 전용 지도 공급자 사용을 검토하세요.

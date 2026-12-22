@@ -2,6 +2,8 @@ package com.youthhousing.housing.adapter.out.persistence;
 
 import java.io.IOException;
 
+import com.youthhousing.housing.application.result.market.NearbyPlaces;
+
 import com.youthhousing.common.error.BusinessException;
 import com.youthhousing.common.error.ErrorCode;
 import com.youthhousing.housing.application.port.out.market.GeocodingPort;
@@ -51,6 +53,29 @@ public class KakaoAddressAdapter implements GeocodingPort {
 
     public AddressResult search(String query, int size) {
         var data = fetch(query, size);
+        if (!data.path("documents").isEmpty()) return addresses(data);
+
+        // 단지명 검색 결과에서 상가·출입구를 제외하고 법정동과 지번을 다시 확인합니다.
+        var matches = fetchUrl("https://dapi.kakao.com/v2/local/search/keyword.json?query="
+            + URLEncoder.encode(query.strip(), StandardCharsets.UTF_8) + "&size=15");
+        var parcels = new LinkedHashMap<String, AddressItem>();
+        for (var match : matches.path("documents")) {
+            if (!match.path("category_name").asText("").contains("주거시설")) continue;
+            String parcel = match.path("address_name").asText("").strip();
+            if (parcel.isBlank() || parcels.containsKey(parcel)) continue;
+            for (var item : addresses(fetch(parcel, 1)).items()) {
+                if (!item.isDetailedParcel() || !parcel.equals(item.addressText())) continue;
+                parcels.put(parcel, new AddressItem(
+                    item.addressText(), item.roadAddressText(), match.path("place_name").asText(),
+                    item.bjdCode(), item.sggCode(), item.bjdongCode(), item.platGbCd(),
+                    item.bun(), item.ji(), item.umdName(), true));
+            }
+            if (parcels.size() >= Math.min(size, 5)) break;
+        }
+        return new AddressResult(new ArrayList<>(parcels.values()), !matches.path("meta").path("is_end").asBoolean(true));
+    }
+
+    private AddressResult addresses(JsonNode data) {
         var items = new ArrayList<AddressItem>();
         for (var item : data.path("documents")) {
             var address = item.path("address");
@@ -97,18 +122,39 @@ public class KakaoAddressAdapter implements GeocodingPort {
             item.path("address_name").asText(),
             new BigDecimal(item.path("y").asText()),
             new BigDecimal(item.path("x").asText()),
-            "KAKAO_LOCAL");
+            "KAKAO_LOCAL",
+            legal.path("main_address_no").asText("").isBlank() ? "DONG_CENTER" : "PARCEL");
     }
 
-    private synchronized JsonNode fetch(String query, int size) {
-        String cacheKey = query.strip() + ":" + size;
+    public NearbyPlaces nearby(
+        BigDecimal latitude, BigDecimal longitude, String category, int radius) {
+        var data = fetchUrl("https://dapi.kakao.com/v2/local/search/category.json?category_group_code="
+            + category + "&x=" + longitude + "&y=" + latitude + "&radius=" + radius
+            + "&sort=distance&size=15");
+        var items = new ArrayList<NearbyPlaces.Place>();
+        for (var item : data.path("documents")) {
+            items.add(new NearbyPlaces.Place(
+                item.path("id").asText(), item.path("place_name").asText(),
+                item.path("road_address_name").asText("").isBlank()
+                    ? item.path("address_name").asText() : item.path("road_address_name").asText(),
+                new BigDecimal(item.path("y").asText()), new BigDecimal(item.path("x").asText()),
+                item.path("distance").asInt(), "https://place.map.kakao.com/" + item.path("id").asText()));
+        }
+        return new NearbyPlaces(
+            category, items, !data.path("meta").path("is_end").asBoolean(true), "KAKAO_LOCAL");
+    }
+
+    private JsonNode fetch(String query, int size) {
+        return fetchUrl("https://dapi.kakao.com/v2/local/search/address.json?query="
+            + URLEncoder.encode(query.strip(), StandardCharsets.UTF_8) + "&size=" + size);
+    }
+
+    private synchronized JsonNode fetchUrl(String url) {
+        String cacheKey = url;
         var stored = cache.get(cacheKey);
         if (stored != null && stored.expires() > System.currentTimeMillis()) return stored.value();
         if (key.isBlank()) throw new BusinessException(ErrorCode.SERVICE_UNAVAILABLE);
         try {
-            String url = "https://dapi.kakao.com/v2/local/search/address.json?query="
-                + URLEncoder.encode(query.strip(), StandardCharsets.UTF_8)
-                + "&size=" + size;
             var request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(5))
                 .header("Authorization", "KakaoAK " + key)

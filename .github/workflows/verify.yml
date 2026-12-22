@@ -53,10 +53,10 @@ jobs:
       AUTH_JWT_SECRET: ci-placeholder-at-least-32-characters
       KAKAO_REST_API_KEY: ci-placeholder
       KAKAO_MAP_REST_API_KEY: ci-placeholder
-      KAKAO_JAVASCRIPT_API_KEY: ci-placeholder
       DATA_GO_KR_SERVICE_KEY: ci-placeholder
       GMS_API_KEY: ci-placeholder
-      KAKAO_ALLOWED_REDIRECT_URIS: http://localhost:3088/auth/kakao/callback
+      AUTH_FRONTEND_BASE_URL: http://localhost:3088
+      KAKAO_ALLOWED_REDIRECT_URIS: http://localhost:3088/api/auth/kakao/callback
     steps:
       - uses: actions/checkout@v4
       - run: bash -n scripts/local-rehearsal.sh

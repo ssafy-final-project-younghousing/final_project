@@ -1,7 +1,11 @@
 package com.youthhousing.housing.adapter.out.persistence;
 
+import com.youthhousing.common.error.BusinessException;
 import com.youthhousing.housing.application.port.out.market.NearbyPlacesPort;
 import com.youthhousing.housing.application.result.market.NearbyPlaces;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -25,6 +29,7 @@ import java.util.Map;
 @Component
 @Profile("!api-contract")
 public class OpenStreetPlacesAdapter implements NearbyPlacesPort {
+    private static final Logger log = LoggerFactory.getLogger(OpenStreetPlacesAdapter.class);
     private static final Map<String, String> FILTERS = Map.of(
         "APT", "[building=apartments]",
         "SW8", "[railway=station][station=subway]",
@@ -36,16 +41,19 @@ public class OpenStreetPlacesAdapter implements NearbyPlacesPort {
     private final KakaoAddressAdapter local;
     private final JsonMapper json;
     private final OpenStreetSearchClient openSearch;
+    private final String overpassUrl;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
     private final Map<String, Entry> cache = new LinkedHashMap<>();
     private volatile long retryAfter;
 
     private record Entry(JsonNode data, long expires) {}
 
-    public OpenStreetPlacesAdapter(KakaoAddressAdapter local, JsonMapper json, OpenStreetSearchClient openSearch) {
+    public OpenStreetPlacesAdapter(KakaoAddressAdapter local, JsonMapper json, OpenStreetSearchClient openSearch,
+        @Value("${OVERPASS_URL:https://maps.vk.com/osm/tools/overpass/api/interpreter}") String overpassUrl) {
         this.local = local;
         this.json = json;
         this.openSearch = openSearch;
+        this.overpassUrl = overpassUrl;
     }
 
     @Override
@@ -54,6 +62,7 @@ public class OpenStreetPlacesAdapter implements NearbyPlacesPort {
         double lat = latitude.doubleValue();
         double lng = longitude.doubleValue();
         if ("APT".equals(category)) {
+          try {
             var features = openSearch.apartments(lat, lng, radius);
             var elements = new ArrayList<Map<String, Object>>();
             for (var feature : features.path("features")) {
@@ -70,24 +79,29 @@ public class OpenStreetPlacesAdapter implements NearbyPlacesPort {
                             tags.path("street").asText(""), tags.path("housenumber").asText("")).strip())));
             }
             return places(json.readTree(json.writeValueAsString(Map.of("elements", elements))), category, lat, lng, radius);
+          } catch (BusinessException unavailable) {
+            // Photon 연결 장애 시 별도 OSM 조회 서비스로 전환한다.
+          }
         }
         // 조회 중심은 0.001도 격자로 공유하고 최종 거리는 원래 좌표로 계산합니다.
-        String query = "[out:json][timeout:3];nwr(around:" + (radius + 100) + ","
-            + Math.round(lat * 1000) / 1000.0 + "," + Math.round(lng * 1000) / 1000.0
-            + ")" + FILTERS.get(category) + "[name];out center;";
+        String area = "(around:" + (radius + 100) + "," + Math.round(lat * 1000) / 1000.0
+            + "," + Math.round(lng * 1000) / 1000.0 + ")";
+        String query = "APT".equals(category)
+            ? "[out:json][timeout:10];(nwr" + area + "[building=apartments][name];nwr" + area + "[landuse=residential][name];);out center;"
+            : "[out:json][timeout:3];nwr" + area + FILTERS.get(category) + "[name];out center;";
         try {
             var data = fetch(query);
             if (data != null) {
                 var result = places(data, category, lat, lng, radius);
-                if (!result.items().isEmpty()) return result;
+                if ("APT".equals(category) || !result.items().isEmpty()) return result;
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("주변 검색 중단", e);
         } catch (IOException | tools.jackson.core.JacksonException e) {
+            log.warn("OSM POI failed: {}: {}", e.getClass().getSimpleName(), e.getMessage());
             retryAfter = System.currentTimeMillis() + 60000;
         }
-        if ("APT".equals(category)) return new NearbyPlaces(category, java.util.List.of(), false, "OPENSTREETMAP");
         return local.nearby(latitude, longitude, category, radius);
     }
 
@@ -97,13 +111,13 @@ public class OpenStreetPlacesAdapter implements NearbyPlacesPort {
             if (saved != null && saved.expires() > System.currentTimeMillis()) return saved.data();
         }
         if (System.currentTimeMillis() < retryAfter) return null;
-        var uri = URI.create("https://overpass-api.de/api/interpreter?data="
+        var uri = URI.create(overpassUrl + "?data="
             + URLEncoder.encode(query, StandardCharsets.UTF_8));
         var request = HttpRequest.newBuilder(uri)
             .header("User-Agent", "YoungHousing/1.0 (+https://github.com/ssafy-final-project-younghousing/final_project)")
-            .timeout(Duration.ofSeconds(4)).build();
+            .timeout(Duration.ofSeconds(12)).build();
         var response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        if (response.statusCode() != 200) throw new IOException("Overpass unavailable");
+        if (response.statusCode() != 200) throw new IOException("Overpass HTTP " + response.statusCode());
         var data = json.readTree(response.body());
         if (data == null || data.has("remark") || !data.path("elements").isArray())
             throw new IOException("Incomplete Overpass result");
@@ -128,7 +142,7 @@ public class OpenStreetPlacesAdapter implements NearbyPlacesPort {
             if (!(meters <= radius)) continue;
             var tags = element.path("tags");
             String name = tags.path("name:ko").asText(tags.path("name").asText(""));
-            if (name.isBlank()) continue;
+            if (name.isBlank() || ("APT".equals(category) && name.matches("[0-9]+\\s*동?"))) continue;
             String id = element.path("type").asText() + "/" + element.path("id").asText();
             String address = tags.path("addr:full").asText("");
             if (address.isBlank()) address = (tags.path("addr:street").asText("") + " "

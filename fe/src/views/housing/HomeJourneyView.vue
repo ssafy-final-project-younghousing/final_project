@@ -246,7 +246,7 @@ onBeforeRouteLeave(() => {
           <h2>선택한 주소</h2>
           <p v-if="form.addressText"><strong>{{ form.addressText }}</strong><br />{{ form.umdName }}</p>
           <p v-else class="muted">검색 결과에서 주소를 선택해 주세요.</p>
-          <p class="muted">검색: OpenStreetMap · Photon. 법정동 코드는 국내 주소 자료로 검증합니다.</p>
+          <p class="muted">검색: OpenStreetMap · Photon/Nominatim. 법정동 코드는 국내 주소 자료로 검증합니다.</p>
           <details>
             <summary>검색이 안 되나요? 직접 입력</summary>
           <FormField

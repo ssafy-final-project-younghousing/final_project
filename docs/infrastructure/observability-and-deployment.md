@@ -1,3 +1,5 @@
+> 현재 실행 기준: [로컬 시연 구성](../../deploy/README.md). 아래 Python/Ollama/Chroma·구 ERD·구 CI 설명은 과거 설계이며 현재 구현 완료를 뜻하지 않습니다. 2026-12-21 현재는 Spring GMS·MySQL RAG·GitHub Actions를 사용하고, 외부 배포는 사용자 요청으로 보류했습니다.
+
 # 관측성 · 배포 · 마이그레이션 · 운영 런북 · Feature 1·2
 
 | 항목 | 내용 |
@@ -13,7 +15,7 @@
 ## 1. 관측성 설계 (Observability)
 
 ### 1.1 분산 추적 및 상관 ID (`Correlation ID`)
-- **HTTP 진입점**: React SPA 또는 API Gateway가 보낸 `X-Request-Id` 헤더가 없으면 Spring `CorrelationFilter`가 UUID를 생성해 MDC `correlationId`에 주입하고 응답 헤더 및 `ErrorEnvelope.error.requestId` / `SuccessEnvelope.meta.requestId`로 반환한다.
+- **HTTP 진입점**: Vue 3 SPA 또는 API Gateway가 보낸 `X-Request-Id` 헤더가 없으면 Spring `CorrelationFilter`가 UUID를 생성해 MDC `correlationId`에 주입하고 응답 헤더 및 `ErrorEnvelope.error.requestId` / `SuccessEnvelope.meta.requestId`로 반환한다.
 - **서비스 간 전파**: Spring → Python FastAPI 및 Batch → Web `/internal/v1/cache/evict` 호출 시 `X-Request-Id`와 W3C `traceparent` 헤더를 전파한다. 비동기 파이프라인은 `outbox_event.trace_id`와 `ai_analysis_log.request_id`에 기록해 배치·Outbox·AI 추론을 단일 ID로 역추적한다.
 
 ### 1.2 구조화 JSON 로깅 규약 (Spring + Python FastAPI 공통)

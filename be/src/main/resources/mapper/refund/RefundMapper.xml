@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.youthhousing.refund.persistence.RefundMapper">
+
+    <select id="findByRequestKey" resultType="com.youthhousing.refund.persistence.RefundRecord">
+        SELECT refund_id, lease_id, amount, paid_on, request_key, created_at
+          FROM refund
+         WHERE lease_id = #{leaseId}
+           AND request_key = #{requestKey}
+    </select>
+
+    <select id="sumByLease" resultType="long">
+        SELECT COALESCE(SUM(amount), 0)
+          FROM refund
+         WHERE lease_id = #{leaseId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="refundId" keyColumn="refund_id">
+        INSERT INTO refund (lease_id, amount, paid_on, request_key, created_at)
+        VALUES (#{leaseId}, #{amount}, #{paidOn}, #{requestKey}, #{createdAt})
+    </insert>
+
+    <delete id="deleteByIdAndLease">
+        DELETE FROM refund
+         WHERE refund_id = #{refundId}
+           AND lease_id = #{leaseId}
+    </delete>
+</mapper>

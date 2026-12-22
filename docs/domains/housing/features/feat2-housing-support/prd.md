@@ -1,5 +1,7 @@
 # PRD: Feature 2 · 내 조건에 맞는 주거 지원 찾기 및 AI 안내
 
+> **2026-12-14 추가 계약:** [임시 조건 변경·정책 전후 비교](../feat1-feat2-integration/specs/2026-12-14_v1.0_simulation-comparison.md). 기존 본문의 API 수는 기본 계약이며, 확장 3개를 포함한 전체 REST는 27개입니다. 신규 계약은 설계이며 구현 완료를 뜻하지 않습니다.
+
 > 상태: `In Review` · 2026-12-08 복지로 지자체(`15108347`)·중앙부처(`15090532`) HTTP 200 실응답 검증 및 마이홈(`15108420`)·Outbox·RAG·CAS 설계 반영 · 통합 정본은 [`feat1-feat2-integration`](../feat1-feat2-integration/prd.md), 시각화는 [`prd.html`](./prd.html)이다.
 
 ## 1. Executive Summary

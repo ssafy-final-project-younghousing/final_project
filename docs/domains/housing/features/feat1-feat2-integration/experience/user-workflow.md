@@ -46,3 +46,6 @@
 1. **외부 장애 격리**: F1 배치가 실패해도 F2 정책·공고 조회가 동작하며, Python AI 장애 시에도 거래 비교·월지출·정책 원문은 정상 응답한다.
 2. **보수적 판단**: 거래 5건 미만은 판단 보류(`DEFERRED_INSUFFICIENT_DATA`), 비정형 정책 조건은 `REVIEW_REQUIRED`, AI 숫자 불일치는 `GUARDRAIL_BLOCKED`로 오판을 방지한다.
 3. **기능별 세부 설계**: 14개 기능의 입력·정상·예외 42장면은 [feature-journeys.md](feature-journeys.md)를 정본으로 따른다. 화면 간 이동은 [시각화 사용자 흐름](../prd.html#prd-user-flow)에서 확인한다.
+
+
+> **2026-12-14 추가 흐름:** [월 부담 시뮬레이터·조건 변경 비교](2026-12-14_v1.0_simulation-comparison-flow.md). 기존 화면·API 번호는 기본 계약이고 확장은 별도 정본을 따릅니다.

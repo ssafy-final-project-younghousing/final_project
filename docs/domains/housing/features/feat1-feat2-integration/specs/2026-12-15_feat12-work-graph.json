@@ -1,0 +1,425 @@
+{
+  "repo": "ssafy-final-project-younghousing/final_project",
+  "root": {
+    "title": "[F1·F2] API 계약부터 웹·모바일 연결까지",
+    "goal": "화면에 필요한 27개 API 계약을 확정하고 검증 가능한 구현으로 연결",
+    "background": "Feat1·2 담당 범위와 12/22 마감",
+    "scope": "기존 #4~16 재사용. API 계약 → 구현 → FE 연결",
+    "out_of_scope": "Feat3·4 재구현, 평면도/POI 데이터 임의 생성",
+    "success_criteria": [
+      "Swagger에서 27개 API의 입력·응답을 확인",
+      "원/만원 산식과 정책 버전 고정 검증",
+      "웹·모바일에서 저장·수정·비교·복귀 완주"
+    ],
+    "architecture_summary": "기존 공통 ApiEnvelope/AuthUserId, Spring AI, DB 배치/캐시 우선. 설계 API는 api-contract 프로필로 격리.",
+    "risks": [
+      "좌표 미제공 주소 API, 외부 API 키, 기준 연도와 금리 자료 지연"
+    ],
+    "definition_of_done": [
+      "develop PR 머지와 수용 조건 확인 후 이슈 종료"
+    ],
+    "github_number": 28
+  },
+  "issues": [
+    {
+      "id": "C0",
+      "github_number": 4,
+      "title": "[API/공통] 인증·응답·단위·오류·멱등 계약 확정",
+      "objective": "공통 인증 envelope·원/㎡/연%·날짜·페이지네이션·revision·Idempotency-Key 규칙을 OpenAPI와 실제 인증 구현에 대조. 카카오 refresh 단일 실행과 탈퇴·재인증 계약 명시.",
+      "context": "12/22 완료. 공통 계약 뒤 F1/F2 API를 확정하고 계약 기반 FE/BE를 독립 진행.",
+      "scope": "공통 인증 envelope·원/㎡/연%·날짜·페이지네이션·revision·Idempotency-Key 규칙을 OpenAPI와 실제 인증 구현에 대조. 카카오 refresh 단일 실행과 탈퇴·재인증 계약 명시.",
+      "out_of_scope": "다른 기능의 재구현 및 미확인 데이터 생성",
+      "implementation_notes": "원/만원 접미사와 ApiEnvelope 준수. FE는 확정 fixture로 병행 가능하나 통합은 실 API 검증 필수.",
+      "related_code": [
+        "be/src/main/java/com/youthhousing/common"
+      ],
+      "dependencies": [],
+      "expected_touch_points": [
+        "be/src/main/java/com/youthhousing/common"
+      ],
+      "parallel_notes": "F1C/F2C 공유 DTO 파일은 현재 단일 PR에서 순차 편집. 도메인 구현은 각각 분리. FE는 fixture 기반으로 BE와 병행. 공통 라우터와 마이그레이션 버전은 C0/F0 담당과 조정.",
+      "acceptance_criteria": [
+        "지정 범위가 빌드되고 성공·실패·빈 상태에 대한 검증이 존재",
+        "소유권·금액 단위·정책 버전 계약이 문서와 일치",
+        "develop 머지 및 화면/API 통합 검증 증빙"
+      ],
+      "verification_method": "BE Gradle 계약/단위/통합 테스트, FE 빌드와 웹·모바일 시나리오 검증. 최종 #25 통합 게이트.",
+      "labels": [
+        "be"
+      ],
+      "size": "M"
+    },
+    {
+      "id": "D0",
+      "github_number": 5,
+      "title": "[FE/공통] 디자인 토큰·공통 컴포넌트·상태 구축",
+      "objective": "블루 Primary·흰 배경·안심이 로고·7px 제목 간격·버튼·필드·내비·Stepper·드로어·모달·게이지 구축. 390/768/1440px, hover/focus/disabled/error, centerY·클리핑 확인.",
+      "context": "12/22 완료. 공통 계약 뒤 F1/F2 API를 확정하고 계약 기반 FE/BE를 독립 진행.",
+      "scope": "블루 Primary·흰 배경·안심이 로고·7px 제목 간격·버튼·필드·내비·Stepper·드로어·모달·게이지 구축. 390/768/1440px, hover/focus/disabled/error, centerY·클리핑 확인.",
+      "out_of_scope": "다른 기능의 재구현 및 미확인 데이터 생성",
+      "implementation_notes": "원/만원 접미사와 ApiEnvelope 준수. FE는 확정 fixture로 병행 가능하나 통합은 실 API 검증 필수.",
+      "related_code": [
+        "fe/src/components/common"
+      ],
+      "dependencies": [],
+      "expected_touch_points": [
+        "fe/src/components/common"
+      ],
+      "parallel_notes": "F1C/F2C 공유 DTO 파일은 현재 단일 PR에서 순차 편집. 도메인 구현은 각각 분리. FE는 fixture 기반으로 BE와 병행. 공통 라우터와 마이그레이션 버전은 C0/F0 담당과 조정.",
+      "acceptance_criteria": [
+        "지정 범위가 빌드되고 성공·실패·빈 상태에 대한 검증이 존재",
+        "소유권·금액 단위·정책 버전 계약이 문서와 일치",
+        "develop 머지 및 화면/API 통합 검증 증빙"
+      ],
+      "verification_method": "BE Gradle 계약/단위/통합 테스트, FE 빌드와 웹·모바일 시나리오 검증. 최종 #25 통합 게이트.",
+      "labels": [
+        "fe"
+      ],
+      "size": "M"
+    },
+    {
+      "id": "F0",
+      "github_number": 6,
+      "title": "[FE/공통] Router·Pinia·API 클라이언트·인증 가드 구축",
+      "objective": "공통 응답·에러 파싱, refresh single-flight, 로그인 복귀 경로·임시 입력 보존, 취소 복귀, 로딩·오류·빈 상태, 계약 기반 mock 교체 구조.",
+      "context": "12/22 완료. 공통 계약 뒤 F1/F2 API를 확정하고 계약 기반 FE/BE를 독립 진행.",
+      "scope": "공통 응답·에러 파싱, refresh single-flight, 로그인 복귀 경로·임시 입력 보존, 취소 복귀, 로딩·오류·빈 상태, 계약 기반 mock 교체 구조.",
+      "out_of_scope": "다른 기능의 재구현 및 미확인 데이터 생성",
+      "implementation_notes": "원/만원 접미사와 ApiEnvelope 준수. FE는 확정 fixture로 병행 가능하나 통합은 실 API 검증 필수.",
+      "related_code": [
+        "fe/src/router",
+        "fe/src/api/client"
+      ],
+      "dependencies": [
+        "C0"
+      ],
+      "expected_touch_points": [
+        "fe/src/router",
+        "fe/src/api/client"
+      ],
+      "parallel_notes": "F1C/F2C 공유 DTO 파일은 현재 단일 PR에서 순차 편집. 도메인 구현은 각각 분리. FE는 fixture 기반으로 BE와 병행. 공통 라우터와 마이그레이션 버전은 C0/F0 담당과 조정.",
+      "acceptance_criteria": [
+        "지정 범위가 빌드되고 성공·실패·빈 상태에 대한 검증이 존재",
+        "소유권·금액 단위·정책 버전 계약이 문서와 일치",
+        "develop 머지 및 화면/API 통합 검증 증빙"
+      ],
+      "verification_method": "BE Gradle 계약/단위/통합 테스트, FE 빌드와 웹·모바일 시나리오 검증. 최종 #25 통합 게이트.",
+      "labels": [
+        "fe"
+      ],
+      "size": "M"
+    },
+    {
+      "id": "F1C",
+      "github_number": 7,
+      "title": "[F1] API 계약 확정 · 지도·집 카드·시뮬레이션",
+      "objective": "지도 clusters/transactions, 주소 좌표 비반환, 건물 lookup, 집 카드 CRUD·comparison·expenses, preview·시뮬레이션·참고 금리 API를 OpenAPI로 확정. 좌표·POI는 별도 데이터 필요. Figma의 실제 필드·상태와 매핑하고 3% 월부담 567500원 등 산식 예시 검증.",
+      "context": "12/22 완료. 공통 계약 뒤 F1/F2 API를 확정하고 계약 기반 FE/BE를 독립 진행.",
+      "scope": "지도 clusters/transactions, 주소 좌표 비반환, 건물 lookup, 집 카드 CRUD·comparison·expenses, preview·시뮬레이션·참고 금리 API를 OpenAPI로 확정. 좌표·POI는 별도 데이터 필요. Figma의 실제 필드·상태와 매핑하고 3% 월부담 567500원 등 산식 예시 검증.",
+      "out_of_scope": "다른 기능의 재구현 및 미확인 데이터 생성",
+      "implementation_notes": "원/만원 접미사와 ApiEnvelope 준수. FE는 확정 fixture로 병행 가능하나 통합은 실 API 검증 필수.",
+      "related_code": [
+        "be/src/main/java/com/youthhousing/housingcontract/api/MarketContractController.java",
+        "be/src/main/java/com/youthhousing/housingcontract/api/ExpenseContractController.java"
+      ],
+      "dependencies": [
+        "C0"
+      ],
+      "expected_touch_points": [
+        "be/src/main/java/com/youthhousing/housingcontract/api/MarketContractController.java",
+        "be/src/main/java/com/youthhousing/housingcontract/api/ExpenseContractController.java"
+      ],
+      "parallel_notes": "F1C/F2C 공유 DTO 파일은 현재 단일 PR에서 순차 편집. 도메인 구현은 각각 분리. FE는 fixture 기반으로 BE와 병행. 공통 라우터와 마이그레이션 버전은 C0/F0 담당과 조정.",
+      "acceptance_criteria": [
+        "지정 범위가 빌드되고 성공·실패·빈 상태에 대한 검증이 존재",
+        "소유권·금액 단위·정책 버전 계약이 문서와 일치",
+        "develop 머지 및 화면/API 통합 검증 증빙"
+      ],
+      "verification_method": "BE Gradle 계약/단위/통합 테스트, FE 빌드와 웹·모바일 시나리오 검증. 최종 #25 통합 게이트.",
+      "labels": [
+        "be"
+      ],
+      "size": "M"
+    },
+    {
+      "id": "F2C",
+      "github_number": 12,
+      "title": "[F2] API 계약 확정 · 지원 프로필·정책·조건 비교",
+      "objective": "housing-profile·median-income·policies/notices 목록과 상세·source URL·policyVersionId·AI Q&A·임시 조건 비교 API 확정. 다중 지역·소득 구간·3상태 판정과 프로필 미저장 비교를 명시.",
+      "context": "12/22 완료. 공통 계약 뒤 F1/F2 API를 확정하고 계약 기반 FE/BE를 독립 진행.",
+      "scope": "housing-profile·median-income·policies/notices 목록과 상세·source URL·policyVersionId·AI Q&A·임시 조건 비교 API 확정. 다중 지역·소득 구간·3상태 판정과 프로필 미저장 비교를 명시.",
+      "out_of_scope": "다른 기능의 재구현 및 미확인 데이터 생성",
+      "implementation_notes": "원/만원 접미사와 ApiEnvelope 준수. FE는 확정 fixture로 병행 가능하나 통합은 실 API 검증 필수.",
+      "related_code": [
+        "be/src/main/java/com/youthhousing/housingcontract/api/SupportContractController.java"
+      ],
+      "dependencies": [
+        "C0"
+      ],
+      "expected_touch_points": [
+        "be/src/main/java/com/youthhousing/housingcontract/api/SupportContractController.java"
+      ],
+      "parallel_notes": "F1C/F2C 공유 DTO 파일은 현재 단일 PR에서 순차 편집. 도메인 구현은 각각 분리. FE는 fixture 기반으로 BE와 병행. 공통 라우터와 마이그레이션 버전은 C0/F0 담당과 조정.",
+      "acceptance_criteria": [
+        "지정 범위가 빌드되고 성공·실패·빈 상태에 대한 검증이 존재",
+        "소유권·금액 단위·정책 버전 계약이 문서와 일치",
+        "develop 머지 및 화면/API 통합 검증 증빙"
+      ],
+      "verification_method": "BE Gradle 계약/단위/통합 테스트, FE 빌드와 웹·모바일 시나리오 검증. 최종 #25 통합 게이트.",
+      "labels": [
+        "be"
+      ],
+      "size": "M"
+    },
+    {
+      "id": "F1-1",
+      "github_number": 8,
+      "title": "[F1] BE · 주소·건물·지도·실거래 수집과 조회",
+      "objective": "공공 실거래·건축 데이터 배치·캐시, 카카오 주소 프록시, 법정동·bounds·유형·면적·기간 필터, 거래 페이지네이션과 표본 부족 판정.",
+      "context": "12/22 완료. 공통 계약 뒤 F1/F2 API를 확정하고 계약 기반 FE/BE를 독립 진행.",
+      "scope": "공공 실거래·건축 데이터 배치·캐시, 카카오 주소 프록시, 법정동·bounds·유형·면적·기간 필터, 거래 페이지네이션과 표본 부족 판정.",
+      "out_of_scope": "다른 기능의 재구현 및 미확인 데이터 생성",
+      "implementation_notes": "원/만원 접미사와 ApiEnvelope 준수. FE는 확정 fixture로 병행 가능하나 통합은 실 API 검증 필수.",
+      "related_code": [
+        "be/src/main/java/com/youthhousing/market"
+      ],
+      "dependencies": [
+        "F1C"
+      ],
+      "expected_touch_points": [
+        "be/src/main/java/com/youthhousing/market"
+      ],
+      "parallel_notes": "F1C/F2C 공유 DTO 파일은 현재 단일 PR에서 순차 편집. 도메인 구현은 각각 분리. FE는 fixture 기반으로 BE와 병행. 공통 라우터와 마이그레이션 버전은 C0/F0 담당과 조정.",
+      "acceptance_criteria": [
+        "지정 범위가 빌드되고 성공·실패·빈 상태에 대한 검증이 존재",
+        "소유권·금액 단위·정책 버전 계약이 문서와 일치",
+        "develop 머지 및 화면/API 통합 검증 증빙"
+      ],
+      "verification_method": "BE Gradle 계약/단위/통합 테스트, FE 빌드와 웹·모바일 시나리오 검증. 최종 #25 통합 게이트.",
+      "labels": [
+        "be"
+      ],
+      "size": "M"
+    },
+    {
+      "id": "F1-2",
+      "github_number": 9,
+      "title": "[F1] BE · 집 카드·월 부담·시뮬레이션 구현",
+      "objective": "집 카드 소유권·CRUD, 월세/관리비/대출 상환 방식·기간·HALF_UP, 계산 이력과 stale 판정, HF 참고 금리의 시연/실호출 구분·실패 복구. 동일 계산 엔진으로 변경 비교.",
+      "context": "12/22 완료. 공통 계약 뒤 F1/F2 API를 확정하고 계약 기반 FE/BE를 독립 진행.",
+      "scope": "집 카드 소유권·CRUD, 월세/관리비/대출 상환 방식·기간·HALF_UP, 계산 이력과 stale 판정, HF 참고 금리의 시연/실호출 구분·실패 복구. 동일 계산 엔진으로 변경 비교.",
+      "out_of_scope": "다른 기능의 재구현 및 미확인 데이터 생성",
+      "implementation_notes": "원/만원 접미사와 ApiEnvelope 준수. FE는 확정 fixture로 병행 가능하나 통합은 실 API 검증 필수.",
+      "related_code": [
+        "be/src/main/java/com/youthhousing/expense",
+        "be/src/main/java/com/youthhousing/homecard"
+      ],
+      "dependencies": [
+        "F1C"
+      ],
+      "expected_touch_points": [
+        "be/src/main/java/com/youthhousing/expense",
+        "be/src/main/java/com/youthhousing/homecard"
+      ],
+      "parallel_notes": "F1C/F2C 공유 DTO 파일은 현재 단일 PR에서 순차 편집. 도메인 구현은 각각 분리. FE는 fixture 기반으로 BE와 병행. 공통 라우터와 마이그레이션 버전은 C0/F0 담당과 조정.",
+      "acceptance_criteria": [
+        "지정 범위가 빌드되고 성공·실패·빈 상태에 대한 검증이 존재",
+        "소유권·금액 단위·정책 버전 계약이 문서와 일치",
+        "develop 머지 및 화면/API 통합 검증 증빙"
+      ],
+      "verification_method": "BE Gradle 계약/단위/통합 테스트, FE 빌드와 웹·모바일 시나리오 검증. 최종 #25 통합 게이트.",
+      "labels": [
+        "be"
+      ],
+      "size": "M"
+    },
+    {
+      "id": "F1-3",
+      "github_number": 10,
+      "title": "[F1] FE · 지도·등록 드로어·거래 목록 구현",
+      "objective": "지도 선택 핀·개략/정확 좌표 구분, 필터 펼침·주소 검색·필수 입력·저장·거래 더 보기·동일 필터 유지·건물 상세·부족 표본 UI.",
+      "context": "12/22 완료. 공통 계약 뒤 F1/F2 API를 확정하고 계약 기반 FE/BE를 독립 진행.",
+      "scope": "지도 선택 핀·개략/정확 좌표 구분, 필터 펼침·주소 검색·필수 입력·저장·거래 더 보기·동일 필터 유지·건물 상세·부족 표본 UI.",
+      "out_of_scope": "다른 기능의 재구현 및 미확인 데이터 생성",
+      "implementation_notes": "원/만원 접미사와 ApiEnvelope 준수. FE는 확정 fixture로 병행 가능하나 통합은 실 API 검증 필수.",
+      "related_code": [
+        "fe/src/features/market"
+      ],
+      "dependencies": [
+        "F1C",
+        "D0",
+        "F0"
+      ],
+      "expected_touch_points": [
+        "fe/src/features/market"
+      ],
+      "parallel_notes": "F1C/F2C 공유 DTO 파일은 현재 단일 PR에서 순차 편집. 도메인 구현은 각각 분리. FE는 fixture 기반으로 BE와 병행. 공통 라우터와 마이그레이션 버전은 C0/F0 담당과 조정.",
+      "acceptance_criteria": [
+        "지정 범위가 빌드되고 성공·실패·빈 상태에 대한 검증이 존재",
+        "소유권·금액 단위·정책 버전 계약이 문서와 일치",
+        "develop 머지 및 화면/API 통합 검증 증빙"
+      ],
+      "verification_method": "BE Gradle 계약/단위/통합 테스트, FE 빌드와 웹·모바일 시나리오 검증. 최종 #25 통합 게이트.",
+      "labels": [
+        "fe"
+      ],
+      "size": "M"
+    },
+    {
+      "id": "F1-4",
+      "github_number": 11,
+      "title": "[F1] FE · 월 부담·시뮬레이터·계산 이력 구현",
+      "objective": "입력과 결과 대응, 공통 축·얇은 게이지·원 단위 표기, 이전/취소/적용/명시적 저장, 참고 금리·오류·초기화·이력 복귀.",
+      "context": "12/22 완료. 공통 계약 뒤 F1/F2 API를 확정하고 계약 기반 FE/BE를 독립 진행.",
+      "scope": "입력과 결과 대응, 공통 축·얇은 게이지·원 단위 표기, 이전/취소/적용/명시적 저장, 참고 금리·오류·초기화·이력 복귀.",
+      "out_of_scope": "다른 기능의 재구현 및 미확인 데이터 생성",
+      "implementation_notes": "원/만원 접미사와 ApiEnvelope 준수. FE는 확정 fixture로 병행 가능하나 통합은 실 API 검증 필수.",
+      "related_code": [
+        "fe/src/features/expense"
+      ],
+      "dependencies": [
+        "F1C",
+        "D0",
+        "F0"
+      ],
+      "expected_touch_points": [
+        "fe/src/features/expense"
+      ],
+      "parallel_notes": "F1C/F2C 공유 DTO 파일은 현재 단일 PR에서 순차 편집. 도메인 구현은 각각 분리. FE는 fixture 기반으로 BE와 병행. 공통 라우터와 마이그레이션 버전은 C0/F0 담당과 조정.",
+      "acceptance_criteria": [
+        "지정 범위가 빌드되고 성공·실패·빈 상태에 대한 검증이 존재",
+        "소유권·금액 단위·정책 버전 계약이 문서와 일치",
+        "develop 머지 및 화면/API 통합 검증 증빙"
+      ],
+      "verification_method": "BE Gradle 계약/단위/통합 테스트, FE 빌드와 웹·모바일 시나리오 검증. 최종 #25 통합 게이트.",
+      "labels": [
+        "fe"
+      ],
+      "size": "M"
+    },
+    {
+      "id": "F2-1",
+      "github_number": 13,
+      "title": "[F2] BE · 정책·공고 수집·매칭·버전 관리",
+      "objective": "복지로·마이홈 수집 캐시, 전국/지역·가구·소득 조건, LIKELY/REVIEW_REQUIRED/NOT_ELIGIBLE, 버전별 원문·서식·연락처·단계·페이지네이션 제공.",
+      "context": "12/22 완료. 공통 계약 뒤 F1/F2 API를 확정하고 계약 기반 FE/BE를 독립 진행.",
+      "scope": "복지로·마이홈 수집 캐시, 전국/지역·가구·소득 조건, LIKELY/REVIEW_REQUIRED/NOT_ELIGIBLE, 버전별 원문·서식·연락처·단계·페이지네이션 제공.",
+      "out_of_scope": "다른 기능의 재구현 및 미확인 데이터 생성",
+      "implementation_notes": "원/만원 접미사와 ApiEnvelope 준수. FE는 확정 fixture로 병행 가능하나 통합은 실 API 검증 필수.",
+      "related_code": [
+        "be/src/main/java/com/youthhousing/support"
+      ],
+      "dependencies": [
+        "F2C"
+      ],
+      "expected_touch_points": [
+        "be/src/main/java/com/youthhousing/support"
+      ],
+      "parallel_notes": "F1C/F2C 공유 DTO 파일은 현재 단일 PR에서 순차 편집. 도메인 구현은 각각 분리. FE는 fixture 기반으로 BE와 병행. 공통 라우터와 마이그레이션 버전은 C0/F0 담당과 조정.",
+      "acceptance_criteria": [
+        "지정 범위가 빌드되고 성공·실패·빈 상태에 대한 검증이 존재",
+        "소유권·금액 단위·정책 버전 계약이 문서와 일치",
+        "develop 머지 및 화면/API 통합 검증 증빙"
+      ],
+      "verification_method": "BE Gradle 계약/단위/통합 테스트, FE 빌드와 웹·모바일 시나리오 검증. 최종 #25 통합 게이트.",
+      "labels": [
+        "be"
+      ],
+      "size": "M"
+    },
+    {
+      "id": "F2-2",
+      "github_number": 14,
+      "title": "[F2] BE · 임시 조건 비교·정책 Q&A 구현",
+      "objective": "동일 정책 버전 전후 판정·변경 이유, 정보 부족과 원문 링크, 서버 근거 기반 Q&A와 제공되지 않는 첨부 원문 경계·실패 처리.",
+      "context": "12/22 완료. 공통 계약 뒤 F1/F2 API를 확정하고 계약 기반 FE/BE를 독립 진행.",
+      "scope": "동일 정책 버전 전후 판정·변경 이유, 정보 부족과 원문 링크, 서버 근거 기반 Q&A와 제공되지 않는 첨부 원문 경계·실패 처리.",
+      "out_of_scope": "다른 기능의 재구현 및 미확인 데이터 생성",
+      "implementation_notes": "원/만원 접미사와 ApiEnvelope 준수. FE는 확정 fixture로 병행 가능하나 통합은 실 API 검증 필수.",
+      "related_code": [
+        "be/src/main/java/com/youthhousing/support"
+      ],
+      "dependencies": [
+        "F2-1"
+      ],
+      "expected_touch_points": [
+        "be/src/main/java/com/youthhousing/support"
+      ],
+      "parallel_notes": "F1C/F2C 공유 DTO 파일은 현재 단일 PR에서 순차 편집. 도메인 구현은 각각 분리. FE는 fixture 기반으로 BE와 병행. 공통 라우터와 마이그레이션 버전은 C0/F0 담당과 조정.",
+      "acceptance_criteria": [
+        "지정 범위가 빌드되고 성공·실패·빈 상태에 대한 검증이 존재",
+        "소유권·금액 단위·정책 버전 계약이 문서와 일치",
+        "develop 머지 및 화면/API 통합 검증 증빙"
+      ],
+      "verification_method": "BE Gradle 계약/단위/통합 테스트, FE 빌드와 웹·모바일 시나리오 검증. 최종 #25 통합 게이트.",
+      "labels": [
+        "be"
+      ],
+      "size": "M"
+    },
+    {
+      "id": "F2-3",
+      "github_number": 15,
+      "title": "[F2] FE · 지원 조건·추천·상세·신청 준비 구현",
+      "objective": "다중 지역 5곳·소득 안내·무조건 전체 탐색, 정책/공고 탭, 결과/빈 상태/판정 근거, 원문·서식·기관 링크와 변경 조건 입력 UI.",
+      "context": "12/22 완료. 공통 계약 뒤 F1/F2 API를 확정하고 계약 기반 FE/BE를 독립 진행.",
+      "scope": "다중 지역 5곳·소득 안내·무조건 전체 탐색, 정책/공고 탭, 결과/빈 상태/판정 근거, 원문·서식·기관 링크와 변경 조건 입력 UI.",
+      "out_of_scope": "다른 기능의 재구현 및 미확인 데이터 생성",
+      "implementation_notes": "원/만원 접미사와 ApiEnvelope 준수. FE는 확정 fixture로 병행 가능하나 통합은 실 API 검증 필수.",
+      "related_code": [
+        "fe/src/features/support/browse"
+      ],
+      "dependencies": [
+        "F2C",
+        "D0",
+        "F0"
+      ],
+      "expected_touch_points": [
+        "fe/src/features/support/browse"
+      ],
+      "parallel_notes": "F1C/F2C 공유 DTO 파일은 현재 단일 PR에서 순차 편집. 도메인 구현은 각각 분리. FE는 fixture 기반으로 BE와 병행. 공통 라우터와 마이그레이션 버전은 C0/F0 담당과 조정.",
+      "acceptance_criteria": [
+        "지정 범위가 빌드되고 성공·실패·빈 상태에 대한 검증이 존재",
+        "소유권·금액 단위·정책 버전 계약이 문서와 일치",
+        "develop 머지 및 화면/API 통합 검증 증빙"
+      ],
+      "verification_method": "BE Gradle 계약/단위/통합 테스트, FE 빌드와 웹·모바일 시나리오 검증. 최종 #25 통합 게이트.",
+      "labels": [
+        "fe"
+      ],
+      "size": "M"
+    },
+    {
+      "id": "F2-4",
+      "github_number": 16,
+      "title": "[F2] FE · 조건 전후 비교·Q&A·복귀 구현",
+      "objective": "임시 입력과 저장 프로필 분리, 전후 지역은 결과 라벨로 표시, 변경 이유·부족 정보·출처·버전 고정, 취소/초기화/추천 복귀.",
+      "context": "12/22 완료. 공통 계약 뒤 F1/F2 API를 확정하고 계약 기반 FE/BE를 독립 진행.",
+      "scope": "임시 입력과 저장 프로필 분리, 전후 지역은 결과 라벨로 표시, 변경 이유·부족 정보·출처·버전 고정, 취소/초기화/추천 복귀.",
+      "out_of_scope": "다른 기능의 재구현 및 미확인 데이터 생성",
+      "implementation_notes": "원/만원 접미사와 ApiEnvelope 준수. FE는 확정 fixture로 병행 가능하나 통합은 실 API 검증 필수.",
+      "related_code": [
+        "fe/src/features/support/compare"
+      ],
+      "dependencies": [
+        "F2C",
+        "D0",
+        "F0"
+      ],
+      "expected_touch_points": [
+        "fe/src/features/support/compare"
+      ],
+      "parallel_notes": "F1C/F2C 공유 DTO 파일은 현재 단일 PR에서 순차 편집. 도메인 구현은 각각 분리. FE는 fixture 기반으로 BE와 병행. 공통 라우터와 마이그레이션 버전은 C0/F0 담당과 조정.",
+      "acceptance_criteria": [
+        "지정 범위가 빌드되고 성공·실패·빈 상태에 대한 검증이 존재",
+        "소유권·금액 단위·정책 버전 계약이 문서와 일치",
+        "develop 머지 및 화면/API 통합 검증 증빙"
+      ],
+      "verification_method": "BE Gradle 계약/단위/통합 테스트, FE 빌드와 웹·모바일 시나리오 검증. 최종 #25 통합 게이트.",
+      "labels": [
+        "fe"
+      ],
+      "size": "M"
+    }
+  ]
+}

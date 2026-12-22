@@ -35,8 +35,8 @@ Feature 3(실제 계약 등록과 일정 관리)과 Feature 4(보증금 반환 �
 | ID | 항목 | 결정 |
 |---|---|---|
 | `DEC-37` | 집 카드 키 | `home_id` (값은 `home_card.id`) |
-| `DEC-38` | API 경로 | `/leases` 등, `/api` 접두사 없음 |
-| `DEC-39` | 멱등 키 | 본문 `request_key` |
+| ~~`DEC-38`~~ | API 경로 | 2026-12-11 `DEC-42`로 대체 |
+| ~~`DEC-39`~~ | 멱등 키 | 2026-12-11 `DEC-43`으로 대체 |
 | `DEC-40` | 금액 단위 | 원 단위 정수 |
 | `DEC-41` | 계약 소유자 확인 | Feature 1·2 정본: `auth_user_id` → `home_card.user_id`, 타인 리소스 `404` |
 
@@ -49,10 +49,20 @@ Feature 3(실제 계약 등록과 일정 관리)과 Feature 4(보증금 반환 �
 | 실패 방어 | `FAIL-13`~`FAIL-15` | `FAIL-16`~`FAIL-19` | `FAIL-20` |
 | Wave | `WAVE-8`, `WAVE-10` | `WAVE-9`, `WAVE-10` | (순서만 모음) |
 | 게이트 | 없음 | `G-5`, `G-6` | |
-| 열린 질문 | `OQ-06`~`OQ-08` | `OQ-09`~`OQ-13` | `OQ-01`~`OQ-05` 해소 |
+| 열린 질문 | `OQ-06`~`OQ-07` (`OQ-08` 해소) | 모두 해소 (`OQ-09`~`OQ-13`) | `OQ-01`~`OQ-05` 해소 |
 
 Feature 1·2(`DEC-01`~`DEC-20`, `REQ-01`~`REQ-18`, `FAIL-01`~`FAIL-12`, `WAVE-1`~`WAVE-7`, `G-1`~`G-4`)에 이어 붙였다.
 
 ## 재현과 검증
 
 - HTML·패키지·문서 검증은 완료된 산출물과 evidence 문서를 기준으로 확인한다.
+
+## 2026-12-21 Figma 화면 통합
+
+- [웹·모바일 71개 프레임 구현·API·검증](./delivery/2026-12-21_figma-screen-integration.md)
+- [프레임별 실제 라우트와 상태](./delivery/2026-12-21_figma-frame-map.md)
+
+## 2026-12-21 상담 지속성·검색 보완
+
+- [질문 기반 검색·대화 저장 계약](specs/2026-12-21_v1.0_rag-and-persistent-chat.md)
+- [F1~F4 실제 API·GMS 검증과 외부 제한](evidence/2026-12-21_api-rag-runtime.md)

@@ -14,3 +14,6 @@
 | `S-07` 정책 상세 | 원문 4블록, 신청 단계(`applmetList`), 필요 서식(`basfrmList`), 공식 링크(`servDtlLink`)를 확인한다. | `GET /api/policies/{id}` | Read: `policy`, `policy_version`, `policy_resource` |
 | `S-08` 모집공고 상세 | 마이홈 공공임대·분양 모집 일정과 임대조건, 공식 공고 URL을 확인한다. | `GET /api/notices/{id}` | Read: `housing_notice` |
 | `S-09` 주거 상담 · P2 선택 | 우측 아래 버튼으로 열어 선택 지역·계산 월 부담·정책 후보의 가중 비교 근거를 묻는다. | 제안: `POST /api/advisor/ask` (미확정·기존 24+4 계약 외) | 서버가 승인된 스냅샷만 읽음; AI는 근거 설명, 자격 확정 금지 |
+
+
+> **2026-12-14 추가 흐름:** [월 부담 시뮬레이터·조건 변경 비교](2026-12-14_v1.0_simulation-comparison-flow.md). 기존 화면·API 번호는 기본 계약이고 확장은 별도 정본을 따릅니다.

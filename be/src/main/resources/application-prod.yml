@@ -1,0 +1,31 @@
+spring:
+  config:
+    import: []
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  lifecycle:
+    timeout-per-shutdown-phase: 100s
+server:
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db,diskSpace
+        liveness:
+          include: livenessState
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

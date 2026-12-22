@@ -10,13 +10,13 @@ const props = defineProps({
   propertyType: { type: String, default: 'ALL' },
   leaseType: { type: String, default: 'MONTHLY_RENT' },
 })
-const emit = defineEmits(['select-dong'])
+const emit = defineEmits(['select-dong', 'select-place'])
 const target = ref(null),
   coordinates = ref(null),
   ready = ref(false)
 const message = ref('주소를 선택하면 위치를 확인할 수 있어요.'),
   clusterMessage = ref('')
-const category = ref('SW8'),
+const category = ref('APT'),
   places = ref([]),
   placesBusy = ref(false),
   placesError = ref('')
@@ -27,6 +27,7 @@ const mapLink = computed(
     `https://www.openstreetmap.org/?mlat=${coordinates.value.latitude}&mlon=${coordinates.value.longitude}#map=17/${coordinates.value.latitude}/${coordinates.value.longitude}`,
 )
 const categories = [
+  ['APT', '아파트'],
   ['SW8', '지하철'],
   ['CS2', '편의점'],
   ['MT1', '마트'],
@@ -52,7 +53,7 @@ function showPlaces() {
     button.type = 'button'
     button.className = 'location-map-cluster'
     button.textContent = place.name
-    button.addEventListener('click', () => focusPlace(place))
+    button.addEventListener('click', () => { focusPlace(place); if (category.value === 'APT') emit('select-place', place) })
     placeMarkers.push(map.addOverlay(place.latitude, place.longitude, button))
   })
 }
@@ -235,9 +236,9 @@ onScopeDispose(() => {
       <span v-if="clusterMessage" role="status">{{ clusterMessage }}</span>
     </figcaption>
   </figure>
-  <section v-if="coordinates" class="nearby-places" aria-label="주변 생활 시설">
+  <section v-if="coordinates" class="nearby-places" aria-label="주변 아파트·생활 시설">
     <header>
-      <h3>주변 생활 시설</h3>
+      <h3>주변 아파트·생활 시설</h3>
       <span>반경 1km · 직선 거리 {{ placeSource ? '· ' + placeSource : '' }}</span>
     </header>
     <div class="place-categories" aria-label="시설 종류">
@@ -258,7 +259,7 @@ onScopeDispose(() => {
     <p v-else-if="!places.length">반경 1km 안에 검색된 시설이 없어요.</p>
     <ul v-else>
       <li v-for="place in places" :key="place.id">
-        <button type="button" :disabled="!ready" @click="focusPlace(place)">
+        <button type="button" :disabled="!ready" @click="focusPlace(place); category === 'APT' && emit('select-place', place)">
           <strong>{{ place.name }}</strong><span>{{ place.address }}</span>
         </button>
         <span>{{ place.distanceMeters.toLocaleString() }}m</span>

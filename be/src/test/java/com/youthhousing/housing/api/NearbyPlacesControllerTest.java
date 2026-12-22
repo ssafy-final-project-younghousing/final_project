@@ -34,6 +34,17 @@ class NearbyPlacesControllerTest {
     }
 
     @Test
+    void acceptsApartmentCategoryWithOpenStreetSource() throws Exception {
+        when(places.nearby(any(), any(), any(), anyInt()))
+            .thenReturn(new NearbyPlaces("APT", List.of(), false, "OPENSTREETMAP"));
+        mvc.perform(get("/api/places/nearby").param("latitude", "36.3278")
+                .param("longitude", "127.3957").param("category", "APT"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.category").value("APT"))
+            .andExpect(jsonPath("$.data.source").value("OPENSTREETMAP"));
+    }
+
+    @Test
     void rejectsUnsupportedCategoryRadiusAndCoordinatesBeforeProviderCall() throws Exception {
         for (String invalid : List.of("category=WRONG", "radius=50000", "latitude=0", "longitude=0")) {
             String query = "latitude=37.48&longitude=126.93&category=SW8&radius=1000";

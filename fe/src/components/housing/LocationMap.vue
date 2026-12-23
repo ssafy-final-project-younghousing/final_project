@@ -4,9 +4,14 @@ import { request } from '../../api/http.js'
 import { query, getHexClusters } from '../../api/housing.js'
 import { createLocationMap } from '../../utils/locationMapEngine.js'
 import {
+  DEFAULT_HEX_CHUNK_SIZE,
+  DEFAULT_HEX_CONCURRENCY,
+  aggregationVersionFor,
   buildHexGeoJson,
+  chunkCells,
   createHexSpatialCache,
   evaluateBudgetState,
+  fetchHexChunks,
   formatManwonShort,
   placesToHexItems,
   viewportToHexCells,
@@ -49,7 +54,9 @@ const MapDiagnostics = import.meta.env.DEV
   : null
 const selectedHexId = ref(null)
 const hexItems = ref([])
-const hexCache = createHexSpatialCache(300)
+const failedHexCells = ref([])
+const hexCache = createHexSpatialCache(600)
+let hexRequestSeq = 0
 const previousResponses = new Map()
 const hud = reactive({
   viewportCells: 0,
@@ -501,7 +508,8 @@ async function loadHexClusters() {
     showPlaces()
     return
   }
-  const filterKey = `${activeLod.resolution}:${props.propertyType}:${props.leaseType}:12`
+  const aggVersion = aggregationVersionFor(props.propertyType)
+  const filterKey = `${activeLod.resolution}:${props.propertyType}:${props.leaseType}:12:${aggVersion}`
   const { cachedItems, cachedCount, missingCells } = hexCache.diff(filterKey, visibleCells)
 
   if (diagnostics) {
@@ -515,6 +523,7 @@ async function loadHexClusters() {
 
   // Paint cached cells immediately to eliminate flicker during panning/zooming.
   hexItems.value = cachedItems
+  failedHexCells.value = []
   renderHexLayer()
   showPlaces()
 
@@ -539,58 +548,88 @@ async function loadHexClusters() {
 
   clusterController = new AbortController()
   const signal = clusterController.signal
-  const requestKey = `${filterKey}:${missingCells.join(',')}`
-  const previous = previousResponses.get(requestKey)
-  const etag = previous?.etag
-  try {
-    const response = await getHexClusters(
-      {
-        resolution: activeLod.resolution,
-        cells: missingCells.join(','),
-        propertyType: props.propertyType,
-        leaseType: props.leaseType,
-        months: 12,
-        maxMonthlyBudgetManwon: props.maxMonthlyBudgetManwon ?? undefined,
-      },
-      { signal, etag },
-    )
-    if (signal.aborted || disposed) return
+  const seq = ++hexRequestSeq
+  const chunks = chunkCells(missingCells, DEFAULT_HEX_CHUNK_SIZE)
+  const outcome = await fetchHexChunks({
+    chunks,
+    concurrency: DEFAULT_HEX_CONCURRENCY,
+    signal,
+    fetcher: async (chunk) => {
+      const requestKey = `${filterKey}:${chunk.join(',')}`
+      const previous = previousResponses.get(requestKey)
+      const etag = previous?.etag
+      const response = await getHexClusters(
+        {
+          resolution: activeLod.resolution,
+          cells: chunk.join(','),
+          propertyType: props.propertyType,
+          leaseType: props.leaseType,
+          months: 12,
+          maxMonthlyBudgetManwon: props.maxMonthlyBudgetManwon ?? undefined,
+        },
+        { signal, etag },
+      )
+      return { requestKey, previous, etag, response }
+    },
+  })
+
+  if (outcome.aborted || seq !== hexRequestSeq || signal.aborted || disposed) return
+
+  let totalDbQueries = 0
+  let totalEstimatedLegacy = 0
+  let maxElapsedMs = 0
+  let anyNotModified = false
+  let allNotModified = outcome.succeeded.length > 0
+  let lastTier = ''
+  let anySingleFlight = false
+
+  for (const { chunk, result } of outcome.succeeded) {
+    const { requestKey, previous, etag, response } = result
     if (response.notModified && previous) {
-      hexCache.putBatch(filterKey, missingCells, previous.items, etag)
-      hexItems.value = hexCache.allForFilter(filterKey, visibleCells)
-      renderHexLayer()
-      showPlaces()
-      hud.dbQueries = 0
-      hud.elapsedMs = 0
-      hud.cacheTier = 'HTTP_304_ETAG'
-      hud.notModified = true
-      hud.totalSavedQueries += estFull
-      return
+      hexCache.putBatch(filterKey, chunk, previous.items, etag)
+      anyNotModified = true
+      continue
     }
+    allNotModified = false
     const payload = response.data
     if (response.etag) {
       previousResponses.set(requestKey, { etag: response.etag, items: payload.items || [] })
-      if (previousResponses.size > 8)
+      if (previousResponses.size > 16)
         previousResponses.delete(previousResponses.keys().next().value)
     }
-    hexCache.putBatch(filterKey, missingCells, payload.items || [], response.etag)
-    hexItems.value = hexCache.allForFilter(filterKey, visibleCells)
-    renderHexLayer()
-    if (!lod.value.showPlaces) showPlaces()
+    hexCache.putBatch(filterKey, chunk, payload.items || [], response.etag)
     const diag = payload.diagnostics
     if (diag) {
-      hud.dbQueries = diag.dbQueries
-      hud.estimatedLegacyQueries = diag.estimatedLegacyQueries
-      hud.elapsedMs = diag.elapsedMs
-      hud.cacheTier = diag.cacheTier
-      hud.singleFlightShared = diag.singleFlightShared
-      hud.notModified = false
-      hud.totalSavedQueries += Math.max(0, diag.estimatedLegacyQueries - diag.dbQueries)
+      totalDbQueries += diag.dbQueries
+      totalEstimatedLegacy += diag.estimatedLegacyQueries
+      maxElapsedMs = Math.max(maxElapsedMs, diag.elapsedMs)
+      lastTier = diag.cacheTier
+      anySingleFlight = anySingleFlight || diag.singleFlightShared
     }
-  } catch {
-    if (!signal.aborted) {
-      clusterError.value = '생활권 시세를 불러오지 못했어요.'
-    }
+  }
+
+  hexItems.value = hexCache.allForFilter(filterKey, visibleCells)
+  failedHexCells.value = outcome.failedCells
+  renderHexLayer()
+  if (!lod.value.showPlaces) showPlaces()
+
+  if (outcome.failedCells.length > 0) {
+    clusterError.value = `일부 영역(${outcome.failedCells.length}개 셀)을 불러오지 못했어요.`
+  }
+  if (allNotModified && anyNotModified) {
+    hud.dbQueries = 0
+    hud.elapsedMs = 0
+    hud.cacheTier = 'HTTP_304_ETAG'
+    hud.notModified = true
+    hud.totalSavedQueries += estFull
+  } else if (lastTier) {
+    hud.dbQueries = totalDbQueries
+    hud.estimatedLegacyQueries = totalEstimatedLegacy
+    hud.elapsedMs = maxElapsedMs
+    hud.cacheTier = lastTier
+    hud.singleFlightShared = anySingleFlight
+    hud.notModified = false
+    hud.totalSavedQueries += Math.max(0, totalEstimatedLegacy - totalDbQueries)
   }
 }
 

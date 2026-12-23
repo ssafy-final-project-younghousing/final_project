@@ -4,6 +4,8 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.uber.h3core.H3Core;
 import com.uber.h3core.util.LatLng;
+import com.youthhousing.housing.adapter.out.market.ApartmentComplexCoordinateService;
+import com.youthhousing.housing.adapter.out.market.ApartmentComplexCoordinateService.CoordinateChangeEvent;
 import com.youthhousing.housing.adapter.out.market.RentCollectionService;
 import com.youthhousing.housing.application.port.out.market.HexClusterPort;
 import com.youthhousing.housing.application.query.LeaseType;
@@ -13,6 +15,7 @@ import com.youthhousing.housing.application.result.market.HexClusterItem;
 import com.youthhousing.housing.application.result.market.HexClusterResult;
 import com.youthhousing.housing.application.result.market.HexDiagnostics;
 import com.youthhousing.housing.application.result.market.HexDongRef;
+import com.youthhousing.housing.application.result.market.HexUnmatchedDong;
 import com.youthhousing.housing.application.result.market.TransactionItem;
 import jakarta.annotation.PreDestroy;
 import java.io.IOException;
@@ -23,8 +26,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.time.YearMonth;
 import java.time.ZoneOffset;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -53,10 +56,10 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * H3 육각형 공간 집계 어댑터.
  * <ul>
- *   <li>L1 Caffeine 인메모리 캐시(상한 5,000셀, Hard TTL 10분 / Soft TTL 5분 SWR)</li>
- *   <li>L2 DB Read-Model(rent_hex_summary, 복합 PK IN 조회)</li>
- *   <li>Per-Key Single-Flight(동시 Cold Miss 폭주 시 DB 1회만 실행)</li>
- *   <li>원본 시군구·유형·월 캐시 단일 IN 배치 조회 및 1회 JSON 파싱</li>
+ *   <li>아파트 거래는 영속 저장된 단지 대표점(apartment_complex_coordinate) 기준 H3 셀로 집계(COMPLEX_V2)</li>
+ *   <li>비아파트 거래는 기존 법정동 중심점 기준 H3 셀로 집계(DONG_V1), ALL은 혼합(HYBRID_V2)</li>
+ *   <li>좌표 미매칭 아파트 거래는 셀 통계에 섞지 않고 unmatchedDongs로 분리 반환</li>
+ *   <li>L1 Caffeine + L2 rent_hex_summary(집계 버전 분리) + Per-Key Single-Flight</li>
  * </ul>
  */
 @Component
@@ -66,6 +69,9 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
     private static final long SOFT_TTL_MS = Duration.ofMinutes(5).toMillis();
     private static final long DONG_CENTER_TTL_MS = Duration.ofSeconds(60).toMillis();
     private static final long VERSION_TTL_MS = Duration.ofSeconds(30).toMillis();
+    public static final String AGG_COMPLEX_V2 = "COMPLEX_V2";
+    public static final String AGG_HYBRID_V2 = "HYBRID_V2";
+    public static final String AGG_DONG_V1 = "DONG_V1";
 
     // Dependencies
     private final HousingMapper mapper;
@@ -73,6 +79,10 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
     private final H3Core h3;
     private final Cache<String, CachedHexCell> l1Cache = Caffeine.newBuilder()
         .maximumSize(5_000)
+        .expireAfterWrite(Duration.ofMinutes(10))
+        .build();
+    private final Cache<String, List<HexUnmatchedDong>> unmatchedCache = Caffeine.newBuilder()
+        .maximumSize(1_000)
         .expireAfterWrite(Duration.ofMinutes(10))
         .build();
     private final ConcurrentHashMap<String, CompletableFuture<LoadOutcome>> inFlight = new ConcurrentHashMap<>();
@@ -101,8 +111,15 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
         long softExpiresAtMs,
         int matchedDongCount) {}
 
+    private record TaggedTrade(
+        String sggCode,
+        String umdName,
+        String parcel,
+        TransactionItem transaction) {}
+
     private record LoadOutcome(
         Map<String, CachedHexCell> loaded,
+        List<HexUnmatchedDong> unmatchedDongs,
         int l2Hits,
         int computed,
         int dbQueries,
@@ -113,10 +130,14 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
     public HexSpatialMarketAdapter(
         HousingMapper mapper,
         JsonMapper json,
-        RentCollectionService rentCollectionService) {
+        @Autowired(required = false) RentCollectionService rentCollectionService,
+        @Autowired(required = false) ApartmentComplexCoordinateService coordinateService) {
         this(mapper, json);
         if (rentCollectionService != null) {
             rentCollectionService.registerDistrictListener(this::evictDistrict);
+        }
+        if (coordinateService != null) {
+            coordinateService.registerChangeListener(this::evictCoordinateChange);
         }
     }
 
@@ -131,6 +152,16 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
     }
 
     // Business methods
+    public static String aggregationVersionFor(PropertyType propertyType) {
+        if (propertyType == PropertyType.APARTMENT) {
+            return AGG_COMPLEX_V2;
+        }
+        if (propertyType == PropertyType.ALL) {
+            return AGG_HYBRID_V2;
+        }
+        return AGG_DONG_V1;
+    }
+
     @Override
     public HexClusterResult hexClusters(
         int resolution,
@@ -145,7 +176,9 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
                 throw new IllegalArgumentException("유효하지 않은 H3 셀 또는 해상도 불일치: " + hexId);
             }
         }
-        String dataVersion = currentDataVersion();
+        String aggVersion = aggregationVersionFor(propertyType);
+        String baseVersion = currentDataVersion();
+        String dataVersion = aggVersion + ":" + baseVersion;
         long nowMs = System.currentTimeMillis();
         Map<String, CachedHexCell> resolved = new LinkedHashMap<>(hexIds.size());
         List<String> l1Misses = new ArrayList<>();
@@ -153,7 +186,7 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
         int l1Hits = 0;
         int matchedDongs = 0;
         for (String hexId : hexIds) {
-            String key = cellCacheKey(resolution, propertyType, leaseType, months, hexId);
+            String key = cellCacheKey(resolution, propertyType, leaseType, months, aggVersion, hexId);
             CachedHexCell entry = l1Cache.getIfPresent(key);
             if (entry != null && dataVersion.equals(entry.dataVersion())) {
                 l1Hits++;
@@ -167,12 +200,15 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
             }
         }
         if (!staleRefresh.isEmpty()) {
-            triggerBackgroundRefresh(resolution, propertyType, leaseType, months, dataVersion, staleRefresh);
+            triggerBackgroundRefresh(
+                resolution, propertyType, leaseType, months, aggVersion, dataVersion, staleRefresh);
         }
         int l2Hits = 0;
         int computed = 0;
         int dbQueries = 0;
         boolean singleFlightShared = false;
+        List<HexUnmatchedDong> unmatchedDongs = List.of();
+        String unmatchedKey = unmatchedCacheKey(resolution, propertyType, leaseType, months, dataVersion, hexIds);
         if (!l1Misses.isEmpty()) {
             String flightKey = resolution + ":" + propertyType + ":" + leaseType + ":"
                 + months + ":" + dataVersion + ":" + String.join(",", l1Misses);
@@ -189,6 +225,7 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
                         propertyType,
                         leaseType,
                         months,
+                        aggVersion,
                         dataVersion,
                         l1Misses);
                     future.complete(outcome);
@@ -215,6 +252,13 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
                     resolved.put(hexId, cell);
                 }
             }
+            unmatchedDongs = outcome.unmatchedDongs();
+            unmatchedCache.put(unmatchedKey, unmatchedDongs);
+        } else {
+            List<HexUnmatchedDong> cachedUnmatched = unmatchedCache.getIfPresent(unmatchedKey);
+            if (cachedUnmatched != null) {
+                unmatchedDongs = cachedUnmatched;
+            }
         }
         List<HexClusterItem> items = new ArrayList<>();
         for (String hexId : hexIds) {
@@ -227,6 +271,7 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
         int estimatedLegacyQueries = Math.max(matchedDongs, hexIds.size()) * typeFactor * months;
         String cacheTier = resolveCacheTier(singleFlightShared, l1Hits, l2Hits, computed, hexIds.size());
         String etag = buildEtag(
+            aggVersion,
             dataVersion,
             resolution,
             propertyType,
@@ -253,7 +298,9 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
             leaseType,
             months,
             maxMonthlyBudgetManwon,
+            aggVersion,
             items,
+            unmatchedDongs,
             diagnostics);
     }
 
@@ -263,12 +310,53 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
             return;
         }
         l1Cache.invalidateAll();
+        unmatchedCache.invalidateAll();
         cachedDongs = null;
         cachedVersion = null;
         try {
             mapper.deleteHexSummariesBySgg("%" + sggCode + "%");
         } catch (RuntimeException ex) {
             log.warn("Failed to delete rent_hex_summary for sgg {}", sggCode, ex);
+        }
+    }
+
+    /**
+     * 단지 좌표 신규 등록·정정 시 이전·새 셀의 모든 해상도(7·8), 빈 결과,
+     * dataVersion과 ETag를 함께 무효화합니다.
+     */
+    public void evictCoordinateChange(CoordinateChangeEvent event) {
+        if (event == null) {
+            return;
+        }
+        l1Cache.invalidateAll();
+        unmatchedCache.invalidateAll();
+        cachedVersion = null;
+        Set<String> res7Ids = new LinkedHashSet<>();
+        if (event.oldH3Res7() != null && !event.oldH3Res7().isBlank()) {
+            res7Ids.add(event.oldH3Res7());
+        }
+        if (event.newH3Res7() != null && !event.newH3Res7().isBlank()) {
+            res7Ids.add(event.newH3Res7());
+        }
+        Set<String> res8Ids = new LinkedHashSet<>();
+        if (event.oldH3Res8() != null && !event.oldH3Res8().isBlank()) {
+            res8Ids.add(event.oldH3Res8());
+        }
+        if (event.newH3Res8() != null && !event.newH3Res8().isBlank()) {
+            res8Ids.add(event.newH3Res8());
+        }
+        try {
+            if (!res7Ids.isEmpty()) {
+                mapper.deleteHexSummariesByHexIds(7, new ArrayList<>(res7Ids));
+            }
+            if (!res8Ids.isEmpty()) {
+                mapper.deleteHexSummariesByHexIds(8, new ArrayList<>(res8Ids));
+            }
+            if (event.sggCode() != null && !event.sggCode().isBlank()) {
+                mapper.deleteHexSummariesBySgg("%" + event.sggCode() + "%");
+            }
+        } catch (RuntimeException ex) {
+            log.warn("Failed to evict rent_hex_summary for coordinate change {}", event, ex);
         }
     }
 
@@ -283,6 +371,7 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
         PropertyType propertyType,
         LeaseType leaseType,
         int months,
+        String aggVersion,
         String dataVersion,
         List<String> missingCells) {
         AtomicInteger dbQueries = new AtomicInteger(0);
@@ -298,11 +387,14 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
             propertyType.name(),
             leaseType.name(),
             months,
+            aggVersion,
             missingCells);
         Map<String, RentHexSummaryRow> byHex = new HashMap<>();
         if (rows != null) {
             for (RentHexSummaryRow row : rows) {
-                if (row != null && dataVersion.equals(row.dataVersion())) {
+                if (row != null
+                    && aggVersion.equals(row.aggregationVersion())
+                    && dataVersion.equals(row.dataVersion())) {
                     byHex.put(row.hexId(), row);
                 }
             }
@@ -313,7 +405,9 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
                 HexClusterItem item = fromRow(row);
                 int dongCount = item.dongs().size();
                 CachedHexCell cell = new CachedHexCell(item, dataVersion, softExpires, dongCount);
-                l1Cache.put(cellCacheKey(resolution, propertyType, leaseType, months, hexId), cell);
+                l1Cache.put(
+                    cellCacheKey(resolution, propertyType, leaseType, months, aggVersion, hexId),
+                    cell);
                 loaded.put(hexId, cell);
                 l2Hits++;
                 matchedDongs += dongCount;
@@ -322,15 +416,19 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
             }
         }
         if (stillMissing.isEmpty()) {
-            return new LoadOutcome(loaded, l2Hits, 0, dbQueries.get(), matchedDongs);
+            return new LoadOutcome(loaded, List.of(), l2Hits, 0, dbQueries.get(), matchedDongs);
         }
 
         List<DongPoint> allDongs = loadDongPoints();
         Map<String, List<DongPoint>> dongsByHex = new HashMap<>();
+        Map<String, DongPoint> dongByKey = new HashMap<>();
         for (DongPoint dong : allDongs) {
             String cellId = h3.latLngToCellAddress(dong.lat(), dong.lng(), resolution);
             dongsByHex.computeIfAbsent(cellId, ignored -> new ArrayList<>()).add(dong);
+            dongByKey.putIfAbsent(dong.sggCode() + ":" + dong.umdName(), dong);
         }
+
+        boolean usesComplexCoords = propertyType == PropertyType.APARTMENT || propertyType == PropertyType.ALL;
         Set<String> neededSggs = new LinkedHashSet<>();
         for (String hexId : stillMissing) {
             for (DongPoint dong : dongsByHex.getOrDefault(hexId, List.of())) {
@@ -338,49 +436,103 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
                 matchedDongs++;
             }
         }
-        Map<String, List<TransactionItem>> tradesByDong = loadTradesByDong(
-            neededSggs,
-            propertyType,
-            months,
-            dbQueries);
+
+        Map<String, ApartmentComplexCoordinateRow> verifiedCoordsByKey = new HashMap<>();
+        if (usesComplexCoords) {
+            dbQueries.incrementAndGet();
+            List<ApartmentComplexCoordinateRow> cellComplexes =
+                mapper.findVerifiedComplexCoordinatesByH3(resolution, stillMissing);
+            if (cellComplexes != null) {
+                for (ApartmentComplexCoordinateRow coord : cellComplexes) {
+                    if (coord != null && coord.sggCode() != null) {
+                        neededSggs.add(coord.sggCode());
+                        verifiedCoordsByKey.put(coord.complexKey(), coord);
+                    }
+                }
+            }
+            if (!neededSggs.isEmpty()) {
+                dbQueries.incrementAndGet();
+                List<ApartmentComplexCoordinateRow> sggComplexes =
+                    mapper.findComplexCoordinatesBySggs(new ArrayList<>(neededSggs));
+                if (sggComplexes != null) {
+                    for (ApartmentComplexCoordinateRow coord : sggComplexes) {
+                        if (coord != null && "VERIFIED".equals(coord.status())) {
+                            verifiedCoordsByKey.put(coord.complexKey(), coord);
+                        }
+                    }
+                }
+            }
+        }
+
+        List<TaggedTrade> rawTrades = loadRawTrades(neededSggs, propertyType, months, dbQueries);
+        Map<String, List<TaggedTrade>> tradesByHex = new HashMap<>();
+        Map<String, Integer> unmatchedCountsByDong = new LinkedHashMap<>();
+        for (TaggedTrade tagged : rawTrades) {
+            TransactionItem tx = tagged.transaction();
+            if (leaseType != LeaseType.ALL && leaseType != tx.leaseType()) {
+                continue;
+            }
+            if (tx.propertyType() == PropertyType.APARTMENT && usesComplexCoords) {
+                String complexKey = ApartmentComplexKey.build(
+                    tagged.sggCode(), tagged.umdName(), tx.buildingName(), tagged.parcel());
+                ApartmentComplexCoordinateRow coord = verifiedCoordsByKey.get(complexKey);
+                String targetCell = coord == null
+                    ? null
+                    : (resolution == 7 ? coord.h3Res7() : coord.h3Res8());
+                if (targetCell != null && !targetCell.isBlank()) {
+                    tradesByHex.computeIfAbsent(targetCell, ignored -> new ArrayList<>()).add(tagged);
+                } else {
+                    String dongKey = tagged.sggCode() + ":" + tagged.umdName();
+                    unmatchedCountsByDong.merge(dongKey, 1, Integer::sum);
+                }
+            } else {
+                DongPoint dong = dongByKey.get(tagged.sggCode() + ":" + tagged.umdName());
+                if (dong != null) {
+                    String dongCell = h3.latLngToCellAddress(dong.lat(), dong.lng(), resolution);
+                    tradesByHex.computeIfAbsent(dongCell, ignored -> new ArrayList<>()).add(tagged);
+                }
+            }
+        }
+
+        List<HexUnmatchedDong> unmatchedDongs = buildUnmatchedDongs(unmatchedCountsByDong, dongByKey);
         int computed = 0;
         for (String hexId : stillMissing) {
-            List<DongPoint> cellDongs = dongsByHex.getOrDefault(hexId, List.of());
-            if (cellDongs.isEmpty()) {
+            List<TaggedTrade> cellTrades = tradesByHex.getOrDefault(hexId, List.of());
+            if (cellTrades.isEmpty()) {
                 CachedHexCell emptyCell = new CachedHexCell(null, dataVersion, softExpires, 0);
-                l1Cache.put(cellCacheKey(resolution, propertyType, leaseType, months, hexId), emptyCell);
+                l1Cache.put(
+                    cellCacheKey(resolution, propertyType, leaseType, months, aggVersion, hexId),
+                    emptyCell);
                 loaded.put(hexId, emptyCell);
                 continue;
             }
-            HexClusterItem item = aggregateCell(
-                hexId,
-                resolution,
-                cellDongs,
-                tradesByDong,
-                leaseType);
+            HexClusterItem item = aggregateCell(hexId, resolution, cellTrades, dongByKey, leaseType);
             if (item == null) {
-                CachedHexCell emptyCell = new CachedHexCell(null, dataVersion, softExpires, cellDongs.size());
-                l1Cache.put(cellCacheKey(resolution, propertyType, leaseType, months, hexId), emptyCell);
+                CachedHexCell emptyCell = new CachedHexCell(null, dataVersion, softExpires, 0);
+                l1Cache.put(
+                    cellCacheKey(resolution, propertyType, leaseType, months, aggVersion, hexId),
+                    emptyCell);
                 loaded.put(hexId, emptyCell);
                 continue;
             }
-            persistSummary(item, propertyType, leaseType, months, dataVersion);
-            CachedHexCell cell = new CachedHexCell(item, dataVersion, softExpires, cellDongs.size());
-            l1Cache.put(cellCacheKey(resolution, propertyType, leaseType, months, hexId), cell);
+            persistSummary(item, propertyType, leaseType, months, aggVersion, dataVersion);
+            CachedHexCell cell = new CachedHexCell(item, dataVersion, softExpires, item.dongs().size());
+            l1Cache.put(
+                cellCacheKey(resolution, propertyType, leaseType, months, aggVersion, hexId),
+                cell);
             loaded.put(hexId, cell);
             computed++;
         }
-        return new LoadOutcome(loaded, l2Hits, computed, dbQueries.get(), matchedDongs);
+        return new LoadOutcome(loaded, unmatchedDongs, l2Hits, computed, dbQueries.get(), matchedDongs);
     }
 
-    private Map<String, List<TransactionItem>> loadTradesByDong(
+    private List<TaggedTrade> loadRawTrades(
         Set<String> sggCodes,
         PropertyType propertyType,
         int months,
         AtomicInteger dbQueries) {
-        Map<String, List<TransactionItem>> byDong = new HashMap<>();
         if (sggCodes.isEmpty()) {
-            return byDong;
+            return List.of();
         }
         var types = propertyType == PropertyType.ALL
             ? List.of(
@@ -403,49 +555,51 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
         }
         dbQueries.incrementAndGet();
         List<CacheEntryRow> entries = mapper.cachedByKeys(keys);
-        Map<String, String> payloads = new HashMap<>();
-        if (entries != null && !entries.isEmpty()) {
-            for (CacheEntryRow entry : entries) {
-                if (entry != null && entry.cacheKey() != null && entry.payload() != null) {
-                    payloads.put(entry.cacheKey(), entry.payload());
-                }
-            }
+        if (entries == null || entries.isEmpty()) {
+            return List.of();
         }
-        for (var entry : payloads.entrySet()) {
-            String sgg = keyToSgg.get(entry.getKey());
+        List<TaggedTrade> result = new ArrayList<>();
+        for (CacheEntryRow entry : entries) {
+            if (entry == null || entry.cacheKey() == null || entry.payload() == null) {
+                continue;
+            }
+            String sgg = keyToSgg.get(entry.cacheKey());
             RentCollectionService.TradeRow[] rows = json.readValue(
-                entry.getValue(),
+                entry.payload(),
                 RentCollectionService.TradeRow[].class);
             for (var row : rows) {
-                byDong.computeIfAbsent(sgg + ":" + row.umdName(), ignored -> new ArrayList<>())
-                    .add(row.transaction());
+                result.add(new TaggedTrade(sgg, row.umdName(), row.parcel(), row.transaction()));
             }
         }
-        return byDong;
+        return result;
     }
 
     private HexClusterItem aggregateCell(
         String hexId,
         int resolution,
-        List<DongPoint> cellDongs,
-        Map<String, List<TransactionItem>> tradesByDong,
+        List<TaggedTrade> cellTrades,
+        Map<String, DongPoint> dongByKey,
         LeaseType leaseType) {
-        List<TransactionItem> all = new ArrayList<>();
-        List<HexDongRef> dongRefs = new ArrayList<>();
-        for (DongPoint dong : cellDongs) {
-            List<TransactionItem> dongTrades = tradesByDong
-                .getOrDefault(dong.sggCode() + ":" + dong.umdName(), List.of())
-                .stream()
-                .filter(item -> leaseType == LeaseType.ALL || leaseType == item.leaseType())
-                .toList();
-            if (!dongTrades.isEmpty()) {
-                all.addAll(dongTrades);
-                dongRefs.add(new HexDongRef(dong.bjdCode(), dong.sggCode(), dong.umdName(), dongTrades.size()));
-            }
-        }
-        if (all.isEmpty()) {
+        if (cellTrades.isEmpty()) {
             return null;
         }
+        List<TransactionItem> all = new ArrayList<>(cellTrades.size());
+        Map<String, Integer> countByDongKey = new LinkedHashMap<>();
+        for (TaggedTrade tagged : cellTrades) {
+            all.add(tagged.transaction());
+            countByDongKey.merge(tagged.sggCode() + ":" + tagged.umdName(), 1, Integer::sum);
+        }
+        List<HexDongRef> dongRefs = new ArrayList<>(countByDongKey.size());
+        for (var entry : countByDongKey.entrySet()) {
+            String[] parts = entry.getKey().split(":", 2);
+            String sgg = parts[0];
+            String umd = parts.length > 1 ? parts[1] : "";
+            DongPoint dp = dongByKey.get(entry.getKey());
+            dongRefs.add(new HexDongRef(dp == null ? null : dp.bjdCode(), sgg, umd, entry.getValue()));
+        }
+        dongRefs.sort(Comparator.comparingInt(HexDongRef::txCount).reversed()
+            .thenComparing(HexDongRef::umdName));
+
         LatLng center = h3.cellToLatLng(hexId);
         List<TransactionItem> monthlyItems = all.stream()
             .filter(item -> item.leaseType() == LeaseType.MONTHLY_RENT)
@@ -467,8 +621,6 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
             p25Rent = percentile(rents, .25);
             p75Rent = percentile(rents, .75);
         }
-        dongRefs.sort(Comparator.comparingInt(HexDongRef::txCount).reversed()
-            .thenComparing(HexDongRef::umdName));
         return new HexClusterItem(
             hexId,
             resolution,
@@ -486,11 +638,36 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
             null);
     }
 
+    private static List<HexUnmatchedDong> buildUnmatchedDongs(
+        Map<String, Integer> unmatchedCountsByDong,
+        Map<String, DongPoint> dongByKey) {
+        if (unmatchedCountsByDong.isEmpty()) {
+            return List.of();
+        }
+        List<HexUnmatchedDong> result = new ArrayList<>(unmatchedCountsByDong.size());
+        for (var entry : unmatchedCountsByDong.entrySet()) {
+            String[] parts = entry.getKey().split(":", 2);
+            String sgg = parts[0];
+            String umd = parts.length > 1 ? parts[1] : "";
+            DongPoint dp = dongByKey.get(entry.getKey());
+            result.add(new HexUnmatchedDong(
+                dp == null ? null : dp.bjdCode(),
+                sgg,
+                umd,
+                entry.getValue(),
+                "COORDINATE_UNMATCHED"));
+        }
+        result.sort(Comparator.comparingInt(HexUnmatchedDong::txCount).reversed()
+            .thenComparing(HexUnmatchedDong::umdName));
+        return Collections.unmodifiableList(result);
+    }
+
     private void persistSummary(
         HexClusterItem item,
         PropertyType propertyType,
         LeaseType leaseType,
         int months,
+        String aggVersion,
         String dataVersion) {
         Set<String> sggs = new TreeSet<>();
         for (HexDongRef ref : item.dongs()) {
@@ -501,6 +678,7 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
             propertyType.name(),
             leaseType.name(),
             months,
+            aggVersion,
             item.hexId(),
             item.centerLat(),
             item.centerLng(),
@@ -605,7 +783,6 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
         }
         String raw = mapper.latestRentDataVersion();
         String version = (raw == null || raw.isBlank()) ? "v0" : raw;
-        // A newly indexed dong may have been absent in the previous snapshot.
         if (current != null && !current.version().equals(version)) {
             cachedDongs = null;
         }
@@ -618,11 +795,13 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
         PropertyType propertyType,
         LeaseType leaseType,
         int months,
+        String aggVersion,
         String dataVersion,
         List<String> staleCells) {
         swrExecutor.submit(() -> {
             try {
-                loadMissingCells(resolution, propertyType, leaseType, months, dataVersion, staleCells);
+                loadMissingCells(
+                    resolution, propertyType, leaseType, months, aggVersion, dataVersion, staleCells);
             } catch (RuntimeException ex) {
                 log.debug("SWR background refresh skipped for {} cells", staleCells.size(), ex);
             }
@@ -634,8 +813,21 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
         PropertyType propertyType,
         LeaseType leaseType,
         int months,
+        String aggVersion,
         String hexId) {
-        return resolution + ":" + propertyType + ":" + leaseType + ":" + months + ":" + hexId;
+        return resolution + ":" + propertyType + ":" + leaseType + ":"
+            + months + ":" + aggVersion + ":" + hexId;
+    }
+
+    private static String unmatchedCacheKey(
+        int resolution,
+        PropertyType propertyType,
+        LeaseType leaseType,
+        int months,
+        String dataVersion,
+        List<String> hexIds) {
+        return resolution + ":" + propertyType + ":" + leaseType + ":"
+            + months + ":" + dataVersion + ":" + String.join(",", hexIds);
     }
 
     private static String resolveCacheTier(
@@ -674,6 +866,7 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
     }
 
     private static String buildEtag(
+        String aggVersion,
         String dataVersion,
         int resolution,
         PropertyType propertyType,
@@ -681,7 +874,7 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
         int months,
         Long budget,
         List<String> hexIds) {
-        String basis = dataVersion + "|" + resolution + "|" + propertyType + "|"
+        String basis = aggVersion + "|" + dataVersion + "|" + resolution + "|" + propertyType + "|"
             + leaseType + "|" + months + "|" + (budget == null ? "" : budget) + "|"
             + String.join(",", hexIds);
         try {

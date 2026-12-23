@@ -10,5 +10,28 @@ public record HexClusterResult(
     LeaseType leaseType,
     int months,
     Long maxMonthlyBudgetManwon,
+    String aggregationVersion,
     List<HexClusterItem> items,
-    HexDiagnostics diagnostics) {}
+    List<HexUnmatchedDong> unmatchedDongs,
+    HexDiagnostics diagnostics) {
+
+    public HexClusterResult(
+        int resolution,
+        PropertyType propertyType,
+        LeaseType leaseType,
+        int months,
+        Long maxMonthlyBudgetManwon,
+        List<HexClusterItem> items,
+        HexDiagnostics diagnostics) {
+        this(
+            resolution,
+            propertyType,
+            leaseType,
+            months,
+            maxMonthlyBudgetManwon,
+            "DONG_V1",
+            items,
+            List.of(),
+            diagnostics);
+    }
+}

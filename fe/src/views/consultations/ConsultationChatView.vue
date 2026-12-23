@@ -35,18 +35,37 @@ const messages = ref([]),
   loadingOlder = ref(false),
   historyFailure = ref(null)
 let controller, historyController
-const prompts = ['어떤 서류를 준비해야 하나요?', '지금 할 수 있는 다음 행동은 무엇인가요?']
-const opening = computed(
-  () =>
-    consultation.value?.question?.text ||
-    (consultation.value?.analysis?.result &&
-    consultation.value.analysis.caseRevision === consultation.value?.revision &&
-    consultation.value?.analysis?.leaseVersionId === lease.value?.currentTerms.leaseVersionId &&
-    consultation.value?.analysis?.result?.remaining === lease.value?.remaining
-      ? consultation.value.analysis.result.summary
-      : '') ||
-    '저장한 계약과 상담 정보를 바탕으로 궁금한 점을 물어보세요.',
-)
+const currentResult = computed(() => {
+  const data = consultation.value
+  const analysis = data?.analysis
+  if (
+    data?.status !== 'COMPLETED' ||
+    !analysis?.result ||
+    analysis.caseRevision !== data.revision ||
+    analysis.leaseVersionId !== lease.value?.currentTerms.leaseVersionId ||
+    analysis.result.remaining !== lease.value?.remaining
+  )
+    return null
+  return analysis.result
+})
+const check = computed(() => currentResult.value?.pendingChecks?.[0])
+const procedure = computed(() => currentResult.value?.procedures?.[0])
+const prompts = computed(() => [
+  check.value
+    ? '제 계약에서 먼저 확인할 정보와 서류는 무엇인가요?'
+    : '어떤 서류를 준비해야 하나요?',
+  procedure.value
+    ? procedure.value.title + ' 절차를 제 상황에 맞게 설명해 주세요.'
+    : '지금 할 수 있는 다음 행동은 무엇인가요?',
+])
+const opening = computed(() => {
+  if (consultation.value?.question) return consultation.value.question.text
+  if (check.value) return '앞선 분석에서 확인이 필요한 부분이 있어요. ' + check.value.description
+  if (procedure.value) return procedure.value.title + ' · ' + procedure.value.description
+  return (
+    currentResult.value?.summary || '저장한 계약과 상담 정보를 바탕으로 궁금한 점을 물어보세요.'
+  )
+})
 watch(
   () => route.params.caseId,
   () => {
@@ -187,25 +206,32 @@ async function send(text = question.value, retry = false) {
         >이전</RouterLink
       >
     </p>
-    <ResourceState :has-content="Boolean(resource.data.value)" skeleton="chat"
-
+    <ResourceState
+      :has-content="Boolean(resource.data.value)"
+      skeleton="chat"
       :loading="resource.loading.value"
       :error="resource.error.value"
       back="/refunds"
       @retry="resource.reload"
     />
-    <div v-skeleton="resource.loading.value" v-if="(resource.data.value) && !(resource.error.value)" class="chat-layout">
+    <div
+      v-skeleton="resource.loading.value"
+      v-if="resource.data.value && !resource.error.value"
+      class="chat-layout"
+    >
       <aside class="chat-context stack">
         <h2>내 계약과 함께<br />이어서 상담해요</h2>
         <RouterLink :to="{ name: 'lease-detail', params: { leaseId: lease.leaseId } }">
-          {{ homeName(lease.homeCard) }} · 내 계약 보기 →
+          {{ homeName(lease.homeCard) }}<br />내 계약 보기 →
         </RouterLink>
         <dl>
           <dt class="muted">미반환 보증금</dt>
           <dd class="chat-amount">{{ won(lease.remaining) }}</dd>
         </dl>
-        <p class="muted">현재 확인할 내용</p>
-        <p>{{ consultation.question?.text || '저장된 상담 결과와 준비 서류' }}</p>
+        <p>계약 종료일 {{ lease.currentTerms.endDate }}</p>
+        <RouterLink v-if="currentResult" :to="'/consultations/' + consultation.caseId"
+          >분석 결과 다시 보기 →</RouterLink
+        >
         <p class="muted">질문으로 계약 정보를 바꾸지 않아요. 달라진 정보는 아래에서 수정하세요.</p>
         <RouterLink
           :to="{
@@ -219,7 +245,13 @@ async function send(text = question.value, retry = false) {
       <div class="chat-main">
         <div class="chat-heading">
           <h1>보증금 반환 상담</h1>
-          <p class="muted">확인된 내용부터, 하나씩 이야기해요.</p>
+          <p class="muted">
+            {{
+              currentResult
+                ? '계약 정보와 앞서 답한 내용, 분석 결과를 바탕으로 이어서 상담해요.'
+                : '저장한 계약과 상담 정보를 바탕으로 답해요.'
+            }}
+          </p>
           <RouterLink
             class="mobile-context-link"
             :to="{
@@ -241,11 +273,19 @@ async function send(text = question.value, retry = false) {
           >
             이전 대화 보기
           </button>
-          <LoadingSkeleton v-if="loadingOlder" layout="answer" label="이전 대화를 불러오고 있어요." />
+          <LoadingSkeleton
+            v-if="loadingOlder"
+            layout="answer"
+            label="이전 대화를 불러오고 있어요."
+          />
           <p v-if="historyFailure" role="alert" class="chat-error">{{ historyFailure }}</p>
           <article class="chat-message assistant">
             <small>주거안심 AI</small>
             <p>{{ opening }}</p>
+            <p v-if="check?.evidenceDocument">확인할 서류 · {{ check.evidenceDocument }}</p>
+            <p v-else-if="!check && procedure?.documents?.length">
+              준비 서류 · {{ procedure.documents.join(', ') }}
+            </p>
           </article>
           <article
             v-for="(message, index) in messages"

@@ -1,0 +1,39 @@
+name: Render readiness
+on:
+  workflow_dispatch:
+  schedule:
+    # KST 07:00–14:56 every seven minutes within each hour, then 15:00.
+    - cron: '*/7 0-5,22-23 * * *'
+    - cron: '0 6 * * *'
+permissions: {}
+concurrency:
+  group: render-readiness
+  cancel-in-progress: false
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check Render and database readiness
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            now=$(TZ=Asia/Seoul date +%H%M)
+            if (( 10#$now < 700 || 10#$now > 1500 )); then
+              echo "Skipping delayed schedule outside KST window ($now)"
+              exit 0
+            fi
+          fi
+          url=https://ssafy-youth-housing-api.onrender.com/actuator/health/readiness
+          for attempt in 1 2 3; do
+            if curl -fsS --connect-timeout 10 --max-time 75 -o "$RUNNER_TEMP/ready.json" \
+              -w "attempt=$attempt HTTP=%{http_code} seconds=%{time_total}\\n" "$url" &&
+              jq -e '.status == "UP"' "$RUNNER_TEMP/ready.json" >/dev/null; then
+              echo "Render ready"
+              exit 0
+            fi
+            if (( attempt < 3 )); then sleep 15; fi
+          done
+          echo "::error::Render readiness did not return UP"
+          exit 1

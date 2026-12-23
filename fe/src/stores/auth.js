@@ -71,8 +71,9 @@ export const useAuthStore = defineStore('auth', () => {
     if (
       import.meta.env.DEV &&
       realApiUserId &&
-      (localStorage.getItem('housing-dev-real-api-v1') === 'on' ||
-        (import.meta.env.VITE_LOCAL_API === 'true' && !localStorage.getItem('housing-dev-real-api-v1') && !developerMockMode.value))
+      import.meta.env.VITE_LOCAL_API === 'true' &&
+      localStorage.getItem('housing-dev-real-api-v1') !== 'oauth' &&
+      !developerMockMode.value
     ) {
       setDeveloperMockMode(false)
       status.value = 'authenticated'
@@ -88,14 +89,9 @@ export const useAuthStore = defineStore('auth', () => {
         })
       return restoreFlight
     }
-    if (
-      import.meta.env.DEV &&
-      (developerMockMode.value ||
-        (realApiUserId && !localStorage.getItem('housing-dev-real-api-v1')))
-    ) {
+    if (import.meta.env.DEV && developerMockMode.value) {
       restoreFlight = import('../dev/mockApi.js')
         .then((mock) => {
-          if (!developerMockMode.value) mock.activateMockMode()
           user.value = mock.mockSession()
           status.value = user.value ? 'authenticated' : 'anonymous'
         })
@@ -124,7 +120,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function enterDeveloperMode(options) {
-    if (!import.meta.env.DEV || presenting) return
+    if (!import.meta.env.TEST || presenting) return
     const mock = await import('../dev/mockApi.js')
     const profile = mock.activateMockMode(options)
     localStorage.removeItem('housing-dev-real-api-v1')

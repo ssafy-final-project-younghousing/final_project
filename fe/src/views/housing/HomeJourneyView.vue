@@ -1,4 +1,5 @@
 <script setup>
+import QuestionFlow from '../../components/common/QuestionFlow.vue'
 import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue'
 import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
@@ -107,7 +108,7 @@ const step = ref(1),
   editLoading = ref(false)
 const samples = useResource(
   (key, signal) =>
-    key[0] && key[1] && !auth.developerMode && key[2]
+    key[0] && key[1] && key[2]
       ? getTransactions(
           key[1],
           { propertyType: key[2], leaseType: key[3], months: 1, page: 0, size: 10 },
@@ -350,11 +351,8 @@ onBeforeRouteLeave(() => {
     <form key="address" v-if="step === 1" @submit.prevent="next">
       <div class="address-search-row">
         <div class="stack">
-          <p v-if="auth.developerMode" class="notice">
-            주소 검색과 지도는 상단에서 실제 API로 전환한 뒤 이용해 주세요.
-          </p>
           <FormField
-            @keydown.enter.prevent="!$event.isComposing && !auth.developerMode && findAddress()"
+            @keydown.enter.prevent="!$event.isComposing && findAddress()"
             maxlength="100"
             v-model="search"
             label="주소 검색"
@@ -362,7 +360,7 @@ onBeforeRouteLeave(() => {
           /><button
             class="button button-secondary"
             type="button"
-            :disabled="!search.trim() || searching || auth.developerMode"
+            :disabled="!search.trim() || searching"
             @click="findAddress()"
           >
             {{ searching ? '검색 중…' : '주소 찾기' }}
@@ -561,32 +559,47 @@ onBeforeRouteLeave(() => {
     <LoadingSkeleton
       v-else-if="editLoading"
       layout="form"
-      :rows="7"
+      :rows="1"
       label="저장한 주택 조건을 불러오고 있어요."
     />
-    <form v-else @submit.prevent="submit" class="housing-form" key="terms">
-      <p v-if="!editing" class="muted">
-        단지 안에서도 면적과 임대료가 달라요. 매물 정보를 입력하거나 주변 거래를 참고하세요.
-      </p>
-      <div class="form-columns">
-        <FormField
-          v-model="form.cardLabel"
-          label="집 이름"
-          placeholder="내가 알아볼 수 있는 이름"
-        /><SelectField
+    <QuestionFlow
+      v-else
+      :busy="busy"
+      @finish="auth.user && submit()"
+      :questions="[
+        '어떤 유형의 집인가요?',
+        '어떤 계약을 알아보세요?',
+        '전용면적은 얼마인가요?',
+        '보증금은 얼마인가요?',
+        ...(form.leaseType === 'JEONSE' ? [] : ['월세는 얼마인가요?']),
+        '매달 관리비는 얼마인가요?',
+      ]"
+    >
+      <template #default="{ index }">
+        <details v-if="index === 0">
+          <summary>{{ form.cardLabel || '집 이름 추가하기' }}</summary>
+          <FormField
+            v-model="form.cardLabel"
+            label="집 이름"
+            placeholder="내가 알아볼 수 있는 이름"
+          />
+        </details>
+        <SelectField
+          v-if="index === 0"
           v-model="form.propertyType"
           label="주택 유형"
           :options="propertyOptions"
           required
         /><SelectField
+          v-if="index === 1"
           v-model="form.leaseType"
           label="계약 형태"
           :options="leaseOptions"
           required
         />
-        <details v-if="!auth.developerMode && form.propertyType" class="samples">
-          <summary>{{ form.umdName }} 이번 달 거래에서 조건 가져오기</summary>
-          <p>같은 동의 신고 거래예요. 선택하면 면적·보증금·월세가 바뀝니다.</p>
+        <details v-if="index === 2 && form.propertyType" class="samples">
+          <summary>{{ form.umdName }} 실거래에서 조건 가져오기</summary>
+          <p>이번 달 같은 동에서 신고된 거래예요. 선택하면 면적과 금액을 채워 드려요.</p>
           <p v-if="samples.loading.value">거래를 찾고 있어요…</p>
           <p v-else-if="samples.error.value">거래를 불러올 수 없어 직접 입력이 필요해요.</p>
           <p v-else-if="!samples.data.value?.items.length">같은 조건의 거래가 없어요.</p>
@@ -596,13 +609,21 @@ onBeforeRouteLeave(() => {
             :key="item.id"
             @click="applyTrade(item, $event)"
           >
-            <strong>{{ item.buildingName || form.umdName }} · {{ item.areaM2 }}㎡</strong>
-            {{ item.dealDate }} · 보증금 {{ item.depositManwon }}만 원
-            <span v-if="item.monthlyRentManwon"> / 월 {{ item.monthlyRentManwon }}만 원</span>
+            <span
+              ><strong>{{ item.buildingName || form.umdName }}</strong
+              ><small>{{ item.areaM2 }}㎡ · {{ item.dealDate }}</small></span
+            >
+            <span class="price"
+              >보증금 {{ Number(item.depositManwon).toLocaleString('ko-KR') }}만 원
+              <small v-if="item.monthlyRentManwon"
+                >월 {{ Number(item.monthlyRentManwon).toLocaleString('ko-KR') }}만 원</small
+              ></span
+            >
           </button>
         </details>
         <p class="notice" role="status" v-if="tradeNote">{{ tradeNote }}</p>
         <FormField
+          v-if="index === 2"
           v-model.number="form.areaM2"
           label="전용면적 (㎡)"
           type="number"
@@ -610,19 +631,21 @@ onBeforeRouteLeave(() => {
           step="any"
           required
         /><FormField
+          v-if="index === 3"
           v-model.number="form.depositManwon"
           label="보증금 (만원)"
           type="number"
           min="0"
           required
         /><FormField
-          v-if="form.leaseType !== 'JEONSE'"
+          v-if="index === 4 && form.leaseType !== 'JEONSE'"
           v-model.number="form.monthlyRentManwon"
           label="월세 (만원)"
           type="number"
           min="0"
           required
         /><FormField
+          v-if="index === (form.leaseType === 'JEONSE' ? 4 : 5)"
           v-model.number="form.maintenanceFeeManwon"
           label="관리비 (만원)"
           type="number"
@@ -630,48 +653,37 @@ onBeforeRouteLeave(() => {
           required
           placeholder="매물에 안내된 금액"
         />
-      </div>
-      <button type="button" class="button button-secondary" @click="form.maintenanceFeeManwon = 0">
-        관리비 없음 · 0원
-      </button>
-      <p
-        class="cost"
-        aria-live="polite"
-        v-if="
-          form.maintenanceFeeManwon !== '' &&
-          (form.leaseType === 'JEONSE' || form.monthlyRentManwon !== '')
-        "
-      >
-        월세와 관리비 합계
-        <strong
-          >{{
-            (
-              (form.leaseType === 'JEONSE' ? 0 : Number(form.monthlyRentManwon)) +
-              Number(form.maintenanceFeeManwon)
-            ).toLocaleString('ko-KR')
-          }}만 원</strong
-        >
-        · 대출 이자 제외
-      </p>
-      <ResourceState :error="error" @retry="submit" />
-      <div class="housing-actions">
-        <button
-          type="button"
-          class="button button-secondary"
-          @click="
-            editing
-              ? router.push({
-                  name: 'home-detail',
-                  params: { homeCardId: route.params.homeCardId },
-                })
-              : (step = 1)
-          "
-        >
-          {{ editing ? '취소' : '이전' }}</button><button
-          v-if="auth.user"
-          class="button button-primary"
-          :disabled="busy"
-        >
+        <template v-if="index === (form.leaseType === 'JEONSE' ? 4 : 5)"
+          ><button
+            type="button"
+            class="button button-secondary"
+            @click="form.maintenanceFeeManwon = 0"
+          >
+            관리비 없음 · 0원
+          </button>
+          <p
+            class="cost"
+            aria-live="polite"
+            v-if="
+              form.maintenanceFeeManwon !== '' &&
+              (form.leaseType === 'JEONSE' || form.monthlyRentManwon !== '')
+            "
+          >
+            월세와 관리비 합계
+            <strong
+              >{{
+                (
+                  (form.leaseType === 'JEONSE' ? 0 : Number(form.monthlyRentManwon)) +
+                  Number(form.maintenanceFeeManwon)
+                ).toLocaleString('ko-KR')
+              }}만 원</strong
+            >
+            · 대출 이자 제외
+          </p>
+        </template>
+        <ResourceState :error="error" /> </template
+      ><template #finish
+        ><button type="submit" v-if="auth.user" class="button button-primary" :disabled="busy">
           {{ busy ? '저장 중…' : '저장·비교' }}</button
         ><RouterLink
           v-else
@@ -679,8 +691,8 @@ onBeforeRouteLeave(() => {
           :to="{ name: 'login', query: { redirect: route.fullPath } }"
           >로그인하고 저장</RouterLink
         >
-      </div>
-    </form>
+      </template></QuestionFlow
+    >
   </section>
 </template>
 
@@ -719,41 +731,90 @@ onBeforeRouteLeave(() => {
 .step-title:focus {
   outline: none;
 }
-.step-title:has(button),
-.housing-form {
-  max-width: 800px;
+.housing-page:not(.explorer) .step-title {
+  max-width: 640px;
   margin-inline: auto;
 }
-.samples,
-.form-columns > .notice {
-  grid-column: 1/-1;
-}
 .samples {
-  padding: 16px;
-  background: #f3f6ff;
-  border-radius: 14px;
-  color: #2146bc;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 0 16px;
+  overflow-wrap: anywhere;
 }
 summary {
   cursor: pointer;
   font-weight: 650;
+  color: var(--primary-text);
+  padding: 12px 0;
+}
+summary:focus-visible,
+.samples button:focus-visible {
+  outline: 1.5px solid var(--primary-text);
+  outline-offset: 1px;
+  border-radius: 8px;
+}
+.samples summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  list-style: none;
+}
+.samples summary::-webkit-details-marker {
+  display: none;
+}
+.samples summary:after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-right: 6px;
+}
+.samples[open] summary:after {
+  transform: rotate(225deg);
 }
 .samples p,
-.panel small {
+.panel small,
+.samples small {
   font-size: 14px;
-  color: #505a70;
+  color: var(--muted);
+  font-weight: 400;
+}
+.samples p {
+  margin-bottom: 14px;
 }
 .samples button {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   width: 100%;
   text-align: left;
-  background: white;
-  padding: 12px;
-  border-radius: 10px;
-  margin-top: 6px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  padding: 16px 8px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
-.samples button:hover {
-  background: #e6edff;
+.samples button:hover,
+.samples button:focus-visible {
+  background: var(--primary-soft);
+}
+.samples small {
+  display: block;
+  margin-top: 4px;
+}
+.price {
+  color: var(--primary-text);
+  font-weight: 700;
+  text-align: right;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
 }
 .panel {
   min-width: 0;

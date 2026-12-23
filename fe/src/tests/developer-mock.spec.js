@@ -2,6 +2,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
+import DeveloperTools from '../dev/DeveloperTools.vue'
 import LoginView from '../views/auth/LoginView.vue'
 import { activateMockMode, mockRequest } from '../dev/mockApi.js'
 import { developerMockMode, setDeveloperMockMode } from '../dev/session.js'
@@ -146,6 +147,8 @@ describe('backend-free developer mode', () => {
   })
   it('실제 API 개발 모드는 새로고침 후에도 로컬 사용자로 복원한다', async () => {
     vi.stubEnv('VITE_DEV_USER_ID', '1')
+    vi.stubEnv('VITE_LOCAL_API', 'true')
+    setDeveloperMockMode(false)
     localStorage.setItem('housing-dev-real-api-v1', 'on')
     const auth = useAuthStore()
     configureHttpAuth(auth)
@@ -176,7 +179,7 @@ describe('backend-free developer mode', () => {
   })
 })
 
-it('로그인 화면의 개발자 모드 버튼으로 계약 화면에 진입한다', async () => {
+it('로컬 화면에 발표 링크와 카카오 로그인만 표시한다', async () => {
   const pinia = createPinia()
   setActivePinia(pinia)
   const router = createRouter({
@@ -190,15 +193,26 @@ it('로그인 화면의 개발자 모드 버튼으로 계약 화면에 진입한
   await router.push('/login')
   const wrapper = mount(LoginView, { global: { plugins: [pinia, router] } })
   try {
-    await wrapper
-      .findAll('button')
-      .find((button) => button.text() === '개발자 모드로 시작')
-      .trigger('click')
     await flushPromises()
-    expect(router.currentRoute.value.path).toBe('/leases')
-    expect(useAuthStore().status).toBe('authenticated')
-    expect(fetch).not.toHaveBeenCalled()
+    expect(wrapper.findAll('button').map((button) => button.text())).toEqual(['카카오 로그인'])
+    const tools = mount(DeveloperTools)
+    expect(tools.text()).toBe('3분용 발표자료')
+    expect(tools.get('a').attributes('href')).toBe('/presentation.html')
+    tools.unmount()
   } finally {
     wrapper.unmount()
   }
+})
+
+it('기존 개발 사용자 설정이 있어도 기본 로그인은 쿠키 세션으로 복원한다', async () => {
+  setDeveloperMockMode(false)
+  vi.stubEnv('VITE_DEV_USER_ID', '1')
+  vi.stubEnv('VITE_LOCAL_API', 'false')
+  localStorage.setItem('housing-dev-real-api-v1', 'on')
+  const auth = useAuthStore()
+  configureHttpAuth(auth)
+  await auth.restore()
+  expect(auth.devUserId).toBeNull()
+  expect(auth.status).toBe('anonymous')
+  expect(fetch.mock.calls[0][0]).toContain('/auth/refresh')
 })

@@ -16,7 +16,7 @@ export const useHousingStore = defineStore('housing-journey', () => {
     sggCode: '',
     bjdongCode: '',
     umdName: '',
-    propertyType: 'OFFICETEL',
+    propertyType: null,
     leaseType: 'MONTHLY_RENT',
     areaM2: '',
     depositManwon: '',
@@ -46,6 +46,10 @@ export const useHousingStore = defineStore('housing-journey', () => {
     isHomeless: null,
   })
   const initialHome = { ...home }
+  function resetHome() {
+    for (const key of Object.keys(home)) if (!(key in initialHome)) delete home[key]
+    Object.assign(home, initialHome)
+  }
   const initialExpense = { ...expense }
   const initialProfile = { ...profile, preferredRegions: [] }
   const auth = useAuthStore()
@@ -56,12 +60,12 @@ export const useHousingStore = defineStore('housing-journey', () => {
       if (auth.status === 'anonymous') {
         selectedHomeId.value = null
         expenseHomeId.value = null
-        Object.assign(home, initialHome)
+        resetHome()
         Object.assign(expense, initialExpense)
         Object.assign(profile, { ...initialProfile, preferredRegions: [] })
       }
     },
     { flush: 'post' },
   )
-  return { home, expense, profile, expenseHomeId, setExpenseDraft, selectedHomeId }
+  return { resetHome, home, expense, profile, expenseHomeId, setExpenseDraft, selectedHomeId }
 })

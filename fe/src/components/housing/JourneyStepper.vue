@@ -34,11 +34,7 @@ defineEmits(['select'])
           class="step-segments"
           aria-hidden="true"
         >
-          <span
-            v-for="seg in subSteps"
-            :key="seg"
-            :class="{ filled: seg <= subCurrent }"
-          ></span>
+          <span v-for="seg in subSteps" :key="seg" :class="{ filled: seg <= subCurrent }"></span>
         </div>
       </li>
     </ol>
@@ -144,6 +140,43 @@ button:disabled {
   }
   button {
     font-size: 11px;
+  }
+}
+</style>
+
+<style scoped>
+.journey-stepper {
+  margin: 8px auto 24px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .step-circle {
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+  .current .step-circle {
+    animation: step-in 0.32s ease-out;
+  }
+  li.completed::after {
+    background: var(--primary);
+    animation: advance 0.32s ease-out;
+    transform-origin: left;
+  }
+  @keyframes step-in {
+    from {
+      transform: scale(0.85);
+    }
+  }
+  @keyframes advance {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+@media (max-width: 720px) {
+  button {
+    font-size: 12px;
   }
 }
 </style>

@@ -66,9 +66,10 @@ describe('주변 생활 시설', () => {
         disconnect() {}
       },
     )
+    const recenter = vi.fn()
     createLocationMap.mockImplementation(async (element) => {
       element.classList.add('leaflet-container')
-      return { provider: 'OpenStreetMap', resize: vi.fn(), destroy: vi.fn(), addOverlay: vi.fn() }
+      return { provider: 'OpenStreetMap', recenter, resize: vi.fn(), destroy: vi.fn(), addOverlay: vi.fn() }
     })
     request.mockImplementation((path) =>
       Promise.resolve(path.startsWith('/addresses') ? coordinates : { items: [] }),
@@ -76,6 +77,13 @@ describe('주변 생활 시설', () => {
     await render()
     expect(wrapper.find('.location-map-canvas').classes()).toContain('leaflet-container')
     expect(wrapper.find('figure').classes()).toContain('map-ready')
+    await wrapper.setProps({ address: '대전 중구 태평동' })
+    expect(wrapper.find('figure').classes()).toContain('map-ready')
+    await vi.advanceTimersByTimeAsync(400)
+    await flushPromises()
+    expect(createLocationMap).toHaveBeenCalledTimes(1)
+    expect(recenter).toHaveBeenCalledOnce()
+    expect(wrapper.find('.location-map-canvas').classes()).toContain('leaflet-container')
   })
   it('distinguishes provider failure from an empty search and supports retry', async () => {
     request.mockImplementation((path) =>

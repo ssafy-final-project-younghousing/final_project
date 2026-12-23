@@ -19,7 +19,7 @@ import {
   judgementLabels,
   sourceTypeLabels,
 } from '../../utils/consultation.js'
-import { todayInKorea, won } from '../../utils/lease.js'
+import { homeName, todayInKorea, won } from '../../utils/lease.js'
 
 const POLL_INTERVAL_MS = 2000
 
@@ -107,7 +107,12 @@ watch(
   () => question.value?.questionId,
   () => {
     unknownRequested.value = false
-    answerValue.value = ''
+    const checkType = { MOVE_IN_REPORT_DATE: 'MOVE_IN_REPORT', FIXED_DATE: 'FIXED_DATE' }[
+      question.value?.questionId
+    ]
+    answerValue.value = checkType
+      ? lease.value?.checks?.find((c) => c.checkType === checkType)?.confirmedDate || ''
+      : ''
     actionError.value = null
   },
 )
@@ -180,19 +185,20 @@ function citationRefs(ids) {
         result
           ? judgementLabels[result.judgement]
           : consultation?.status === 'NEEDS_INFO'
-            ? '한 가지만 더 확인할게요'
+            ? '반환 상담에 필요한 정보'
             : '보증금 반환 상담'
       }}
     </h1>
 
-    <ResourceState :has-content="Boolean(consultation)" skeleton="detail"
-
+    <ResourceState
+      :has-content="Boolean(consultation)"
+      skeleton="consultation-question"
       :loading="loading"
       :error="loadError"
       back="/refunds"
       @retry="load()"
     />
-    <div v-skeleton="loading" v-if="(consultation) && !(loadError)" class="case-content">
+    <div v-skeleton="loading" v-if="consultation && !loadError" class="case-content">
       <p v-if="pollError && consultation.status !== 'ANALYZING'" class="status-error" role="alert">
         최신 정보를 확인하지 못했어요. {{ pollError.message }}
         <button class="button button-secondary" type="button" @click="load({ silent: true })">
@@ -202,11 +208,15 @@ function citationRefs(ids) {
       <!-- B-09 추가 질문 -->
       <form
         v-if="consultation.status === 'NEEDS_INFO' && question"
-        class="stack"
-        @submit.prevent="answer(false)"
+        :key="question.questionId"
+        class="stack consultation-question"
+        @submit.prevent="answerValue && answer(false)"
       >
-        <p class="muted">남은 질문 {{ consultation.pendingQuestionCount }}개</p>
-        <h2>{{ question.text }}</h2>
+        <div class="question-context">
+          <span>{{ homeName(lease.homeCard) }} · 미반환 {{ won(lease.remaining) }}</span
+          ><strong role="status">남은 질문 {{ consultation.pendingQuestionCount }}개</strong>
+        </div>
+        <h2 aria-live="polite">{{ question.text }}</h2>
         <p v-if="question.evidenceDocument" class="muted">
           확인할 서류: {{ question.evidenceDocument }}
         </p>
@@ -241,7 +251,11 @@ function citationRefs(ids) {
           >
             모름
           </button>
-          <button class="button button-primary" type="submit" :disabled="submitting">
+          <button
+            class="button button-primary"
+            type="submit"
+            :disabled="submitting || !answerValue"
+          >
             {{ consultation.pendingQuestionCount === 1 ? '결과 확인' : '다음' }}
           </button>
         </div>
@@ -278,7 +292,8 @@ function citationRefs(ids) {
         aria-live="polite"
       >
         <h2>계약과 근거를 함께 확인하고 있어요</h2>
-        <p class="muted">잠시만 기다려 주세요. 결과가 나오면 이 화면에 바로 보여 드려요.</p><LoadingSkeleton layout="detail" :rows="4" label="상담 결과를 분석하고 있어요." />
+        <p class="muted">잠시만 기다려 주세요. 결과가 나오면 이 화면에 바로 보여 드려요.</p>
+        <LoadingSkeleton layout="detail" :rows="4" label="상담 결과를 분석하고 있어요." />
         <p v-if="pollError" class="status-error" role="alert">
           {{ pollError.message }}
           <button class="button button-secondary" type="button" @click="load({ silent: true })">
@@ -457,7 +472,7 @@ function citationRefs(ids) {
 
       <div v-if="consultation.status !== 'ANALYZING'" class="flow-actions">
         <RouterLink
-          class="button button-primary"
+          :class="question ? 'button button-secondary' : 'button button-primary'"
           :to="{ name: 'consultation-chat', params: { caseId: consultation.caseId } }"
           >대화로 이어서 상담</RouterLink
         >
@@ -488,6 +503,29 @@ function citationRefs(ids) {
 </template>
 
 <style scoped>
+.question-context {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.question-context strong {
+  color: var(--primary-text);
+}
+.consultation-question {
+  gap: 18px;
+}
+.consultation-question h2 {
+  margin: 4px 0;
+  word-break: keep-all;
+}
+.choice:has(:checked) {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+
 .case-content {
   display: grid;
   gap: 28px;

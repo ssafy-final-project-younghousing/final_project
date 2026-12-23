@@ -149,3 +149,28 @@
     animation: none !important;
   }
 }
+.question-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.question-meta {
+  display: flex;
+  justify-content: space-between;
+}
+.skeleton-layout :is(.question-actions, .skeleton-field) .skeleton-block {
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-layout:not(.skeleton-layout .skeleton-layout) {
+    animation: skeleton-arrive 180ms ease-out 90ms backwards;
+  }
+  @keyframes skeleton-arrive {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

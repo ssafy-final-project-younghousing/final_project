@@ -217,6 +217,26 @@ describe('Feat3 actual screen flows', () => {
   })
 })
 describe('Feat4 saved facts and follow-up chat', () => {
+  it('이어 상담에서 현재 분석의 추가 확인 사항과 맞춤 절차를 보여준다', async () => {
+    getConsultation.mockResolvedValue({
+      ...consultation,
+      status: 'COMPLETED',
+      question: null,
+      analysis: {
+        caseRevision: 7,
+        leaseVersionId: 1,
+        result: {
+          remaining: lease.remaining,
+          pendingChecks: [{ description: '퇴거일 확인', evidenceDocument: '초본' }],
+          procedures: [{ title: '반환 요청' }],
+        },
+      },
+    })
+    await open('/consultations/8/chat')
+    expect(wrapper.get('.chat-message').text()).toContain('퇴거일 확인')
+    expect(wrapper.get('.chat-message').text()).toContain('초본')
+    expect(wrapper.get('.suggested-questions').text()).toContain('반환 요청')
+  })
   it('프로필 상담 정보 저장은 revision을 보내고 새 상담을 만들지 않는다', async () => {
     await open('/leases/42/consultation-info')
     await wrapper.find('input[type="date"]').setValue('2026-12-25')

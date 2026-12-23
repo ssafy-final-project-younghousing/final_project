@@ -8,6 +8,9 @@ import static org.mockito.Mockito.when;
 
 import com.youthhousing.common.error.BusinessException;
 import com.youthhousing.common.error.ErrorCode;
+import com.youthhousing.consultation.api.dto.AnalysisView;
+import com.youthhousing.consultation.domain.AnalysisInput;
+import com.youthhousing.consultation.domain.AnalysisResult;
 import com.youthhousing.consultation.domain.SourceChunk;
 import com.youthhousing.consultation.domain.SourceType;
 import java.util.List;
@@ -17,6 +20,22 @@ import tools.jackson.databind.json.JsonMapper;
 
 class ConsultationFollowupServiceTest {
     private static final SourceChunk SOURCE = new SourceChunk(3L, SourceType.LAW, "주택임대차보호법", "제3조", "2026-01-02", "https://www.law.go.kr", "임대차는 그 등기가 없는 경우에도 임차인이 주택의 인도와 주민등록을 마친 때에는 그 다음 날부터 제삼자에 대하여 효력이 생긴다.");
+
+    @Test
+    void 현재_계약과_일치하는_분석만_후속_상담에_사용한다() {
+        var result = new AnalysisResult(null, "분석 요약", 50, List.of(), List.of(),
+            List.of(new AnalysisResult.Procedure(1, "반환 요청", "확인", List.of("계약서"), List.of())),
+            List.of(), List.of(new AnalysisResult.PendingCheck("날짜 확인", "초본")), "");
+        var analysis = new AnalysisView(1, 2, 3, "test", null, result, List.of());
+        var context = new StringBuilder();
+        for (var stale : List.of(new AnalysisInput(7, 1, 3, 100, 50, List.of()),
+                new AnalysisInput(7, 2, 4, 100, 50, List.of()), new AnalysisInput(7, 2, 3, 100, 40, List.of()))) {
+            ConsultationFollowupService.appendAnalysis(context, stale, analysis);
+        }
+        assertThat(context.toString()).isEmpty();
+        ConsultationFollowupService.appendAnalysis(context, new AnalysisInput(7, 2, 3, 100, 50, List.of()), analysis);
+        assertThat(context.toString()).contains("분석 요약", "반환 요청", "계약서", "날짜 확인", "초본");
+    }
 
     @Test
     void 검색된_원문과_일치하는_인용만_반환한다() {

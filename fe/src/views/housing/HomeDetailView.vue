@@ -1,4 +1,5 @@
 <script setup>
+import { cleanAddress, homeName } from '../../utils/homeDisplay.js'
 import RegionalSupportLink from '../../components/housing/RegionalSupportLink.vue'
 import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, ref, watch } from 'vue'
@@ -9,7 +10,6 @@ import { useHousingStore } from '../../stores/housing.js'
 import ResourceState from '../../components/common/ResourceState.vue'
 import ConfirmDialog from '../../components/common/ConfirmDialog.vue'
 import PageHeading from '../../components/housing/PageHeading.vue'
-import JourneyStepper from '../../components/housing/JourneyStepper.vue'
 import { manwon } from '../../utils/housing.js'
 import LocationMap from '../../components/housing/LocationMap.vue'
 const route = useRoute(),
@@ -24,13 +24,13 @@ const comparison = useResource(
   (value, signal) => compareHome(value, signal),
   () => id.value,
 )
+const mapOpen = ref(false)
 const deleting = ref(false),
   confirmDelete = ref(null),
   deleteError = ref(null)
 const card = computed(() => detail.data.value?.card)
 onBeforeRouteLeave((to) => {
-  if (['support-profile', 'policies'].includes(to.name) && card.value)
-    store.exploreSupport(card.value, route.fullPath)
+  if (to.name === 'policies' && card.value) store.exploreSupport(card.value, route.fullPath)
 })
 watch(card, (value) => {
   if (value) {
@@ -52,16 +52,7 @@ async function remove() {
 </script>
 <template>
   <section class="page page-wide housing-page">
-    <JourneyStepper
-      :steps="['주소 선택', '주택 조건', '거래 비교', '월 부담 계산']"
-      :current="3"
-      :reachable="3"
-      @select="
-        $event === 2
-          ? router.push({ name: 'home-edit', params: { homeCardId: id } })
-          : $event === 1 && router.push({ name: 'homes' })
-      "
-    /><ResourceState
+    <ResourceState
       :has-content="Boolean(detail.data.value)"
       skeleton="home-detail"
       :loading="detail.loading.value"
@@ -70,13 +61,16 @@ async function remove() {
     />
     <div class="skeleton-inline" v-skeleton="detail.loading.value" v-if="card">
       <PageHeading
-        :title="card.cardLabel || card.addressText"
-        :description="card.addressText + ' · 내가 저장한 집'"
+        :title="homeName(card)"
+        :description="
+          homeName(card) === cleanAddress(card.addressText)
+            ? '저장한 집'
+            : cleanAddress(card.addressText)
+        "
         :back="{ name: 'homes' }"
       />
       <div class="housing-layout">
         <div class="stack">
-          <LocationMap :address="card.addressText" />
           <div class="section-heading">
             <div>
               <h2>보증금 {{ manwon(card.depositManwon) }}</h2>
@@ -132,20 +126,30 @@ async function remove() {
               >거래 근거와 건물 상세</RouterLink
             >
           </section>
+          <details @toggle="mapOpen = $event.target.open">
+            <summary>주변 지도와 생활 시설 보기</summary>
+            <LocationMap v-if="mapOpen" :address="cleanAddress(card.addressText)" />
+          </details>
         </div>
         <aside class="panel stack">
-          <h2>예상 월 부담</h2>
+          <RegionalSupportLink :address="card.addressText" />
+          <h2>
+            {{ detail.data.value.latestExpenseSummary ? '예상 월 부담' : '월세와 관리비 합계' }}
+          </h2>
           <strong class="housing-number">{{
             detail.data.value.latestExpenseSummary
               ? manwon(detail.data.value.latestExpenseSummary.totalMonthlyBurdenManwon)
-              : '계산해 볼까요?'
+              : manwon(Number(card.monthlyRentManwon) + Number(card.maintenanceFeeManwon))
           }}</strong>
-          <p class="muted">월세·관리비·대출 납입액 포함</p>
+          <p v-if="detail.data.value.latestExpenseSummary" class="muted">
+            월세·관리비·대출 납입액 포함
+          </p>
           <RouterLink
             class="button button-primary"
             :to="{ name: 'expenses', params: { homeCardId: id } }"
             >월 부담 계산</RouterLink
           ><RouterLink
+            v-if="detail.data.value.latestExpenseSummary"
             class="button button-outline"
             :to="{ name: 'expense-history', params: { homeCardId: id } }"
             >저장한 계산 이력</RouterLink
@@ -155,13 +159,12 @@ async function remove() {
             :to="{ name: 'housing-consult', params: { homeCardId: id } }"
             >주거비 상담 →</RouterLink
           >
-          <RegionalSupportLink :address="card?.addressText" />
           <hr />
-          <h3>이 집으로 계약하기로 했다면</h3>
+          <h3>이미 계약하셨나요?</h3>
           <RouterLink
             class="button button-outline"
-            :to="{ name: 'lease-new', query: { homeCardId: id } }"
-            >이 집으로 계약 등록</RouterLink
+            :to="{ name: 'lease-new', query: { homeCardId: id, from: 'home' } }"
+            >계약서 정보 등록</RouterLink
           >
         </aside>
       </div>

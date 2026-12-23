@@ -57,6 +57,7 @@ async function next() {
   error.value = null
   try {
     if (auth.user && !store.supportHome) await saveProfile(store.supportProfile)
+    if (profileController.signal.aborted) return
     if (store.supportHome) store.supportHome.regionOnly = false
     await router.push({ name: 'policies', query: store.supportHome ? {} : { analyze: '1' } })
   } catch (e) {

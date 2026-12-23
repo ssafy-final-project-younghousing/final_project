@@ -1,4 +1,5 @@
 <script setup>
+import { homeName } from '../../utils/homeDisplay.js'
 import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
@@ -100,7 +101,7 @@ const transactions = useResource(
               >단지명 또는 도로명과 건물 번호<input
                 name="q"
                 @input="address = ''"
-                :value="card.cardLabel || card.addressText"
+                :value="homeName(card)"
                 maxlength="100"
                 required
             /></label>

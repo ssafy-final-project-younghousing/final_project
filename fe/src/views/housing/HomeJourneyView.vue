@@ -1,4 +1,6 @@
 <script setup>
+import { cleanAddress } from '../../utils/homeDisplay.js'
+import { homeRegion } from '../../utils/homeRegion.js'
 import { KOREA_REGIONS } from '../../utils/koreaRegions.js'
 import RegionalSupportLink from '../../components/housing/RegionalSupportLink.vue'
 import QuestionFlow from '../../components/common/QuestionFlow.vue'
@@ -19,7 +21,6 @@ import { createRequestKeys } from '../../api/requestKeys.js'
 import FormField from '../../components/common/FormField.vue'
 import ResourceState from '../../components/common/ResourceState.vue'
 import SelectField from '../../components/housing/SelectField.vue'
-import JourneyStepper from '../../components/housing/JourneyStepper.vue'
 import PageHeading from '../../components/housing/PageHeading.vue'
 import {
   propertyOptions,
@@ -165,7 +166,6 @@ function applyTrade(item, event) {
 }
 
 const step = ref(resume?.step ?? 1),
-  reached = ref(resume?.step ?? 1),
   search = ref(form.addressText),
   results = ref([]),
   busy = ref(false),
@@ -247,7 +247,6 @@ watch(step, async () => {
 })
 watch(search, () => {
   pendingPlace.value = null
-  if (search.value !== chosen.value) reached.value = 1
   searchController?.abort()
   results.value = []
   searched.value = searching.value = false
@@ -271,9 +270,6 @@ function stopSuggestions() {
   searchController?.abort()
 }
 onScopeDispose(stopSuggestions)
-function cleanAddress(value) {
-  return value.trim().replace(/(\S+[동읍면리구시군])(?:\s+\1)+$/u, '$1')
-}
 function suggest(value) {
   stopSuggestions()
   const keyword = cleanAddress(value)
@@ -299,7 +295,6 @@ function suggest(value) {
 async function findAddress(place = null) {
   stopSuggestions()
   pendingPlace.value = place
-  reached.value = 1
   searchController?.abort()
   if (!search.value.trim()) return
   searching.value = true
@@ -443,7 +438,6 @@ function next() {
     form.bjdongCode = form.bjdCode.slice(5)
     if (latest.value && !tradeNote.value && form.areaM2 === '') applyTrade(latest.value)
     step.value = 2
-    reached.value = 2
   }
 }
 async function submit() {
@@ -463,10 +457,13 @@ async function submit() {
       : await createHome(json, keyFor(json))
 
     const created = !editing.value
-    const failure = await router.push({
+    const detail = {
       name: 'home-detail',
       params: { homeCardId: result.card.homeCardId },
-    })
+    }
+    const showPolicies = created && homeRegion(result.card.addressText)
+    if (showPolicies) store.exploreSupport(result.card, router.resolve(detail).fullPath)
+    const failure = await router.replace(showPolicies ? { name: 'policies' } : detail)
     if (created && !failure) store.resetHome()
   } catch (e) {
     error.value = e
@@ -484,7 +481,6 @@ watch(
         Object.assign(form, (await getHome(id)).card)
         search.value = chosen.value = form.addressText
         step.value = 2
-        reached.value = 2
       } catch (e) {
         error.value = e
       } finally {
@@ -496,7 +492,7 @@ watch(
   { immediate: true },
 )
 onBeforeRouteLeave((to) => {
-  if (['support-profile', 'policies'].includes(to.name) && !editing.value && canAdvance.value) {
+  if (to.name === 'policies' && !busy.value && !editing.value && canAdvance.value) {
     const card =
       step.value === 1 && latest.value
         ? { ...form, ...latest.value, cardLabel: form.cardLabel, addressText: form.addressText }
@@ -515,13 +511,6 @@ onBeforeRouteLeave((to) => {
 </script>
 <template>
   <section class="page page-wide housing-page" :class="{ explorer: step === 1 }">
-    <JourneyStepper
-      v-if="step !== 1"
-      :steps="['주소 선택', '주택 조건', '거래 비교', '월 부담 계산']"
-      :current="step"
-      :reachable="reached"
-      @select="!editing && ($event === 1 ? (step = 1) : next())"
-    />
     <div ref="heading" tabindex="-1" class="step-title">
       <button v-if="step === 2 && !editing" type="button" class="address-back" @click="step = 1">
         ← 주소 변경
@@ -1036,11 +1025,11 @@ onBeforeRouteLeave((to) => {
             >
             · 대출 이자 제외
           </p>
-          <RegionalSupportLink v-if="!editing" :address="form.addressText" /> </template
+          <RegionalSupportLink v-if="!editing && !auth.user" :address="form.addressText" /> </template
         ><ResourceState :error="error" /> </template
       ><template #finish
         ><button type="submit" v-if="auth.user" class="button button-primary" :disabled="busy">
-          {{ busy ? '저장 중…' : '저장·비교' }}</button
+          {{ busy ? '저장 중…' : editing ? '변경 저장' : homeRegion(form.addressText) ? '집 저장하고 지원 정책 보기' : '집 저장하고 상세 보기' }}</button
         ><RouterLink
           v-else
           class="button button-primary"

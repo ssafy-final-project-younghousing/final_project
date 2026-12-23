@@ -29,7 +29,7 @@ const historyMode = computed(() => route.name === 'expense-history')
 const id = computed(() => route.params.homeCardId || route.query.homeCardId)
 const homeCard = ref(null)
 onBeforeRouteLeave((to) => {
-  if (['support-profile', 'policies'].includes(to.name) && homeCard.value && contextReady.value) {
+  if (to.name === 'policies' && homeCard.value && contextReady.value) {
     store.setExpenseDraft(id.value, expenseInput(values))
     store.exploreSupport(
       { ...homeCard.value, monthlyRentManwon: values.monthlyRentManwon },

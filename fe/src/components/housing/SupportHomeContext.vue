@@ -1,4 +1,5 @@
 <script setup>
+import { homeName } from '../../utils/homeDisplay.js'
 import { computed } from 'vue'
 import { useHousingStore } from '../../stores/housing.js'
 import { formatHousingAmount as manwon } from '../../utils/housing.js'
@@ -37,7 +38,7 @@ const summary = computed(() => {
         >집 찾기 ·
         {{ [link.region.regionSido, link.region.regionSigungu].filter(Boolean).join(' ') }}</small
       >
-      <strong>{{ link.home.cardLabel || link.home.addressText }}</strong>
+      <strong>{{ homeName(link.home) }}</strong>
       <span>{{ summary }}</span>
     </div>
   </aside>

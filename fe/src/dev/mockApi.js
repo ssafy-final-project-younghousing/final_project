@@ -1,4 +1,5 @@
 // Loaded only by Vite development builds. Mock writes never reach the backend.
+import { cellToLatLng } from 'h3-js'
 import { presenting, setDeveloperMockMode } from './session.js'
 
 const key = 'housing-dev-mock-data-v1'
@@ -440,6 +441,78 @@ function route(path, options) {
       return reply
     }
     return caseView(item)
+  }
+  if (p === '/map/hex-clusters') {
+    const params = url.searchParams
+    const resolution = Number(params.get('resolution') || 8)
+    const propertyType = params.get('propertyType') || 'ALL'
+    const leaseType = params.get('leaseType') || 'MONTHLY_RENT'
+    const months = Number(params.get('months') || 12)
+    const budgetRaw = params.get('maxMonthlyBudgetManwon')
+    const maxMonthlyBudgetManwon = budgetRaw !== null && budgetRaw !== '' ? Number(budgetRaw) : null
+    const cells = (params.get('cells') || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+    const sampleDongs = ['태평동', '유천동', '오류동', '용두동', '문화동', '대흥동', '선화동']
+    const items = cells.map((hexId, idx) => {
+      const [lat, lng] = cellToLatLng(hexId)
+      const seed = parseInt(hexId.slice(-4), 16) || idx * 17
+      const medianRent = 34 + (seed % 42)
+      const medianDeposit = 2500 + (seed % 8) * 500
+      const jeonseDeposit = 9500 + (seed % 9) * 1500
+      const txCount = 8 + (seed % 34)
+      const wolse = { txCount: Math.max(4, Math.floor(txCount * 0.65)), medianDepositManwon: medianDeposit, medianRentManwon: medianRent }
+      const jeonse = { txCount: Math.max(2, txCount - wolse.txCount), medianDepositManwon: jeonseDeposit, medianRentManwon: 0 }
+      const withinBudget =
+        maxMonthlyBudgetManwon == null || leaseType === 'JEONSE'
+          ? null
+          : medianRent <= maxMonthlyBudgetManwon
+      return {
+        hexId,
+        resolution,
+        centerLat: Number(lat.toFixed(7)),
+        centerLng: Number(lng.toFixed(7)),
+        txCount,
+        medianDepositManwon: leaseType === 'JEONSE' ? jeonseDeposit : leaseType === 'ALL' ? null : medianDeposit,
+        medianRentManwon: leaseType === 'JEONSE' ? 0 : leaseType === 'ALL' ? null : medianRent,
+        p25RentManwon: Math.max(25, medianRent - 8),
+        p75RentManwon: medianRent + 10,
+        wolseSummary: wolse,
+        jeonseSummary: jeonse,
+        dongs: [
+          {
+            bjdCode: '3014011200',
+            sggCode: '30140',
+            umdName: sampleDongs[seed % sampleDongs.length],
+            txCount,
+          },
+        ],
+        sampleStatus: txCount >= 5 ? 'NORMAL' : 'INSUFFICIENT',
+        withinBudget,
+      }
+    })
+    return {
+      resolution,
+      propertyType,
+      leaseType,
+      months,
+      maxMonthlyBudgetManwon,
+      items,
+      diagnostics: {
+        requestedCells: cells.length,
+        l1HitCells: 0,
+        l2HitCells: cells.length,
+        computedCells: 0,
+        dbQueries: 0,
+        estimatedLegacyQueries: cells.length * (propertyType === 'ALL' ? 4 : 1) * months,
+        elapsedMs: 2,
+        cacheTier: 'DEV_MOCK',
+        singleFlightShared: false,
+        dataVersion: 'mock-v1',
+        etag: `W/"mock-${resolution}-${cells.length}"`,
+      },
+    }
   }
   if (p === '/policies/bookmarks') return page([])
   if (p === '/housing-profile') return { conditions: null }

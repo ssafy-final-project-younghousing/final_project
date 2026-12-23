@@ -27,7 +27,37 @@ const router = useRouter(),
   auth = useAuthStore(),
   store = useHousingStore()
 const selectedDong = ref(null),
+  selectedHex = ref(null),
   transactionPage = ref(0)
+const defaultMapCoordinates = {
+  addressText: '대전 중구 태평동',
+  latitude: 36.3256,
+  longitude: 127.3924,
+  precision: 'DONG_CENTER',
+}
+const budgetOptions = [
+  { label: '예산 전체', value: null },
+  { label: '40만 이하', value: 40 },
+  { label: '50만 이하', value: 50 },
+  { label: '60만 이하', value: 60 },
+  { label: '80만 이하', value: 80 },
+]
+const maxMonthlyBudget = ref(null)
+const budgetOnly = ref(false)
+const displayedHighlights = computed(() => {
+  const list = explorerMap.value?.highlights || []
+  if (!budgetOnly.value || !maxMonthlyBudget.value || form.leaseType === 'JEONSE') return list
+  return list.filter((place) => explorerMap.value.placeBudgetState(place) !== 'over')
+})
+function selectHex(hex) {
+  selectedHex.value = hex
+  building.value = null
+  const topDong = hex.dongs?.[0]
+  if (topDong) {
+    selectedDong.value = { bjdCode: topDong.bjdCode, umdName: topDong.umdName }
+    transactionPage.value = 0
+  }
+}
 const nearby = useResource(
   (key, signal) =>
     selectedDong.value
@@ -242,6 +272,7 @@ function choose(item) {
   }
   pendingPlace.value = null
   selectedDong.value = null
+  selectedHex.value = null
   chosen.value = item.addressText
   results.value = []
   searched.value = false
@@ -377,6 +408,26 @@ onBeforeRouteLeave(() => {
             {{ option.label }}
           </button>
         </div>
+        <div
+          v-if="form.leaseType !== 'JEONSE'"
+          class="budget-filter"
+          role="group"
+          aria-label="월 예산 필터"
+        >
+          <button
+            v-for="option in budgetOptions"
+            :key="String(option.value)"
+            type="button"
+            :aria-pressed="maxMonthlyBudget === option.value"
+            @click="maxMonthlyBudget = option.value"
+          >
+            {{ option.label }}
+          </button>
+          <label v-if="maxMonthlyBudget" class="budget-only-toggle">
+            <input v-model="budgetOnly" type="checkbox" />
+            초과 숨기기
+          </label>
+        </div>
       </div>
       <p v-if="pendingPlace && !searching" role="status" class="notice">
         {{ pendingPlace.name }} · 아래에서 이 단지의 주소를 확인해 주세요.
@@ -414,10 +465,13 @@ onBeforeRouteLeave(() => {
             ref="explorerMap"
             v-model:category="mapCategory"
             :address="mapAddress"
+            :default-coordinates="defaultMapCoordinates"
             explore
             :property-type="mapCategory === 'OFFICETEL' ? 'OFFICETEL' : 'APARTMENT'"
             :lease-type="form.leaseType"
+            :max-monthly-budget-manwon="maxMonthlyBudget"
             @select-dong="selectDong"
+            @select-hex="selectHex"
             @select-place="selectPlace"
           />
           <section v-if="selectedDong" class="stack" aria-label="선택한 동의 실거래">
@@ -497,22 +551,62 @@ onBeforeRouteLeave(() => {
                 : '단지명이나 도로명과 건물 번호로 검색해 보세요.'
             }}
           </p>
+          <section v-if="selectedHex && !building" class="trade-preview hex-summary-panel" aria-live="polite">
+            <div class="hex-summary-head">
+              <strong>{{ selectedHex.dongs?.map((d) => d.umdName).slice(0, 3).join(' · ') || '선택한 생활권' }}</strong>
+              <span
+                v-if="selectedHex.budgetState && selectedHex.budgetState !== 'neutral'"
+                class="budget-pill"
+                :class="selectedHex.budgetState"
+              >
+                {{ selectedHex.budgetState === 'within' ? '예산 이내' : '예산 초과' }}
+              </span>
+            </div>
+            <p class="muted">
+              H3 Res {{ selectedHex.resolution }} · 실거래 {{ selectedHex.txCount }}건
+            </p>
+            <strong v-if="form.leaseType !== 'JEONSE' && selectedHex.medianRentManwon != null">
+              중위 월세 {{ selectedHex.medianRentManwon.toLocaleString() }}만 원
+            </strong>
+            <strong v-else-if="selectedHex.medianDepositManwon != null">
+              중위 보증금 {{ selectedHex.medianDepositManwon.toLocaleString() }}만 원
+            </strong>
+            <small v-if="selectedHex.p25RentManwon != null && selectedHex.p75RentManwon != null">
+              월세 분포(p25–p75) {{ selectedHex.p25RentManwon }}–{{ selectedHex.p75RentManwon }}만 원
+            </small>
+            <button
+              type="button"
+              class="button button-secondary"
+              @click="explorerMap?.zoomToHex(selectedHex)"
+            >
+              이 생활권 단지 보기 (확대)
+            </button>
+          </section>
           <div
-            v-if="canAdvance && !building && explorerMap?.highlights.length"
+            v-if="canAdvance && !building && displayedHighlights.length"
             class="recent-places"
           >
             <strong
               >주변 {{ mapCategory === 'APT' ? '아파트' : '오피스텔' }}
-              {{ explorerMap.highlights.length }}곳</strong
+              {{ displayedHighlights.length }}곳</strong
             >
             <div class="place-scroll">
               <button
-                v-for="place in explorerMap.highlights"
+                v-for="place in displayedHighlights"
                 type="button"
                 :key="place.id"
                 @click="explorerMap.pick(place)"
               >
-                <b>{{ place.name }} · {{ place.distanceMeters }}m</b>
+                <span class="place-row-title">
+                  <b>{{ place.name }} · {{ place.distanceMeters }}m</b>
+                  <em
+                    v-if="explorerMap.placeBudgetState(place) !== 'neutral'"
+                    class="budget-pill"
+                    :class="explorerMap.placeBudgetState(place)"
+                  >
+                    {{ explorerMap.placeBudgetState(place) === 'within' ? '예산 이내' : '예산 초과' }}
+                  </em>
+                </span>
                 <small>{{ place.address }}</small>
                 <template v-if="explorerMap.tradeFor(place)">
                   <span>{{ explorerMap.price(place) }}</span>
@@ -860,6 +954,58 @@ summary:focus-visible,
   background: white;
   color: var(--primary-text);
   box-shadow: 0 1px 4px #182d491a;
+}
+.budget-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.budget-filter button {
+  border: 1px solid var(--border, #dce2eb);
+  border-radius: 999px;
+  background: white;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 13px;
+  cursor: pointer;
+}
+.budget-filter button[aria-pressed='true'] {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: white;
+}
+.budget-only-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.hex-summary-head,
+.place-row-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.budget-pill {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.budget-pill.within {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.budget-pill.over {
+  background: #f1f5f9;
+  color: #475569;
 }
 .selection-panel {
   align-self: start;

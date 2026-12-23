@@ -1,0 +1,22 @@
+CREATE TABLE rent_hex_summary (
+    resolution TINYINT NOT NULL,
+    property_type VARCHAR(24) NOT NULL,
+    lease_type VARCHAR(24) NOT NULL,
+    months TINYINT NOT NULL,
+    hex_id VARCHAR(20) NOT NULL,
+    center_lat DECIMAL(10, 7) NOT NULL,
+    center_lng DECIMAL(10, 7) NOT NULL,
+    tx_count INT NOT NULL,
+    median_deposit_manwon BIGINT NULL,
+    median_rent_manwon BIGINT NULL,
+    p25_rent_manwon BIGINT NULL,
+    p75_rent_manwon BIGINT NULL,
+    monthly_json TEXT NOT NULL,
+    jeonse_json TEXT NOT NULL,
+    dongs_json TEXT NOT NULL,
+    sgg_codes VARCHAR(160) NOT NULL,
+    data_version VARCHAR(64) NOT NULL,
+    updated_at DATETIME(6) NOT NULL,
+    PRIMARY KEY (resolution, property_type, lease_type, months, hex_id),
+    INDEX idx_rent_hex_version (resolution, property_type, lease_type, months, data_version)
+);

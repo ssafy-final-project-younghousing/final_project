@@ -1,8 +1,14 @@
 <script setup>
 import { computed, ref, nextTick } from 'vue'
-const props = defineProps({ questions: { type: Array, required: true }, busy: Boolean })
+const props = defineProps({
+  questions: { type: Array, required: true },
+  busy: Boolean,
+  initialIndex: { type: Number, default: 0 },
+  indexOffset: { type: Number, default: 0 },
+})
 const emit = defineEmits(['finish'])
-const index = ref(0)
+const index = ref(Math.min(props.initialIndex, props.questions.length - 1))
+defineExpose({ index })
 const heading = ref(null)
 const last = computed(() => index.value === props.questions.length - 1)
 async function move(delta) {
@@ -24,7 +30,7 @@ async function move(delta) {
         <small>{{ index + 1 }} / {{ questions.length }}</small
         >{{ questions[index] }}
       </h2>
-      <slot :index="index" />
+      <slot :index="index + indexOffset" />
     </section>
     <div class="controls">
       <button

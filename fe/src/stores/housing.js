@@ -1,4 +1,5 @@
-import { reactive, watch, ref } from 'vue'
+import { homeRegion } from '../utils/homeRegion.js'
+import { computed, reactive, watch, ref } from 'vue'
 import { useAuthStore } from './auth.js'
 import { defineStore } from 'pinia'
 
@@ -45,6 +46,33 @@ export const useHousingStore = defineStore('housing-journey', () => {
     incomeBand: null,
     isHomeless: null,
   })
+  const supportHome = ref(null)
+  const resumeHome = ref(null)
+  const supportProfile = computed(() => supportHome.value?.conditions ?? profile)
+  const policyFilters = computed(() =>
+    supportHome.value?.regionOnly ? supportHome.value.region : supportProfile.value,
+  )
+  function exploreSupport(card, from, draft = null) {
+    const region = homeRegion(card?.addressText)
+    if (!region) {
+      supportHome.value = null
+      return
+    }
+    const { cardLabel, addressText, areaM2, leaseType, depositManwon, monthlyRentManwon } = card
+    supportHome.value = {
+      home: { cardLabel, addressText, areaM2, leaseType, depositManwon, monthlyRentManwon },
+      from,
+      draft,
+      region,
+      loaded: false,
+      regionOnly: true,
+      conditions: { ...profile, ...region, bjdCode: null, preferredRegions: [] },
+    }
+  }
+  function leaveSupport(path) {
+    resumeHome.value = supportHome.value?.from === path ? supportHome.value.draft : null
+    supportHome.value = null
+  }
   const initialHome = { ...home }
   function resetHome() {
     for (const key of Object.keys(home)) if (!(key in initialHome)) delete home[key]
@@ -58,6 +86,7 @@ export const useHousingStore = defineStore('housing-journey', () => {
     () => {
       // Keep an anonymous draft through login, clear private drafts after sign-out.
       if (auth.status === 'anonymous') {
+        supportHome.value = resumeHome.value = null
         selectedHomeId.value = null
         expenseHomeId.value = null
         resetHome()
@@ -67,5 +96,19 @@ export const useHousingStore = defineStore('housing-journey', () => {
     },
     { flush: 'post' },
   )
-  return { resetHome, home, expense, profile, expenseHomeId, setExpenseDraft, selectedHomeId }
+  return {
+    supportHome,
+    resumeHome,
+    supportProfile,
+    policyFilters,
+    exploreSupport,
+    leaveSupport,
+    resetHome,
+    home,
+    expense,
+    profile,
+    expenseHomeId,
+    setExpenseDraft,
+    selectedHomeId,
+  }
 })

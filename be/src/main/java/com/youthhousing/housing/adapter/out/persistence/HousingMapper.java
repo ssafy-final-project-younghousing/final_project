@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Update;
 @Mapper
 public interface HousingMapper {
     @Select("SELECT payload FROM housing_source_cache WHERE cache_key LIKE 'dong-center:%' "
-        + "AND (expires_at IS NULL OR expires_at>UTC_TIMESTAMP(6)) ORDER BY cache_key LIMIT 500")
+        + "AND (expires_at IS NULL OR expires_at>UTC_TIMESTAMP(6)) ORDER BY cache_key")
     List<String> dongCenters();
 
     @Insert("INSERT INTO housing_source_cache(cache_key,payload,source_url,checked_at,expires_at) "
@@ -170,6 +170,6 @@ public interface HousingMapper {
 
     @Select(
             "SELECT COALESCE(DATE_FORMAT(MAX(checked_at), '%Y%m%d%H%i%s%f'), 'v0')"
-            + " FROM housing_source_cache WHERE cache_key LIKE 'rent-month:%'")
+            + " FROM housing_source_cache WHERE cache_key LIKE 'rent-month:%' OR cache_key LIKE 'dong-center:%'")
     String latestRentDataVersion();
 }

@@ -56,6 +56,7 @@ public class AuthService {
     private final AccessTokenProvider accessTokenProvider;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
+    private final AuthProperties.Kakao kakao;
     private final List<String> allowedRedirectUris;
     private final String propertiesFrontendBaseUrl;
     private final Duration refreshTokenTtl;
@@ -69,6 +70,7 @@ public class AuthService {
         this.accessTokenProvider = accessTokenProvider;
         this.transactionTemplate = transactionTemplate;
         this.clock = clock;
+        this.kakao = properties.kakao();
         this.allowedRedirectUris = properties.kakao().allowedRedirectUris();
         this.propertiesFrontendBaseUrl = properties.kakao().frontendBaseUrl();
         this.refreshTokenTtl = properties.refreshToken().ttl();
@@ -88,6 +90,16 @@ public class AuthService {
             // 새 트랜잭션에서 다시 하면 그 사용자를 찾는다 (같은 트랜잭션은 스냅샷 때문에 못 본다).
             return transactionTemplate.execute(status -> login(kakaoUser));
         }
+    }
+
+    public String authorizationUrl(java.util.UUID state) {
+        return org.springframework.web.util.UriComponentsBuilder.fromUriString(kakao.authBaseUrl())
+            .path("/oauth/authorize")
+            .queryParam("client_id", kakao.restApiKey())
+            .queryParam("response_type", "code")
+            .queryParam("redirect_uri", "{callback}")
+            .queryParam("state", state)
+            .encode().buildAndExpand(kakaoCallbackUri()).toUriString();
     }
 
     public String kakaoCallbackUri() { return allowedRedirectUris.getFirst(); }

@@ -22,13 +22,6 @@ export function fieldError(error, name) {
 }
 
 async function send(path, options, accessToken) {
-  if (import.meta.env.DEV) {
-    const { developerMockMode } = await import('../dev/session.js')
-    if (developerMockMode.value) {
-      const { mockRequest } = await import('../dev/mockApi.js')
-      return mockRequest(path, options)
-    }
-  }
   const { headers, json, ...init } = options
   const requestHeaders = new Headers(headers)
   requestHeaders.set('Accept', 'application/json')

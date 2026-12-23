@@ -7,6 +7,8 @@ import UserAvatar from './UserAvatar.vue'
 
 defineProps({ authLayout: Boolean })
 const auth = useAuthStore()
+import { useHousingStore } from '../../stores/housing.js'
+const housing = useHousingStore()
 const route = useRoute()
 </script>
 
@@ -27,18 +29,18 @@ const route = useRoute()
           >
           <RouterLink
             :class="{ 'area-active': route.meta.area === 'homes' }"
-            :to="{ name: 'homes' }"
+            :to="
+              route.meta.area === 'support' && housing.supportHome
+                ? housing.supportHome.from
+                : { name: 'homes' }
+            "
             >집 찾기</RouterLink
           >
           <RouterLink
             :class="{ 'area-active': route.meta.area === 'support' }"
+            @click="housing.leaveSupport('')"
             :to="{ name: 'support-profile' }"
             >주거 지원</RouterLink
-          >
-          <RouterLink
-            :class="{ 'area-active': route.meta.area === 'leases' }"
-            :to="{ name: 'leases' }"
-            >내 계약</RouterLink
           >
           <RouterLink
             :class="{ 'area-active': route.meta.area === 'refunds' }"
@@ -46,8 +48,18 @@ const route = useRoute()
             >반환 상담</RouterLink
           >
         </nav>
-        <span v-if="auth.status === 'unknown'" class="account-link profile-link" aria-hidden="true" inert><SkeletonBlock width="32px" height="32px" circle /><SkeletonBlock width="64px" /></span>
-        <RouterLink v-else-if="auth.user" class="account-link profile-link" :to="{ name: 'profile' }">
+        <span
+          v-if="auth.status === 'unknown'"
+          class="account-link profile-link"
+          aria-hidden="true"
+          inert
+          ><SkeletonBlock width="32px" height="32px" circle /><SkeletonBlock width="64px"
+        /></span>
+        <RouterLink
+          v-else-if="auth.user"
+          class="account-link profile-link"
+          :to="{ name: 'profile' }"
+        >
           <UserAvatar :name="auth.user.nickname" :src="auth.user.profileImageUrl" />
           <span class="profile-copy"
             ><span class="profile-name">{{ auth.user.nickname }}</span

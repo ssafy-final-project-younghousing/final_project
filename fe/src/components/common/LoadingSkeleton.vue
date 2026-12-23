@@ -40,7 +40,25 @@ const lease = {
   >
     <span class="visually-hidden">{{ label }}</span>
     <div
-      v-if="layout === 'homes' || layout === 'home'"
+      v-if="layout === 'explorer' || layout === 'nearby'"
+      aria-hidden="true"
+      class="skeleton-section"
+    >
+      <SkeletonBlock v-if="layout === 'explorer'" height="48px" />
+      <div :class="layout === 'explorer' ? 'skeleton-explorer' : ''">
+        <SkeletonBlock v-if="layout === 'explorer'" height="55dvh" />
+        <div class="skeleton-section">
+          <SkeletonBlock width="36%" height="20px" />
+          <div v-for="n in count" :key="n" class="skeleton-place">
+            <SkeletonBlock width="62%" />
+            <SkeletonBlock width="80%" height="13px" />
+            <SkeletonBlock width="45%" height="14px" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      v-else-if="layout === 'homes' || layout === 'home'"
       :class="layout === 'homes' ? 'housing-card-grid' : 'stack'"
       aria-hidden="true"
       inert

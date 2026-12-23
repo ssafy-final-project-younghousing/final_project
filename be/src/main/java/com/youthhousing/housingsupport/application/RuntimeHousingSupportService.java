@@ -121,13 +121,14 @@ public class RuntimeHousingSupportService extends HousingSupportService {
         var profile =
         new HousingProfileRequest(
             age, null, sido, sigungu, null, null, household, size, income, homeless);
-        var policies =
+        var candidates =
         mapper.catalog("POLICY").stream()
             .filter(row -> source == null || source.equals(row.source()))
             .filter(row -> sido == null || row.regionSido() == null || sido.equals(row.regionSido()))
             .filter(row -> sigungu == null || row.regionSigungu() == null || sigungu.equals(row.regionSigungu()))
-            .map(row -> evaluate(row, profile))
-            .toList();
+            .map(row -> evaluate(row, profile));
+        var policies = (PolicyRelevance.personalized(profile)
+            ? candidates.sorted(PolicyRelevance.ORDER) : candidates).toList();
         int filled =
         (age != null ? 1 : 0)
             + (sido != null ? 1 : 0)
@@ -444,7 +445,11 @@ public class RuntimeHousingSupportService extends HousingSupportService {
             item.detailUrl(),
             item.effectiveStartYmd(),
             item.effectiveEndYmd(),
-            item.lastCheckedAt());
+            item.lastCheckedAt(),
+            PolicyRelevance.personalized(profile)
+                ? PolicyRelevance.topics(profile, item, row.detailPayload() == null ? ""
+                    : json.readTree(row.detailPayload()).path("blocks").path("targetText").asString(""))
+                : List.of());
     }
 
     @SuppressWarnings("unchecked")

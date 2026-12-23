@@ -1,8 +1,9 @@
 <script setup>
+import RegionalSupportLink from '../../components/housing/RegionalSupportLink.vue'
 import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue'
 import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, reactive, ref, watch, onScopeDispose } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { useHousingStore } from '../../stores/housing.js'
 import { useAuthStore } from '../../stores/auth.js'
 import {
@@ -26,6 +27,16 @@ const route = useRoute(),
 const simulator = computed(() => route.name === 'expense-simulator')
 const historyMode = computed(() => route.name === 'expense-history')
 const id = computed(() => route.params.homeCardId || route.query.homeCardId)
+const homeCard = ref(null)
+onBeforeRouteLeave((to) => {
+  if (['support-profile', 'policies'].includes(to.name) && homeCard.value && contextReady.value) {
+    store.setExpenseDraft(id.value, expenseInput(values))
+    store.exploreSupport(
+      { ...homeCard.value, monthlyRentManwon: values.monthlyRentManwon },
+      route.fullPath,
+    )
+  }
+})
 const values = reactive({ ...store.expense })
 const baseline = ref(expenseInput({ ...store.expense }))
 const result = ref(null),
@@ -75,6 +86,7 @@ async function loadContext() {
   controller?.abort()
   clearTimeout(timer)
   result.value = null
+  homeCard.value = null
   contextReady.value = false
   contextError.value = null
   if (!id.value || historyMode.value) {
@@ -88,6 +100,7 @@ async function loadContext() {
   try {
     const detail = await getHome(id.value, signal)
     if (signal.aborted) return
+    homeCard.value = detail.card
     const draft =
       store.expenseHomeId === String(id.value)
         ? expenseInput(store.expense)
@@ -189,9 +202,17 @@ function reset() {
       "
       :back="id ? { name: 'home-detail', params: { homeCardId: id } } : { name: 'homes' }"
     />
-    <ResourceState skeleton="form" :has-content="true" :loading="contextLoading" :error="contextError" @retry="loadContext" />
+    <ResourceState
+      skeleton="form"
+      :has-content="true"
+      :loading="contextLoading"
+      :error="contextError"
+      @retry="loadContext"
+    />
     <template v-if="historyMode"
-      ><ResourceState :has-content="Boolean(history.data.value?.items.length)" skeleton="records"
+      ><ResourceState
+        :has-content="Boolean(history.data.value?.items.length)"
+        skeleton="records"
         :loading="history.loading.value"
         :error="history.error.value"
         @retry="history.reload"
@@ -253,7 +274,12 @@ function reset() {
         </div>
         <aside class="housing-burden-result stack" aria-live="polite" :aria-busy="busy">
           <p>예상 월 부담</p>
-          <LoadingSkeleton v-if="busy && !current" layout="stats" :count="1" label="월 부담을 계산하고 있어요." /><strong v-else v-skeleton="busy" class="housing-number">{{
+          <LoadingSkeleton
+            v-if="busy && !current"
+            layout="stats"
+            :count="1"
+            label="월 부담을 계산하고 있어요."
+          /><strong v-else v-skeleton="busy" class="housing-number">{{
             current ? won(total) : busy ? '계산 중…' : '조건을 확인해 주세요'
           }}</strong>
           <p>
@@ -265,8 +291,8 @@ function reset() {
                 : '입력 조건을 바꾸면 결과가 갱신돼요.'
             }}
           </p>
-          <div class="skeleton-inline" v-skeleton="busy" v-if="current"
-            ><div v-if="simulator" class="housing-gauge">
+          <div class="skeleton-inline" v-skeleton="busy" v-if="current">
+            <div v-if="simulator" class="housing-gauge">
               <div>
                 <span>현재 · 연 {{ baseline.loanAnnualRatePct }}%</span
                 ><strong>{{ won(oldTotal) }}</strong>
@@ -312,8 +338,9 @@ function reset() {
                     : '직접 입력한 월 납입액'
               }}
               · 원 단위 반올림
-            </p></div
-          ><ResourceState :error="error" @retry="calculate" /><button
+            </p>
+          </div>
+          <ResourceState :error="error" @retry="calculate" /><button
             class="button button-outline"
             :disabled="busy"
           >
@@ -345,17 +372,23 @@ function reset() {
           @click="save"
         >
           계산 저장</button
-        ><RouterLink v-else class="button button-primary" :to="{ name: 'support-profile' }"
-          >주거 지원 확인</RouterLink
-        >
+        ><RegionalSupportLink v-if="!simulator" :address="homeCard?.addressText" />
       </div>
       <section v-if="ratesOpen" class="panel stack housing-section">
         <div class="section-heading">
           <h2>참고 금리</h2>
           <button type="button" class="housing-text-action" @click="ratesOpen = false">닫기</button>
         </div>
-        <ResourceState skeleton="records" :count="3" :loading="ratesLoading" :has-content="Boolean(rateInfo)" :error="ratesError" @retry="rates" /><div class="skeleton-inline" v-skeleton="ratesLoading" v-if="rateInfo"
-          ><p class="muted">
+        <ResourceState
+          skeleton="records"
+          :count="3"
+          :loading="ratesLoading"
+          :has-content="Boolean(rateInfo)"
+          :error="ratesError"
+          @retry="rates"
+        />
+        <div class="skeleton-inline" v-skeleton="ratesLoading" v-if="rateInfo">
+          <p class="muted">
             {{ rateInfo.disclaimer || '확인된 참고 금리 자료가 없어요. 직접 금리를 입력하세요.' }}
           </p>
           <button
@@ -369,7 +402,8 @@ function reset() {
               >{{ rate.minAnnualRatePct }}~{{ rate.maxAnnualRatePct }}% ·
               {{ rate.sampleCount }}건</span
             >
-          </button></div>
+          </button>
+        </div>
       </section>
     </template>
   </section>

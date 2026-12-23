@@ -410,13 +410,6 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
                     payloads.put(entry.cacheKey(), entry.payload());
                 }
             }
-        } else {
-            for (String key : keys) {
-                String value = mapper.cached(key);
-                if (value != null) {
-                    payloads.put(key, value);
-                }
-            }
         }
         for (var entry : payloads.entrySet()) {
             String sgg = keyToSgg.get(entry.getKey());
@@ -612,6 +605,10 @@ public class HexSpatialMarketAdapter implements HexClusterPort {
         }
         String raw = mapper.latestRentDataVersion();
         String version = (raw == null || raw.isBlank()) ? "v0" : raw;
+        // A newly indexed dong may have been absent in the previous snapshot.
+        if (current != null && !current.version().equals(version)) {
+            cachedDongs = null;
+        }
         cachedVersion = new CachedVersion(version, now + VERSION_TTL_MS);
         return version;
     }

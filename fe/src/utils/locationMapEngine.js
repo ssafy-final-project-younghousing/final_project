@@ -3,7 +3,6 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 const HEX_SOURCE_ID = 'hex-clusters'
 const HEX_FILL_LAYER_ID = 'hex-fill'
 const HEX_LINE_LAYER_ID = 'hex-line'
-const HEX_LABEL_LAYER_ID = 'hex-label'
 
 export function resolveMapStyle(styleMode = 'liberty') {
   if (styleMode === 'liberty') {
@@ -67,6 +66,10 @@ function applyHexLayers(map, geojson, { visible = true, opacity = 0.36, onSelect
   }
   const fillColor = [
     'case',
+    ['==', ['get', 'cacheStatus'], 'delta'],
+    '#ea580c',
+    ['==', ['get', 'cacheStatus'], 'hit'],
+    '#2563eb',
     ['==', ['get', 'budgetState'], 'within'],
     '#2563eb',
     ['==', ['get', 'budgetState'], 'over'],
@@ -95,6 +98,10 @@ function applyHexLayers(map, geojson, { visible = true, opacity = 0.36, onSelect
     : 0
   const lineColor = [
     'case',
+    ['==', ['get', 'cacheStatus'], 'delta'],
+    '#ea580c',
+    ['==', ['get', 'cacheStatus'], 'hit'],
+    '#2563eb',
     ['boolean', ['get', 'selected'], false],
     '#0f172a',
     ['==', ['get', 'budgetState'], 'within'],
@@ -131,32 +138,6 @@ function applyHexLayers(map, geojson, { visible = true, opacity = 0.36, onSelect
     map.setPaintProperty(HEX_LINE_LAYER_ID, 'line-width', lineWidth)
     map.setPaintProperty(HEX_LINE_LAYER_ID, 'line-opacity', visible ? 0.85 : 0)
   }
-  if (!map.getLayer(HEX_LABEL_LAYER_ID)) {
-    try {
-      map.addLayer({
-        id: HEX_LABEL_LAYER_ID,
-        type: 'symbol',
-        source: HEX_SOURCE_ID,
-        layout: {
-          'text-field': ['get', 'label'],
-          'text-font': ['Noto Sans Regular'],
-          'text-size': 12,
-          'text-anchor': 'center',
-          'text-allow-overlap': false,
-          visibility: visible ? 'visible' : 'none',
-        },
-        paint: {
-          'text-color': '#0f172a',
-          'text-halo-color': '#ffffff',
-          'text-halo-width': 1.8,
-        },
-      })
-    } catch {
-      // Glyph loading is optional for vector-less styles.
-    }
-  } else {
-    map.setLayoutProperty(HEX_LABEL_LAYER_ID, 'visibility', visible ? 'visible' : 'none')
-  }
   if (onSelectHex && !map.__hexClickBound) {
     map.__hexClickBound = true
     map.on('click', HEX_FILL_LAYER_ID, (event) => {
@@ -170,7 +151,7 @@ function applyHexLayers(map, geojson, { visible = true, opacity = 0.36, onSelect
       map.getCanvas().style.cursor = ''
     })
   }
-  map.__onSelectHex = onSelectHex || null
+  map.__onSelectHex = visible ? onSelectHex : null
 }
 
 // MapLibre uses [longitude, latitude]. Leaflet uses the reverse order.
@@ -234,6 +215,7 @@ export async function createLocationMap(
           return 'MapLibre · OSM 상세 지도'
         },
         getZoom: () => map.getZoom(),
+        getCenter: () => map.getCenter(),
         onZoom: (callback) => map.on('zoom', callback),
         recenter(lat, lng) {
           pin.setLngLat([lng, lat])
@@ -327,6 +309,7 @@ export async function createLocationMap(
   return {
     provider: 'OpenStreetMap',
     getZoom: () => map.getZoom(),
+    getCenter: () => map.getCenter(),
     onZoom: (callback) => map.on('zoomend', callback),
     recenter(lat, lng) {
       pin.setLatLng([lat, lng])
@@ -348,7 +331,11 @@ export async function createLocationMap(
       if (!visible || !geojson?.features?.length) return
       hexLayerGroup = L.geoJSON(geojson, {
         style: (feature) => {
-          const { budgetState, selected } = feature.properties
+          const { budgetState, selected, cacheStatus } = feature.properties
+          if (cacheStatus) {
+            const color = cacheStatus === 'delta' ? '#ea580c' : '#2563eb'
+            return {color, fillColor:color, fillOpacity:opacity, weight:1.5}
+          }
           const fill =
             budgetState === 'within' ? '#2563eb' : budgetState === 'over' ? '#94a3b8' : '#3157e8'
           return {

@@ -5,6 +5,7 @@ import {
   evaluateBudgetState,
   viewportToHexCells,
   zoomToLod,
+  placesToHexItems,
 } from '../utils/hexSpatialCache.js'
 
 const sampleBounds = {
@@ -22,7 +23,32 @@ describe('H3 공간 캐시 및 LOD 엔진', () => {
       resolution: 8,
       showPlaces: false,
     })
-    expect(zoomToLod(15.2)).toMatchObject({ level: 'COMPLEX', resolution: 8, showPlaces: true })
+    expect(zoomToLod(15.2)).toMatchObject({
+      level: 'COMPLEX',
+      resolution: 8,
+      showPlaces: true,
+      showHex: false,
+    })
+  })
+
+  it('keeps unpriced buildings separate from reported trades', () => {
+    const point = { latitude: 36.32, longitude: 127.4, address: '대전 중구 태평동 407' }
+    const [cell] = placesToHexItems([
+      point,
+      { ...point, trades: [{ leaseType: 'JEONSE', depositManwon: 19000 }] },
+    ])
+    expect(cell).toMatchObject({ complexCount: 2, txCount: 0, pricedCount: 0 })
+    expect(cell.dongs[0].umdName).toBe('태평동')
+  })
+
+  it('refreshes missing regions sooner than cells with trades', () => {
+    let time = 0
+    const cache = createHexSpatialCache(300, () => time)
+    cache.putBatch('filter', ['a', 'b'], [{ hexId: 'a' }])
+    time = 30000
+    expect(cache.diff('filter', ['a', 'b']).missingCells).toEqual(['b'])
+    time = 300000
+    expect(cache.allForFilter('filter', ['a'])).toEqual([])
   })
 
   it('computes viewport H3 cells and fetches only missing delta cells', () => {

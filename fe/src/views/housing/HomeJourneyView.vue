@@ -40,10 +40,10 @@ const selectedDong = ref(null),
   selectedHex = ref(null),
   transactionPage = ref(0)
 const defaultMapCoordinates = {
-  addressText: '대전 중구 태평동',
+  addressText: '대전광역시 중구',
   latitude: 36.3256,
-  longitude: 127.3924,
-  precision: 'DONG_CENTER',
+  longitude: 127.4214,
+  precision: 'SGG_CENTER',
 }
 const budgetOptions = [
   { label: '예산 전체', value: null },

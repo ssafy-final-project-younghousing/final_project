@@ -149,7 +149,7 @@ class HexSpatialBenchmarkTest {
                 60L);
             double coldMs = (System.nanoTime() - coldStart) / 1_000_000.0;
             assertFalse(cold.items().isEmpty());
-            assertTrue(cold.diagnostics().dbQueries() <= 2);
+            assertTrue(cold.diagnostics().dbQueries() <= 4);
             assertEquals("COLD_COMPUTED", cold.diagnostics().cacheTier());
             assertFalse(l2Table.isEmpty(), "Cold miss must persist L2 Read-Model rows");
 
@@ -457,7 +457,7 @@ class HexSpatialBenchmarkTest {
             }
             return result;
         });
-        when(mapper.findHexSummaries(anyInt(), anyString(), anyString(), anyInt(), anyList()))
+        when(mapper.findHexSummaries(anyInt(), anyString(), anyString(), anyInt(), anyString(), anyList()))
             .thenAnswer(inv -> {
                 hexFindCalls.incrementAndGet();
                 if (findDelayMs > 0) {
@@ -467,10 +467,12 @@ class HexSpatialBenchmarkTest {
                 String pt = inv.getArgument(1);
                 String lt = inv.getArgument(2);
                 int months = inv.getArgument(3);
-                List<String> hexIds = inv.getArgument(4);
+                String aggVer = inv.getArgument(4);
+                List<String> hexIds = inv.getArgument(5);
                 List<RentHexSummaryRow> found = new ArrayList<>();
                 for (String hexId : hexIds) {
-                    RentHexSummaryRow row = l2Table.get(res + ":" + pt + ":" + lt + ":" + months + ":" + hexId);
+                    RentHexSummaryRow row = l2Table.get(
+                        res + ":" + pt + ":" + lt + ":" + months + ":" + aggVer + ":" + hexId);
                     if (row != null) {
                         found.add(row);
                     }
@@ -481,7 +483,7 @@ class HexSpatialBenchmarkTest {
             RentHexSummaryRow row = inv.getArgument(0);
             l2Table.put(
                 row.resolution() + ":" + row.propertyType() + ":" + row.leaseType()
-                    + ":" + row.months() + ":" + row.hexId(),
+                    + ":" + row.months() + ":" + row.aggregationVersion() + ":" + row.hexId(),
                 row);
             return null;
         }).when(mapper).upsertHexSummary(any(RentHexSummaryRow.class));

@@ -8,6 +8,7 @@ public record RentHexSummaryRow(
     String propertyType,
     String leaseType,
     int months,
+    String aggregationVersion,
     String hexId,
     BigDecimal centerLat,
     BigDecimal centerLng,

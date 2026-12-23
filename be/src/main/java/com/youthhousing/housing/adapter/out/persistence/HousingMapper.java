@@ -125,6 +125,7 @@ public interface HousingMapper {
     @Select({
         "<script>",
         "SELECT resolution, property_type AS propertyType, lease_type AS leaseType, months,",
+        "aggregation_version AS aggregationVersion,",
         "hex_id AS hexId, center_lat AS centerLat, center_lng AS centerLng, tx_count AS txCount,",
         "median_deposit_manwon AS medianDepositManwon, median_rent_manwon AS medianRentManwon,",
         "p25_rent_manwon AS p25RentManwon, p75_rent_manwon AS p75RentManwon,",
@@ -132,7 +133,8 @@ public interface HousingMapper {
         "sgg_codes AS sggCodes, data_version AS dataVersion, updated_at AS updatedAt",
         "FROM rent_hex_summary",
         "WHERE resolution=#{resolution} AND property_type=#{propertyType}",
-        "AND lease_type=#{leaseType} AND months=#{months} AND hex_id IN",
+        "AND lease_type=#{leaseType} AND months=#{months}",
+        "AND aggregation_version=#{aggregationVersion} AND hex_id IN",
         "<foreach item='hexId' collection='hexIds' open='(' separator=',' close=')'>#{hexId}</foreach>",
         "</script>"
     })
@@ -141,16 +143,17 @@ public interface HousingMapper {
         @Param("propertyType") String propertyType,
         @Param("leaseType") String leaseType,
         @Param("months") int months,
+        @Param("aggregationVersion") String aggregationVersion,
         @Param("hexIds") List<String> hexIds);
 
     @Insert(
             "INSERT INTO rent_hex_summary("
-            + "resolution, property_type, lease_type, months, hex_id,"
+            + "resolution, property_type, lease_type, months, aggregation_version, hex_id,"
             + "center_lat, center_lng, tx_count,"
             + "median_deposit_manwon, median_rent_manwon, p25_rent_manwon, p75_rent_manwon,"
             + "monthly_json, jeonse_json, dongs_json, sgg_codes, data_version, updated_at)"
             + " VALUES("
-            + "#{resolution}, #{propertyType}, #{leaseType}, #{months}, #{hexId},"
+            + "#{resolution}, #{propertyType}, #{leaseType}, #{months}, #{aggregationVersion}, #{hexId},"
             + "#{centerLat}, #{centerLng}, #{txCount},"
             + "#{medianDepositManwon}, #{medianRentManwon}, #{p25RentManwon}, #{p75RentManwon},"
             + "#{monthlyJson}, #{jeonseJson}, #{dongsJson}, #{sggCodes}, #{dataVersion},"
@@ -168,8 +171,75 @@ public interface HousingMapper {
     @Delete("DELETE FROM rent_hex_summary WHERE sgg_codes LIKE #{sggPattern}")
     int deleteHexSummariesBySgg(@Param("sggPattern") String sggPattern);
 
+    @Delete({
+        "<script>",
+        "DELETE FROM rent_hex_summary WHERE resolution=#{resolution} AND hex_id IN",
+        "<foreach item='hexId' collection='hexIds' open='(' separator=',' close=')'>#{hexId}</foreach>",
+        "</script>"
+    })
+    int deleteHexSummariesByHexIds(
+        @Param("resolution") int resolution,
+        @Param("hexIds") List<String> hexIds);
+
+    @Select({
+        "<script>",
+        "SELECT complex_key AS complexKey, sgg_code AS sggCode, umd_name AS umdName,",
+        "apt_name AS aptName, jibun, address_query AS addressQuery, lat, lng,",
+        "h3_res7 AS h3Res7, h3_res8 AS h3Res8, source, status, retry_count AS retryCount,",
+        "updated_at AS updatedAt",
+        "FROM apartment_complex_coordinate",
+        "WHERE status='VERIFIED' AND",
+        "<choose>",
+        "<when test='resolution == 7'>h3_res7 IN</when>",
+        "<otherwise>h3_res8 IN</otherwise>",
+        "</choose>",
+        "<foreach item='hexId' collection='hexIds' open='(' separator=',' close=')'>#{hexId}</foreach>",
+        "</script>"
+    })
+    List<ApartmentComplexCoordinateRow> findVerifiedComplexCoordinatesByH3(
+        @Param("resolution") int resolution,
+        @Param("hexIds") List<String> hexIds);
+
+    @Select({
+        "<script>",
+        "SELECT complex_key AS complexKey, sgg_code AS sggCode, umd_name AS umdName,",
+        "apt_name AS aptName, jibun, address_query AS addressQuery, lat, lng,",
+        "h3_res7 AS h3Res7, h3_res8 AS h3Res8, source, status, retry_count AS retryCount,",
+        "updated_at AS updatedAt",
+        "FROM apartment_complex_coordinate",
+        "WHERE sgg_code IN",
+        "<foreach item='sgg' collection='sggCodes' open='(' separator=',' close=')'>#{sgg}</foreach>",
+        "</script>"
+    })
+    List<ApartmentComplexCoordinateRow> findComplexCoordinatesBySggs(
+        @Param("sggCodes") List<String> sggCodes);
+
     @Select(
-            "SELECT COALESCE(DATE_FORMAT(MAX(checked_at), '%Y%m%d%H%i%s%f'), 'v0')"
-            + " FROM housing_source_cache WHERE cache_key LIKE 'rent-month:%' OR cache_key LIKE 'dong-center:%'")
+            "SELECT complex_key AS complexKey, sgg_code AS sggCode, umd_name AS umdName,"
+            + " apt_name AS aptName, jibun, address_query AS addressQuery, lat, lng,"
+            + " h3_res7 AS h3Res7, h3_res8 AS h3Res8, source, status, retry_count AS retryCount,"
+            + " updated_at AS updatedAt"
+            + " FROM apartment_complex_coordinate WHERE complex_key=#{complexKey}")
+    ApartmentComplexCoordinateRow findComplexCoordinateByKey(@Param("complexKey") String complexKey);
+
+    @Insert(
+            "INSERT INTO apartment_complex_coordinate("
+            + "complex_key, sgg_code, umd_name, apt_name, jibun, address_query,"
+            + "lat, lng, h3_res7, h3_res8, source, status, retry_count, updated_at)"
+            + " VALUES("
+            + "#{complexKey}, #{sggCode}, #{umdName}, #{aptName}, #{jibun}, #{addressQuery},"
+            + "#{lat}, #{lng}, #{h3Res7}, #{h3Res8}, #{source}, #{status}, #{retryCount}, UTC_TIMESTAMP(6))"
+            + " ON DUPLICATE KEY UPDATE"
+            + " address_query=#{addressQuery}, lat=#{lat}, lng=#{lng},"
+            + " h3_res7=#{h3Res7}, h3_res8=#{h3Res8}, source=#{source},"
+            + " status=#{status}, retry_count=#{retryCount}, updated_at=UTC_TIMESTAMP(6)")
+    void upsertApartmentComplexCoordinate(ApartmentComplexCoordinateRow row);
+
+    @Select(
+            "SELECT COALESCE(DATE_FORMAT(GREATEST("
+            + "COALESCE((SELECT MAX(checked_at) FROM housing_source_cache"
+            + " WHERE cache_key LIKE 'rent-month:%' OR cache_key LIKE 'dong-center:%'), TIMESTAMP('1970-01-01 00:00:00')),"
+            + "COALESCE((SELECT MAX(updated_at) FROM apartment_complex_coordinate), TIMESTAMP('1970-01-01 00:00:00'))"
+            + "), '%Y%m%d%H%i%s%f'), 'v0')")
     String latestRentDataVersion();
 }

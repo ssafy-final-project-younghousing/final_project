@@ -5,6 +5,7 @@ import com.youthhousing.housing.application.query.PropertyType;
 import com.youthhousing.housing.application.result.market.HexClusterItem;
 import com.youthhousing.housing.application.result.market.HexClusterResult;
 import com.youthhousing.housing.application.result.market.HexDiagnostics;
+import com.youthhousing.housing.application.result.market.HexUnmatchedDong;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
@@ -16,7 +17,11 @@ public record HexClustersResponse(
     LeaseType leaseType,
     int months,
     Long maxMonthlyBudgetManwon,
+    @Schema(description = "집계 방식 및 버전 (COMPLEX_V2, HYBRID_V2, DONG_V1)")
+    String aggregationVersion,
     List<HexClusterItem> items,
+    @Schema(description = "좌표 미매칭 등으로 셀에 귀속되지 않은 동별 거래 건수 요약")
+    List<HexUnmatchedDong> unmatchedDongs,
     HexDiagnostics diagnostics) {
 
     public static HexClustersResponse from(HexClusterResult result) {
@@ -26,7 +31,9 @@ public record HexClustersResponse(
             result.leaseType(),
             result.months(),
             result.maxMonthlyBudgetManwon(),
+            result.aggregationVersion(),
             result.items(),
+            result.unmatchedDongs() == null ? List.of() : result.unmatchedDongs(),
             result.diagnostics());
     }
 }

@@ -1,4 +1,21 @@
-import { cellToBoundary, gridDisk, latLngToCell, polygonToCells } from 'h3-js'
+import {
+  POLYGON_TO_CELLS_FLAGS,
+  cellToBoundary,
+  gridDisk,
+  latLngToCell,
+  polygonToCells,
+  polygonToCellsExperimental,
+} from 'h3-js'
+
+export const DEFAULT_HEX_CHUNK_SIZE = 72
+export const MAX_HEX_API_CELLS = 120
+export const DEFAULT_HEX_CONCURRENCY = 2
+
+export function aggregationVersionFor(propertyType) {
+  if (propertyType === 'APARTMENT') return 'COMPLEX_V2'
+  if (propertyType === 'ALL') return 'HYBRID_V2'
+  return 'DONG_V1'
+}
 
 export function zoomToLod(zoom) {
   const z = Number.isFinite(zoom) ? zoom : 14
@@ -32,39 +49,163 @@ export function zoomToLod(zoom) {
   }
 }
 
-export function viewportToHexCells(bounds, resolution, maxCells = 72) {
+/**
+ * 뷰포트 사각형과 경계가 겹치는 모든 H3 셀을 빠짐없이 반환합니다.
+ * 기존 중심점 포함(polygonToCells) 및 72개 절단을 제거하고
+ * h3-js containmentOverlapping 모드를 사용합니다.
+ */
+export function viewportToHexCells(bounds, resolution) {
   if (!bounds) return []
   const { swLat, swLng, neLat, neLng } = bounds
   const centerLat = (swLat + neLat) / 2
   const centerLng = (swLng + neLng) / 2
   const centerCell = latLngToCell(centerLat, centerLng, resolution)
+  const ring = [
+    [swLat, swLng],
+    [neLat, swLng],
+    [neLat, neLng],
+    [swLat, neLng],
+    [swLat, swLng],
+  ]
   let cells
   try {
-    const ring = [
-      [swLat, swLng],
-      [neLat, swLng],
-      [neLat, neLng],
-      [swLat, neLng],
-      [swLat, swLng],
-    ]
-    cells = polygonToCells(ring, resolution)
+    cells = polygonToCellsExperimental(
+      ring,
+      resolution,
+      POLYGON_TO_CELLS_FLAGS.containmentOverlapping,
+    )
   } catch {
-    cells = []
+    try {
+      cells = polygonToCells(ring, resolution)
+    } catch {
+      cells = []
+    }
   }
   if (cells.length === 0) {
     cells = gridDisk(centerCell, 1)
   } else if (!cells.includes(centerCell)) {
     cells.push(centerCell)
   }
-  if (cells.length > maxCells) {
-    const scored = cells.map((id) => {
-      const [lat, lng] = cellToCenterApprox(id)
-      return { id, dist: Math.hypot(lat - centerLat, lng - centerLng) }
-    })
-    scored.sort((a, b) => a.dist - b.dist)
-    cells = scored.slice(0, maxCells).map((item) => item.id)
-  }
   return [...new Set(cells)].sort()
+}
+
+/**
+ * 독립 기하학 검증용: H3 셀 육각형 폴리곤과 뷰포트 사각형이 교차하는지 판정합니다.
+ */
+export function cellIntersectsBounds(hexId, bounds) {
+  if (!bounds) return false
+  const { swLat, swLng, neLat, neLng } = bounds
+  const ring = cellToBoundary(hexId)
+  if (!ring.length) return false
+
+  // 1. 셀 꼭짓점이 뷰포트 내부에 있는 경우
+  for (const [lat, lng] of ring) {
+    if (lat >= swLat && lat <= neLat && lng >= swLng && lng <= neLng) {
+      return true
+    }
+  }
+  // 2. 뷰포트 꼭짓점이 셀 폴리곤 내부에 있는 경우
+  const rectCorners = [
+    [swLat, swLng],
+    [neLat, swLng],
+    [neLat, neLng],
+    [swLat, neLng],
+  ]
+  for (const [lat, lng] of rectCorners) {
+    if (pointInPolygon(lat, lng, ring)) return true
+  }
+  // 3. 셀 변과 뷰포트 변이 교차하는 경우
+  const rectEdges = [
+    [rectCorners[0], rectCorners[1]],
+    [rectCorners[1], rectCorners[2]],
+    [rectCorners[2], rectCorners[3]],
+    [rectCorners[3], rectCorners[0]],
+  ]
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i]
+    const b = ring[(i + 1) % ring.length]
+    for (const [c, d] of rectEdges) {
+      if (segmentsIntersect(a, b, c, d)) return true
+    }
+  }
+  return false
+}
+
+function pointInPolygon(lat, lng, ring) {
+  let inside = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [yi, xi] = ring[i]
+    const [yj, xj] = ring[j]
+    const intersect = yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi
+    if (intersect) inside = !inside
+  }
+  return inside
+}
+
+function segmentsIntersect(a, b, c, d) {
+  const ccw = (p1, p2, p3) =>
+    (p3[0] - p1[0]) * (p2[1] - p1[1]) - (p2[0] - p1[0]) * (p3[1] - p1[1])
+  const d1 = ccw(a, b, c)
+  const d2 = ccw(a, b, d)
+  const d3 = ccw(c, d, a)
+  const d4 = ccw(c, d, b)
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))
+}
+
+/**
+ * 캐시 미스 셀 목록을 중복 제거한 뒤 API 상한 이하의 청크로 분할합니다.
+ */
+export function chunkCells(cells, chunkSize = DEFAULT_HEX_CHUNK_SIZE) {
+  const limit = Math.max(1, Math.min(chunkSize, MAX_HEX_API_CELLS))
+  const unique = [...new Set((cells || []).filter(Boolean))].sort()
+  const chunks = []
+  for (let i = 0; i < unique.length; i += limit) {
+    chunks.push(unique.slice(i, i + limit))
+  }
+  return chunks
+}
+
+/**
+ * 분할된 셀 청크를 동시 요청 상한(concurrency) 내에서 병렬 요청합니다.
+ * 취소(AbortSignal)와 부분 실패(failedCells)를 분리해 반환합니다.
+ */
+export async function fetchHexChunks({
+  chunks,
+  fetcher,
+  concurrency = DEFAULT_HEX_CONCURRENCY,
+  signal = null,
+}) {
+  const succeeded = []
+  const failedChunks = []
+  const failedCells = []
+  let cursor = 0
+  const workerCount = Math.min(Math.max(1, concurrency), chunks.length)
+
+  async function worker() {
+    while (cursor < chunks.length) {
+      if (signal?.aborted) return
+      const index = cursor++
+      const chunk = chunks[index]
+      try {
+        const result = await fetcher(chunk, index)
+        if (signal?.aborted) return
+        succeeded.push({ index, chunk, result })
+      } catch (error) {
+        if (signal?.aborted || error?.name === 'AbortError') return
+        failedChunks.push({ index, chunk, error })
+        failedCells.push(...chunk)
+      }
+    }
+  }
+
+  await Promise.all(Array.from({ length: workerCount }, () => worker()))
+  succeeded.sort((a, b) => a.index - b.index)
+  return {
+    aborted: Boolean(signal?.aborted),
+    succeeded,
+    failedChunks,
+    failedCells: [...new Set(failedCells)].sort(),
+  }
 }
 
 function cellToCenterApprox(hexId) {
@@ -78,7 +219,7 @@ function cellToCenterApprox(hexId) {
   return [lat / ring.length, lng / ring.length]
 }
 
-export function createHexSpatialCache(maxEntries = 300, now = Date.now) {
+export function createHexSpatialCache(maxEntries = 600, now = Date.now) {
   const store = new Map()
   let lastEtag = null
 
@@ -101,8 +242,10 @@ export function createHexSpatialCache(maxEntries = 300, now = Date.now) {
     diff(filterKey, visibleCells) {
       const cachedItems = []
       const missingCells = []
+      const emptyCells = []
       let cachedCount = 0
-      for (const hexId of visibleCells) {
+      const uniqueVisible = [...new Set(visibleCells || [])]
+      for (const hexId of uniqueVisible) {
         const key = `${filterKey}:${hexId}`
         const entry = read(key)
         if (entry) {
@@ -110,12 +253,14 @@ export function createHexSpatialCache(maxEntries = 300, now = Date.now) {
           cachedCount++
           if (!entry.empty && entry.item) {
             cachedItems.push(entry.item)
+          } else if (entry.empty) {
+            emptyCells.push(hexId)
           }
         } else {
           missingCells.push(hexId)
         }
       }
-      return { cachedItems, cachedCount, missingCells }
+      return { cachedItems, cachedCount, emptyCells, missingCells }
     },
     putBatch(filterKey, requestedCells, returnedItems, etag = null) {
       const byId = new Map()
@@ -125,9 +270,20 @@ export function createHexSpatialCache(maxEntries = 300, now = Date.now) {
       for (const hexId of requestedCells || []) {
         const key = `${filterKey}:${hexId}`
         const item = byId.get(hexId) || null
-        touch(key, { item, empty: !item, etag, expiresAt: now() + (item ? 300000 : 30000) })
+        touch(key, {
+          item,
+          empty: !item,
+          status: item ? 'loaded' : 'empty',
+          etag,
+          expiresAt: now() + (item ? 300000 : 30000),
+        })
       }
       if (etag) lastEtag = etag
+    },
+    statusOf(filterKey, hexId) {
+      const entry = read(`${filterKey}:${hexId}`)
+      if (!entry) return 'unqueried'
+      return entry.empty ? 'empty' : 'loaded'
     },
     allForFilter(filterKey, visibleCells) {
       const items = []

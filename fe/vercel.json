@@ -5,7 +5,15 @@
       "destination": "https://ssafy-youth-housing-api.onrender.com/api/:path*"
     },
     {
-      "source": "/((?!api/|assets/).*)",
+      "source": "/swagger",
+      "destination": "/swagger/index.html"
+    },
+    {
+      "source": "/swagger/",
+      "destination": "/swagger/index.html"
+    },
+    {
+      "source": "/((?!api/|assets/|swagger(?:/|$)).*)",
       "destination": "/index.html"
     }
   ]

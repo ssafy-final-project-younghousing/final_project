@@ -11,14 +11,6 @@ import { useAuthStore } from './stores/auth.js'
 const auth = useAuthStore()
 
 const route = useRoute()
-const supportStart = ref(0)
-function startSupport() {
-  useHousingStore().leaveSupport('')
-  if (route.name === 'support-profile') {
-    supportStart.value++
-    window.scrollTo(0, 0)
-  }
-}
 const content = ref(null)
 const router = useRouter()
 const navigating = ref(true)
@@ -68,7 +60,7 @@ watch(
 
 <template>
   <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
-  <AppHeader @start-support="startSupport" :auth-layout="Boolean(route.meta.authLayout)" />
+  <AppHeader :auth-layout="Boolean(route.meta.authLayout)" />
 
   <main
     id="main-content"
@@ -89,17 +81,9 @@ watch(
     <section v-else-if="navigating" class="page page-wide">
       <LoadingSkeleton :layout="routeSkeleton(pendingPath)" label="화면을 준비하고 있어요." />
     </section>
-    <RouterView
-      v-else
-      :key="
-        route.name === 'support-profile'
-          ? auth.sessionVersion + '-survey-' + supportStart
-          : auth.sessionVersion
-      "
-    />
+    <RouterView v-else :key="auth.sessionVersion" />
   </main>
   <MobileNavigation
-    @start-support="startSupport"
     v-if="route.name && !route.meta.authLayout && route.name !== 'consultation-chat'"
   />
 </template>

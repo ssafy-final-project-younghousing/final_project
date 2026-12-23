@@ -2,8 +2,6 @@
 import { RouterLink, useRoute } from 'vue-router'
 import map from '../../assets/nav-map.svg'
 import activeMap from '../../assets/housing/nav-map.png'
-import support from '../../assets/nav-support.svg'
-import activeSupport from '../../assets/housing/nav-support.png'
 import home from '../../assets/nav-home.svg'
 import activeHome from '../../assets/nav-home-active.svg'
 import refunds from '../../assets/nav-refunds.svg'
@@ -11,18 +9,10 @@ import activeRefunds from '../../assets/nav-refunds-active.svg'
 
 import { useHousingStore } from '../../stores/housing.js'
 const housing = useHousingStore()
-const emit = defineEmits(['start-support'])
 const route = useRoute()
 const items = [
   { name: 'home', label: '홈', icon: home, activeIcon: activeHome },
   { name: 'homes', label: '집 찾기', icon: map, activeIcon: activeMap },
-  {
-    name: 'support-profile',
-    area: 'support',
-    label: '주거 지원',
-    icon: support,
-    activeIcon: activeSupport,
-  },
   { name: 'refunds', label: '반환 상담', icon: refunds, activeIcon: activeRefunds },
 ]
 </script>
@@ -32,7 +22,6 @@ const items = [
     <RouterLink
       v-for="item in items"
       :key="item.name"
-      @click="item.name === 'support-profile' && emit('start-support')"
       :to="
         item.name === 'homes' && route.meta.area === 'support' && housing.supportHome
           ? housing.supportHome.from

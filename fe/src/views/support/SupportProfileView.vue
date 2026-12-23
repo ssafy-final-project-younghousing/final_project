@@ -1,4 +1,5 @@
 <script setup>
+import SupportHomeContext from '../../components/housing/SupportHomeContext.vue'
 import { ref, onMounted, onScopeDispose } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHousingStore } from '../../stores/housing.js'
@@ -19,21 +20,30 @@ const store = useHousingStore(),
   incomeError = ref(null),
   canSubmit = ref(false),
   subStep = ref(1),
-  profileLoading = ref(Boolean(auth.user)),
+  profileLoading = ref(Boolean(auth.user && !store.supportHome?.loaded)),
   incomeLoading = ref(false)
 const profileController = new AbortController()
 let incomeController
-onScopeDispose(() => { profileController.abort(); incomeController?.abort() })
+onScopeDispose(() => {
+  profileController.abort()
+  incomeController?.abort()
+})
 onMounted(async () => {
-  if (auth.user) {
+  if (auth.user && !store.supportHome?.loaded) {
     try {
       const profile = await getProfile(profileController.signal)
       if (profileController.signal.aborted) return
       if (profile.exists) {
-        Object.keys(store.profile).forEach((key) => {
-          if (Object.hasOwn(profile, key)) store.profile[key] = profile[key]
+        Object.keys(store.supportProfile).forEach((key) => {
+          if (
+            store.supportHome &&
+            ['regionSido', 'regionSigungu', 'bjdCode', 'preferredRegions'].includes(key)
+          )
+            return
+          if (Object.hasOwn(profile, key)) store.supportProfile[key] = profile[key]
         })
       }
+      if (store.supportHome) store.supportHome.loaded = true
     } catch (e) {
       if (!profileController.signal.aborted) error.value = e
     } finally {
@@ -42,11 +52,13 @@ onMounted(async () => {
   }
 })
 async function next() {
+  if (busy.value || profileLoading.value) return
   busy.value = true
   error.value = null
   try {
-    if (auth.user) await saveProfile(store.profile)
-    await router.push({ name: 'policies', query: { analyze: '1' } })
+    if (auth.user && !store.supportHome) await saveProfile(store.supportProfile)
+    if (store.supportHome) store.supportHome.regionOnly = false
+    await router.push({ name: 'policies', query: store.supportHome ? {} : { analyze: '1' } })
   } catch (e) {
     error.value = e
   } finally {
@@ -71,31 +83,32 @@ async function showIncome() {
 </script>
 <template>
   <section class="page page-form housing-page">
-    <JourneyStepper
+    <JourneyStepper v-if="!store.supportHome"
       :steps="['조건 입력', '지원 탐색', '원문 확인', '신청 준비']"
       :current="1"
       :reachable="1"
       :sub-steps="5"
       :sub-current="subStep"
     />
-    <PageHeading
-      title="나에게 맞는 지원을 찾아볼까요?"
-      description="필요한 정보만 선택해 주세요. 모르는 항목은 확인 필요로 남길 수 있어요."
-    >
-      <template #action>
-        <RouterLink :to="{ name: 'policies', query: { all: '1' } }"
-          >조건 없이 전체 지원 보기 →</RouterLink
-        >
-      </template>
-    </PageHeading>
-    <ResourceState skeleton="form" :has-content="true" :loading="profileLoading" /><form v-skeleton="profileLoading" @submit.prevent="next">
+    <SupportHomeContext>
+      <PageHeading :title="store.supportHome ? '내 조건 추가' : '맞춤 주거 지원 찾기'" />
+    </SupportHomeContext>
+    <ResourceState skeleton="form" :has-content="true" :loading="profileLoading" />
+    <form v-skeleton="profileLoading" @submit.prevent="next">
       <SupportConditionsForm
-        :values="store.profile"
+        :key="store.supportHome ? 'regional' : 'personal'"
+        :values="store.supportProfile"
+        :skip-region="Boolean(store.supportHome)"
         conversational
         @complete="next"
         @ready-change="canSubmit = $event"
         @step-change="subStep = $event"
-        ><button type="button" class="button button-outline" :disabled="incomeLoading" @click="showIncome">
+        ><button
+          type="button"
+          class="button button-outline"
+          :disabled="incomeLoading"
+          @click="showIncome"
+        >
           소득 구간 기준 안내
         </button></SupportConditionsForm
       ><ResourceState :error="error" @retry="next" />
@@ -104,11 +117,16 @@ async function showIncome() {
       </p>
       <div v-if="canSubmit" class="housing-actions">
         <button class="button button-primary" :disabled="busy">
-          {{ auth.user ? '저장하고 지원 보기' : '맞춤 지원 바로 보기' }}
+          {{ auth.user && !store.supportHome ? '저장하고 지원 보기' : '맞춤 지원 보기' }}
         </button>
       </div>
     </form>
-    <ResourceState skeleton="table" :loading="incomeLoading" :error="incomeError" @retry="showIncome" />
+    <ResourceState
+      skeleton="table"
+      :loading="incomeLoading"
+      :error="incomeError"
+      @retry="showIncome"
+    />
     <section v-if="income && !incomeLoading" class="panel housing-section stack">
       <h2>{{ income.baseYear }}년 소득 기준</h2>
       <p class="muted">{{ income.sourceNotice }}</p>

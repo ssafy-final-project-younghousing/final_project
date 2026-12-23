@@ -174,3 +174,33 @@
     }
   }
 }
+.skeleton-explorer {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+.skeleton-place {
+  display: grid;
+  gap: 9px;
+  padding: 14px 0;
+  border-top: 1px solid var(--skeleton-base);
+}
+.skeleton-content :is(button, a, summary, li):has(*) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+.skeleton-content *::before,
+.skeleton-content *::after,
+.skeleton-content *::marker {
+  visibility: hidden;
+  color: transparent;
+}
+@media (max-width: 800px) {
+  .skeleton-explorer {
+    grid-template-columns: 1fr;
+  }
+  .skeleton-explorer > .skeleton-block {
+    max-height: 35dvh;
+  }
+}

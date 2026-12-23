@@ -26,8 +26,8 @@ export function zoomToLod(zoom) {
     level: 'COMPLEX',
     label: '단지 상세',
     resolution: 8,
-    showHex: true,
-    hexOpacity: 0.14,
+    showHex: false,
+    hexOpacity: 0,
     showPlaces: true,
   }
 }
@@ -78,7 +78,7 @@ function cellToCenterApprox(hexId) {
   return [lat / ring.length, lng / ring.length]
 }
 
-export function createHexSpatialCache(maxEntries = 300) {
+export function createHexSpatialCache(maxEntries = 300, now = Date.now) {
   const store = new Map()
   let lastEtag = null
 
@@ -91,6 +91,12 @@ export function createHexSpatialCache(maxEntries = 300) {
     }
   }
 
+  function read(key) {
+    const entry = store.get(key)
+    if (!entry || now() < entry.expiresAt) return entry
+    store.delete(key)
+  }
+
   return {
     diff(filterKey, visibleCells) {
       const cachedItems = []
@@ -98,8 +104,8 @@ export function createHexSpatialCache(maxEntries = 300) {
       let cachedCount = 0
       for (const hexId of visibleCells) {
         const key = `${filterKey}:${hexId}`
-        if (store.has(key)) {
-          const entry = store.get(key)
+        const entry = read(key)
+        if (entry) {
           touch(key, entry)
           cachedCount++
           if (!entry.empty && entry.item) {
@@ -119,14 +125,14 @@ export function createHexSpatialCache(maxEntries = 300) {
       for (const hexId of requestedCells || []) {
         const key = `${filterKey}:${hexId}`
         const item = byId.get(hexId) || null
-        touch(key, { item, empty: !item, etag })
+        touch(key, { item, empty: !item, etag, expiresAt: now() + (item ? 300000 : 30000) })
       }
       if (etag) lastEtag = etag
     },
     allForFilter(filterKey, visibleCells) {
       const items = []
       for (const hexId of visibleCells || []) {
-        const entry = store.get(`${filterKey}:${hexId}`)
+        const entry = read(`${filterKey}:${hexId}`)
         if (entry && !entry.empty && entry.item) {
           items.push(entry.item)
         }
@@ -183,7 +189,7 @@ export function placesToHexItems(
       if (trade.monthlyRentManwon != null) bucket.rents.push(trade.monthlyRentManwon)
       if (trade.depositManwon != null) bucket.deposits.push(trade.depositManwon)
     }
-    const dongMatch = place.address?.match(/([가-힣0-9]+동)\b/)
+    const dongMatch = place.address?.match(/([가-힣0-9]+동)(?=\s|$)/)
     if (dongMatch) bucket.dongs.add(dongMatch[1])
   }
   const median = (arr) => {
@@ -206,14 +212,14 @@ export function placesToHexItems(
       resolution,
       centerLat,
       centerLng,
-      txCount: pricedCount || bucket.places.length,
+      txCount: pricedCount,
       complexCount: bucket.places.length,
       pricedCount,
       budgetMatched,
       medianDepositManwon: medianDeposit,
       medianRentManwon: medianRent,
-      p25RentManwon: bucket.rents.length ? Math.min(...bucket.rents) : null,
-      p75RentManwon: bucket.rents.length ? Math.max(...bucket.rents) : null,
+      p25RentManwon: null,
+      p75RentManwon: null,
       wolseSummary: {
         txCount: bucket.rents.length,
         medianDepositManwon: medianDeposit,
@@ -228,7 +234,7 @@ export function placesToHexItems(
         bjdCode: '',
         sggCode: '',
         umdName,
-        txCount: bucket.places.length,
+        txCount: pricedCount,
       })),
       sampleStatus: pricedCount >= 3 ? 'NORMAL' : 'INSUFFICIENT',
     })
@@ -243,8 +249,8 @@ export function buildHexGeoJson(
   const rents = (items || [])
     .map((item) =>
       leaseType === 'JEONSE'
-        ? item.medianDepositManwon ?? item.jeonseSummary?.medianDepositManwon
-        : item.medianRentManwon ?? item.wolseSummary?.medianRentManwon,
+        ? (item.medianDepositManwon ?? item.jeonseSummary?.medianDepositManwon)
+        : (item.medianRentManwon ?? item.wolseSummary?.medianRentManwon),
     )
     .filter((value) => typeof value === 'number' && Number.isFinite(value))
   const minVal = rents.length ? Math.min(...rents) : 0
@@ -260,10 +266,9 @@ export function buildHexGeoJson(
     }
     const metric =
       leaseType === 'JEONSE'
-        ? item.medianDepositManwon ?? item.jeonseSummary?.medianDepositManwon
-        : item.medianRentManwon ?? item.wolseSummary?.medianRentManwon
-    const intensity =
-      metric != null ? Math.min(1, Math.max(0.1, (metric - minVal) / span)) : 0.35
+        ? (item.medianDepositManwon ?? item.jeonseSummary?.medianDepositManwon)
+        : (item.medianRentManwon ?? item.wolseSummary?.medianRentManwon)
+    const intensity = metric != null ? Math.min(1, Math.max(0.1, (metric - minVal) / span)) : 0.35
     const countText =
       item.budgetMatched != null && item.pricedCount > 0
         ? `${item.budgetMatched} / ${item.pricedCount}단지`
@@ -272,7 +277,10 @@ export function buildHexGeoJson(
       leaseType === 'JEONSE'
         ? `전세 ${formatManwonShort(metric)}\n${countText}`
         : `월 ${formatManwonShort(metric)}\n${countText}`
-    const dongsLabel = (item.dongs || []).map((d) => d.umdName).slice(0, 3).join(', ')
+    const dongsLabel = (item.dongs || [])
+      .map((d) => d.umdName)
+      .slice(0, 3)
+      .join(', ')
     return {
       type: 'Feature',
       id: item.hexId,
@@ -283,7 +291,8 @@ export function buildHexGeoJson(
         medianRentManwon: item.medianRentManwon ?? item.wolseSummary?.medianRentManwon ?? null,
         medianDepositManwon:
           item.medianDepositManwon ?? item.jeonseSummary?.medianDepositManwon ?? null,
-        label,
+        cacheStatus: item.cacheStatus ?? null,
+        label: item.cacheStatus ? item.hexId : label,
         dongsLabel,
         budgetState: evaluateBudgetState(item, leaseType, maxMonthlyBudgetManwon),
         intensity,

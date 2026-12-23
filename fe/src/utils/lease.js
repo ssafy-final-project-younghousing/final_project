@@ -19,6 +19,7 @@ export function todayInKorea() {
 }
 
 export function homeName(card) {
+  if (/^배포검증(?:_\d+)?$/.test(card?.cardLabel)) return card.addressText || '임대차 계약'
   return card?.cardLabel || card?.addressText || '저장한 집'
 }
 

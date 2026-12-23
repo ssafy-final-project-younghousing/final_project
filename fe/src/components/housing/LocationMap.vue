@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref, watch, onScopeDispose } from 'vue'
+import { defineAsyncComponent, computed, reactive, ref, watch, onScopeDispose } from 'vue'
 import { request } from '../../api/http.js'
 import { query, getHexClusters } from '../../api/housing.js'
 import { createLocationMap } from '../../utils/locationMapEngine.js'
@@ -21,6 +21,7 @@ const props = defineProps({
   explore: Boolean,
   propertyType: { type: String, default: 'ALL' },
   leaseType: { type: String, default: 'MONTHLY_RENT' },
+  budgetOnly: Boolean,
   maxMonthlyBudgetManwon: { type: Number, default: null },
 })
 const emit = defineEmits(['select-dong', 'select-place', 'select-hex'])
@@ -30,7 +31,7 @@ const coordinates = ref(null)
 const ready = ref(false)
 const mapLoading = ref(false)
 const message = ref('주소를 선택하면 위치를 확인할 수 있어요.')
-const clusterMessage = ref('')
+const clusterError = ref('')
 const category = defineModel('category', { default: 'APT' })
 const origin = ref(null)
 const radius = computed(() => (category.value === 'OFFICETEL' ? 2000 : 1000))
@@ -40,12 +41,16 @@ const selected = ref('')
 // Spatial UX state
 const currentZoom = ref(13.8)
 const styleMode = ref('liberty')
-const hexVisible = ref(true)
-const hudVisible = ref(false)
+const hexVisible = ref(false)
+let gridCells = []
+const diagnostics = import.meta.env.DEV && new URLSearchParams(location.search).has('debugMap')
+const MapDiagnostics = import.meta.env.DEV
+  ? defineAsyncComponent(() => import('./MapDiagnostics.vue'))
+  : null
 const selectedHexId = ref(null)
 const hexItems = ref([])
 const hexCache = createHexSpatialCache(300)
-const etagByRequest = new Map()
+const previousResponses = new Map()
 const hud = reactive({
   viewportCells: 0,
   clientHits: 0,
@@ -62,16 +67,8 @@ const hud = reactive({
 })
 const lod = computed(() => zoomToLod(currentZoom.value))
 const clientHitRate = computed(() =>
-  hud.totalViewportCells > 0
-    ? Math.round((hud.totalClientHits / hud.totalViewportCells) * 100)
-    : 0,
+  hud.totalViewportCells > 0 ? Math.round((hud.totalClientHits / hud.totalViewportCells) * 100) : 0,
 )
-const styleOptions = [
-  ['liberty', '벡터'],
-  ['osm-detail', 'OSM 상세'],
-  ['positron', '심플'],
-]
-
 function tradeFor(place) {
   return place.trades?.find((t) => t.leaseType === props.leaseType)
 }
@@ -81,7 +78,7 @@ function price(place) {
   const deposit = t.depositManwon.toLocaleString('ko-KR')
   return t.leaseType === 'JEONSE'
     ? '전세 ' + deposit + '만'
-    : '월세 ' + deposit + ' / ' + t.monthlyRentManwon + '만'
+    : '보증금 ' + deposit + '만 · 월 ' + t.monthlyRentManwon + '만'
 }
 function placeBudgetState(place) {
   if (!props.maxMonthlyBudgetManwon || props.leaseType === 'JEONSE') return 'neutral'
@@ -90,14 +87,20 @@ function placeBudgetState(place) {
   return t.monthlyRentManwon <= props.maxMonthlyBudgetManwon ? 'within' : 'over'
 }
 function pick(place) {
+  const center = map?.getCenter?.()
+  const camera = center && { lat: center.lat, lng: center.lng, zoom: map.getZoom() }
   focusPlace(place)
   if (!residential.value) return
   selected.value = place.id
   showPlaces()
-  emit('select-place', {
-    ...place,
-    propertyType: category.value === 'APT' ? 'APARTMENT' : 'OFFICETEL',
-  })
+  emit(
+    'select-place',
+    {
+      ...place,
+      propertyType: category.value === 'APT' ? 'APARTMENT' : 'OFFICETEL',
+    },
+    camera,
+  )
 }
 function zoomToHex(hexItem) {
   if (!ready.value || !map || !hexItem) return
@@ -121,9 +124,23 @@ const highlights = computed(() =>
     ? places.value.toSorted((a, b) => Number(Boolean(tradeFor(b))) - Number(Boolean(tradeFor(a))))
     : [],
 )
-defineExpose({ highlights, pick, price, tradeFor, placeBudgetState, zoomToHex })
+defineExpose({
+  clearSelection(camera) {
+    selected.value = ''
+    if (camera) map?.zoomTo?.(camera.lat, camera.lng, camera.zoom)
+    showPlaces()
+  },
+  placesBusy,
+  placesError,
+  loadPlaces,
+  highlights,
+  pick,
+  price,
+  tradeFor,
+  placeBudgetState,
+  zoomToHex,
+})
 
-const placeSource = ref('')
 const mapLink = computed(
   () =>
     coordinates.value &&
@@ -137,8 +154,6 @@ const CATEGORY_ICON_SVG = {
   APT: '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="2.5" width="9" height="15" rx="1.5"/><path d="M12.5 8.5h4v9h-4"/><path d="M6.5 6h3M6.5 9.5h3M6.5 13h3M14.5 11.5h.01M14.5 14.5h.01"/></svg>',
   OFFICETEL:
     '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17.5V5.5L10 2.5l6 3v12"/><path d="M2.5 17.5h15"/><path d="M8 8.5h4M8 12h4M9.2 17.5v-3h1.6v3"/></svg>',
-  CLUSTER:
-    '<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><polygon points="10,2 17,6 17,14 10,18 3,14 3,6"/></svg>',
 }
 const categories = [
   ['APT', '아파트'],
@@ -168,7 +183,7 @@ function layoutMarkers() {
   cancelAnimationFrame(frame)
   frame = requestAnimationFrame(() => {
     if (!target.value || !residential.value) return
-    const nodes = [...target.value.querySelectorAll('.building-marker')]
+    const nodes = [...target.value.querySelectorAll('.building-marker, .hex-cluster-pill')]
     const rank = (node) =>
       node.getAttribute('aria-pressed') === 'true'
         ? 3
@@ -205,13 +220,17 @@ function showPlaces() {
     return
   }
   places.value.forEach((place) => {
+    if (props.budgetOnly && placeBudgetState(place) === 'over') return
     const button = document.createElement('button')
     button.type = 'button'
     button.className = 'location-map-cluster'
     button.setAttribute('aria-label', place.name + ' ' + price(place))
     button.title = place.name + ' ' + price(place)
     if (residential.value) {
-      button.classList.add('building-marker', category.value === 'OFFICETEL' ? 'poi-officetel' : 'poi-apt')
+      button.classList.add(
+        'building-marker',
+        category.value === 'OFFICETEL' ? 'poi-officetel' : 'poi-apt',
+      )
       button.setAttribute('aria-pressed', String(selected.value === place.id))
       const budgetState = placeBudgetState(place)
       if (budgetState === 'within') button.classList.add('within-budget')
@@ -225,6 +244,7 @@ function showPlaces() {
       const title = document.createElement('span')
       title.className = 'poi-name'
       title.textContent = place.name
+      button.dataset.short = place.name.replace(/(아파트|오피스텔)$/, '') || place.name
       head.append(icon, title)
       button.append(head)
 
@@ -254,8 +274,8 @@ function showClusterBadges() {
     if (count <= 0) return
     const metric =
       props.leaseType === 'JEONSE'
-        ? item.medianDepositManwon ?? item.jeonseSummary?.medianDepositManwon
-        : item.medianRentManwon ?? item.wolseSummary?.medianRentManwon
+        ? (item.medianDepositManwon ?? item.jeonseSummary?.medianDepositManwon)
+        : (item.medianRentManwon ?? item.wolseSummary?.medianRentManwon)
     const budgetState = evaluateBudgetState(item, props.leaseType, props.maxMonthlyBudgetManwon)
 
     const button = document.createElement('button')
@@ -264,22 +284,20 @@ function showClusterBadges() {
     if (budgetState === 'within') button.classList.add('within-budget')
     if (budgetState === 'over') button.classList.add('over-budget')
     const countText =
-      item.budgetMatched != null && item.pricedCount > 0
+      props.maxMonthlyBudgetManwon && props.leaseType !== 'JEONSE' && item.budgetMatched != null && item.pricedCount > 0
         ? `${item.budgetMatched}/${item.pricedCount}단지`
         : item.complexCount
           ? `${typeLabel} ${item.complexCount}곳`
-          : `${item.txCount}건`
+          : `거래 ${item.txCount}건`
     const priceText =
       metric != null
         ? (props.leaseType === 'JEONSE' ? '전세 ' : '월 ') + formatManwonShort(metric)
         : ''
     button.setAttribute('aria-label', `${countText} ${priceText} 확대 보기`.trim())
-    const icon = document.createElement('span')
-    icon.className = 'poi-icon'
-    icon.innerHTML = CATEGORY_ICON_SVG.CLUSTER
     const text = document.createElement('span')
     text.textContent = countText
-    button.append(icon, text)
+    button.dataset.count = countText.replace(/^(아파트|오피스텔|거래) /, '')
+    button.append(text)
     if (priceText) {
       const strong = document.createElement('strong')
       strong.textContent = priceText
@@ -292,18 +310,22 @@ function showClusterBadges() {
     })
     placeMarkers.push(map.addOverlay(lat, lng, button))
   })
+  layoutMarkers()
 }
 
 async function loadPlaces() {
   placesController?.abort()
   clearPlaces()
-  placeSource.value = ''
   places.value = []
   placesError.value = ''
-  if (!coordinates.value || !origin.value) return
+  if (!coordinates.value || !origin.value) {
+    placesBusy.value = false
+    return
+  }
   const abort = new AbortController()
   placesController = abort
   placesBusy.value = true
+  showPlaces()
   try {
     const result = await request(
       '/places/nearby' +
@@ -316,8 +338,37 @@ async function loadPlaces() {
       { signal: abort.signal },
     )
     if (abort.signal.aborted || disposed) return
-    placeSource.value = result.source === 'OPENSTREETMAP' ? 'OpenStreetMap' : '카카오 Local'
-    places.value = result.items
+    const isComplex = place => !/(?:아파트|단지|\s)\s*\d+동$|(?:정문|후문|관리사무소|상가|주차장|빌라|주택(?:[A-Z]동)?)$/.test(place.name)
+    const expand = props.explore && category.value === 'APT'
+    places.value = expand ? result.items.filter(isComplex) : result.items
+    showPlaces()
+    renderHexLayer()
+    // A distance-ranked result can exhaust its page on just a few nearby blocks.
+    if (!expand || places.value.length >= 20) return
+    const center = origin.value
+    const east = 111320 * Math.cos(center.latitude * Math.PI / 180)
+    const nearby = await Promise.allSettled([-1, 1].map(direction =>
+      request('/places/nearby' + query({
+        latitude: center.latitude + direction * 0.004,
+        longitude: center.longitude,
+        category: 'APT',
+        radius: radius.value,
+      }), { signal: abort.signal }),
+    ))
+    if (abort.signal.aborted || disposed) return
+    const unique = new Map(places.value.map(place => [place.id, place]))
+    for (const page of nearby) {
+      if (page.status !== 'fulfilled') continue
+      for (const place of page.value.items) {
+        if (!isComplex(place) || unique.has(place.id)) continue
+        const distanceMeters = Math.round(Math.hypot(
+          (place.latitude - center.latitude) * 111320,
+          (place.longitude - center.longitude) * east,
+        ))
+        if (distanceMeters <= radius.value) unique.set(place.id, { ...place, distanceMeters })
+      }
+    }
+    places.value = [...unique.values()].sort((a,b) => a.distanceMeters - b.distanceMeters)
     showPlaces()
     renderHexLayer()
   } catch {
@@ -331,14 +382,17 @@ watch(category, () => {
   selected.value = ''
   loadPlaces()
 })
-watch(() => [props.leaseType, props.maxMonthlyBudgetManwon], () => {
-  showPlaces()
-  renderHexLayer()
-})
+watch(
+  () => [props.leaseType, props.maxMonthlyBudgetManwon, props.budgetOnly],
+  () => {
+    showPlaces()
+    renderHexLayer()
+  },
+)
 
 function refreshCenter() {
+  if (props.explore && selected.value) return
   if (!ready.value || !map || !origin.value || !coordinates.value || !map.bounds) return
-  if (props.explore && map.getZoom && !lod.value.showPlaces) return
   const b = map.bounds()
   const latitude = (b.swLat + b.neLat) / 2
   const longitude = (b.swLng + b.neLng) / 2
@@ -376,30 +430,42 @@ function releaseMap() {
 function mergedHexItems() {
   const byId = new Map()
   for (const item of hexItems.value) {
-    byId.set(item.hexId, item)
+    if (item.resolution === lod.value.resolution) byId.set(item.hexId, item)
   }
-  const fromPlaces = placesToHexItems(places.value, {
-    resolution: lod.value.resolution,
-    leaseType: props.leaseType,
-    maxMonthlyBudgetManwon: props.maxMonthlyBudgetManwon,
-  })
+  const fromPlaces = placesToHexItems(
+    props.budgetOnly
+      ? places.value.filter((place) => placeBudgetState(place) !== 'over')
+      : places.value,
+    {
+      resolution: lod.value.resolution,
+      leaseType: props.leaseType,
+      maxMonthlyBudgetManwon: props.maxMonthlyBudgetManwon,
+    },
+  )
   for (const item of fromPlaces) {
-    if (!byId.has(item.hexId)) byId.set(item.hexId, item)
+    // A transaction count is not a building count. Prefer observed complexes in the same cell.
+    const aggregate = byId.get(item.hexId)
+    if (!aggregate?.complexCount || aggregate.complexCount < item.complexCount || props.budgetOnly)
+      byId.set(item.hexId, item)
+  }
+  if (props.budgetOnly) {
+    for (const [id, item] of byId) {
+      if (evaluateBudgetState(item, props.leaseType, props.maxMonthlyBudgetManwon) === 'over')
+        byId.delete(id)
+    }
   }
   return [...byId.values()]
 }
 
 function renderHexLayer() {
-  if (!props.explore || !ready.value || !map?.setHexLayer) return
-  const combined = mergedHexItems()
-  const geojson = buildHexGeoJson(combined, {
-    leaseType: props.leaseType,
-    maxMonthlyBudgetManwon: props.maxMonthlyBudgetManwon,
-    selectedHexId: selectedHexId.value,
-  })
+  if (!diagnostics || !props.explore || !ready.value || !map?.setHexLayer) return
+  const visible = hexVisible.value && lod.value.showHex
+  const combined = visible ? mergedHexItems() : []
+  const cells = visible ? gridCells.filter((cell) => cell.resolution === lod.value.resolution) : []
+  const geojson = buildHexGeoJson(cells, { selectedHexId: selectedHexId.value })
   map.setHexLayer(geojson, {
-    visible: hexVisible.value && lod.value.showHex,
-    opacity: lod.value.hexOpacity,
+    visible,
+    opacity: 0.22,
     onSelectHex: (hexId) => {
       selectedHexId.value = hexId
       const item = combined.find((row) => row.hexId === hexId)
@@ -408,29 +474,49 @@ function renderHexLayer() {
           ...item,
           budgetState: evaluateBudgetState(item, props.leaseType, props.maxMonthlyBudgetManwon),
         })
+        zoomToHex(item)
       }
       renderHexLayer()
     },
   })
 }
 
-watch(hexVisible, () => {
-  renderHexLayer()
-  if (hexVisible.value) void loadHexClusters()
-})
+watch(hexVisible, renderHexLayer)
 
 async function loadHexClusters() {
-  if (!props.explore || !map || !ready.value || !map.bounds || !hexVisible.value) return
+  if (!props.explore || !map || !ready.value || !map.bounds) return
+  clusterController?.abort()
+  clusterError.value = ''
   const bounds = map.bounds()
   const activeLod = zoomToLod(map.getZoom ? map.getZoom() : currentZoom.value)
+  if (!activeLod.showHex) {
+    hexItems.value = []
+    renderHexLayer()
+    return
+  }
   const visibleCells = viewportToHexCells(bounds, activeLod.resolution)
-  if (!visibleCells.length) return
+  if (!visibleCells.length) {
+    hexItems.value = []
+    renderHexLayer()
+    showPlaces()
+    return
+  }
   const filterKey = `${activeLod.resolution}:${props.propertyType}:${props.leaseType}:12`
   const { cachedItems, cachedCount, missingCells } = hexCache.diff(filterKey, visibleCells)
+
+  if (diagnostics) {
+    const delta = new Set(missingCells)
+    gridCells = visibleCells.map((hexId) => ({
+      hexId,
+      resolution: activeLod.resolution,
+      cacheStatus: delta.has(hexId) ? 'delta' : 'hit',
+    }))
+  }
 
   // Paint cached cells immediately to eliminate flicker during panning/zooming.
   hexItems.value = cachedItems
   renderHexLayer()
+  showPlaces()
 
   hud.viewportCells = visibleCells.length
   hud.clientHits = cachedCount
@@ -438,8 +524,7 @@ async function loadHexClusters() {
   hud.totalViewportCells += visibleCells.length
   hud.totalClientHits += cachedCount
 
-  const estFull =
-    visibleCells.length * (props.propertyType === 'ALL' ? 4 : 1) * 12
+  const estFull = visibleCells.length * (props.propertyType === 'ALL' ? 4 : 1) * 12
 
   if (missingCells.length === 0) {
     hud.dbQueries = 0
@@ -449,17 +534,14 @@ async function loadHexClusters() {
     hud.singleFlightShared = false
     hud.notModified = false
     hud.totalSavedQueries += estFull
-    clusterMessage.value =
-      '로컬 캐시 히트 · H3 Res ' + activeLod.resolution + ' 생활권 ' + cachedItems.length + '곳'
     return
   }
 
-  clusterController?.abort()
   clusterController = new AbortController()
   const signal = clusterController.signal
   const requestKey = `${filterKey}:${missingCells.join(',')}`
-  const etag = etagByRequest.get(requestKey) || null
-  clusterMessage.value = '새 영역 ' + missingCells.length + '셀 시세를 조회하고 있어요.'
+  const previous = previousResponses.get(requestKey)
+  const etag = previous?.etag
   try {
     const response = await getHexClusters(
       {
@@ -473,17 +555,24 @@ async function loadHexClusters() {
       { signal, etag },
     )
     if (signal.aborted || disposed) return
-    if (response.notModified) {
+    if (response.notModified && previous) {
+      hexCache.putBatch(filterKey, missingCells, previous.items, etag)
+      hexItems.value = hexCache.allForFilter(filterKey, visibleCells)
+      renderHexLayer()
+      showPlaces()
       hud.dbQueries = 0
       hud.elapsedMs = 0
       hud.cacheTier = 'HTTP_304_ETAG'
       hud.notModified = true
       hud.totalSavedQueries += estFull
-      clusterMessage.value = '데이터 변경 없음(304) · 전송량 0 bytes'
       return
     }
     const payload = response.data
-    if (response.etag) etagByRequest.set(requestKey, response.etag)
+    if (response.etag) {
+      previousResponses.set(requestKey, { etag: response.etag, items: payload.items || [] })
+      if (previousResponses.size > 8)
+        previousResponses.delete(previousResponses.keys().next().value)
+    }
     hexCache.putBatch(filterKey, missingCells, payload.items || [], response.etag)
     hexItems.value = hexCache.allForFilter(filterKey, visibleCells)
     renderHexLayer()
@@ -498,20 +587,19 @@ async function loadHexClusters() {
       hud.notModified = false
       hud.totalSavedQueries += Math.max(0, diag.estimatedLegacyQueries - diag.dbQueries)
     }
-    const count = hexItems.value.length
-    clusterMessage.value = count
-      ? 'H3 Res ' + activeLod.resolution + ' 공공 실거래 기반 생활권 ' + count + '곳 · 매물 수 아님'
-      : '이 영역은 아직 수집된 실거래가 없어요.'
   } catch {
     if (!signal.aborted) {
-      clusterMessage.value = '생활권 시세를 불러오지 못했어요.'
+      clusterError.value = '생활권 시세를 불러오지 못했어요.'
     }
   }
 }
 
-watch(() => [props.propertyType, props.leaseType], () => {
-  void loadHexClusters()
-})
+watch(
+  () => [props.propertyType, props.leaseType],
+  () => {
+    void loadHexClusters()
+  },
+)
 
 watch(
   () => [props.address, props.defaultCoordinates],
@@ -532,12 +620,10 @@ watch(
     ready.value = Boolean(map)
     mapLoading.value = Boolean(activeTarget)
     coordinates.value = null
-    placeSource.value = ''
     places.value = []
     placesError.value = ''
     placesBusy.value = false
     selected.value = ''
-    clusterMessage.value = ''
     message.value = activeTarget
       ? '위치를 확인하고 있어요.'
       : '주소를 선택하면 위치를 확인할 수 있어요.'
@@ -561,9 +647,15 @@ watch(
             void loadHexClusters()
             return
           }
-          const engine = await createLocationMap(target.value, result, props.explore, abort.signal, {
-            styleMode: styleMode.value,
-          })
+          const engine = await createLocationMap(
+            target.value,
+            result,
+            props.explore,
+            abort.signal,
+            {
+              styleMode: styleMode.value,
+            },
+          )
           if (abort.signal.aborted || disposed || !target.value) {
             engine?.destroy()
             return
@@ -582,7 +674,8 @@ watch(
           })
           observer.observe(target.value)
           ready.value = true
-          message.value = map.provider + (useFallbackDirectly ? ' · 기본 탐색 지역' : ' · 주소 검색 결과 위치')
+          message.value =
+            map.provider + (useFallbackDirectly ? ' · 기본 탐색 지역' : ' · 주소 검색 결과 위치')
           showPlaces()
           idle = () => {
             if (map?.getZoom) currentZoom.value = map.getZoom()
@@ -646,52 +739,19 @@ onScopeDispose(() => {
       <div v-if="mapLoading && !ready" class="map-skeleton">
         <LoadingSkeleton layout="map" label="지도와 주소 위치를 불러오고 있어요." />
       </div>
-      <div v-if="explore && ready" class="map-hud-top-left" aria-live="polite">
-        <span class="lod-badge">Lv.{{ currentZoom.toFixed(1) }} · {{ lod.label }}</span>
-        <span class="lod-sub" v-if="hexVisible">H3 Res {{ lod.resolution }}</span>
-      </div>
-      <div v-if="explore && ready" class="map-controls-bar" role="toolbar" aria-label="지도 상세 제어">
-        <div class="style-switcher" role="group" aria-label="지도 스타일">
-          <button
-            v-for="[id, label] in styleOptions"
-            :key="id"
-            type="button"
-            :aria-pressed="styleMode === id"
-            @click="changeStyle(id)"
-          >
-            {{ label }}
-          </button>
-        </div>
-        <button type="button" :aria-pressed="hexVisible" @click="hexVisible = !hexVisible">
-          육각 시세
-        </button>
-        <button type="button" :aria-pressed="hudVisible" @click="hudVisible = !hudVisible">
-          캐시 HUD
-        </button>
-      </div>
-      <aside
-        v-if="explore && ready && hudVisible"
-        class="spatial-cache-hud"
-        aria-label="실시간 공간 캐시 진단 HUD"
-      >
-        <strong>실시간 공간 캐시 HUD</strong>
-        <div class="hud-line">
-          <span>뷰포트 <b>{{ hud.viewportCells }}</b>셀</span>
-          <span>클라 히트 <b>{{ hud.clientHits }}</b></span>
-          <span>Delta <b>{{ hud.deltaRequested }}</b></span>
-        </div>
-        <div class="hud-line">
-          <span>응답 <b>{{ hud.elapsedMs }}ms</b></span>
-          <span class="hud-tier">{{ hud.cacheTier }}</span>
-          <span>DB <b>{{ hud.dbQueries }}</b>회</span>
-        </div>
-        <div class="hud-meta">
-          기존 추정 {{ hud.estimatedLegacyQueries }}회 · 누적 절감
-          <b>{{ hud.totalSavedQueries.toLocaleString('ko-KR') }}</b>회 · 히트율
-          <b>{{ clientHitRate }}%</b>
-          <span v-if="hud.singleFlightShared"> · Single-Flight 공유</span>
-        </div>
-      </aside>
+      <MapDiagnostics
+        v-if="diagnostics && explore && ready"
+        v-model:hex-visible="hexVisible"
+        :current-zoom="currentZoom"
+        :lod="lod"
+        :hud="hud"
+        :client-hit-rate="clientHitRate"
+        :style-mode="styleMode"
+        @change-style="changeStyle"
+      />
+      <small v-if="clusterError && lod.showHex && !places.length" role="status">{{
+        clusterError
+      }}</small>
       <div ref="target" class="location-map-canvas" aria-label="선택한 주소의 실제 위치" />
       <div v-if="!mapLoading && !ready && coordinates" class="map-location">
         <strong>{{ coordinates.addressText }}</strong>
@@ -706,7 +766,7 @@ onScopeDispose(() => {
         loading="lazy"
       />
     </div>
-    <figcaption>
+    <figcaption v-if="!explore || (!ready && !mapLoading)">
       <span>{{ ready || coordinates ? message : '예시 지도 · ' + message }}</span><a
         v-if="coordinates && ready"
         :href="mapLink"
@@ -717,26 +777,12 @@ onScopeDispose(() => {
       <span v-if="coordinates?.precision === 'DONG_CENTER'"
         >동 중심 기준이에요. 집의 정확한 위치는 지번·도로명 주소를 선택해 주세요.</span
       >
-      <span v-if="explore"
-        >마우스 휠·핀치로 확대/축소할 수 있어요. · 공공 실거래가 기반 생활권 집계 ({{
-          formatManwonShort(maxMonthlyBudgetManwon) === '-'
-            ? '예산 전체'
-            : '월 ' + formatManwonShort(maxMonthlyBudgetManwon) + ' 이하 강조'
-        }})</span
-      >
-      <span v-if="residential && explore"
-        >국토교통부 · 이번 달 동일 지번의 최근 신고가(만원) · 월세는 보증금 / 월 임대료</span
-      >
-      <span v-if="clusterMessage" role="status">{{ clusterMessage }}</span>
     </figcaption>
   </figure>
-  <section v-if="coordinates" class="nearby-places" aria-label="주변 주택·생활 시설">
+  <section v-if="coordinates && !explore" class="nearby-places" aria-label="주변 주택·생활 시설">
     <header>
       <h3>주변 주택·생활 시설</h3>
-      <span
-        >중심 반경 {{ radius / 1000 }}km · 직선 거리
-        {{ placeSource ? '· ' + placeSource : '' }}</span
-      >
+      <span>중심 반경 {{ radius / 1000 }}km · 직선 거리</span>
     </header>
     <div v-if="!explore" class="place-categories" aria-label="시설 종류">
       <button
@@ -787,9 +833,10 @@ onScopeDispose(() => {
   inset: 0;
   z-index: 2;
 }
+.map-skeleton :deep(.skeleton-layout > div),
 .map-skeleton :deep(.skeleton-layout),
 .map-skeleton :deep(.skeleton-map) {
-  height: 100%;
+  height: 100% !important;
   border-radius: inherit;
 }
 .map-location {
@@ -837,109 +884,6 @@ onScopeDispose(() => {
   font-size: 12px;
   background: white;
   color: var(--muted);
-}
-.map-hud-top-left {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 6;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  pointer-events: none;
-}
-.lod-badge,
-.lod-sub {
-  background: rgba(15, 23, 42, 0.86);
-  color: #fff;
-  border-radius: 999px;
-  padding: 5px 11px;
-  font-size: 12px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
-}
-.lod-sub {
-  background: rgba(37, 99, 235, 0.92);
-}
-.map-controls-bar {
-  position: absolute;
-  top: 12px;
-  right: 52px;
-  z-index: 6;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-  justify-content: flex-end;
-  max-width: calc(100% - 210px);
-}
-.style-switcher {
-  display: inline-flex;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid #d0d7e2;
-  border-radius: 999px;
-  padding: 2px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
-}
-.style-switcher button,
-.map-controls-bar > button {
-  border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.94);
-  color: #1f2937;
-  font-size: 12px;
-  font-weight: 650;
-  padding: 5px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.map-controls-bar > button {
-  border-color: #d0d7e2;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
-}
-.style-switcher button[aria-pressed='true'],
-.map-controls-bar > button[aria-pressed='true'] {
-  background: #2563eb;
-  color: #fff;
-  border-color: #2563eb;
-}
-.spatial-cache-hud {
-  position: absolute;
-  left: 10px;
-  bottom: 36px;
-  z-index: 6;
-  background: rgba(15, 23, 42, 0.92);
-  color: #f8fafc;
-  border-radius: 12px;
-  padding: 10px 12px;
-  font-size: 12px;
-  line-height: 1.45;
-  font-variant-numeric: tabular-nums;
-  max-width: min(350px, calc(100% - 20px));
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
-  display: grid;
-  gap: 4px;
-}
-.spatial-cache-hud strong {
-  color: #93c5fd;
-  font-size: 12px;
-}
-.hud-line {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.hud-tier {
-  background: rgba(37, 99, 235, 0.35);
-  color: #bfdbfe;
-  padding: 0 6px;
-  border-radius: 6px;
-  font-weight: 700;
-}
-.hud-meta {
-  color: #cbd5e1;
-  font-size: 11px;
 }
 .location-map.explore :is(.location-map-canvas, img) {
   height: clamp(460px, 60vh, 660px);
@@ -1013,12 +957,6 @@ onScopeDispose(() => {
   font-weight: 700;
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
 }
-.location-map :deep(.hex-cluster-pill .poi-icon) {
-  width: 18px;
-  height: 18px;
-  background: #eff6ff;
-  color: #2563eb;
-}
 .location-map :deep(.hex-cluster-pill strong) {
   color: #2563eb;
   font-size: 12px;
@@ -1026,7 +964,9 @@ onScopeDispose(() => {
 .location-map :deep(.hex-cluster-pill.within-budget) {
   background: #ffffff;
   border-color: #2563eb;
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18), 0 4px 12px rgba(37, 99, 235, 0.16);
+  box-shadow:
+    0 0 0 2px rgba(37, 99, 235, 0.18),
+    0 4px 12px rgba(37, 99, 235, 0.16);
 }
 .location-map :deep(.hex-cluster-pill.over-budget) {
   background: rgba(255, 255, 255, 0.88);
@@ -1083,21 +1023,6 @@ onScopeDispose(() => {
 }
 .location-map :deep(.leaflet-control-attribution a) {
   color: #1d4ca1;
-}
-.location-map :deep(.building-marker.compact-marker:not(:hover, :focus-visible)) {
-  width: 16px;
-  min-height: 16px;
-  height: 16px;
-  padding: 0;
-  border: 2px solid white;
-  background: var(--primary);
-  border-radius: 50%;
-  overflow: hidden;
-  color: transparent;
-  font-size: 0;
-}
-.location-map :deep(.compact-marker:not(:hover, :focus-visible) strong) {
-  display: none;
 }
 .location-map :deep(.location-poi-icon:has(.building-marker:not(.compact-marker))) {
   z-index: 2;
@@ -1195,17 +1120,6 @@ onScopeDispose(() => {
   .location-map.explore :is(.location-map-canvas, img) {
     height: clamp(360px, 52dvh, 460px);
   }
-  .map-controls-bar {
-    top: 46px;
-    left: 12px;
-    right: 52px;
-    max-width: none;
-    justify-content: flex-start;
-  }
-  .spatial-cache-hud {
-    bottom: 36px;
-    font-size: 11px;
-  }
   .place-categories {
     flex-wrap: nowrap;
     overflow: auto;
@@ -1213,5 +1127,25 @@ onScopeDispose(() => {
   .place-categories button {
     flex: none;
   }
+}
+.location-map :deep(.hex-cluster-pill.compact-marker:not(:hover, :focus-visible)),
+.location-map :deep(.building-marker.compact-marker:not(:hover, :focus-visible)) {
+  width: auto;
+  height: auto;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 2px solid white;
+  background: var(--primary);
+  color: white;
+  font-size: 12px;
+  border-radius: 16px;
+  white-space: nowrap;
+}
+.location-map :deep(.compact-marker:not(:hover, :focus-visible) > *) { display: none; }
+.location-map :deep(.hex-cluster-pill.compact-marker:not(:hover, :focus-visible)::before) {
+  content: attr(data-count);
+}
+.location-map :deep(.building-marker.compact-marker:not(:hover, :focus-visible)::before) {
+  content: attr(data-short);
 }
 </style>

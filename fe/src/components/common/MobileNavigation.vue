@@ -6,11 +6,11 @@ import support from '../../assets/nav-support.svg'
 import activeSupport from '../../assets/housing/nav-support.png'
 import home from '../../assets/nav-home.svg'
 import activeHome from '../../assets/nav-home-active.svg'
-import leases from '../../assets/nav-leases.svg'
-import activeLeases from '../../assets/nav-leases-active.svg'
 import refunds from '../../assets/nav-refunds.svg'
 import activeRefunds from '../../assets/nav-refunds-active.svg'
 
+import { useHousingStore } from '../../stores/housing.js'
+const housing = useHousingStore()
 const route = useRoute()
 const items = [
   { name: 'home', label: '홈', icon: home, activeIcon: activeHome },
@@ -22,7 +22,6 @@ const items = [
     icon: support,
     activeIcon: activeSupport,
   },
-  { name: 'leases', label: '내 계약', icon: leases, activeIcon: activeLeases },
   { name: 'refunds', label: '반환 상담', icon: refunds, activeIcon: activeRefunds },
 ]
 </script>
@@ -32,7 +31,12 @@ const items = [
     <RouterLink
       v-for="item in items"
       :key="item.name"
-      :to="{ name: item.name }"
+      @click="item.name === 'support-profile' && housing.leaveSupport('')"
+      :to="
+        item.name === 'homes' && route.meta.area === 'support' && housing.supportHome
+          ? housing.supportHome.from
+          : { name: item.name }
+      "
       :class="{ active: (route.meta.area || route.name) === (item.area || item.name) }"
     >
       <img

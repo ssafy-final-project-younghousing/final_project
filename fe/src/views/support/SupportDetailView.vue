@@ -1,4 +1,6 @@
 <script setup>
+import { contextualQuestion, citationLabel } from '../../utils/supportQuestion.js'
+import SupportHomeContext from '../../components/housing/SupportHomeContext.vue'
 import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue'
 import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, ref, watch, onScopeDispose } from 'vue'
@@ -65,8 +67,8 @@ async function ask() {
   error.value = null
   try {
     const json = isNotice.value
-      ? { userQuestion: question.value.trim() }
-      : { userQuestion: question.value.trim(), policyVersionId: data.data.value?.policyVersionId }
+      ? { userQuestion: contextualQuestion(question.value.trim(), store) }
+      : { userQuestion: contextualQuestion(question.value.trim(), store), policyVersionId: data.data.value?.policyVersionId }
     const result = await askSupport(
       isNotice.value ? 'notices' : 'policies',
       id.value,
@@ -80,17 +82,6 @@ async function ask() {
   } finally {
     if (!signal.aborted) busy.value = false
   }
-}
-const sourceLabels = {
-  BOKJIRO_LOCAL: '복지로 지자체',
-  BOKJIRO_CENTRAL: '복지로 중앙부처',
-  BOKJIRO_NATIONAL: '복지로 중앙부처',
-  MYHOME: '마이홈 포털',
-  MYHOME_NOTICE: '마이홈 모집공고',
-}
-function formatSource(raw) {
-  if (!raw) return ''
-  return sourceLabels[raw] || raw.replace(/_/g, ' ')
 }
 function quickAsk(promptText) {
   question.value = promptText
@@ -167,41 +158,8 @@ const simulatedMonthlyWon = computed(() =>
   Math.max(0, baseMonthlyWon.value - assumedSupportManwon.value * 10000),
 )
 
-const ageLabels = {
-  UNDER_19: '19세 미만',
-  AGE_19_34: '19~34세',
-  AGE_35_39: '35~39세',
-  AGE_40_PLUS: '40세 이상',
-}
-const householdLabels = {
-  YOUTH_SINGLE: '청년 1인 가구',
-  SINGLE: '1인 가구',
-  NEWLYWED: '신혼부부',
-  MULTI_CHILD: '다자녀 가구',
-  GENERAL: '일반 가구',
-}
-const incomeLabels = {
-  BELOW_50: '중위소득 50% 이하',
-  BETWEEN_50_100: '중위소득 50~100%',
-  BETWEEN_100_150: '중위소득 100~150%',
-  ABOVE_150: '중위소득 150% 초과',
-}
-
 async function requestBriefing() {
-  const parts = []
-  if (store.profile.ageBand) parts.push(ageLabels[store.profile.ageBand] || store.profile.ageBand)
-  if (store.profile.householdType) {
-    parts.push(householdLabels[store.profile.householdType] || store.profile.householdType)
-  }
-  if (store.profile.regionSido || store.profile.regionSigungu) {
-    parts.push([store.profile.regionSido, store.profile.regionSigungu].filter(Boolean).join(' '))
-  }
-  if (store.profile.incomeBand) {
-    parts.push(incomeLabels[store.profile.incomeBand] || store.profile.incomeBand)
-  }
-  if (store.profile.isHomeless === true) parts.push('무주택')
-  const condText = parts.length ? `내 조건(${parts.join(', ')}) 기준으로 ` : ''
-  question.value = `${condText}이 정책의 핵심 자격 요건, 꼭 챙겨야 할 서류, 신청 방법을 원문에 근거해 간단히 브리핑해 주세요.`
+  question.value = `이 정책의 핵심 자격 요건, 꼭 챙겨야 할 서류, 신청 방법을 원문에 근거해 간단히 브리핑해 주세요.`
   await ask()
 }
 const blockLabels = {
@@ -224,7 +182,7 @@ const blockLabels = {
       :title="applying ? '신청 전에 확인하세요' : isNotice ? '모집공고 상세' : '정책 상세'"
       description="원문을 확인한 뒤 공식 신청으로 이어가세요."
       :back="{ name: isNotice ? 'notices' : 'policies' }"
-    /><ResourceState :has-content="Boolean(data.data.value)" skeleton="policy-detail"
+    /><SupportHomeContext/><ResourceState :has-content="Boolean(data.data.value)" skeleton="policy-detail"
       :loading="data.loading.value"
       :error="data.error.value"
       @retry="data.reload"
@@ -234,7 +192,7 @@ const blockLabels = {
         <p class="muted">
           {{
             [
-              formatSource(data.data.value.source || data.data.value.supplyInsttName),
+              data.data.value.supplyInsttName,
               data.data.value.regionSido || data.data.value.brtcName || '전국',
             ]
               .filter(Boolean)
@@ -303,7 +261,7 @@ const blockLabels = {
                     :href="safeExternalUrl(citation.sourceUrl)"
                     target="_blank"
                     rel="noopener noreferrer"
-                    >{{ citation.sectionLabel }} ↗</a
+                    >{{ citationLabel(citation.sectionLabel) }} ↗</a
                   >
                 </li>
               </ul>
@@ -482,7 +440,7 @@ const blockLabels = {
               :href="safeExternalUrl(citation.sourceUrl)"
               target="_blank"
               rel="noopener noreferrer"
-              >{{ citation.sectionLabel }}: {{ citation.excerpt }}</a
+              >{{ citationLabel(citation.sectionLabel) }}: {{ citation.excerpt }}</a
             >
           </li>
         </ul>

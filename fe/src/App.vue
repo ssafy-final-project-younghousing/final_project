@@ -1,48 +1,51 @@
 <script setup>
-import { defineAsyncComponent, ref, watch, onScopeDispose } from 'vue'
+import { ref, watch, onScopeDispose } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import LoadingSkeleton from './components/common/LoadingSkeleton.vue'
 import AppHeader from './components/common/AppHeader.vue'
 import MobileNavigation from './components/common/MobileNavigation.vue'
+import { useHousingStore } from './stores/housing.js'
 import { useAuthStore } from './stores/auth.js'
 
 const auth = useAuthStore()
 
-const DeveloperTools = import.meta.env.DEV
-  ? defineAsyncComponent(() => import('./dev/DeveloperTools.vue'))
-  : null
 const route = useRoute()
 const content = ref(null)
 const router = useRouter()
 const navigating = ref(true)
 const pendingPath = ref(window.location.pathname)
+let loadingTimer
+function finishNavigation() {
+  clearTimeout(loadingTimer)
+  navigating.value = false
+}
 const stopBefore = router.beforeEach((to) => {
   pendingPath.value = to.path
-  navigating.value = true
+  clearTimeout(loadingTimer)
+  loadingTimer = setTimeout(() => {
+    navigating.value = true
+  }, 120)
 })
-const stopAfter = router.afterEach(() => {
-  navigating.value = false
+const stopAfter = router.afterEach((to, from, failure) => {
+  finishNavigation()
+  if (!failure && from.meta.area === 'support' && to.meta.area !== 'support')
+    useHousingStore().leaveSupport(to.fullPath)
 })
-const stopError = router.onError(() => {
-  navigating.value = false
-})
-void router
-  .isReady()
-  .then(() => {
-    navigating.value = false
-  })
-  .catch(() => {
-    navigating.value = false
-  })
+const stopError = router.onError(finishNavigation)
+void router.isReady().then(finishNavigation, finishNavigation)
 onScopeDispose(() => {
+  clearTimeout(loadingTimer)
   stopBefore()
   stopAfter()
   stopError()
 })
 function routeSkeleton(path) {
+  if (path === '/homes/new') return 'explorer'
+  if (path === '/refunds') return 'refund-select'
+  if (path.endsWith('/consultations/new')) return 'consultation-start'
   if (/^\/homes$|^\/profile\/homes$/.test(path)) return 'homes'
   if (/^\/leases$/.test(path)) return 'leases'
-  if (/^\/(policies|notices)$/.test(path)) return 'policies'
+  if (/^\/(support\/)?(policies|notices)$/.test(path)) return 'policies'
   if (/chat|consult/.test(path)) return 'chat'
   if (/new|edit|profile|renew|login/.test(path)) return 'form'
   return 'detail'
@@ -57,7 +60,7 @@ watch(
 <template>
   <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
   <AppHeader :auth-layout="Boolean(route.meta.authLayout)" />
-  <component :is="DeveloperTools" v-if="DeveloperTools" />
+
   <main
     id="main-content"
     ref="content"

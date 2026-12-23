@@ -40,14 +40,6 @@ export const getDongClusters = (bounds, signal) =>
   request('/map/dong-clusters' + query(bounds), { signal })
 
 export async function getHexClusters(params, { signal, etag } = {}) {
-  if (import.meta.env.DEV) {
-    const { developerMockMode } = await import('../dev/session.js')
-    if (developerMockMode.value) {
-      const { mockRequest } = await import('../dev/mockApi.js')
-      const data = await mockRequest('/map/hex-clusters' + query(params), { signal })
-      return { notModified: false, etag: data.diagnostics?.etag || null, data }
-    }
-  }
   const headers = new Headers({ Accept: 'application/json' })
   if (etag) headers.set('If-None-Match', etag)
   const response = await fetch('/api/map/hex-clusters' + query(params), {

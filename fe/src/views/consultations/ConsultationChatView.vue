@@ -197,7 +197,9 @@ async function send(text = question.value, retry = false) {
     <div v-skeleton="resource.loading.value" v-if="(resource.data.value) && !(resource.error.value)" class="chat-layout">
       <aside class="chat-context stack">
         <h2>내 계약과 함께<br />이어서 상담해요</h2>
-        <strong>{{ homeName(lease.homeCard) }}</strong>
+        <RouterLink :to="{ name: 'lease-detail', params: { leaseId: lease.leaseId } }">
+          {{ homeName(lease.homeCard) }} · 내 계약 보기 →
+        </RouterLink>
         <dl>
           <dt class="muted">미반환 보증금</dt>
           <dd class="chat-amount">{{ won(lease.remaining) }}</dd>

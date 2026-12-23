@@ -1,11 +1,12 @@
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { onScopeDispose, ref, computed, watch } from 'vue'
 import SelectField from './SelectField.vue'
 import FormField from '../common/FormField.vue'
 import { SIDO_OPTIONS, sigunguOptionsFor } from '../../utils/koreaRegions.js'
 
 const values = defineModel('values', { type: Object, required: true })
 const props = defineProps({
+  skipRegion: Boolean,
   conversational: { type: Boolean, default: false },
 })
 const emit = defineEmits(['complete', 'readyChange', 'stepChange'])
@@ -49,6 +50,11 @@ const showAll = ref(false)
 const transitionName = ref('q-up')
 const touchedHomeless = ref(values.value.isHomeless !== null && values.value.isHomeless !== undefined)
 let autoTimer = null
+onScopeDispose(()=>clearTimeout(autoTimer))
+function advance() {
+  const known = props.skipRegion && values.value.regionSido
+  goStep(step.value === 1 && known ? 3 : step.value+1)
+}
 
 watch(
   step,
@@ -58,6 +64,17 @@ watch(
   },
   { immediate: true },
 )
+
+const navigation = ref(null)
+function focusQuestion(card) {
+  const title = card.querySelector('.conv-question')
+  title.tabIndex = -1
+  title.focus({ preventScroll: true })
+  if (navigation.value.getBoundingClientRect().top < 76 ||
+      card.getBoundingClientRect().bottom > window.innerHeight) {
+    navigation.value.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }
+}
 
 function goStep(nextIndex) {
   clearTimeout(autoTimer)
@@ -70,7 +87,7 @@ function autoNext() {
   clearTimeout(autoTimer)
   autoTimer = setTimeout(() => {
     if (step.value < totalSteps - 1) {
-      goStep(step.value + 1)
+      advance()
     } else {
       emit('complete')
     }
@@ -124,8 +141,10 @@ function resetAll() {
   values.value.ageBand = null
   values.value.householdType = null
   values.value.householdSize = null
-  values.value.regionSido = ''
-  values.value.regionSigungu = ''
+  if (!props.skipRegion) {
+    values.value.regionSido = ''
+    values.value.regionSigungu = ''
+  }
   values.value.incomeBand = null
   values.value.isHomeless = null
   touchedHomeless.value = false
@@ -141,7 +160,7 @@ const summaryChips = computed(() => {
     const size = values.value.householdSize ? ` · ${values.value.householdSize}인` : ''
     chips.push({ step: 1, text: `${hh.label}${size}` })
   }
-  if (values.value.regionSido || values.value.regionSigungu) {
+  if (!props.skipRegion && (values.value.regionSido || values.value.regionSigungu)) {
     chips.push({
       step: 2,
       text: [values.value.regionSido, values.value.regionSigungu].filter(Boolean).join(' '),
@@ -171,12 +190,17 @@ const summaryChips = computed(() => {
       <button type="button" class="conv-reset-chip" @click="resetAll">초기화</button>
     </div>
 
+    <div ref="navigation" class="conv-nav">
+      <button v-if="step > 0" type="button" class="conv-text-btn"
+        @click="goStep(step === 3 && props.skipRegion && values.regionSido ? 1 : step - 1)">
+        ← 이전 질문
+      </button>
+    </div>
     <div class="conv-stage">
-      <transition :name="transitionName" mode="out-in">
+      <transition :name="transitionName" mode="out-in" @after-enter="focusQuestion">
         <!-- Step 0: 나이 구간 -->
         <section v-if="step === 0" key="step-0" class="conv-card">
           <h2 class="conv-question">연령대가 어떻게 되시나요?</h2>
-          <p class="muted conv-sub">청년·일반 지원 자격을 나누는 첫 번째 기준이에요.</p>
           <div class="conv-options">
             <button
               v-for="item in ages"
@@ -208,7 +232,6 @@ const summaryChips = computed(() => {
         <!-- Step 1: 가구 형태 -->
         <section v-else-if="step === 1" key="step-1" class="conv-card">
           <h2 class="conv-question">어떤 가구 형태인가요?</h2>
-          <p class="muted conv-sub">1인 가구는 선택하면 바로 다음 질문으로 넘어가요.</p>
           <div class="conv-options">
             <button
               v-for="item in households"
@@ -250,7 +273,7 @@ const summaryChips = computed(() => {
               min="1"
               max="50"
             />
-            <button type="button" class="button button-primary" @click="goStep(2)">다음</button>
+            <button type="button" class="button button-primary" @click="advance">다음</button>
           </div>
         </section>
 
@@ -379,16 +402,7 @@ const summaryChips = computed(() => {
       </transition>
     </div>
 
-    <div class="conv-nav">
-      <button
-        v-if="step > 0"
-        type="button"
-        class="conv-text-btn"
-        @click="goStep(step - 1)"
-      >
-        ← 이전 질문
-      </button>
-    </div>
+
   </div>
 
   <div v-else class="stack">
@@ -580,7 +594,7 @@ const summaryChips = computed(() => {
   justify-content: space-between;
   gap: 14px;
   width: 100%;
-  padding: 16px 18px;
+  padding: 12px 16px;
   border: 1.5px solid transparent;
   border-radius: 16px;
   background: #f7f9fc;
@@ -684,6 +698,7 @@ const summaryChips = computed(() => {
   margin-top: 6px;
 }
 .conv-nav {
+  scroll-margin-top: 84px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -691,7 +706,8 @@ const summaryChips = computed(() => {
 .conv-text-btn {
   border: 0;
   background: transparent;
-  padding: 8px 10px;
+  padding: 8px 0;
+  min-height: 44px;
   border-radius: 10px;
   font-size: 14px;
   font-weight: 600;

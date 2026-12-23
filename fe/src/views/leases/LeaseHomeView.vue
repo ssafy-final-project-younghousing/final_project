@@ -6,7 +6,7 @@ import { listLeases } from '../../api/leases.js'
 import { useResource } from '../../composables/useResource.js'
 import LeaseCard from '../../components/leases/LeaseCard.vue'
 import ResourceState from '../../components/common/ResourceState.vue'
-import { won } from '../../utils/lease.js'
+import { homeName, won } from '../../utils/lease.js'
 const route = useRoute()
 const { data, loading, error, reload } = useResource(
   async (id, signal) => ({
@@ -30,7 +30,7 @@ const { data, loading, error, reload } = useResource(
     />
     <div v-skeleton="loading" v-if="(data) && !(error)" class="stack">
       <section class="stack">
-        <h2>{{ data.home.cardLabel || data.home.addressText }}</h2>
+        <h2>{{ homeName(data.home) }}</h2>
         <p class="muted">{{ data.home.addressText }}</p>
         <dl class="detail-rows">
           <div>

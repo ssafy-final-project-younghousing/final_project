@@ -1,4 +1,5 @@
 <script setup>
+import SupportHomeContext from '../../components/housing/SupportHomeContext.vue'
 import { vSkeleton } from '../../directives/skeleton.js'
 import { reactive, ref, computed, onScopeDispose } from 'vue'
 import { useHousingStore } from '../../stores/housing.js'
@@ -8,7 +9,7 @@ import PageHeading from '../../components/housing/PageHeading.vue'
 import ResourceState from '../../components/common/ResourceState.vue'
 import { stateLabel } from '../../utils/housing.js'
 const store = useHousingStore(),
-  baseline = JSON.parse(JSON.stringify(store.profile)),
+  baseline = JSON.parse(JSON.stringify(store.supportProfile)),
   scenario = reactive(JSON.parse(JSON.stringify(baseline))),
   result = ref(null),
   error = ref(null),
@@ -49,7 +50,7 @@ function reset() {
 onScopeDispose(() => controller?.abort())
 </script>
 <template>
-  <section class="page page-wide housing-page">
+  <section class="page page-wide housing-page"><SupportHomeContext/>
     <PageHeading
       title="조건이 달라지면?"
       description="현재 조건은 유지한 채 가정해 볼 수 있어요. 저장된 프로필은 바뀌지 않습니다."

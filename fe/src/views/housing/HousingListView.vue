@@ -55,7 +55,6 @@ const resource = useResource(
             <dd>내 조건에 맞는 정책과 공고</dd>
           </div>
         </dl>
-        <RouterLink :to="{ name: 'policies' }">지원 정책 먼저 보기 →</RouterLink>
       </div>
     </div>
     <p v-if="!auth.user" class="muted">

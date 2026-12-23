@@ -1,0 +1,13 @@
+name: housing-monitor
+services:
+  keepalive:
+    image: alpine@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+    restart: unless-stopped
+    command: ["crond", "-f", "-l", "8", "-L", "/dev/stdout"]
+    volumes:
+      - ./render.cron:/etc/crontabs/root:ro
+      - ./render-health.sh:/render-health.sh:ro
+    logging:
+      options:
+        max-size: "1m"
+        max-file: "2"

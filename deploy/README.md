@@ -37,12 +37,22 @@ python3 scripts/integration-smoke.py --with-ai
 
 현재 프런트엔드는 [Vercel](https://ssafy-youth-housing.vercel.app), API 서버는 [Render](https://ssafy-youth-housing-api.onrender.com), 운영 DB는 TiDB Cloud를 사용한다. `fe/vercel.json`이 `/api/*`를 Render로 전달한다. 배포 환경변수와 DB 자격 증명은 호스팅 설정에서 관리하고 저장소에는 기록하지 않는다. 신규 배포 및 롤백은 GitHub PR 검토와 각 호스팅의 배포 상태 확인 후 진행한다.
 
+### 발표 전 Render 상태 확인
+
+저장소 루트에서 `docker compose -f deploy/compose.monitor.yml up -d`로 실행한다. Alpine의 BusyBox crond가 매일 한국 시간 05:57에 한 번 예열하고 06:00부터 15:00까지 10분마다 Render의 `/actuator/health/readiness`에 요청한다. 일정 파일은 UTC 기준이다. `docker compose -f deploy/compose.monitor.yml logs -t`로 결과를 확인한다.
+
+맥이 잠자거나 Docker가 멈추면 점검도 중단된다. [Render 무료 인스턴스](https://render.com/docs/free)는 15분간 요청이 없으면 절전 상태로 들어가며, 실행 시간은 무료 한도에 포함된다. 중지는 `docker compose -f deploy/compose.monitor.yml down`을 사용한다.
+
+502가 계속되면 Render의 Events와 Logs에서 해당 시각의 재시작, 메모리 부족, DB 연결 오류를 확인한다. 상태가 정상으로 돌아온 뒤 서비스에서 카카오 로그인을 다시 시작한다. 인가 코드가 담긴 콜백 URL은 공유하지 않는다.
+
 ## 마이그레이션·복구
 
 앱 시작 시 Flyway가 검증/적용한다. 공유 DB의 이미 적용된 파일은 수정하지 않는다. 배포 전 MySQL dump를 별도 저장소에 백업하고, 앱 롤백은 이전 이미지 태그를 사용한다. V404/V405는 새 테이블/인덱스·원문 추가이므로 이전 앱과 공존하지만, DB까지 되돌릴 때는 대화 백업 후 새 forward migration을 사용한다. 운영 데이터에서 검증하지 않은 무중단 롤백을 보장하지 않는다.
 
 ## 지도와 주소 검색
 
-MapLibre와 OpenFreeMap을 기본으로 사용하고 초기화 실패 시 Leaflet과 OpenStreetMap으로 전환합니다. JavaScript 지도 키가 필요하지 않습니다. 서버의 `KAKAO_MAP_REST_API_KEY`는 국내 주소·단지명 검색과 Overpass 장애 또는 빈 결과 시 주변 시설 조회에 사용합니다.
+지도는 MapLibre·OpenFreeMap을 사용하며 초기화 실패 시 Leaflet·OpenStreetMap으로 전환합니다. 지도 JavaScript 키가 필요하지 않습니다.
+
+서버 전용 `KAKAO_MAP_REST_API_KEY`로 주소와 아파트·오피스텔을 검색합니다. 아파트는 OpenStreetMap으로도 보완합니다. 카카오 주택 검색 시 `DATA_GO_KR_SERVICE_KEY`로 국토부 당월 전월세 신고 자료를 시군구·유형별로 조회해 캐시합니다. 배치와 별개로 캐시가 없으면 첫 조회 시 수집합니다.
 
 대체 지도는 [OSM 타일 사용 정책](https://operations.osmfoundation.org/policies/tiles/)에 따라 HTTPS·출처 표시·브라우저 캐시·정상 Referer를 사용합니다. 사전 수집/다운로드/오프라인 저장은 하지 않습니다. 대규모 운영 시 전용 지도 공급자 사용을 검토하세요.

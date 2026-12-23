@@ -52,6 +52,27 @@ const lease = {
         :card="home"
       />
     </div>
+    <div v-else-if="layout === 'consultation-question'" class="skeleton-section" aria-hidden="true">
+      <div class="question-meta"><SkeletonBlock width="50%" /><SkeletonBlock width="23%" /></div>
+      <SkeletonBlock width="72%" height="26px" />
+      <SkeletonBlock width="42%" />
+      <div class="skeleton-field">
+        <SkeletonBlock width="4em" height="14px" /><SkeletonBlock height="56px" />
+      </div>
+      <div class="question-actions">
+        <SkeletonBlock height="52px" /><SkeletonBlock height="52px" />
+      </div>
+    </div>
+    <div v-else-if="layout === 'consultation-start'" class="skeleton-section" aria-hidden="true">
+      <LoadingSkeleton layout="rows" :rows="4" />
+      <div v-for="n in 3" :key="n" class="skeleton-field">
+        <SkeletonBlock :width="n === 1 ? '9em' : '5em'" /><SkeletonBlock height="52px" />
+      </div>
+    </div>
+    <div v-else-if="layout === 'refund-select'" class="panel skeleton-section" aria-hidden="true">
+      <SkeletonBlock width="58%" height="26px" /><SkeletonBlock width="75%" height="30px" />
+      <SkeletonBlock width="48%" /><SkeletonBlock height="52px" /><SkeletonBlock width="40%" />
+    </div>
     <div v-else-if="layout === 'leases'" class="skeleton-split" aria-hidden="true" inert>
       <div class="stack">
         <LeaseCard v-for="n in count" :key="n" v-skeleton="true" :lease="lease" />

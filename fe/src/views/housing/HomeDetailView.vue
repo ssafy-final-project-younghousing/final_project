@@ -48,16 +48,23 @@ async function remove() {
 <template>
   <section class="page page-wide housing-page">
     <JourneyStepper
-      :steps="['지역 탐색', '주택 저장', '거래 비교', '월 부담 계산']"
+      :steps="['주소 선택', '주택 조건', '거래 비교', '월 부담 계산']"
       :current="3"
       :reachable="3"
-      @select="$event < 3 && router.push({ name: 'homes' })"
-    /><ResourceState :has-content="Boolean(detail.data.value)" skeleton="home-detail"
+      @select="
+        $event === 2
+          ? router.push({ name: 'home-edit', params: { homeCardId: id } })
+          : $event === 1 && router.push({ name: 'homes' })
+      "
+    /><ResourceState
+      :has-content="Boolean(detail.data.value)"
+      skeleton="home-detail"
       :loading="detail.loading.value"
       :error="detail.error.value"
       @retry="detail.reload"
-    /><div class="skeleton-inline" v-skeleton="detail.loading.value" v-if="card"
-      ><PageHeading
+    />
+    <div class="skeleton-inline" v-skeleton="detail.loading.value" v-if="card">
+      <PageHeading
         :title="card.cardLabel || card.addressText"
         :description="card.addressText + ' · 내가 저장한 집'"
         :back="{ name: 'homes' }"
@@ -81,12 +88,24 @@ async function remove() {
           </div>
           <section class="housing-section stack">
             <h2>주변 거래와 비교</h2>
-            <ResourceState :has-content="Boolean(comparison.data.value)" skeleton="stats"
+            <p class="notice" role="status" v-if="comparison.error.value?.status === 503">
+              주변 시세를 계산할 자료를 불러오지 못했어요. 아래 상세 화면에서 조회 기간을 바꾸거나
+              월 부담을 먼저 계산해 보세요.
+            </p>
+            <ResourceState
+              v-else
+              :has-content="Boolean(comparison.data.value)"
+              skeleton="stats"
               :loading="comparison.loading.value"
               :error="comparison.error.value"
               @retry="comparison.reload"
-            /><div class="skeleton-inline" v-skeleton="comparison.loading.value" v-if="comparison.data.value"
-              ><p v-if="comparison.data.value.status !== 'NORMAL'" class="notice">
+            />
+            <div
+              class="skeleton-inline"
+              v-skeleton="comparison.loading.value"
+              v-if="comparison.data.value"
+            >
+              <p v-if="comparison.data.value.status !== 'NORMAL'" class="notice">
                 비교할 거래 자료가 아직 충분하지 않아요. 입력한 조건의 월 부담은 계산할 수 있어요.
               </p>
               <div v-else class="housing-stats">
@@ -100,7 +119,9 @@ async function remove() {
                 <div>
                   <small>거래 표본</small><strong>{{ comparison.data.value.sampleCount }}건</strong>
                 </div>
-              </div></div><RouterLink
+              </div>
+            </div>
+            <RouterLink
               class="button button-primary"
               :to="{ name: 'home-evidence', params: { homeCardId: id } }"
               >거래 근거와 건물 상세</RouterLink
@@ -148,6 +169,7 @@ async function remove() {
         :error="deleteError?.message || ''"
         @confirm="remove"
         >기존 계약과 반환 기록은 유지됩니다.</ConfirmDialog
-      ></div>
+      >
+    </div>
   </section>
 </template>

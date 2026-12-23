@@ -1,0 +1,4 @@
+# UTC. KST 05:57 warm-up, 06:00-14:50 every ten minutes, 15:00 last check.
+57 20 * * * sh /render-health.sh
+*/10 21-23,0-5 * * * sh /render-health.sh
+0 6 * * * sh /render-health.sh

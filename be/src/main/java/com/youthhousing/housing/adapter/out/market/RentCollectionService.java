@@ -37,7 +37,11 @@ public class RentCollectionService {
 
     public record TradeRow(
         String umdName,
-        TransactionItem transaction) {}
+        TransactionItem transaction, String parcel) {
+        public TradeRow(String umdName, TransactionItem transaction) {
+            this(umdName, transaction, null);
+        }
+    }
 
     public RentCollectionService(PublicDataClient client, HousingMapper mapper, JsonMapper json,
         GeocodingPort geocoding) {
@@ -48,6 +52,20 @@ public class RentCollectionService {
     }
 
     public int collect(String sgg, PropertyType type, YearMonth month) {
+        return collect(sgg, type, month, true);
+    }
+
+    public synchronized TradeRow[] mapRows(String sgg, PropertyType type, YearMonth month) {
+        String cacheKey = key(sgg, type, month);
+        String payload = mapper.cached(cacheKey);
+        if (payload == null || (!"[]".equals(payload) && !payload.contains("\"parcel\""))) {
+            collect(sgg, type, month, false);
+            payload = mapper.cached(cacheKey);
+        }
+        return json.readValue(payload, TradeRow[].class);
+    }
+
+    private int collect(String sgg, PropertyType type, YearMonth month, boolean includeDongs) {
         if (!sgg.matches("[0-9]{5}") || type == PropertyType.ALL) {
             throw new IllegalArgumentException("시군구·주택 유형을 확인하세요.");
         }
@@ -65,7 +83,7 @@ public class RentCollectionService {
             var document = PublicDataClient.xml(client.get(endpoint, Map.of(
                 "LAWD_CD", sgg, "DEAL_YMD", month.format(DateTimeFormatter.ofPattern("yyyyMM")),
                 "pageNo", String.valueOf(page), "numOfRows", "1000")));
-            if (type == PropertyType.OFFICETEL && mapper.cached("legal-dong-list:v2:" + sgg) == null) {
+            if (includeDongs && type == PropertyType.OFFICETEL && mapper.cached("legal-dong-list:v2:" + sgg) == null) {
                 var items = PublicDataClient.elements(document, "item");
                 if (!items.isEmpty()) collectLegalDongs(sgg, text(items.getFirst(), "sggNm"));
             }
@@ -130,7 +148,7 @@ public class RentCollectionService {
             name, text(item, "houseType"), new BigDecimal(area),
             type == PropertyType.SINGLE_FAMILY ? "TOTAL_FLOOR_AREA" : "EXCLUSIVE_AREA",
             text(item, "floor").isBlank() ? null : Integer.valueOf(text(item, "floor")), date,
-            money(text(item, "deposit")), rent, text(item, "contractType"), text(item, "useRRRight")));
+            money(text(item, "deposit")), rent, text(item, "contractType"), text(item, "useRRRight")), text(item, "jibun"));
     }
 
     private static long money(String value) {

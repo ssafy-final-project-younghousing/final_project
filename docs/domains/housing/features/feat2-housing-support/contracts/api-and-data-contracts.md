@@ -28,3 +28,6 @@
 - **정책·공고 변경 시**: `policy_version`의 비고유 `ix_policy_version_hash`를 전제로 직전 ACTIVE/최신 `version_no` 해시와 다를 때(또는 Runbook #5/`CURATED_RULE` 재발행 시) `policy_version(title, INDEXING, DONE)` + `outbox_event(UPSERT_INDEX)`를 커밋한다. 마이홈 공고 TX1은 `legal_dong` 기반 지역코드 파생과 `pending_snapshot_json` + `version_no+1` + `row_version+1`을 커밋한다.
 - **Chroma 색인 & 단조 CAS & `REBUILD_INDEX`**: Outbox Worker가 `SKIP LOCKED` (`+5m` Sweeper · `status` 선평가 후 `retry_count+1`)로 폴링해 Chroma(`/data/chroma`)에 색인한 뒤, 정책은 단조 `active_version_no`, 공고는 `row_version`·`content_hash`·`active_version_no` CAS로 모든 검색/필터 스칼라 컬럼(`title`, `complex_name`, `full_address`, `brtc_code`, `signgu_code`, `status_name`, `end_ymd` 등)을 원자 교체한다. Runbook #3/#5 `REBUILD_INDEX`는 `uk_rag_target` 강제 재색인 후 CAS/`RETIRE_INDEX` 없이 `'SENT'` 마감한다.
 - **전체 MySQL 8.4 DDL**: [`../../feat1-feat2-integration/contracts/mvp-erd.md`](../../feat1-feat2-integration/contracts/mvp-erd.md).
+
+### 2026-12-23 개인 조건별 추천 순서
+GET /api/policies/recommendations의 items[].matchedTopics는 입력 조건과 정책명·요약·지원 대상에서 공통으로 찾은 주제 문자열 배열이다. 개인 조건이 없으면 빈 배열이며 기존 순서를 유지한다. 개인 조건이 있으면 자격 판정 그룹, 주제 관련도 순으로 정렬한 후 페이지를 나눈다. 주제 일치는 ruleChecks나 matchState를 변경하지 않는다.

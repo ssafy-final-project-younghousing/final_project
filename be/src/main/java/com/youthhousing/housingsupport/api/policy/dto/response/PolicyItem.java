@@ -23,4 +23,6 @@ public record PolicyItem(
     String detailUrl,
     String effectiveStartYmd,
     String effectiveEndYmd,
-    Instant lastCheckedAt) {}
+    Instant lastCheckedAt,
+    @io.swagger.v3.oas.annotations.media.Schema(description = "입력 조건과 정책 설명에 공통으로 나타난 주제. 자격 판정과 별개")
+    List<String> matchedTopics) {}

@@ -276,6 +276,26 @@ class HexSpatialBenchmarkTest {
     }
 
     @Test
+    void emptyBatchDoesNotRetryEveryMonthAndProperty() throws Exception {
+        var json = JsonMapper.builder().build();
+        var dong = DONGS.getFirst();
+        String cell = H3Core.newInstance().latLngToCellAddress(dong.lat(), dong.lng(), 8);
+        var calls = new AtomicInteger();
+        HousingMapper mapper = mockMapper(Map.of(), buildDongPayloads(json), calls,
+            new AtomicInteger(), new ConcurrentHashMap<>(), 0L);
+        var adapter = new HexSpatialMarketAdapter(mapper, json);
+        try {
+            var result = new HexClusterApplicationService(adapter).hexClusters(
+                8, List.of(cell), PropertyType.ALL, LeaseType.MONTHLY_RENT, 12, null);
+            assertEquals(0, result.items().size());
+            assertEquals(1, calls.get());
+            org.mockito.Mockito.verify(mapper, org.mockito.Mockito.never()).cached(anyString());
+        } finally {
+            adapter.shutdown();
+        }
+    }
+
+    @Test
     void budgetFilterAndEtag304Contract() throws Exception {
         JsonMapper json = JsonMapper.builder().build();
         H3Core h3 = H3Core.newInstance();

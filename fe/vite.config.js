@@ -1,4 +1,5 @@
 import { fileURLToPath, URL } from 'node:url'
+import { env } from 'node:process'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -24,7 +25,7 @@ export default defineConfig({
     proxy: {
       // be(Spring Boot, :8080)로 보낼 API 요청. fe 코드에서는 '/api/...'로만 호출하면 됨.
       '/api': {
-        target: 'http://localhost:8080',
+        target: env.VITE_API_TARGET || 'http://localhost:8080',
         changeOrigin: true,
       },
     },

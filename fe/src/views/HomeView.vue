@@ -38,7 +38,7 @@ const homes = useResource(
         <RouterLink :to="{ name: 'homes' }">모두 보기 →</RouterLink>
       </div>
       <ResourceState :has-content="Boolean(homes.data.value?.items.length)" skeleton="homes"
-        :loading="homes.loading.value"
+        :loading="auth.status === 'unknown' || homes.loading.value"
         :error="homes.error.value"
         @retry="homes.reload"
       />
@@ -49,7 +49,7 @@ const homes = useResource(
           :card="card"
         />
       </div>
-      <div v-else-if="!homes.loading.value && !homes.error.value" class="housing-empty">
+      <div v-else-if="auth.status !== 'unknown' && !homes.loading.value && !homes.error.value" class="housing-empty">
         <div>
           <h3>아직 저장한 집이 없어요</h3>
           <p class="muted">관심 있는 집을 저장하고 나만의 기준으로 비교해 보세요.</p>

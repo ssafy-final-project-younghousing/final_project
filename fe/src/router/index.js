@@ -257,7 +257,10 @@ const router = createRouter({
 
 export function installAuthNavigation(instance, auth) {
   instance.beforeEach(async (to) => {
-    if (auth.status === 'unknown') await auth.restore()
+    if (auth.status === 'unknown') {
+      if (to.name === 'home' && !to.meta.requiresAuth) void auth.restore()
+      else await auth.restore()
+    }
     if (to.meta.requiresAuth && auth.status !== 'authenticated') {
       return { name: 'login', query: { redirect: to.fullPath }, replace: true }
     }

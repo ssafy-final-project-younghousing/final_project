@@ -1,6 +1,6 @@
 # 로컬 시연 구성
 
-실제 외부 배포는 보류한다. Vue 정적 빌드·Nginx·Spring·독립 MySQL8.4를 `http://localhost:3088`에서 실행한다. 기존 개발 서버3000/8080, 기존 MySQL3307 및 다른 프로젝트 컨테이너는 변경하지 않는다.
+이 문서는 독립 MySQL 8.4를 사용하는 로컬 통합 시연 구성을 설명한다. 서비스의 공유 배포 환경은 프런트엔드 Vercel, Spring Boot API Render, MySQL 호환 TiDB Cloud다. 로컬 통합 구성은 `http://localhost:3088`에서 별도로 실행한다. 기존 개발 서버3000/8080, 기존 MySQL3307 및 다른 프로젝트 컨테이너는 변경하지 않는다.
 
 ```bash
 # 루트 .env에 지도/OAuth REST·브라우저 지도·공공데이터·GMS 키를 먼저 설정
@@ -33,9 +33,9 @@ python3 scripts/integration-smoke.py --with-ai
 
 검증 전용 두 사용자를 생성하고 같은 JWT 발급 규칙으로 서버 API/DB를 검사한다. 실제 카카오 OAuth 성공을 뜻하지 않는다. 생성한 집/계약은 논리 삭제하고, 계정 탈퇴와 대화 본문 삭제를 확인한다. 오류에도 fixture 계정을 정리하며 기존 사용자 데이터는 수정하지 않는다.
 
-## 실제 배포로 전환할 때
+## 공유 배포 환경
 
-배포 서버와 도메인이 정해지면 `deploy/.env.example`을 별도 Secret으로 설정하고 `docker-compose.prod.yml`만 사용한다. TLS 프록시→기본127.0.0.1:8088을 연결하며, 카카오 도메인/리다이렉트·Secure cookie·백업과 복구를 먼저 확인한다. 이번 작업은 인터넷 배포나 무료 호스팅 계정 생성을 수행하지 않는다.
+현재 프런트엔드는 [Vercel](https://ssafy-youth-housing.vercel.app), API 서버는 [Render](https://ssafy-youth-housing-api.onrender.com), 운영 DB는 TiDB Cloud를 사용한다. `fe/vercel.json`이 `/api/*`를 Render로 전달한다. 배포 환경변수와 DB 자격 증명은 호스팅 설정에서 관리하고 저장소에는 기록하지 않는다. 신규 배포 및 롤백은 GitHub PR 검토와 각 호스팅의 배포 상태 확인 후 진행한다.
 
 ## 마이그레이션·복구
 

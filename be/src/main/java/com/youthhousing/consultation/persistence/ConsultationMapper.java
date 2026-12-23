@@ -66,6 +66,10 @@ public interface ConsultationMapper {
 
     List<SourceChunkRow> searchSourceChunks(@Param("query") String query, @Param("focus") String focus, @Param("limit") int limit);
 
+    /** 전문검색이 비었을 때의 대체 검색: 검색어가 제목·위치·본문에 글자 그대로 들어 있는 정도로 순위를 매긴다. keywords는 비어 있으면 안 된다. */
+    List<SourceChunkRow> searchSourceChunksByKeywords(@Param("keywords") List<String> keywords,
+                                                     @Param("focus") String focus, @Param("limit") int limit);
+
     // ── 근거 자료 ──
     List<SourceChunkRow> findSourceChunks(@Param("limit") int limit);
 }

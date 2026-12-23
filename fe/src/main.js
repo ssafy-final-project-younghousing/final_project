@@ -4,6 +4,7 @@ import './assets/skeleton.css'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 
+import { installRouteRecovery } from './router/recovery.js'
 import App from './App.vue'
 import router, { installAuthNavigation } from './router/index.js'
 import { configureHttpAuth } from './api/http.js'
@@ -20,6 +21,7 @@ configureHttpAuth(auth, () => {
   void router.replace({ name: 'login', query: { redirect } })
 })
 installAuthNavigation(router, auth)
+installRouteRecovery(router)
 app.use(router)
 
 app.mount('#app')

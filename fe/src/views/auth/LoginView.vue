@@ -3,7 +3,6 @@ import { ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { startKakaoLogin } from '../../auth/kakao.js'
 import { safeRedirect } from '../../router/index.js'
-import brandSymbol from '../../assets/brand-symbol.png'
 import kakaoMark from '../../assets/kakao-mark.svg'
 
 const route = useRoute()
@@ -30,7 +29,7 @@ function login() {
 
 <template>
   <section class="auth-panel" aria-labelledby="login-title">
-    <img :src="brandSymbol" class="auth-symbol" alt="" width="64" height="64" />
+    <img src="/house-key.svg" class="auth-symbol" alt="" width="64" height="64" />
     <div>
       <h1 id="login-title">나의 집, 안심의 시작</h1>
       <p class="auth-description">

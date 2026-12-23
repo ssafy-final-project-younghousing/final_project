@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 9 200 200" width="200" height="200" fill="none">
+<defs>
+<radialGradient id="clayCream" cx="38%" cy="28%" r="72%">
+  <stop offset="0%" stop-color="#fffcf7" />
+  <stop offset="68%" stop-color="#f9ecd9" />
+  <stop offset="100%" stop-color="#e7d6be" />
+</radialGradient>
+<linearGradient id="clayNavy" x1="150" y1="70" x2="290" y2="150" gradientUnits="userSpaceOnUse">
+  <stop offset="0%" stop-color="#3c6099" />
+  <stop offset="52%" stop-color="#223b66" />
+  <stop offset="100%" stop-color="#172a4a" />
+</linearGradient>
+<linearGradient id="clayKey" x1="172" y1="150" x2="252" y2="195" gradientUnits="userSpaceOnUse">
+  <stop offset="0%" stop-color="#ffe066" />
+  <stop offset="60%" stop-color="#ffb81c" />
+  <stop offset="100%" stop-color="#e09100" />
+</linearGradient>
+<radialGradient id="clayBlush" cx="50%" cy="50%" r="50%">
+  <stop offset="0%" stop-color="#ff8d7d" stop-opacity="0.65" />
+  <stop offset="100%" stop-color="#ff8d7d" stop-opacity="0" />
+</radialGradient>
+</defs>
+
+
+<rect x="148" y="34" width="28" height="44" rx="9" fill="url(#clayNavy)" />
+
+
+<path
+  d="M38 96L110 38L182 96L190 168C191.5 182 180.5 194 166.5 194H53.5C39.5 194 28.5 182 30 168L38 96Z"
+  fill="url(#clayCream)"
+/>
+
+
+<path
+  d="M24 102L101 38C106.2 33.7 113.8 33.7 119 38L196 102"
+  stroke="url(#clayNavy)"
+  stroke-width="21"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+/>
+
+
+<ellipse cx="64" cy="116" rx="16" ry="11" fill="url(#clayBlush)" />
+<ellipse cx="156" cy="116" rx="16" ry="11" fill="url(#clayBlush)" />
+
+
+<g>
+  <g>
+    <ellipse cx="82" cy="100" rx="7.8" ry="9.8" fill="#1e2430" />
+    <circle cx="79.5" cy="96.5" r="2.7" fill="#ffffff" />
+  </g>
+  <g>
+    <ellipse cx="138" cy="100" rx="7.8" ry="9.8" fill="#1e2430" />
+    <circle cx="135.5" cy="96.5" r="2.7" fill="#ffffff" />
+  </g>
+</g>
+
+
+<path
+  d="M100 109C102.5 117 117.5 117 120 109"
+  stroke="#223b66"
+  stroke-width="5.2"
+  stroke-linecap="round"
+/>
+
+
+<g>
+  <path
+    d="M84 128C69.6 128 58 139.6 58 154C58 168.4 69.6 180 84 180C95.4 180 105.1 172.7 108.6 162.5H122V173.5C122 176.8 124.7 179.5 128 179.5H133C136.3 179.5 139 176.8 139 173.5V162.5H144V172.5C144 175.8 146.7 178.5 150 178.5H155C158.3 178.5 161 175.8 161 172.5V152.5C161 148.6 157.9 145.5 154 145.5H108.6C105.1 135.3 95.4 128 84 128Z"
+    fill="url(#clayKey)"
+  />
+  <path
+    d="M84 166C84 166 72 158.8 72 151.3C72 147.6 74.9 144.8 78.4 144.8C80.8 144.8 82.9 146.1 84 148C85.1 146.1 87.2 144.8 89.6 144.8C93.1 144.8 96 147.6 96 151.3C96 158.8 84 166 84 166Z"
+    fill="#ffffff"
+  />
+  <path
+    d="M36 140C41 154 53 160 66 158C72 157 75 151 73 145C71 139 64 137 56 139"
+    fill="#f8ead6"
+    stroke="#e6d3ba"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+  <path
+    d="M184 140C179 154 167 160 154 158C148 157 145 151 147 145C149 139 156 137 164 139"
+    fill="#f8ead6"
+    stroke="#e6d3ba"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+</g>
+
+</svg>

@@ -1,12 +1,22 @@
 import { fileURLToPath, URL } from 'node:url'
+import { env } from 'node:process'
 
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
-// https://vite.dev/config/
+import { kakaoDev } from './kakao-dev.mjs'
+
+const renderApi = 'https://ssafy-youth-housing-api.onrender.com'
+const target = env.VITE_API_TARGET || renderApi
 export default defineConfig({
   plugins: [
+    target === renderApi &&
+      kakaoDev(
+        target,
+        loadEnv('development', fileURLToPath(new URL('.', import.meta.url)))
+          .VITE_KAKAO_REST_API_KEY,
+      ),
     vue(),
     vueDevTools(),
   ],
@@ -22,9 +32,9 @@ export default defineConfig({
     port: 3000,
     strictPort: false,
     proxy: {
-      // be(Spring Boot, :8080)로 보낼 API 요청. fe 코드에서는 '/api/...'로만 호출하면 됨.
+      // 개발 기본값은 배포된 Render API. 로컬 BE는 명시적으로 선택한다.
       '/api': {
-        target: 'http://localhost:8080',
+        target,
         changeOrigin: true,
       },
     },

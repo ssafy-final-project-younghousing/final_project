@@ -65,6 +65,15 @@ public class AuthController {
                 .body(ApiEnvelope.ok(outcome.result()));
     }
 
+    @Operation(summary = "서버 설정으로 카카오 로그인 시작")
+    @ApiResponse(responseCode = "302", description = "카카오 인가 페이지로 이동")
+    @GetMapping("/kakao/start")
+    public ResponseEntity<Void> kakaoStart(@RequestParam("state") java.util.UUID state) {
+        return ResponseEntity.status(302)
+            .header(HttpHeaders.LOCATION, authService.authorizationUrl(state))
+            .header(HttpHeaders.CACHE_CONTROL, "no-store").build();
+    }
+
     /** 카카오가 인가 코드를 전달하는 서버 전용 콜백. 토큰 교환과 자체 JWT 발급을 모두 백엔드에서 수행한다. */
     @GetMapping("/kakao/callback")
     public ResponseEntity<Void> kakaoCallback(@RequestParam(required = false) String code,

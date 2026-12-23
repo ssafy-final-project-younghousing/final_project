@@ -68,6 +68,6 @@ class NearbyTrades {
             .filter(row -> dong.equals(row.umdName()) && parcel.equals(row.parcel()))
             .map(TradeRow::transaction)
             .sorted(Comparator.comparing(TransactionItem::dealDate).reversed().thenComparing(TransactionItem::id))
-            .filter(item -> seen.add(item.leaseType())).toList();
+            .filter(item -> seen.add(List.of(item.leaseType(), item.areaM2().stripTrailingZeros()))).toList();
     }
 }

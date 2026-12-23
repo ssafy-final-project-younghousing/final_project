@@ -138,10 +138,14 @@ describe('Feat3 actual screen flows', () => {
     await open('/leases/new?homeCardId=6')
     expect(wrapper.text()).toContain('신림동 전셋집')
     expect(wrapper.text()).not.toContain('집 카드 번호')
-    expect(wrapper.findAll('input[type="number"]')[0].element.value).toBe('48000000')
-    const dates = wrapper.findAll('input[type="date"]')
-    await dates[0].setValue('2025-01-01')
-    await dates[1].setValue('2026-12-31')
+    expect(wrapper.findAll('input')).toHaveLength(1)
+    await wrapper.get('input[type="date"]').setValue('2025-01-01')
+    await wrapper.get('form').trigger('submit')
+    await wrapper.get('input[type="date"]').setValue('2026-12-31')
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.get('input[type="number"]').element.value).toBe('48000000')
+    await wrapper.get('form').trigger('submit')
+    expect(createLease).not.toHaveBeenCalled()
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(createLease).toHaveBeenCalledWith(
@@ -186,6 +190,7 @@ describe('Feat3 actual screen flows', () => {
     )
     await open('/leases/42/edit')
     await wrapper.findAll('input[type="number"]')[0].setValue('49000000')
+    for (let i = 0; i < 3; i++) await wrapper.get('form').trigger('submit')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     getLease.mockResolvedValue({
@@ -198,8 +203,10 @@ describe('Feat3 actual screen flows', () => {
       .find((button) => button.text() === '최신 내용 불러오기')
       .trigger('click')
     await flushPromises()
-    expect(wrapper.findAll('input[type="number"]')[0].element.value).toBe('49000000')
-    expect(wrapper.findAll('input[type="number"]')[1].element.value).toBe('30000')
+    expect(wrapper.text()).toContain('보증금은 얼마인가요?')
+    expect(wrapper.get('input[type="number"]').element.value).toBe('49000000')
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.get('input[type="number"]').element.value).toBe('30000')
   })
   it('다른 계정의 계약은 수정 폼 대신 접근 불가를 보여준다', async () => {
     getLease.mockRejectedValue(
@@ -214,6 +221,11 @@ describe('Feat4 saved facts and follow-up chat', () => {
   it('프로필 상담 정보 저장은 revision을 보내고 새 상담을 만들지 않는다', async () => {
     await open('/leases/42/consultation-info')
     await wrapper.find('input[type="date"]').setValue('2026-12-25')
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.get('select').element.value).toBe('UNKNOWN')
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.get('select').element.value).toBe('JOINED')
+    expect(saveConsultationFacts).not.toHaveBeenCalled()
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(saveConsultationFacts).toHaveBeenCalledWith(8, {

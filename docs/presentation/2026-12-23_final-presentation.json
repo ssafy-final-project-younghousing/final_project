@@ -1,0 +1,359 @@
+{
+  "template": "architecture-c4",
+  "highlightWeight": "normal",
+  "meta": {
+    "eyebrow": "청년 주거 안심 AI 비서 · 최종 발표 자료",
+    "status": "[✓ 확인됨]",
+    "title": "집 선택부터 보증금 반환까지, H3 공간 엔진과 3중 AI 가드레일",
+    "subtitle": "9분 발표 + 3분 질의(총 12분) · 단일 페르소나 모바일 시연과 실측 백엔드 최적화",
+    "path": "docs/presentation/",
+    "source": "be/src/test/.../HexSpatialBenchmarkTest.java · be/AGENTS.md · deploy/README.md · changelog.md"
+  },
+  "intro": [
+    "청년 주거 문제는 집 탐색, 정책 확인, 계약 관리, 보증금 반환 상담이 서로 다른 앱과 문서로 끊어져 있다는 데서 시작합니다. 저희는 사회초년생 한 명의 주거 여정을 **집 카드 ID와 계약 ID로 끝까지 잇는** 단일 모바일 웹 서비스를 구현했습니다.",
+    "발표는 9분 안에 ==사용자 스토리(UCC 모바일 시연)==와 ==두 가지 기술 킬러 피처(H3 공간 캐시 엔진, F4 3중 가드레일 AI)==를 실측 수치로 증명하고, 3분 질의응답으로 마무리하도록 구성했습니다."
+  ],
+  "kpis": [
+    {
+      "label": "지도 DB 쿼리 절감",
+      "value": 960,
+      "unit": "→ 1회",
+      "decimals": 0,
+      "delta": "L1 Warm 0회",
+      "note": "20동 × 4유형 × 12개월 기준 실측",
+      "badge": "[✓ 확인됨]",
+      "tone": "accent",
+      "ref": "rp-quality"
+    },
+    {
+      "label": "L1 캐시 응답 시간",
+      "value": 0.28,
+      "unit": "ms",
+      "decimals": 2,
+      "delta": "기존 520.56ms",
+      "note": "로컬 JVM 실측 (예산 필터 재조회 포함)",
+      "badge": "[✓ 확인됨]",
+      "tone": "ok",
+      "ref": "rp-quality"
+    },
+    {
+      "label": "동시 100요청 DB 실행",
+      "value": 1,
+      "unit": "회",
+      "decimals": 0,
+      "delta": "99 스레드 공유",
+      "note": "Single-Flight · 81.24ms 완료",
+      "badge": "[✓ 확인됨]",
+      "tone": "ok",
+      "ref": "rp-flow"
+    },
+    {
+      "label": "발표·질의 총 시간",
+      "value": 12,
+      "unit": "분",
+      "decimals": 0,
+      "delta": "발표 9 + 질의 3",
+      "note": "UCC 3분 30초 · 기술 3분 포함",
+      "badge": "[✓ 확인됨]",
+      "tone": "muted",
+      "ref": "rp-rollout"
+    }
+  ],
+  "sections": [
+    {
+      "id": "rp-context",
+      "nav": "배경과 여정",
+      "title": "끊어진 4단계를 하나의 청년 주거 여정으로 묶는다",
+      "lead": "월세 45만 원 집이 진짜 한 달에 얼마인지부터 계약 종료 뒤 보증금을 지키는 순간까지.",
+      "takeaway": {
+        "msg": "핵심은 기능 나열이 아니라 **한 명의 청년이 겪는 시간축 연결**이다.",
+        "stats": [
+          { "value": 4, "unit": "개", "label": "연결된 핵심 도메인 (F1~F4)", "decimals": 0 }
+        ]
+      },
+      "story": [
+        "기존 부동산 서비스는 매물을 보여 준 뒤 끝나고, 정책 포털·계약서·법률 상담은 모두 사용자가 직접 값을 다시 입력해야 합니다. 저희는 사회초년생 민수라는 ==단일 페르소나의 2년==을 따라가며, 집을 고를 때 저장한 데이터가 계약과 보증금 반환 상담까지 이어지게 설계했습니다.",
+        "이번 발표에서는 서비스 전체를 관통하는 주거 안심 AI 비서의 정체성을 지키면서, 사용자가 가장 먼저 만나는 ==H3 육각형 시세 지도 + 월 예산 필터==를 킬러 피처 1번으로, 가장 위험한 순간을 지키는 ==F4 3중 가드레일 반환 상담==을 킬러 피처 2번으로 배치했습니다."
+      ],
+      "blocks": [
+        {
+          "type": "compare-ba",
+          "relation": "vs",
+          "before": {
+            "badge": "기존 경험",
+            "title": "탐색·정책·계약·상담의 단절",
+            "text": "시세 앱, 복지로, 메모장, 생성형 AI를 오가며 주소·금액·계약일·전입신고 여부를 매번 다시 입력하고 낙관적 AI 답변에 노출됩니다."
+          },
+          "after": {
+            "badge": "주거 안심 AI 비서",
+            "title": "home_card_id → lease_id 단일 데이터 흐름",
+            "text": "지도에서 예산 내 생활권을 고르면 월 부담 계산, 정책 조건 비교, 계약·입주 체크, 반환 기록과 근거 검증 AI 상담이 끊김 없이 이어집니다."
+          },
+          "lead": "발표 도입 1분에서는 문제와 해결의 대비를 한 장면으로 보여 줍니다.",
+          "follow": "이어지는 UCC 모바일 시연은 이 네 단계를 실제 화면 전환으로 증명합니다."
+        },
+        {
+          "type": "journey",
+          "steps": [
+            { "label": "F1 집 탐색", "sub": "H3 지도 · 월 예산 필터 · 부담 계산" },
+            { "label": "F2 주거 지원", "sub": "복지로·마이홈 원문 Q&A · 전후 비교" },
+            { "label": "F3 계약 관리", "sub": "입주 체크 · 이력 버전 · D-60/30/7" },
+            { "label": "F4 반환 상담", "sub": "부분 반환 기록 · 3중 가드레일 AI" }
+          ],
+          "caption": "단일 페르소나 모바일 앱 여정 (F1 → F2 → F3 → F4)",
+          "follow": "각 단계가 끝날 때 생성한 식별자와 사실값이 다음 단계의 기본 입력으로 전달되어 중복 입력을 없앱니다."
+        }
+      ]
+    },
+    {
+      "id": "rp-c4",
+      "nav": "시스템 경계",
+      "title": "도메인별 책임 경계를 나눈 클라우드 아키텍처",
+      "lead": "Feature 1은 헥사고날(Ports & Adapters), Feature 2·3·4는 MVC 계층형으로 역할을 분리했습니다.",
+      "takeaway": {
+        "msg": "**외부 인프라(Redis/Kafka) 추가 없이** 단일 Spring Boot + TiDB Cloud 안에서 공간 캐시와 AI 검증을 완결했다.",
+        "stats": [
+          { "value": 3, "unit": "티어", "label": "Vercel · Render · TiDB Cloud", "decimals": 0 }
+        ]
+      },
+      "story": [
+        "프론트엔드(Vue 3 + MapLibre GL JS + h3-js)는 Vercel에서 정적 자산과 `/api/*` 프록시를 제공하고, 백엔드(Spring Boot 4.2 + Java 21 + MyBatis)는 Render 컨테이너에서 실행됩니다. 데이터베이스는 운영 환경에서 MySQL 8.4 호환 TiDB Cloud를 사용하며, 로컬 개발은 독립 MySQL 8.4로 검증합니다.",
+        "Feature 1(`housing`)만 순수 도메인·유스케이스 경계를 지키는 ==헥사고날 아키텍처==를 적용해 `H3Core`, `Caffeine`, `MyBatis` 같은 기술 세부 사항을 모두 어댑터 바깥층에 가뒀습니다. 덕분에 아키텍처 경계 테스트(`Feature12ArchitectureTest`)로 의존성 역전을 자동으로 차단합니다."
+      ],
+      "blocks": [
+        {
+          "type": "system-scene",
+          "id": "c4-boundary",
+          "caption": "청년 주거 안심 AI 비서 컨테이너 및 외부 연동 경계",
+          "mode": "zones",
+          "zones": [
+            {
+              "id": "client",
+              "title": "Client · Vercel",
+              "nodes": [
+                { "id": "vue", "title": "Vue 3 SPA", "subtitle": "모바일 우선 여정 UI" },
+                { "id": "map", "title": "MapLibre + h3-js", "subtitle": "WebGL · Delta 캐시 · HUD" }
+              ]
+            },
+            {
+              "id": "server",
+              "title": "Backend · Render (Spring Boot 4.2)",
+              "nodes": [
+                { "id": "hex", "title": "F1 Hexagonal", "subtitle": "H3 · Caffeine · Single-Flight" },
+                { "id": "mvc", "title": "F2·3·4 MVC", "subtitle": "정책 · 계약 · 반환 · 상담" }
+              ]
+            },
+            {
+              "id": "data",
+              "title": "Data & External",
+              "nodes": [
+                { "id": "db", "title": "TiDB / MySQL 8.4", "subtitle": "Read-Model · 원문 FTS" },
+                { "id": "ext", "title": "GMS · 공공 API", "subtitle": "Responses · 실거래 · OSM" }
+              ]
+            }
+          ],
+          "edges": [
+            { "from": "map", "to": "hex", "label": "Delta / ETag" },
+            { "from": "vue", "to": "mvc", "label": "REST / JWT" },
+            { "from": "hex", "to": "db", "label": "Batch IN / L2" },
+            { "from": "mvc", "to": "ext", "label": "GMS 검증 호출" }
+          ],
+          "lead": "실선 경계는 현재 배포·구현이 완료된 경로를 나타냅니다.",
+          "follow": "지도 요청과 AI 상담은 서로 다른 장애 경계를 가지므로, 외부 LLM 지연이나 공공 API 429가 발생해도 서비스 전체 readiness는 유지됩니다."
+        }
+      ]
+    },
+    {
+      "id": "rp-flow",
+      "nav": "킬러 피처 흐름",
+      "title": "두 가지 킬러 피처가 만드는 탐색 속도와 상담 신뢰",
+      "lead": "Killer Feature 1(H3 공간 캐시 엔진)과 Killer Feature 2(F4 3중 가드레일 AI)의 내부 실행 경로.",
+      "takeaway": {
+        "msg": "H3 이산 셀 차분 로딩은 **요청 폭주와 960회 DB 병목을 동시에 제거**하고, 3중 가드레일은 **위험한 AI 낙관 답변을 강제 차단**한다.",
+        "stats": [
+          { "value": 99, "unit": "스레드", "label": "Single-Flight 결과 공유", "decimals": 0 }
+        ]
+      },
+      "story": [
+        "기존 지도는 주소 검색 전엔 정적 이미지만 보이고, 이동할 때마다 Bounding Box 전체를 재요청해 캐시가 매번 깨졌으며, 백엔드에서는 `동 20개 × 주택유형 4종 × 12개월` 조합으로 ==동일 시군구 캐시를 960번 조회하고 JSON을 960번 파싱==하고 있었습니다. 게다가 `RentCollectionService.mapRows`는 전역 `synchronized` 잠금을 잡고 있어 다른 지역 사용자까지 직렬 대기하는 구조였습니다.",
+        "저희는 이를 쿠팡·직방 수준의 공간 엔진으로 전환했습니다. 프론트엔드는 `h3-js`로 화면을 육각 셀 집합으로 쪼개 ==새로 들어온 차집합(Delta) 셀만 요청==하고, 백엔드는 `L1 Caffeine(SWR)` → `Per-Key Single-Flight` → `L2 DB Read-Model(rent_hex_summary)` → `단일 IN 배치 조회` → `HTTP ETag 304` 5계층으로 응답합니다."
+      ],
+      "blocks": [
+        {
+          "type": "signal-flow",
+          "title": "Killer Feature 1 · H3 공간 요청의 5계층 처리",
+          "steps": [
+            { "title": "1. Viewport → H3 Delta", "meta": "FE · h3-js", "text": "스크롤·핀치 줌(Lv.10~18)에 맞춰 Res 7/8 셀을 계산하고, 클라이언트 LRU에 없는 차집합 셀만 요청합니다." },
+            { "title": "2. L1 Caffeine + SWR", "meta": "BE · 0 DB Query", "text": "5,000셀 상한 메모리 캐시에서 즉시 반환하고, Soft TTL(5분) 만료 셀은 백그라운드 스레드에서 갱신합니다." },
+            { "title": "3. Per-Key Single-Flight", "meta": "BE · Stampede 방어", "text": "동일 Cold Miss 요청 100건이 동시에 몰려도 리더 1명만 DB를 읽고 99개 스레드가 Future 결과를 공유합니다." },
+            { "title": "4. L2 Read-Model & Batch IN", "meta": "MySQL · TiDB", "text": "복합 PK(resolution, property, lease, months, hex_id) 테이블에서 1쿼리로 조회하고, 미스 시 원본 캐시도 단일 IN 배치로 1회 파싱합니다." },
+            { "title": "5. Budget Filter & ETag 304", "meta": "HTTP · HUD", "text": "월 예산 하이라이트는 캐시 키에서 분리해 L1 재사용(0 DB)하고, If-None-Match 일치 시 본문 없는 304를 돌려줍니다." }
+          ],
+          "lead": "발표 중 지도 구석의 실시간 공간 캐시 HUD를 켜면, 드래그할 때 Delta 셀 수와 L1/L2 히트·DB 쿼리 0회가 실시간으로 보입니다.",
+          "follow": "두 번째 킬러 피처인 F4 보증금 반환 상담에서는 반대로 속도가 아니라 **틀린 답을 내보내지 않는 안전장치**에 집중했습니다."
+        },
+        {
+          "type": "compare-ba",
+          "relation": "vs",
+          "before": {
+            "badge": "일반 LLM 상담",
+            "title": "근거 없는 낙관적 판단 위험",
+            "text": "선순위 근저당이 있거나 전입신고가 불가능한 집인데도 \"임차권등기명령으로 청구 가능합니다\"처럼 사실과 어긋나는 답변을 생성하기 쉽습니다."
+          },
+          "after": {
+            "badge": "Killer Feature 2 · 3중 가드레일",
+            "title": "LegalAssessment → CitationVerifier → ResultGuard",
+            "text": "비동기 트랜잭션 밖에서 LLM을 호출하고, CAS 조건부 업데이트로 경쟁을 막은 뒤, 10자 이상 원문 일치 검증과 판단 하향 보정(DIFFICULT 강제)을 통과한 결과만 저장합니다."
+          },
+          "lead": "위반건축물·전입신고 불가·선순위 근저당 케이스를 비교 컷으로 제시하면 심사위원의 기억에 강하게 남습니다.",
+          "follow": "실제 법령 5개·판례 2개 원문이 Flyway 마이그레이션으로 적재되어 있어 인용이 원문과 한 글자라도 어긋나면 `CITATION_UNVERIFIED`로 차단됩니다."
+        }
+      ]
+    },
+    {
+      "id": "rp-decisions",
+      "nav": "핵심 트러블슈팅",
+      "title": "실제 코드와 배포 환경에서 마주친 5가지 기술 난제",
+      "lead": "이론이 아닌 저장소 코드와 클라우드 컨테이너에서 직접 해결한 결정 기록입니다.",
+      "takeaway": {
+        "msg": "H3 네이티브 JNI부터 TiDB 전문검색까지, **운영 환경에서 터지는 호환·동시성 문제를 근본적으로 제거**했다.",
+        "stats": [
+          { "value": 5, "unit": "건", "label": "해결한 실전 백엔드 난제", "decimals": 0 }
+        ]
+      },
+      "story": [
+        "단순 기능 구현보다 더 중요했던 것은 ==배포·동시성·정합성에서 실제로 터지는 지점==을 코드로 고치는 일이었습니다. `be/Dockerfile`이 musl libc 기반 Alpine 이미지였기 때문에 `com.uber:h3` JNI 네이티브 바이너리 충돌을 예방해 `eclipse-temurin:21-*-noble`(glibc)로 전환했습니다.",
+        "또한 TiDB Cloud 이관 중 한국어 `ngram FULLTEXT`가 지원되지 않는 문제를 프로필별 쿼리(`FTS_MATCH_WORD` + 컬럼형 복제본)로 분리해 기존 MySQL 마이그레이션과 테스트를 그대로 보존했습니다."
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "title": "발표용 트러블슈팅 매트릭스 (원인 → 해결 → 증거)",
+          "headers": ["영역", "문제 (증상)", "해결 결정", "코드·검증 근거"],
+          "rows": [
+            [
+              { "bold": true, "text": "F1 지도 병목" },
+              "20동 × 4유형 × 12개월 = 960회 DB 조회·JSON 파싱 및 전역 synchronized 대기",
+              "단일 IN 배치 + RentCollectionService L1/Single-Flight + H3 5계층 엔진",
+              { "mono": "CachedMarketAdapter / HexSpatialMarketAdapter" }
+            ],
+            [
+              { "bold": true, "text": "컨테이너 JNI" },
+              "Alpine(musl libc) 환경에서 com.uber:h3 네이티브 라이브러리 비호환 위험",
+              "Dockerfile 빌드·런타임을 glibc 기반 eclipse-temurin:21-noble로 전환",
+              { "mono": "be/Dockerfile" }
+            ],
+            [
+              { "bold": true, "text": "클라우드 DB" },
+              "MySQL 8.4 ngram FULLTEXT 쿼리가 TiDB Cloud에서 동작하지 않음",
+              "프로필 분기(FTS_MATCH_WORD)로 로컬 MySQL과 운영 TiDB 공존",
+              { "mono": "ConsultationMapper.xml" }
+            ],
+            [
+              { "bold": true, "text": "AI 비동기·경합" },
+              "수십 초 LLM 호출이 DB 커넥션을 점유하거나 재분석 결과와 덮어쓰기 충돌",
+              "트랜잭션 밖 백그라운드 실행 + startedAt 조건부 CAS 완료 처리",
+              { "mono": "ConsultationAnalysisRunner.java" }
+            ],
+            [
+              { "bold": true, "text": "금전·토큰 정합성" },
+              "동시 반환금 초과 기록·중복 클릭 및 탈취된 Refresh 토큰 재사용",
+              "SELECT FOR UPDATE + Idempotency-Key + 1회용 Rotation 전체 무효화",
+              { "mono": "RefundService / AuthService" }
+            ]
+          ],
+          "lead": "질의응답에서 백엔드 깊이를 묻는 질문이 나오면 이 표의 행 하나를 바로 근거로 답할 수 있습니다.",
+          "follow": "다음 장에서는 실제 JUnit 벤치마크로 측정한 수치 변화를 확인합니다."
+        }
+      ]
+    },
+    {
+      "id": "rp-quality",
+      "nav": "실측 검증",
+      "title": "DB 쿼리 960 → 0회, 응답 520.56ms → 0.28ms 실측",
+      "lead": "20개 법정동 × 4개 주택유형 × 12개월(월 80건, 총 3,840건 이상 실거래 픽스처) 기준 JUnit 측정 결과.",
+      "takeaway": {
+        "msg": "동시 100 스레드 폭주에도 **L2 조회 1회·배치 조회 1회·99 스레드 결과 공유**를 테스트로 증명했다.",
+        "stats": [
+          { "value": 81.24, "unit": "ms", "label": "동시 100요청 전체 완료(40ms 지연 모의)", "decimals": 2 }
+        ]
+      },
+      "story": [
+        "측정은 `HexSpatialBenchmarkTest`에서 동일한 20개 법정동(대전 중구 실제 좌표)·4개 주택유형·12개월 데이터를 놓고 5가지 경로를 비교했습니다. 원본을 매번 읽고 파싱하는 레거시 방식은 ==960회 DB 호출, 960회 JSON 파싱, 520.56ms==가 걸렸습니다.",
+        "단일 `IN` 배치로 바꾼 `dongClusters`는 ==1회 조회, 66.73ms==로 줄었고, H3 사전 집계 Read-Model(`rent_hex_summary`)에서 읽으면 ==1회 조회, 6.39ms==, L1 Caffeine 메모리 히트 시에는 ==0회 조회, 0.28ms==까지 단축됐습니다. 월 예산 필터(`50만 → 60만`)를 바꿀 때도 캐시 키에서 예산이 분리되어 있어 DB 조회는 0회입니다."
+      ],
+      "blocks": [
+        {
+          "type": "compare-bars",
+          "rows": [
+            { "label": "Legacy N×M (960 DB / 960 JSON 파싱)", "value": 520.56, "unit": "ms", "note": "20동 × 4유형 × 12개월", "kind": "before" },
+            { "label": "Batch IN dongClusters (1 DB)", "value": 66.73, "unit": "ms", "note": "−87.2%", "kind": "after" },
+            { "label": "H3 Cold 집계 + L2 저장 (2 DB)", "value": 60.78, "unit": "ms", "note": "최초 1회만", "kind": "after" },
+            { "label": "H3 L2 Read-Model (1 DB, 빈 L1)", "value": 6.39, "unit": "ms", "note": "81.5배 가속", "kind": "after" },
+            { "label": "H3 L1 Caffeine Warm (0 DB)", "value": 0.28, "unit": "ms", "note": "1,859배 가속", "kind": "after" }
+          ],
+          "max": 560,
+          "target": { "value": 50, "label": "체감 즉시 응답 기준 50ms" },
+          "ring": { "pct": 99, "label": "DB 쿼리 절감" },
+          "lead": "같은 입력 데이터에 대해 단계별 아키텍처 개선 효과를 0 기준선 막대로 비교했습니다.",
+          "follow": "특히 서버가 재시작되어 L1이 비어도 L2 Read-Model(6.39ms)이 즉시 받쳐 주므로 Cold Start 충격이 크게 줄어듭니다."
+        },
+        {
+          "type": "statement",
+          "tone": "warning",
+          "title": "측정 환경 및 한계 고지 [✓ 확인됨 / ! 미검증]",
+          "text": "위 지연시간은 MyBatis 매퍼를 인메모리 Mock으로 대체하고 실제 H3Core JNI · Jackson 3 · Caffeine · Java 21 가상 스레드로 측정한 로컬 JVM 수치입니다. 실제 TiDB Cloud 네트워크 왕복 시간(RTT)이 더해지면 DB 쿼리 수 절감(960 → 1 또는 0)의 체감 효과는 운영 환경에서 더 커지지만, 운영 실측 p95/p99는 아직 별도 수집 전입니다."
+        }
+      ]
+    },
+    {
+      "id": "rp-rollout",
+      "nav": "발표·시연 계획",
+      "title": "9분 발표 + 3분 질의, 모바일 앱 UCC와 라이브 HUD 조합",
+      "lead": "네트워크 변수 없이 매끄러운 영상(UCC)과 살아 있는 캐시 HUD 조작을 결합한 타임테이블.",
+      "takeaway": {
+        "msg": "**FE 76개 테스트·lint·빌드 및 BE 핵심 아키텍처·H3 벤치마크 통과**, 운영 배포 전 최종 시연 리허설만 남았다.",
+        "stats": [
+          { "value": 76, "unit": "개", "label": "프론트엔드 자동 테스트 통과", "decimals": 0 }
+        ]
+      },
+      "story": [
+        "15분 슬롯 중 안전하게 12분(발표 9분 + 질의 3분)을 목표로 잡았습니다. 모바일 프레임(390×844) UCC로 F1→F2→F3→F4 단일 페르소나 여정을 매끈하게 보여 준 뒤, 킬러 피처 1번 구간에서 ==스크롤 줌 · 지도 스타일 전환 · 월 예산 필터 · 실시간 공간 캐시 HUD==를 직접 시연하거나 고프레임 영상으로 보여 줍니다.",
+        "발표 마지막에는 실제 배포 URL QR코드(Vercel / Render / TiDB Cloud)와 Q&A 방어 카드를 띄워 심사위원이 직접 열어 볼 수 있게 마무리합니다."
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "title": "12분 최종 발표 타임테이블 (9분 발표 + 3분 질의)",
+          "headers": ["구간", "소요", "핵심 메시지", "연출 방식"],
+          "rows": [
+            ["0:00 – 1:00", "1분", "월세 45만 원 집의 진짜 비용과 단절 문제", "타이틀 · Hook 질문"],
+            ["1:00 – 4:30", "3분 30초", "민수의 2년: F1 → F2 → F3 → F4 자연 연결", "모바일 390×844 UCC"],
+            ["4:30 – 6:15", "1분 45초", "Killer Feature 1: H3 지도 · 예산 필터 · 5계층 캐시", "아키텍처 + 실시간 HUD"],
+            ["6:15 – 7:30", "1분 15초", "Killer Feature 2: 3중 가드레일 + 배포 트러블슈팅", "일반 LLM vs 서버 보정"],
+            ["7:30 – 9:00", "1분 30초", "실측 벤치마크 · 테스트 지표 · QR 클로징", "수치 요약 + 배포 링크"],
+            ["9:00 – 12:00", "3분", "동시성 · JNI · TiDB · AI 신뢰성 질의응답", "Q&A 방어 카드"]
+          ],
+          "lead": "시간 초과를 막기 위해 시연 중 Render 콜드스타트 위험은 사전 헬스체크와 UCC 백업으로 이중 방어합니다.",
+          "follow": "상세 장면별 나레이션과 심사위원 예상 질문 6선 답변은 함께 생성한 대본 문서를 참고하세요."
+        }
+      ]
+    }
+  ],
+  "outro": [
+    { "h": "마무리 메시지" },
+    "청년 주거 안심 AI 비서는 집을 고르는 순간의 **숫자와 예산 판단(H3 공간 엔진)**, 그리고 계약이 끝나는 순간의 **보증금과 법적 근거 보호(3중 AI 가드레일)**를 하나의 데이터 흐름으로 묶었습니다.",
+    "발표 전 체크: 운영 DB(TiDB) 대상 Flyway `V406` 반영 여부와 시연 지역(대전 중구 태평동 등) 실거래 데이터 적재 상태를 리허설에서 마지막으로 확인하세요."
+  ],
+  "references": [
+    { "title": "H3 Hexagonal Hierarchical Spatial Index", "url": "https://h3geo.org/", "note": "Uber 공식 공간 인덱스 문서" },
+    { "title": "MapLibre GL JS", "url": "https://maplibre.org/", "note": "WebGL 벡터·래스터 지도 엔진" },
+    { "title": "Caffeine Java Caching Library", "url": "https://github.com/ben-manes/caffeine", "note": "JVM L1 인메모리 캐시" },
+    { "title": "배포 환경 및 로컬 시연 안내", "url": "https://ssafy-youth-housing.vercel.app", "note": "Vercel 프론트엔드 운영 URL" }
+  ],
+  "notes": [
+    "실측 수치는 HexSpatialBenchmarkTest 출력값 기준이며 임의 추정치를 포함하지 않았습니다.",
+    "커밋·푸시는 사용자 검토 후 별도로 진행합니다."
+  ],
+  "footer": "청년 주거 안심 AI 비서 · 2026-12-23 최종 발표 덱 (Editorial White)"
+}

@@ -1,7 +1,8 @@
 <script setup>
+import RegionalSupportLink from '../../components/housing/RegionalSupportLink.vue'
 import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { getHome, compareHome, deleteHome } from '../../api/housing.js'
 import { useResource } from '../../composables/useResource.js'
 import { useHousingStore } from '../../stores/housing.js'
@@ -27,6 +28,10 @@ const deleting = ref(false),
   confirmDelete = ref(null),
   deleteError = ref(null)
 const card = computed(() => detail.data.value?.card)
+onBeforeRouteLeave((to) => {
+  if (['support-profile', 'policies'].includes(to.name) && card.value)
+    store.exploreSupport(card.value, route.fullPath)
+})
 watch(card, (value) => {
   if (value) {
     store.expense.monthlyRentManwon = value.monthlyRentManwon
@@ -150,6 +155,7 @@ async function remove() {
             :to="{ name: 'housing-consult', params: { homeCardId: id } }"
             >주거비 상담 →</RouterLink
           >
+          <RegionalSupportLink :address="card?.addressText" />
           <hr />
           <h3>이 집으로 계약하기로 했다면</h3>
           <RouterLink

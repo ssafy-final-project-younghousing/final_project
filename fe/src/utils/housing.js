@@ -47,3 +47,15 @@ export function expenseDraftForHome(detail) {
     incomeBand: saved?.incomeBand ?? null,
   }
 }
+
+export function formatHousingAmount(value) {
+  if (value === '' || value == null || !Number.isFinite(Number(value)) || value < 0) return ''
+  const eok = Math.floor(value / 10000)
+  const rest = value % 10000
+  if (Number(value) === 0) return '0원'
+  return (
+    (eok ? eok.toLocaleString('ko-KR') + '억 ' : '') +
+    (rest ? rest.toLocaleString('ko-KR') + '만 ' : '') +
+    '원'
+  )
+}

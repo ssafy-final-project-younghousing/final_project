@@ -3,8 +3,6 @@ WORKDIR /workspace
 COPY package*.json ./
 RUN npm ci
 COPY . .
-ARG VITE_KAKAO_REST_API_KEY
-ARG VITE_KAKAO_REDIRECT_URI
 RUN npm run build
 
 FROM nginx:stable-alpine

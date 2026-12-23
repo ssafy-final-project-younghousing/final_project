@@ -1,4 +1,5 @@
 <script setup>
+import { citationLabel } from '../../utils/supportQuestion.js'
 import LoadingSkeleton from '../common/LoadingSkeleton.vue'
 import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -135,7 +136,7 @@ function submitBriefing() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {{ c.sectionLabel }} ↗
+                  {{ citationLabel(c.sectionLabel) }} ↗
                 </a>
               </div>
             </div>

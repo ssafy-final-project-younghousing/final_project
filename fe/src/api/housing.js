@@ -38,3 +38,27 @@ export const getTransactions = (bjdCode, values, signal) =>
 
 export const getDongClusters = (bounds, signal) =>
   request('/map/dong-clusters' + query(bounds), { signal })
+
+export async function getHexClusters(params, { signal, etag } = {}) {
+  const headers = new Headers({ Accept: 'application/json' })
+  if (etag) headers.set('If-None-Match', etag)
+  const response = await fetch('/api/map/hex-clusters' + query(params), {
+    method: 'GET',
+    credentials: 'same-origin',
+    headers,
+    signal,
+  })
+  if (response.status === 304) {
+    return { notModified: true, etag: response.headers.get('ETag') || etag }
+  }
+  const envelope = await response.json().catch(() => null)
+  signal?.throwIfAborted()
+  if (!response.ok || !envelope || !Object.hasOwn(envelope, 'data')) {
+    throw new Error(envelope?.error?.message || '생활권 육각 시세를 불러오지 못했어요.')
+  }
+  return {
+    notModified: false,
+    etag: response.headers.get('ETag') || envelope.data.diagnostics?.etag || null,
+    data: envelope.data,
+  }
+}

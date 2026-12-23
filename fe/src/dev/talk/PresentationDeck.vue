@@ -1,4 +1,9 @@
 <script setup>
+function bindFrameKeys(event) {
+  const frame = event.target
+  // 카카오 등 외부 페이지에는 키보드 이벤트를 연결하지 않는다.
+  frame.contentDocument?.defaultView?.addEventListener('keydown', key)
+}
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { slides, milestones } from './slides.js'
 const index = ref(0),
@@ -74,11 +79,11 @@ onUnmounted(() => {
             name="housing-talk"
             :src="slide.path"
             :title="slide.label"
-            @load="$event.target.contentWindow.addEventListener('keydown', key)"
+            @load="bindFrameKeys"
           ></iframe>
         </div>
         <figcaption>
-          {{ slide.path ? '직접 조작 가능 · 개발용 목 데이터' : '모바일 웹 캡처 · 로컬 시연' }}
+          {{ slide.path ? '실제 계정 · 변경 사항이 서버에 저장됩니다' : '모바일 웹 캡처 · 로컬 시연' }}
         </figcaption>
       </figure>
       <div v-else-if="slide.chart">

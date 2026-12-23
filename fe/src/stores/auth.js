@@ -1,7 +1,6 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { presenting, developerMockMode, setDeveloperMockMode } from '../dev/session.js'
-import { endSession, getMe, kakaoLogin, refreshAccess, updateMe, withdraw } from '../api/auth.js'
+import { endSession, getMe, refreshAccess, updateMe, withdraw } from '../api/auth.js'
 
 function configuredLocalDevUserId() {
   const id = import.meta.env.DEV ? Number(import.meta.env.VITE_DEV_USER_ID || 0) : 0
@@ -21,28 +20,22 @@ export const useAuthStore = defineStore('auth', () => {
   const sessionVersion = ref(0)
   const tokenVersion = ref(0)
   const signingOut = ref(false)
-  const devUserId = computed(() =>
-    status.value === 'authenticated' && !accessToken.value && !developerMockMode.value
-      ? configuredLocalDevUserId()
-      : null,
-  )
+  const devUserId = ref(null)
   const canRefresh = computed(
-    () =>
-      status.value === 'authenticated' &&
-      !signingOut.value &&
-      !devUserId.value &&
-      !developerMockMode.value,
+    () => status.value === 'authenticated' && !signingOut.value && !devUserId.value,
   )
   let restoreFlight
   let refreshFlight
   let logoutFlight
 
   function setAccessToken(token) {
+    if (token) devUserId.value = null
     accessToken.value = token
     tokenVersion.value += 1
   }
 
   function clearSession() {
+    devUserId.value = null
     sessionVersion.value += 1
     setAccessToken(null)
     user.value = null
@@ -67,18 +60,17 @@ export const useAuthStore = defineStore('auth', () => {
   function restore() {
     if (restoreFlight) return restoreFlight
     if (status.value !== 'unknown') return Promise.resolve()
-    const realApiUserId = presenting ? null : configuredLocalDevUserId()
+    const localId = configuredLocalDevUserId()
     if (
-      import.meta.env.DEV &&
-      realApiUserId &&
-      (localStorage.getItem('housing-dev-real-api-v1') === 'on' ||
-        (import.meta.env.VITE_LOCAL_API === 'true' && !localStorage.getItem('housing-dev-real-api-v1') && !developerMockMode.value))
+      localId &&
+      import.meta.env.VITE_LOCAL_API === 'true' &&
+      localStorage.getItem('housing-dev-real-api-v1') !== 'oauth'
     ) {
-      setDeveloperMockMode(false)
-      status.value = 'authenticated'
+      devUserId.value = localId
       restoreFlight = getMe()
         .then((profile) => {
           user.value = profile
+          status.value = 'authenticated'
         })
         .catch(() => {
           clearSession()
@@ -88,23 +80,6 @@ export const useAuthStore = defineStore('auth', () => {
         })
       return restoreFlight
     }
-    if (
-      import.meta.env.DEV &&
-      (developerMockMode.value ||
-        (realApiUserId && !localStorage.getItem('housing-dev-real-api-v1')))
-    ) {
-      restoreFlight = import('../dev/mockApi.js')
-        .then((mock) => {
-          if (!developerMockMode.value) mock.activateMockMode()
-          user.value = mock.mockSession()
-          status.value = user.value ? 'authenticated' : 'anonymous'
-        })
-        .finally(() => {
-          restoreFlight = undefined
-        })
-      return restoreFlight
-    }
-
     const version = sessionVersion.value
     restoreFlight = (async () => {
       try {
@@ -123,63 +98,8 @@ export const useAuthStore = defineStore('auth', () => {
     return restoreFlight
   }
 
-  async function enterDeveloperMode(options) {
-    if (!import.meta.env.DEV || presenting) return
-    const mock = await import('../dev/mockApi.js')
-    const profile = mock.activateMockMode(options)
-    localStorage.removeItem('housing-dev-real-api-v1')
-    sessionVersion.value += 1
-    setAccessToken(null)
-    user.value = profile
-    status.value = 'authenticated'
-  }
-
-  async function leaveDeveloperMode(useLocal = true) {
-    if (!import.meta.env.DEV || presenting) return
-    setDeveloperMockMode(false)
-    localStorage.setItem('housing-dev-real-api-v1', useLocal ? 'on' : 'oauth')
-    const userId = configuredLocalDevUserId()
-    if (!useLocal || !userId) {
-      clearSession()
-      return
-    }
-    sessionVersion.value += 1
-    setAccessToken(null)
-    user.value = { userId, nickname: '로컬 개발 사용자' }
-    status.value = 'authenticated'
-    try {
-      user.value = await getMe()
-    } catch (error) {
-      clearSession()
-      throw error
-    }
-  }
-
-  async function login(authorizationCode, redirectUri) {
-    const data = await withCookieLock(() => kakaoLogin(authorizationCode, redirectUri))
-    sessionVersion.value += 1
-    setAccessToken(data.accessToken)
-    user.value = data.user
-    status.value = 'authenticated'
-    return data.isNewUser
-  }
-
-  function acceptAccessToken(accessToken, isNewUser = false) {
-    sessionVersion.value += 1
-    setAccessToken(accessToken)
-    status.value = 'authenticated'
-    void getMe().then((profile) => { user.value = profile }).catch(() => clearSession())
-    return isNewUser
-  }
-
   function logout() {
     if (logoutFlight) return logoutFlight
-    if (import.meta.env.DEV && developerMockMode.value) {
-      return import('../dev/mockApi.js').then((mock) => {
-        mock.signOutMock()
-        clearSession()
-      })
-    }
     if (devUserId.value) {
       localStorage.setItem('housing-dev-real-api-v1', 'oauth')
       clearSession()
@@ -218,9 +138,6 @@ export const useAuthStore = defineStore('auth', () => {
 
   return {
     accessToken,
-    developerMode: developerMockMode,
-    enterDeveloperMode,
-    leaveDeveloperMode,
     devUserId,
     user,
     status,
@@ -230,8 +147,6 @@ export const useAuthStore = defineStore('auth', () => {
     clearSession,
     refresh,
     restore,
-    login,
-    acceptAccessToken,
     logout,
     updateNickname,
     withdrawAccount,

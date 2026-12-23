@@ -29,6 +29,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** 검색·좌표는 OSM·Photon을 사용하고 국내 법정동 코드·수동 지번을 검증한다. */
@@ -57,8 +58,15 @@ public class KakaoAddressAdapter implements GeocodingPort {
 
     public AddressResult search(String query, int size) {
         var items = new LinkedHashMap<String, AddressItem>();
+        // Preserve verified lot numbers for the building ledger. A street centroid is not a parcel.
+        var domestic = domesticSearch(query, size);
+        if (domestic.items().stream().anyMatch(AddressItem::isDetailedParcel)) {
+            return domestic;
+        }
+        for (var item : domestic.items()) items.put(item.addressText(), item);
         var features = openSearch.search(query, size, "&bbox=124,33,132,39").path("features");
         for (var feature : features) {
+            if (items.size() >= size) break;
             var property = feature.path("properties");
             if (!"KR".equalsIgnoreCase(property.path("countrycode").asText())) continue;
             String city = property.path("city").asText("");
@@ -128,7 +136,7 @@ public class KakaoAddressAdapter implements GeocodingPort {
                 "https://developers.kakao.com/docs/ko/local/dev-guide");
             items.add(
                 new AddressItem(
-                    item.path("address_name").asText(),
+                    address.path("address_name").asText(item.path("address_name").asText()),
                     road.path("address_name").asText(null),
                     road.path("building_name").asText(null),
                     bjd,
@@ -178,26 +186,60 @@ public class KakaoAddressAdapter implements GeocodingPort {
 
     public NearbyPlaces nearby(
         BigDecimal latitude, BigDecimal longitude, String category, int radius) {
-        String endpoint = "APT".equals(category)
-            ? "https://dapi.kakao.com/v2/local/search/keyword.json?query=" + URLEncoder.encode("아파트", StandardCharsets.UTF_8)
+        String keyword = switch (category) {
+            case "APT" -> "아파트";
+            case "OFFICETEL" -> "오피스텔";
+            default -> null;
+        };
+        String endpoint = keyword != null
+            ? "https://dapi.kakao.com/v2/local/search/keyword.json?query=" + URLEncoder.encode(keyword, StandardCharsets.UTF_8)
             : "https://dapi.kakao.com/v2/local/search/category.json?category_group_code=" + category;
-        var data = fetchUrl(endpoint + "&x=" + longitude + "&y=" + latitude + "&radius=" + radius
-            + "&sort=distance&size=15");
-        var items = new ArrayList<NearbyPlaces.Place>();
-        for (var item : data.path("documents")) {
-            if ("APT".equals(category) && (!item.path("category_name").asText("").contains("주거시설")
-                || !item.path("category_name").asText("").contains("아파트")
-                || item.path("place_name").asText("").matches(".*(상가|정문|후문|관리사무소).*"))) continue;
-            items.add(new NearbyPlaces.Place(
-                item.path("id").asText(), item.path("place_name").asText(),
-                item.path("road_address_name").asText("").isBlank()
-                    ? item.path("address_name").asText() : item.path("road_address_name").asText(),
-                new BigDecimal(item.path("y").asText()), new BigDecimal(item.path("x").asText()),
-                item.path("distance").asInt(), "https://place.map.kakao.com/" + item.path("id").asText()));
+        String base = endpoint + "&x=" + longitude + "&y=" + latitude + "&radius=" + radius + "&size=15";
+        var unique = new LinkedHashMap<String, NearbyPlaces.Place>();
+        boolean more = false;
+        // A distance page also contains entrances, shops and individual blocks.
+        // Supplement it with subsequent pages and relevance-ranked complexes.
+        var sorts = keyword == null ? List.of("distance") : List.of("distance", "accuracy");
+        for (String sort : sorts) {
+            int pages = keyword != null && "distance".equals(sort) ? 3 : 1;
+            for (int page = 1; page <= pages; page++) {
+                JsonNode data;
+                try {
+                    data = fetchUrl(base + "&sort=" + sort + "&page=" + page);
+                } catch (BusinessException unavailable) {
+                    if (unique.isEmpty()) throw unavailable;
+                    more = true;
+                    break;
+                }
+                for (var item : data.path("documents")) {
+                    String name = item.path("place_name").asText("");
+                    if (keyword != null && (!item.path("category_name").asText("").endsWith(keyword)
+                        || name.matches(".*(상가|정문|후문|관리사무소|예정).*"))) continue;
+                    String id = item.path("id").asText();
+                    String address = keyword != null || item.path("road_address_name").asText("").isBlank()
+                        ? item.path("address_name").asText() : item.path("road_address_name").asText();
+                    unique.putIfAbsent(id, new NearbyPlaces.Place(id, name, address,
+                        new BigDecimal(item.path("y").asText()), new BigDecimal(item.path("x").asText()),
+                        item.path("distance").asInt(), "https://place.map.kakao.com/" + id));
+                }
+                if (data.path("meta").path("is_end").asBoolean(true)) break;
+                if (page == pages) more = true;
+            }
         }
-        items.sort(Comparator.comparingInt(NearbyPlaces.Place::distanceMeters));
-        return new NearbyPlaces(
-            category, items, !data.path("meta").path("is_end").asBoolean(true), "KAKAO_LOCAL");
+        int limit = keyword == null ? 15 : 30;
+        var items = unique.values().stream()
+            .sorted(Comparator.comparingInt(NearbyPlaces.Place::distanceMeters)).limit(limit).toList();
+        return new NearbyPlaces(category, items, more || unique.size() > limit, "KAKAO_LOCAL");
+    }
+
+    String districtCode(String dong) {
+        for (var doc : fetch(dong, 5).path("documents")) {
+            var address = doc.path("address");
+            String code = address.path("b_code").asText("");
+            if (dong.equals(address.path("address_name").asText()) && code.matches("[0-9]{10}"))
+                return code.substring(0, 5);
+        }
+        return null;
     }
 
     private JsonNode fetch(String query, int size) {

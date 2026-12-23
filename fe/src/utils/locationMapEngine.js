@@ -19,7 +19,7 @@ export async function createLocationMap(element, coordinates, explore, signal) {
         container: element,
         style: 'https://tiles.openfreemap.org/styles/positron',
         center: [longitude, latitude],
-        zoom: explore && coordinates.precision === 'DONG_CENTER' ? 13 : 15,
+        zoom: explore && coordinates.precision === 'DONG_CENTER' ? 14.4 : 15,
         scrollZoom: false,
         dragRotate: false,
         pitchWithRotate: false,
@@ -44,6 +44,10 @@ export async function createLocationMap(element, coordinates, explore, signal) {
       const pin = new gl.Marker({ color: '#3157e8' }).setLngLat([longitude, latitude]).addTo(map)
       return {
         provider: 'MapLibre · OpenFreeMap',
+        recenter(lat, lng) {
+          pin.setLngLat([lng, lat])
+          map.jumpTo({ center: [lng, lat] })
+        },
         addOverlay(lat, lng, content) {
           const wrapper = document.createElement('div')
           wrapper.className = 'location-poi-icon'
@@ -53,7 +57,11 @@ export async function createLocationMap(element, coordinates, explore, signal) {
             .addTo(map)
         },
         focus(lat, lng) {
-          map.easeTo({ center: [lng, lat], zoom: 16 })
+          map.easeTo({
+            center: [lng, lat],
+            zoom: Math.max(16, map.getZoom()),
+            duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500,
+          })
         },
         bounds() {
           const b = map.getBounds()
@@ -81,7 +89,7 @@ export async function createLocationMap(element, coordinates, explore, signal) {
   const L = module.default || module
   const map = L.map(element, { scrollWheelZoom: false, zoomControl: true }).setView(
     [latitude, longitude],
-    explore && coordinates.precision === 'DONG_CENTER' ? 13 : 15,
+    15,
   )
   // 일반 브라우저 캐시와 Referer를 유지하며 현재 뷰포트만 요청합니다. 사전 수집/오프라인 저장 없음.
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -90,7 +98,7 @@ export async function createLocationMap(element, coordinates, explore, signal) {
     attribution:
       '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
   }).addTo(map)
-  L.circleMarker([latitude, longitude], {
+  const pin = L.circleMarker([latitude, longitude], {
     radius: 9,
     color: '#ffffff',
     weight: 3,
@@ -99,6 +107,10 @@ export async function createLocationMap(element, coordinates, explore, signal) {
   }).addTo(map)
   return {
     provider: 'OpenStreetMap',
+    recenter(lat, lng) {
+      pin.setLatLng([lat, lng])
+      map.panTo([lat, lng], { animate: false })
+    },
     addOverlay(lat, lng, content) {
       const marker = L.marker([lat, lng], {
         icon: L.divIcon({ html: content, className: 'location-poi-icon', iconSize: null }),
@@ -107,7 +119,9 @@ export async function createLocationMap(element, coordinates, explore, signal) {
       return { remove: () => marker.remove() }
     },
     focus(lat, lng) {
-      map.setView([lat, lng], 16)
+      map.setView([lat, lng], Math.max(map.getZoom(), 16), {
+        animate: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      })
     },
     bounds() {
       const bounds = map.getBounds(),

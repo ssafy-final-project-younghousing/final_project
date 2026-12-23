@@ -18,10 +18,41 @@ const target = ref(null),
   mapLoading = ref(false)
 const message = ref('주소를 선택하면 위치를 확인할 수 있어요.'),
   clusterMessage = ref('')
-const category = ref('APT'),
-  places = ref([]),
+const category = defineModel('category', { default: 'APT' })
+const origin = ref(null)
+const radius = computed(() => (category.value === 'OFFICETEL' ? 2000 : 1000))
+const residential = computed(() => ['APT', 'OFFICETEL'].includes(category.value))
+const selected = ref('')
+function tradeFor(place) {
+  return place.trades?.find((t) => t.leaseType === props.leaseType)
+}
+function price(place) {
+  const t = tradeFor(place)
+  if (!t) return ''
+  const deposit = t.depositManwon.toLocaleString('ko-KR')
+  return t.leaseType === 'JEONSE'
+    ? '전세 ' + deposit + '만'
+    : '월세 ' + deposit + ' / ' + t.monthlyRentManwon + '만'
+}
+function pick(place) {
+  focusPlace(place)
+  if (!residential.value) return
+  selected.value = place.id
+  showPlaces()
+  emit('select-place', {
+    ...place,
+    propertyType: category.value === 'APT' ? 'APARTMENT' : 'OFFICETEL',
+  })
+}
+const places = ref([]),
   placesBusy = ref(false),
   placesError = ref('')
+const highlights = computed(() =>
+  residential.value
+    ? places.value.toSorted((a, b) => Number(Boolean(tradeFor(b))) - Number(Boolean(tradeFor(a))))
+    : [],
+)
+defineExpose({ highlights, pick, price, tradeFor })
 const placeSource = ref('')
 const mapLink = computed(
   () =>
@@ -30,6 +61,7 @@ const mapLink = computed(
 )
 const categories = [
   ['APT', '아파트'],
+  ['OFFICETEL', '오피스텔'],
   ['SW8', '지하철'],
   ['CS2', '편의점'],
   ['MT1', '마트'],
@@ -47,6 +79,34 @@ function focusPlace(place) {
     map.focus(place.latitude, place.longitude)
   }
 }
+// Give the selected building and reported prices priority. The full list stays accessible below.
+let frame
+function layoutMarkers() {
+  cancelAnimationFrame(frame)
+  frame = requestAnimationFrame(() => {
+    if (!target.value || !residential.value) return
+    const nodes = [...target.value.querySelectorAll('.building-marker')]
+    const rank = (node) =>
+      node.getAttribute('aria-pressed') === 'true' ? 2 : node.querySelector('strong') ? 1 : 0
+    nodes.sort((a, b) => rank(b) - rank(a))
+    nodes.forEach((node) => node.classList.remove('compact-marker'))
+    const bounds = nodes.map((node) => node.getBoundingClientRect())
+    const used = []
+    bounds.forEach((r, i) => {
+      if (
+        used.some(
+          (b) =>
+            r.left < b.right + 4 &&
+            r.right + 4 > b.left &&
+            r.top < b.bottom + 4 &&
+            r.bottom + 4 > b.top,
+        )
+      ) {
+        nodes[i].classList.add('compact-marker')
+      } else used.push(r)
+    })
+  })
+}
 function showPlaces() {
   clearPlaces()
   if (!ready.value || !map) return
@@ -55,9 +115,21 @@ function showPlaces() {
     button.type = 'button'
     button.className = 'location-map-cluster'
     button.textContent = place.name
-    button.addEventListener('click', () => { focusPlace(place); if (category.value === 'APT') emit('select-place', place) })
+    button.setAttribute('aria-label', place.name + ' ' + price(place))
+    button.title = place.name + ' ' + price(place)
+    if (residential.value) {
+      button.classList.add('building-marker')
+      button.setAttribute('aria-pressed', String(selected.value === place.id))
+      if (price(place)) {
+        const amount = document.createElement('strong')
+        amount.textContent = price(place)
+        button.append(amount)
+      }
+    }
+    button.addEventListener('click', () => pick(place))
     placeMarkers.push(map.addOverlay(place.latitude, place.longitude, button))
   })
+  layoutMarkers()
 }
 async function loadPlaces() {
   placesController?.abort()
@@ -73,10 +145,10 @@ async function loadPlaces() {
     const result = await request(
       '/places/nearby' +
         query({
-          latitude: coordinates.value.latitude,
-          longitude: coordinates.value.longitude,
+          latitude: origin.value.latitude,
+          longitude: origin.value.longitude,
           category: category.value,
-          radius: 1000,
+          radius: radius.value,
         }),
       { signal: abort.signal },
     )
@@ -90,7 +162,22 @@ async function loadPlaces() {
     if (!abort.signal.aborted) placesBusy.value = false
   }
 }
-watch(category, loadPlaces)
+watch(category, () => {
+  selected.value = ''
+  loadPlaces()
+})
+watch(() => props.leaseType, showPlaces)
+function refreshCenter() {
+  if (!ready.value || !map || !origin.value || !coordinates.value) return
+  const b = map.bounds()
+  const latitude = (b.swLat + b.neLat) / 2,
+    longitude = (b.swLng + b.neLng) / 2
+  if (Math.hypot(latitude - origin.value.latitude, longitude - origin.value.longitude) < 0.001)
+    return
+  if (latitude < 33 || latitude > 39 || longitude < 124 || longitude > 132) return
+  origin.value = { latitude, longitude }
+  void loadPlaces()
+}
 let controller,
   observer,
   map,
@@ -104,6 +191,7 @@ function clearOverlays() {
   overlays = []
 }
 function releaseMap() {
+  cancelAnimationFrame(frame)
   observer?.disconnect()
   clusterController?.abort()
   clearTimeout(clusterTimer)
@@ -153,16 +241,24 @@ watch(
   () => props.address,
   (address, _previous, onCleanup) => {
     controller?.abort()
-    releaseMap()
+    if (!address || !ready.value) releaseMap()
+    else {
+      clearTimeout(clusterTimer)
+      clusterController?.abort()
+      placesController?.abort()
+      clearOverlays()
+      clearPlaces()
+    }
     const abort = new AbortController()
     controller = abort
-    ready.value = false
+    ready.value = Boolean(map)
     mapLoading.value = Boolean(address)
     coordinates.value = null
     placeSource.value = ''
     places.value = []
     placesError.value = ''
     placesBusy.value = false
+    selected.value = ''
     clusterMessage.value = ''
     message.value = address ? '위치를 확인하고 있어요.' : '주소를 선택하면 위치를 확인할 수 있어요.'
     if (!address) return
@@ -172,8 +268,13 @@ watch(
           signal: abort.signal,
         })
         if (abort.signal.aborted || disposed) return
-        coordinates.value = result
+        origin.value = coordinates.value = result
         void loadPlaces()
+        if (map) {
+          map.recenter(result.latitude, result.longitude)
+          message.value = map.provider + ' 지도 · 주소 검색 결과 위치'
+          return
+        }
         const engine = await createLocationMap(target.value, result, props.explore, abort.signal)
         if (abort.signal.aborted || disposed || !target.value) {
           engine?.destroy()
@@ -182,20 +283,29 @@ watch(
         map = engine
         observer = new ResizeObserver(() => {
           map?.resize()
+          layoutMarkers()
         })
         observer.observe(target.value)
         ready.value = true
         message.value = map.provider + ' 지도 · 주소 검색 결과 위치'
         showPlaces()
         idle = () => {
+          layoutMarkers()
           clearTimeout(clusterTimer)
-          clusterTimer = setTimeout(loadClusters, 250)
+          clusterTimer = setTimeout(() => {
+            refreshCenter()
+            loadClusters()
+          }, 420)
         }
         if (props.explore) {
           map.onIdle(idle)
           void loadClusters()
         }
       } catch {
+        if (!abort.signal.aborted && map && !coordinates.value) {
+          releaseMap()
+          ready.value = false
+        }
         if (!abort.signal.aborted)
           message.value = coordinates.value
             ? '확인된 위치는 지도 링크에서 열 수 있어요.'
@@ -218,8 +328,21 @@ onScopeDispose(() => {
 })
 </script>
 <template>
-  <figure class="location-map" :class="{ 'map-ready': ready }">
-    <div v-if="mapLoading" class="map-skeleton"><LoadingSkeleton layout="map" label="지도와 주소 위치를 불러오고 있어요." /></div>
+  <div v-if="explore" class="place-categories" aria-label="지도에 표시할 장소">
+    <button
+      v-for="[code, label] in categories"
+      :key="code"
+      type="button"
+      :aria-pressed="category === code"
+      @click="category = code"
+    >
+      {{ label }}
+    </button>
+  </div>
+  <figure class="location-map" :class="{ explore, 'map-ready': ready, reserving: mapLoading }">
+    <div v-if="mapLoading && !ready" class="map-skeleton">
+      <LoadingSkeleton layout="map" label="지도와 주소 위치를 불러오고 있어요." />
+    </div>
     <div ref="target" class="location-map-canvas" aria-label="선택한 주소의 실제 위치" />
     <div v-if="!mapLoading && !ready && coordinates" class="map-location">
       <strong>{{ coordinates.addressText }}</strong>
@@ -227,7 +350,12 @@ onScopeDispose(() => {
         >OpenStreetMap에서 위치 보기 ↗</a
       >
     </div>
-    <img v-else-if="!mapLoading && !ready" :src="mapPreview" alt="지도 미리보기 예시" loading="lazy" />
+    <img
+      v-else-if="!mapLoading && !ready"
+      :src="mapPreview"
+      alt="지도 미리보기 예시"
+      loading="lazy"
+    />
     <figcaption>
       <span>{{ ready || coordinates ? message : '예시 지도 · ' + message }}</span><a
         v-if="coordinates && ready"
@@ -239,15 +367,21 @@ onScopeDispose(() => {
       <span v-if="coordinates?.precision === 'DONG_CENTER'"
         >동 중심 기준이에요. 집의 정확한 위치는 지번·도로명 주소를 선택해 주세요.</span
       >
-      <span v-if="clusterMessage" role="status">{{ clusterMessage }}</span>
+      <span v-if="residential && explore"
+        >국토교통부 · 이번 달 동일 지번의 최근 신고가(만원) · 월세는 보증금 / 월 임대료</span
+      >
+      <span v-if="clusterMessage && !residential" role="status">{{ clusterMessage }}</span>
     </figcaption>
   </figure>
-  <section v-if="coordinates" class="nearby-places" aria-label="주변 아파트·생활 시설">
+  <section v-if="coordinates" class="nearby-places" aria-label="주변 주택·생활 시설">
     <header>
-      <h3>주변 아파트·생활 시설</h3>
-      <span>반경 1km · 직선 거리 {{ placeSource ? '· ' + placeSource : '' }}</span>
+      <h3>주변 주택·생활 시설</h3>
+      <span
+        >중심 반경 {{ radius / 1000 }}km · 직선 거리
+        {{ placeSource ? '· ' + placeSource : '' }}</span
+      >
     </header>
-    <div class="place-categories" aria-label="시설 종류">
+    <div v-if="!explore" class="place-categories" aria-label="시설 종류">
       <button
         v-for="[code, label] in categories"
         :key="code"
@@ -258,15 +392,21 @@ onScopeDispose(() => {
         {{ label }}
       </button>
     </div>
-    <LoadingSkeleton v-if="placesBusy" layout="places" :count="5" label="주변 시설을 확인하고 있어요." />
+    <LoadingSkeleton
+      v-if="placesBusy"
+      layout="places"
+      :count="5"
+      label="주변 시설을 확인하고 있어요."
+    />
     <div v-else-if="placesError" role="alert">
       {{ placesError }} <button type="button" @click="loadPlaces">다시 시도</button>
     </div>
-    <p v-else-if="!places.length">반경 1km 안에 검색된 시설이 없어요.</p>
+    <p v-else-if="!places.length">반경 {{ radius / 1000 }}km 안에 검색된 시설이 없어요.</p>
     <ul v-else>
       <li v-for="place in places" :key="place.id">
-        <button type="button" :disabled="!ready" @click="focusPlace(place); category === 'APT' && emit('select-place', place)">
-          <strong>{{ place.name }}</strong><span>{{ place.address }}</span>
+        <button type="button" :disabled="!ready && !residential" @click="pick(place)">
+          <strong>{{ place.name }} {{ price(place) }}</strong
+          ><span>{{ place.address }}</span>
         </button>
         <span>{{ place.distanceMeters.toLocaleString() }}m</span>
         <a
@@ -279,13 +419,22 @@ onScopeDispose(() => {
       </li>
     </ul>
     <p class="place-note">
-      최대 15곳을 거리순으로 표시해요. 실제 도보 경로·운영 여부는 상세에서 확인하세요.
+      조회한 {{ places.length }}곳을 거리순으로 표시해요. 실제 도보 경로·운영 여부는 상세에서
+      확인하세요.
     </p>
   </section>
 </template>
 <style scoped>
-.map-skeleton { position: absolute; inset: 0; z-index: 2; }
-.map-skeleton :deep(.skeleton-layout), .map-skeleton :deep(.skeleton-map) { height: 100%; border-radius: inherit; }
+.map-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.map-skeleton :deep(.skeleton-layout),
+.map-skeleton :deep(.skeleton-map) {
+  height: 100%;
+  border-radius: inherit;
+}
 .map-location {
   display: grid;
   justify-items: center;
@@ -306,6 +455,9 @@ onScopeDispose(() => {
   height: 340px;
   position: absolute;
   visibility: hidden;
+}
+.reserving .location-map-canvas {
+  position: relative;
 }
 .map-ready .location-map-canvas {
   position: relative;
@@ -335,8 +487,16 @@ onScopeDispose(() => {
 </style>
 
 <style scoped>
-.map-skeleton { position: absolute; inset: 0; z-index: 2; }
-.map-skeleton :deep(.skeleton-layout), .map-skeleton :deep(.skeleton-map) { height: 100%; border-radius: inherit; }
+.map-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.map-skeleton :deep(.skeleton-layout),
+.map-skeleton :deep(.skeleton-map) {
+  height: 100%;
+  border-radius: inherit;
+}
 .location-map :deep(.location-map-cluster) {
   border: 1px solid #3157e8;
   border-radius: 999px;
@@ -351,8 +511,16 @@ onScopeDispose(() => {
 </style>
 
 <style scoped>
-.map-skeleton { position: absolute; inset: 0; z-index: 2; }
-.map-skeleton :deep(.skeleton-layout), .map-skeleton :deep(.skeleton-map) { height: 100%; border-radius: inherit; }
+.map-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.map-skeleton :deep(.skeleton-layout),
+.map-skeleton :deep(.skeleton-map) {
+  height: 100%;
+  border-radius: inherit;
+}
 .nearby-places {
   margin-top: 20px;
   min-width: 0;
@@ -435,8 +603,16 @@ onScopeDispose(() => {
 </style>
 
 <style scoped>
-.map-skeleton { position: absolute; inset: 0; z-index: 2; }
-.map-skeleton :deep(.skeleton-layout), .map-skeleton :deep(.skeleton-map) { height: 100%; border-radius: inherit; }
+.map-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.map-skeleton :deep(.skeleton-layout),
+.map-skeleton :deep(.skeleton-map) {
+  height: 100%;
+  border-radius: inherit;
+}
 .location-map :deep(.location-poi-icon) {
   width: max-content !important;
   border: 0;
@@ -453,5 +629,80 @@ onScopeDispose(() => {
 }
 .location-map :deep(.leaflet-control-attribution a) {
   color: #1d4ca1;
+}
+</style>
+
+<style scoped>
+.location-map.explore :is(.location-map-canvas, img) {
+  height: clamp(390px, 56vh, 660px);
+}
+.location-map.explore figcaption {
+  font-size: 14px;
+}
+.location-map :deep(.building-marker) {
+  display: grid;
+  gap: 3px;
+  white-space: nowrap;
+  border-radius: 12px;
+  color: var(--text);
+  background: white;
+  border: 1px solid var(--border);
+  padding: 8px 11px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.location-map :deep(.building-marker strong) {
+  color: var(--primary-text);
+  font-size: 15px;
+}
+.location-map :deep(.building-marker:is(:hover, [aria-pressed='true'])) {
+  color: white;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.location-map :deep(.building-marker:is(:hover, [aria-pressed='true']) strong) {
+  color: white;
+}
+.location-map :deep(.location-poi-icon:has(:hover, [aria-pressed='true'])) {
+  z-index: 3;
+}
+@media (max-width: 720px) {
+  .location-map.explore :is(.location-map-canvas, img) {
+    height: 360px;
+  }
+  .place-categories {
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  .place-categories button {
+    flex: none;
+  }
+}
+</style>
+
+<style scoped>
+.location-map :deep(.building-marker.compact-marker:not(:hover, :focus-visible)) {
+  width: 16px;
+  min-height: 16px;
+  height: 16px;
+  padding: 0;
+  border: 2px solid white;
+  background: var(--primary);
+  border-radius: 50%;
+  overflow: hidden;
+  color: transparent;
+  font-size: 0;
+}
+.location-map :deep(.compact-marker:not(:hover, :focus-visible) strong) {
+  display: none;
+}
+.location-map :deep(.location-poi-icon:has(.building-marker:not(.compact-marker))) {
+  z-index: 2;
+}
+.location-map
+  :deep(
+    .location-poi-icon:has(.building-marker:is(:hover, :focus-visible, [aria-pressed='true']))
+  ) {
+  z-index: 4;
 }
 </style>

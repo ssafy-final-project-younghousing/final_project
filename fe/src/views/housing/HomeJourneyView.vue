@@ -1,7 +1,7 @@
 <script setup>
 import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue'
 import { vSkeleton } from '../../directives/skeleton.js'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useRouter, useRoute, onBeforeRouteLeave } from 'vue-router'
 import { useHousingStore } from '../../stores/housing.js'
 import { useAuthStore } from '../../stores/auth.js'
@@ -53,31 +53,102 @@ function selectDong(dong) {
   selectedDong.value = dong
   transactionPage.value = 0
 }
-const form = store.home
+const form = route.params.homeCardId ? reactive({ ...store.home }) : store.home
+const heading = ref(null)
+const pendingPlace = ref(null)
+const explorerMap = ref(null)
+const mapAddress = ref(form.addressText)
+const mapCategory = ref(form.propertyType === 'OFFICETEL' ? 'OFFICETEL' : 'APT')
+const building = ref(null)
+const latest = computed(() => building.value?.trades?.find((t) => t.leaseType === form.leaseType))
+function useLatest() {
+  if (!latest.value || !canAdvance.value) return
+  applyTrade(latest.value)
+  next()
+}
+const chosen = ref(form.addressText)
+const tradeNote = ref('')
+function manualAddress() {
+  pendingPlace.value = null
+  building.value = null
+  mapAddress.value = ''
+  chosen.value = search.value = ''
+  form.areaM2 = form.depositManwon = form.monthlyRentManwon = form.maintenanceFeeManwon = ''
+  form.bun = null
+  form.ji = null
+  form.platGbCd = '0'
+  form.cardLabel = ''
+  form.propertyType = null
+  tradeNote.value = ''
+}
+watch(
+  () => [form.propertyType, form.leaseType],
+  () => {
+    if (tradeNote.value)
+      tradeNote.value = '조건이 변경됐어요. 이전 거래에서 가져온 면적과 금액을 다시 확인해 주세요.'
+  },
+)
+function applyTrade(item, event) {
+  if (event) event.currentTarget.closest('details').open = false
+  form.areaM2 = item.areaM2
+  form.depositManwon = item.depositManwon
+  form.monthlyRentManwon = item.monthlyRentManwon ?? ''
+  tradeNote.value =
+    item.dealDate + ' 신고 거래를 적용했어요. 실제 매물 조건과 관리비를 확인해 주세요.'
+}
+
 const step = ref(1),
   reached = ref(1),
-  search = ref(''),
+  search = ref(form.addressText),
   results = ref([]),
   busy = ref(false),
   error = ref(null),
   searchError = ref(null),
-  saved = ref(false),
   editLoading = ref(false)
+const samples = useResource(
+  (key, signal) =>
+    key[0] && key[1] && !auth.developerMode && key[2]
+      ? getTransactions(
+          key[1],
+          { propertyType: key[2], leaseType: key[3], months: 1, page: 0, size: 10 },
+          signal,
+        )
+      : null,
+  () => [step.value === 2, form.bjdCode, form.propertyType, form.leaseType],
+)
 const editing = computed(() => Boolean(route.params.homeCardId))
 const keyFor = createRequestKeys()
 const canAdvance = computed(
-  () => form.addressText.trim() && /^\d{10}$/.test(form.bjdCode) && form.umdName.trim(),
+  () =>
+    !searching.value &&
+    !pendingPlace.value &&
+    search.value === chosen.value &&
+    form.addressText.trim() &&
+    /^\d{10}$/.test(form.bjdCode) &&
+    form.umdName.trim(),
 )
 const searching = ref(false)
 const searched = ref(false)
+watch(step, async () => {
+  await nextTick()
+  heading.value?.focus({ preventScroll: true })
+  window.scrollTo({
+    top: 0,
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  })
+})
 watch(search, () => {
+  pendingPlace.value = null
+  if (search.value !== chosen.value) reached.value = 1
   searchController?.abort()
   results.value = []
   searched.value = searching.value = false
   searchError.value = null
 })
 let searchController
-async function findAddress() {
+async function findAddress(place = null) {
+  pendingPlace.value = place
+  reached.value = 1
   searchController?.abort()
   if (!search.value.trim()) return
   searching.value = true
@@ -86,8 +157,41 @@ async function findAddress() {
   const signal = searchController.signal
   searchError.value = null
   try {
-    const response = await searchAddresses(search.value.trim(), signal)
-    if (!signal.aborted) {results.value = response.items; searched.value = true}
+    let keyword = search.value.trim()
+    const region = !place && keyword.match(/^(.+[동읍면리구시군])\s+(아파트|오피스텔)$/)
+    if (region) {
+      keyword = region[1]
+      mapCategory.value = region[2] === '아파트' ? 'APT' : 'OFFICETEL'
+    }
+    const response = await searchAddresses(
+      place?.address?.trim() || (place ? [form.umdName, place.name].join(' ').trim() : keyword),
+      signal,
+    )
+    if (signal.aborted) return
+    if (
+      !place &&
+      response.items.length === 1 &&
+      !response.hasMore &&
+      response.items[0].addressText
+    ) {
+      choose(response.items[0])
+      return
+    }
+    results.value = response.items
+    searched.value = true
+    if (
+      place &&
+      response.items.length === 1 &&
+      !response.hasMore &&
+      response.items[0].bun &&
+      (place.address === response.items[0].addressText ||
+        place.address === response.items[0].roadAddressText)
+    )
+      choose(response.items[0])
+    else if (place) {
+      await nextTick()
+      document.querySelector('.address-search-row')?.scrollIntoView({ block: 'center' })
+    }
   } catch (e) {
     if (!signal.aborted) searchError.value = e
   } finally {
@@ -97,14 +201,54 @@ async function findAddress() {
 async function selectPlace(place) {
   search.value = place.name
   await nextTick()
-  await findAddress()
+  await findAddress(place)
+  if (canAdvance.value && !pendingPlace.value && !results.value.length)
+    await nextTick(() =>
+      document.querySelector('.housing-layout .panel')?.scrollIntoView({ block: 'nearest' }),
+    )
 }
 function choose(item) {
-  Object.assign(form, item, { bun: item.bun || null, ji: item.ji || null })
+  const place =
+    pendingPlace.value &&
+    (item.buildingName === pendingPlace.value.name ||
+      (pendingPlace.value.address &&
+        [item.addressText, item.roadAddressText].includes(pendingPlace.value.address)))
+      ? pendingPlace.value
+      : null
+  building.value = place
+  if (!place || !mapAddress.value) mapAddress.value = item.addressText
+  const name = place?.name || item.buildingName || item.addressText
+  if (item.addressText !== form.addressText) {
+    Object.assign(form, {
+      areaM2: '',
+      depositManwon: '',
+      monthlyRentManwon: '',
+      maintenanceFeeManwon: '',
+    })
+    tradeNote.value = ''
+  }
+  Object.assign(form, item, {
+    cardLabel: name,
+    bun: item.bun || null,
+    ji: item.ji || null,
+    propertyType:
+      place?.propertyType ||
+      (/오피스텔/.test(name) ? 'OFFICETEL' : /아파트/.test(name) ? 'APARTMENT' : null),
+  })
+  if (!place) {
+    if (form.propertyType === 'OFFICETEL') mapCategory.value = 'OFFICETEL'
+    if (form.propertyType === 'APARTMENT') mapCategory.value = 'APT'
+  }
+  pendingPlace.value = null
+  selectedDong.value = null
+  chosen.value = item.addressText
+  results.value = []
+  searched.value = false
   search.value = item.addressText
 }
 function next() {
   if (canAdvance.value) {
+    mapAddress.value = form.addressText
     form.sggCode = form.bjdCode.slice(0, 5)
     form.bjdongCode = form.bjdCode.slice(5)
     step.value = 2
@@ -112,6 +256,7 @@ function next() {
   }
 }
 async function submit() {
+  if (busy.value) return
   busy.value = true
   error.value = null
   try {
@@ -125,8 +270,13 @@ async function submit() {
     const result = editing.value
       ? await updateHome(route.params.homeCardId, json)
       : await createHome(json, keyFor(json))
-    saved.value = true
-    await router.push({ name: 'home-detail', params: { homeCardId: result.card.homeCardId } })
+
+    const created = !editing.value
+    const failure = await router.push({
+      name: 'home-detail',
+      params: { homeCardId: result.card.homeCardId },
+    })
+    if (created && !failure) store.resetHome()
   } catch (e) {
     error.value = e
   } finally {
@@ -141,6 +291,7 @@ watch(
       busy.value = true
       try {
         Object.assign(form, (await getHome(id)).card)
+        search.value = chosen.value = form.addressText
         step.value = 2
         reached.value = 2
       } catch (e) {
@@ -158,61 +309,115 @@ onBeforeRouteLeave(() => {
 })
 </script>
 <template>
-  <section class="page page-wide housing-page">
+  <section class="page page-wide housing-page" :class="{ explorer: step === 1 }">
     <JourneyStepper
-      :steps="['지역 선택', '주택 조건', '비교·지출', '계약 등록']"
+      :steps="['주소 선택', '주택 조건', '거래 비교', '월 부담 계산']"
       :current="step"
       :reachable="reached"
-      @select="!editing && (step = $event)"
-    /><PageHeading
-      :title="
-        editing
-          ? '집 카드 조건을 수정해요'
-          : step === 1
-            ? '어디에서 살고 싶으세요?'
-            : '선택한 집의 조건을 알려주세요'
-      "
-      :description="
-        step === 1
-          ? '도로명이나 아파트명을 검색하고 지도에서 위치를 확인하세요.'
-          : form.addressText
-      "
-      :back="
-        editing
-          ? { name: 'home-detail', params: { homeCardId: route.params.homeCardId } }
-          : { name: 'homes' }
-      "
+      @select="!editing && ($event === 1 ? (step = 1) : next())"
     />
-    <form v-if="step === 1" @submit.prevent="next">
+    <div ref="heading" tabindex="-1" class="step-title">
+      <button
+        v-if="step === 2 && !editing"
+        type="button"
+        class="button button-secondary"
+        @click="step = 1"
+      >
+        ← 주소 변경
+      </button>
+      <PageHeading
+        :title="
+          editing
+            ? '집 카드 조건을 수정해요'
+            : step === 1
+              ? '어디에서 살고 싶으세요?'
+              : '선택한 집의 조건을 알려주세요'
+        "
+        :description="
+          step === 1
+            ? '동네나 단지명을 검색하고 지도에서 아파트와 오피스텔을 선택하세요.'
+            : form.addressText
+        "
+        :back="
+          editing
+            ? { name: 'home-detail', params: { homeCardId: route.params.homeCardId } }
+            : step === 1
+              ? { name: 'homes' }
+              : null
+        "
+      />
+    </div>
+    <form key="address" v-if="step === 1" @submit.prevent="next">
       <div class="address-search-row">
         <div class="stack">
-          <p v-if="auth.developerMode" class="notice">주소 검색과 지도는 상단에서 실제 API로 전환한 뒤 이용해 주세요.</p>
-          <FormField @keydown.enter.prevent="!$event.isComposing && !auth.developerMode && findAddress()" maxlength="100" v-model="search" label="주소 검색" placeholder="아파트명·도로명·지번 주소" /><button
+          <p v-if="auth.developerMode" class="notice">
+            주소 검색과 지도는 상단에서 실제 API로 전환한 뒤 이용해 주세요.
+          </p>
+          <FormField
+            @keydown.enter.prevent="!$event.isComposing && !auth.developerMode && findAddress()"
+            maxlength="100"
+            v-model="search"
+            label="주소 검색"
+            placeholder="예: 대전 중구 태평동, 삼부2차아파트"
+          /><button
             class="button button-secondary"
             type="button"
             :disabled="!search.trim() || searching || auth.developerMode"
-            @click="findAddress"
+            @click="findAddress()"
           >
             {{ searching ? '검색 중…' : '주소 찾기' }}
           </button>
         </div>
+        <div class="lease-filter" role="group" aria-label="거래 유형">
+          <button
+            type="button"
+            v-for="option in leaseOptions"
+            :key="option.value"
+            :aria-pressed="form.leaseType === option.value"
+            @click="form.leaseType = option.value"
+          >
+            {{ option.label }}
+          </button>
+        </div>
       </div>
-      <LoadingSkeleton v-if="searching" layout="addresses" :count="3" label="주소를 검색하고 있어요." />
-      <p v-if="searchError" role="status" class="notice">
-        주소 자료를 불러오지 못했어요. 아래에서 주소를 직접 입력할 수 있습니다.
+      <p v-if="pendingPlace && !searching" role="status" class="notice">
+        {{ pendingPlace.name }} · 아래에서 이 단지의 주소를 확인해 주세요.
       </p>
-      <p v-if="searched && !results.length && !searchError && !searching" role="status">검색 결과가 없어요. 도로명과 건물 번호를 확인해 주세요.</p>
+      <LoadingSkeleton
+        v-if="searching && !mapAddress"
+        layout="addresses"
+        :count="3"
+        label="주소를 검색하고 있어요."
+      />
+      <p v-if="searchError" role="status" class="notice">
+        {{
+          searchError.status === 502
+            ? '주소 검색 서버에 연결할 수 없어요.'
+            : '주소 자료를 불러오지 못했어요.'
+        }}
+        <button type="button" class="button button-secondary" @click="findAddress(pendingPlace)">
+          다시 검색
+        </button>
+      </p>
+      <p v-if="searched && !results.length && !searchError && !searching" role="status">
+        검색 결과가 없어요. 도로명과 건물 번호를 확인해 주세요.
+      </p>
       <ul v-if="results.length" class="address-results">
         <li v-for="item in results" :key="item.addressText">
-          <button type="button" @click="choose(item)"><strong v-if="item.buildingName">{{ item.buildingName }} · </strong>{{ item.addressText }}<span v-if="item.roadAddressText"> ({{ item.roadAddressText }})</span></button>
+          <button type="button" @click="choose(item)">
+            <strong v-if="item.buildingName">{{ item.buildingName }} · </strong>{{ item.addressText
+            }}<span v-if="item.roadAddressText"> ({{ item.roadAddressText }})</span>
+          </button>
         </li>
       </ul>
-      <div class="housing-layout">
+      <div class="housing-layout" :class="{ empty: !form.addressText }">
         <div class="stack">
           <LocationMap
-            :address="form.addressText"
+            ref="explorerMap"
+            v-model:category="mapCategory"
+            :address="mapAddress"
             explore
-            property-type="ALL"
+            :property-type="mapCategory === 'OFFICETEL' ? 'OFFICETEL' : 'APARTMENT'"
             :lease-type="form.leaseType"
             @select-dong="selectDong"
             @select-place="selectPlace"
@@ -220,12 +425,19 @@ onBeforeRouteLeave(() => {
           <section v-if="selectedDong" class="stack" aria-label="선택한 동의 실거래">
             <h2>{{ selectedDong.umdName }} 실거래</h2>
             <p class="muted">현재 매물 목록이 아닌 신고된 거래 내역입니다.</p>
-            <ResourceState :has-content="Boolean(nearby.data.value?.items.length)" skeleton="table"
+            <ResourceState
+              :has-content="Boolean(nearby.data.value?.items.length)"
+              skeleton="table"
               :loading="nearby.loading.value"
               :error="nearby.error.value"
               @retry="nearby.reload"
             />
-            <div v-skeleton="nearby.loading.value" v-for="item in nearby.data.value?.items || []" :key="item.id" class="detail-rows">
+            <div
+              v-skeleton="nearby.loading.value"
+              v-for="item in nearby.data.value?.items || []"
+              :key="item.id"
+              class="detail-rows"
+            >
               {{ item.dealDate }} · {{ item.areaM2 }}㎡ · 보증금 {{ item.depositManwon }}만 / 월세
               {{ item.monthlyRentManwon }}만
             </div>
@@ -248,41 +460,114 @@ onBeforeRouteLeave(() => {
             </div>
           </section>
         </div>
-        <div class="panel stack">
-          <h2>선택한 주소</h2>
-          <p v-if="form.addressText"><strong>{{ form.addressText }}</strong><br />{{ form.umdName }}</p>
-          <p v-else class="muted">검색 결과에서 주소를 선택해 주세요.</p>
-          <p class="muted">검색: OpenStreetMap · Photon/Nominatim. 법정동 코드는 국내 주소 자료로 검증합니다.</p>
-          <details>
+        <div class="panel stack selection-panel" :key="building?.id || 'address'">
+          <h2>{{ canAdvance ? form.cardLabel || '선택한 주소' : '주소를 선택해 주세요' }}</h2>
+          <p v-if="canAdvance && form.cardLabel !== form.addressText">
+            <strong>{{ form.addressText }}</strong>
+          </p>
+          <p v-if="!canAdvance" class="muted">검색 결과에서 주소를 선택해 주세요.</p>
+          <section v-if="building && canAdvance" class="trade-preview" aria-live="polite">
+            <span
+              >{{ building.propertyType === 'OFFICETEL' ? '오피스텔' : '아파트' }} ·
+              {{ form.leaseType === 'JEONSE' ? '전세' : '월세' }}</span
+            >
+            <template v-if="latest">
+              <strong>보증금 {{ latest.depositManwon.toLocaleString() }}만 원</strong>
+              <strong v-if="latest.monthlyRentManwon"
+                >월 {{ latest.monthlyRentManwon.toLocaleString() }}만 원</strong
+              >
+              <p>{{ latest.areaM2 }}㎡ · {{ latest.dealDate }}</p>
+              <small>국토교통부 · 같은 지번의 이번 달 최근 신고 거래</small>
+              <button type="button" class="button button-secondary" @click="useLatest">
+                이 거래 조건 가져오기
+              </button>
+            </template>
+            <p v-else>
+              {{
+                building.trades
+                  ? '이번 달 해당 조건의 신고 거래가 없어요.'
+                  : '실거래 자료를 불러오지 못했어요.'
+              }}
+            </p>
+          </section>
+          <p v-else class="muted">
+            {{
+              canAdvance
+                ? form.bun
+                  ? '상세 지번을 확인했어요.'
+                  : '지도에서 단지를 누르면 상세 주소와 신고 거래를 확인할 수 있어요.'
+                : '단지명이나 도로명과 건물 번호로 검색해 보세요.'
+            }}
+          </p>
+          <div
+            v-if="canAdvance && !building && explorerMap?.highlights.length"
+            class="recent-places"
+          >
+            <strong
+              >주변 {{ mapCategory === 'APT' ? '아파트' : '오피스텔' }}
+              {{ explorerMap.highlights.length }}곳</strong
+            >
+            <div class="place-scroll">
+              <button
+                v-for="place in explorerMap.highlights"
+                type="button"
+                :key="place.id"
+                @click="explorerMap.pick(place)"
+              >
+                <b>{{ place.name }} · {{ place.distanceMeters }}m</b>
+                <small>{{ place.address }}</small>
+                <template v-if="explorerMap.tradeFor(place)">
+                  <span>{{ explorerMap.price(place) }}</span>
+                  <small
+                    >{{ explorerMap.tradeFor(place).areaM2 }}㎡ ·
+                    {{ explorerMap.tradeFor(place).dealDate }}</small
+                  >
+                </template>
+                <small v-else>{{
+                  place.trades ? '이번 달 선택 조건의 거래 없음' : '거래 자료 미확인'
+                }}</small>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="button button-primary" :disabled="!canAdvance">
+            주택 조건 입력 →
+          </button>
+          <small class="muted">주소 출처 · 카카오 Local, OpenStreetMap</small>
+          <details @input="manualAddress">
             <summary>검색이 안 되나요? 직접 입력</summary>
-          <FormField
-            v-model="form.addressText"
-            label="주소"
-            placeholder="실제 거주지를 입력하세요"
-            required
-          /><FormField
-            v-model="form.umdName"
-            label="법정동 이름"
-            placeholder="예: 봉천동"
-            required
-          /><FormField
-            v-model="form.bjdCode"
-            label="법정동 코드 (10자리)"
-            inputmode="numeric"
-            pattern="[0-9]{10}"
-            maxlength="10"
-            required
-            help="직접 입력할 때는 주소와 일치하는 코드를 확인하세요."
-          />
+            <FormField
+              v-model="form.addressText"
+              label="주소"
+              placeholder="실제 거주지를 입력하세요"
+              required
+            /><FormField
+              v-model="form.umdName"
+              label="법정동 이름"
+              placeholder="예: 봉천동"
+              required
+            /><FormField
+              v-model="form.bjdCode"
+              label="법정동 코드 (10자리)"
+              inputmode="numeric"
+              pattern="[0-9]{10}"
+              maxlength="10"
+              required
+              help="직접 입력할 때는 주소와 일치하는 코드를 확인하세요."
+            />
           </details>
         </div>
       </div>
-      <div class="housing-actions">
-        <RouterLink class="button button-secondary" :to="{ name: 'homes' }">취소</RouterLink
-        ><button class="button button-primary" :disabled="!canAdvance">다음</button>
-      </div>
     </form>
-    <LoadingSkeleton v-else-if="editLoading" layout="form" :rows="7" label="저장한 주택 조건을 불러오고 있어요." /><form v-else @submit.prevent="submit" class="housing-form">
+    <LoadingSkeleton
+      v-else-if="editLoading"
+      layout="form"
+      :rows="7"
+      label="저장한 주택 조건을 불러오고 있어요."
+    />
+    <form v-else @submit.prevent="submit" class="housing-form" key="terms">
+      <p v-if="!editing" class="muted">
+        단지 안에서도 면적과 임대료가 달라요. 매물 정보를 입력하거나 주변 거래를 참고하세요.
+      </p>
       <div class="form-columns">
         <FormField
           v-model="form.cardLabel"
@@ -298,12 +583,31 @@ onBeforeRouteLeave(() => {
           label="계약 형태"
           :options="leaseOptions"
           required
-        /><FormField
+        />
+        <details v-if="!auth.developerMode && form.propertyType" class="samples">
+          <summary>{{ form.umdName }} 이번 달 거래에서 조건 가져오기</summary>
+          <p>같은 동의 신고 거래예요. 선택하면 면적·보증금·월세가 바뀝니다.</p>
+          <p v-if="samples.loading.value">거래를 찾고 있어요…</p>
+          <p v-else-if="samples.error.value">거래를 불러올 수 없어 직접 입력이 필요해요.</p>
+          <p v-else-if="!samples.data.value?.items.length">같은 조건의 거래가 없어요.</p>
+          <button
+            type="button"
+            v-for="item in samples.data.value?.items"
+            :key="item.id"
+            @click="applyTrade(item, $event)"
+          >
+            <strong>{{ item.buildingName || form.umdName }} · {{ item.areaM2 }}㎡</strong>
+            {{ item.dealDate }} · 보증금 {{ item.depositManwon }}만 원
+            <span v-if="item.monthlyRentManwon"> / 월 {{ item.monthlyRentManwon }}만 원</span>
+          </button>
+        </details>
+        <p class="notice" role="status" v-if="tradeNote">{{ tradeNote }}</p>
+        <FormField
           v-model.number="form.areaM2"
           label="전용면적 (㎡)"
           type="number"
           min="1"
-          step="0.01"
+          step="any"
           required
         /><FormField
           v-model.number="form.depositManwon"
@@ -324,9 +628,31 @@ onBeforeRouteLeave(() => {
           type="number"
           min="0"
           required
-          help="관리비가 없다면 0을 입력해 주세요."
+          placeholder="매물에 안내된 금액"
         />
       </div>
+      <button type="button" class="button button-secondary" @click="form.maintenanceFeeManwon = 0">
+        관리비 없음 · 0원
+      </button>
+      <p
+        class="cost"
+        aria-live="polite"
+        v-if="
+          form.maintenanceFeeManwon !== '' &&
+          (form.leaseType === 'JEONSE' || form.monthlyRentManwon !== '')
+        "
+      >
+        월세와 관리비 합계
+        <strong
+          >{{
+            (
+              (form.leaseType === 'JEONSE' ? 0 : Number(form.monthlyRentManwon)) +
+              Number(form.maintenanceFeeManwon)
+            ).toLocaleString('ko-KR')
+          }}만 원</strong
+        >
+        · 대출 이자 제외
+      </p>
       <ResourceState :error="error" @retry="submit" />
       <div class="housing-actions">
         <button
@@ -359,8 +685,202 @@ onBeforeRouteLeave(() => {
 </template>
 
 <style scoped>
-.address-search-row { max-width: 760px; margin-bottom: 20px; }
-.address-search-row > .stack { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; }
-.address-search-row .notice { grid-column: 1 / -1; }
-@media (max-width: 600px) { .address-search-row > .stack { grid-template-columns: 1fr; } }
+.address-search-row {
+  display: flex;
+  align-items: end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.address-search-row > .stack {
+  flex: 1 1 420px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.address-search-row .notice {
+  grid-column: 1 / -1;
+}
+@media (max-width: 600px) {
+  .address-search-row > .stack {
+    grid-template-columns: 1fr;
+  }
+}
+.cost {
+  padding: 16px;
+  background: #f3f6ff;
+  border-radius: 14px;
+  margin-top: 16px;
+}
+.cost strong {
+  color: #2146bc;
+}
+.step-title:focus {
+  outline: none;
+}
+.step-title:has(button),
+.housing-form {
+  max-width: 800px;
+  margin-inline: auto;
+}
+.samples,
+.form-columns > .notice {
+  grid-column: 1/-1;
+}
+.samples {
+  padding: 16px;
+  background: #f3f6ff;
+  border-radius: 14px;
+  color: #2146bc;
+}
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.samples p,
+.panel small {
+  font-size: 14px;
+  color: #505a70;
+}
+.samples button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: white;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 6px;
+}
+.samples button:hover {
+  background: #e6edff;
+}
+.panel {
+  min-width: 0;
+}
+.explorer {
+  width: min(calc(100% - 32px), 1460px);
+  max-width: none;
+  padding-top: 20px;
+}
+.explorer .housing-layout {
+  gap: 24px;
+  margin-top: 8px;
+}
+@media (min-width: 901px) {
+  .explorer .housing-layout {
+    grid-template-columns: minmax(0, 2.2fr) minmax(286px, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .explorer .housing-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .explorer .housing-layout .panel {
+    position: static;
+  }
+}
+.lease-filter {
+  display: flex;
+  padding: 4px;
+  background: #f2f4f7;
+  border-radius: 12px;
+}
+.lease-filter button {
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  padding: 0 24px;
+  height: 42px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.lease-filter button[aria-pressed='true'] {
+  background: white;
+  color: var(--primary-text);
+  box-shadow: 0 1px 4px #182d491a;
+}
+.selection-panel {
+  align-self: start;
+  word-break: keep-all;
+}
+.recent-places {
+  display: grid;
+  gap: 8px;
+}
+.place-scroll {
+  max-height: clamp(200px, 34vh, 420px);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.recent-places small {
+  font-size: 14px;
+  color: var(--muted);
+}
+.recent-places button {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 10px 4px;
+  background: white;
+  color: var(--text);
+}
+.recent-places button:hover {
+  background: var(--primary-soft);
+}
+.recent-places span {
+  font-weight: 700;
+  color: var(--primary-text);
+}
+.trade-preview {
+  display: grid;
+  gap: 10px;
+  padding-block: 18px;
+  border-block: 1px solid var(--border);
+}
+.trade-preview strong {
+  font-size: 22px;
+  color: var(--primary-text);
+}
+.trade-preview small,
+.trade-preview span {
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .selection-panel {
+    animation: show-selection 260ms ease-out;
+  }
+  @keyframes show-selection {
+    from {
+      transform: translateX(12px);
+      opacity: 0;
+    }
+  }
+}
+@media (min-width: 801px) {
+  .housing-layout .panel {
+    position: sticky;
+    top: 96px;
+  }
+}
+.housing-form > .muted {
+  margin-bottom: 22px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  form,
+  .address-results,
+  .panel > h2 {
+    animation: arrive 0.3s ease-out;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.3;
+      transform: translateY(9px);
+    }
+  }
+}
 </style>

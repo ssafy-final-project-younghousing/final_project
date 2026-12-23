@@ -2,11 +2,15 @@
 import { vSkeleton } from '../../directives/skeleton.js'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { getHome, getBuilding, getTransactions } from '../../api/housing.js'
+import { getHome, getBuilding, getTransactions, searchAddresses } from '../../api/housing.js'
 import { useResource } from '../../composables/useResource.js'
 import ResourceState from '../../components/common/ResourceState.vue'
 import PageHeading from '../../components/housing/PageHeading.vue'
 import { manwon } from '../../utils/housing.js'
+function shortenPeriod() {
+  months.value = months.value > 3 ? 3 : 1
+  page.value = 0
+}
 const route = useRoute(),
   page = ref(0),
   months = ref(12)
@@ -15,6 +19,13 @@ const home = useResource(
   () => route.params.homeCardId,
 )
 const card = computed(() => home.data.value?.card)
+const parcel = ref(null)
+const address = ref('')
+const lookup = useResource(
+  (q, signal) => (q ? searchAddresses(q, signal) : null),
+  () => address.value,
+)
+const allAreas = ref(false)
 const building = useResource(
   (c, signal) =>
     c?.bun
@@ -29,7 +40,7 @@ const building = useResource(
           signal,
         )
       : null,
-  () => card.value,
+  () => parcel.value || card.value,
 )
 const transactions = useResource(
   (key, signal) =>
@@ -39,7 +50,7 @@ const transactions = useResource(
           {
             propertyType: card.value.propertyType,
             leaseType: card.value.leaseType,
-            areaM2: card.value.areaM2,
+            areaM2: allAreas.value ? null : card.value.areaM2,
             months: months.value,
             page: page.value,
             size: 20,
@@ -47,27 +58,78 @@ const transactions = useResource(
           signal,
         )
       : null,
-  () => [card.value, page.value, months.value],
+  () => [card.value, page.value, months.value, allAreas.value],
 )
 </script>
 <template>
   <section class="page page-wide housing-page">
     <PageHeading
       title="거래 근거와 건물 정보"
-      description="같은 지역·주택 유형·전용면적을 기준으로 비교합니다."
+      description="같은 동의 주택 유형과 계약 형태를 기준으로 비교합니다."
       :back="{ name: 'home-detail', params: { homeCardId: route.params.homeCardId } }"
-    /><ResourceState :has-content="Boolean(home.data.value)" skeleton="evidence" :loading="home.loading.value" :error="home.error.value" @retry="home.reload" />
+    /><ResourceState
+      :has-content="Boolean(home.data.value)"
+      skeleton="evidence"
+      :loading="home.loading.value"
+      :error="home.error.value"
+      @retry="home.reload"
+    />
     <div v-skeleton="home.loading.value" v-if="card" class="housing-evidence-layout">
       <section class="stack">
         <h2>건축물대장 요약</h2>
-        <ResourceState :has-content="Boolean(building.data.value)" skeleton="rows"
+        <ResourceState
+          :has-content="Boolean(building.data.value)"
+          skeleton="rows"
           :loading="building.loading.value"
           :error="building.error.value"
           @retry="building.reload"
         />
-        <p v-if="!card.bun" class="notice">
-          상세 지번이 없어 건물을 특정할 수 없어요. 집 카드에서 상세 주소를 선택해 주세요.
-        </p>
+        <div v-if="!card.bun" class="stack">
+          <p class="notice">
+            저장한 주소에 지번이 없어요. 같은 동의 건물을 선택하면 여기서 대장을 조회할 수 있어요.
+          </p>
+          <form
+            class="stack"
+            @submit.prevent="
+              address === $event.target.elements.q.value.trim()
+                ? lookup.reload()
+                : (address = $event.target.elements.q.value.trim())
+            "
+          >
+            <label
+              >단지명 또는 도로명과 건물 번호<input
+                name="q"
+                @input="address = ''"
+                :value="card.cardLabel || card.addressText"
+                maxlength="100"
+                required
+            /></label>
+            <button class="button button-secondary" :disabled="lookup.loading.value">
+              상세 주소 찾기
+            </button>
+          </form>
+          <p v-if="lookup.error.value" role="alert">주소 검색에 실패했어요. 다시 검색해 주세요.</p>
+          <p
+            v-if="
+              lookup.data.value &&
+              !lookup.data.value.items.some((i) => i.bun && i.bjdCode === card.bjdCode)
+            "
+          >
+            같은 동의 상세 주소가 없어요. 건물 번호를 확인해 주세요.
+          </p>
+          <button
+            class="button button-secondary"
+            v-for="item in lookup.data.value?.items.filter(
+              (i) => i.bun && i.bjdCode === card.bjdCode,
+            )"
+            :key="item.addressText"
+            @click="parcel = item"
+            :aria-pressed="parcel === item"
+          >
+            {{ item.buildingName }} {{ item.addressText }}
+          </button>
+          <strong v-if="parcel">조회 지번 · {{ parcel.addressText }}</strong>
+        </div>
         <dl v-skeleton="building.loading.value" v-if="building.data.value" class="detail-rows">
           <div
             v-for="(value, key) in {
@@ -106,17 +168,45 @@ const transactions = useResource(
           <label
             >조회 기간
             <select v-model.number="months" @change="page = 0">
+              <option :value="1">1개월</option>
+              <option :value="3">3개월</option>
+              <option :value="6">6개월</option>
               <option :value="12">12개월</option>
               <option :value="24">24개월</option>
             </select></label
           >
         </div>
-        <ResourceState :has-content="Boolean(transactions.data.value)" skeleton="table"
+        <label
+          ><input type="checkbox" v-model="allAreas" @change="page = 0" /> {{ card.umdName }} 전체
+          면적 보기</label
+        >
+        <div v-if="transactions.error.value?.status === 503" class="notice stack" role="status">
+          <p>
+            {{ card.umdName }} {{ months }}개월 거래 자료를 불러오지 못했어요. 기간 중 일부 자료가
+            누락되면 전체 통계를 표시할 수 없어요.
+          </p>
+          <button v-if="months > 1" class="button button-secondary" @click="shortenPeriod">
+            최근 {{ months > 3 ? 3 : 1 }}개월 조회
+          </button>
+          <button class="button button-secondary" @click="transactions.reload">다시 시도</button>
+          <RouterLink :to="{ name: 'expenses', params: { homeCardId: card.homeCardId } }"
+            >내 조건으로 월 부담 계산 →</RouterLink
+          >
+        </div>
+        <ResourceState
+          v-else
+          :has-content="Boolean(transactions.data.value)"
+          skeleton="table"
           :loading="transactions.loading.value"
           :error="transactions.error.value"
           @retry="transactions.reload"
-        /><div class="skeleton-inline" v-skeleton="transactions.loading.value" v-if="transactions.data.value"
-          ><div class="housing-table-wrap">
+        />
+        <div
+          class="skeleton-inline"
+          v-skeleton="transactions.loading.value"
+          v-if="transactions.data.value"
+        >
+          <div class="housing-table-wrap">
             <table>
               <thead>
                 <tr>
@@ -149,8 +239,32 @@ const transactions = useResource(
             >
               거래 더 보기
             </button>
-          </div></div>
+          </div>
+        </div>
       </section>
     </div>
   </section>
 </template>
+
+<style scoped>
+select,
+input[name='q'] {
+  font: inherit;
+  border: 1px solid #cad4e2;
+  border-radius: 10px;
+  padding: 10px;
+  background: white;
+  color: inherit;
+}
+input[name='q'] {
+  width: 100%;
+  margin-top: 8px;
+}
+.section-heading {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+[aria-pressed='true'] {
+  outline: 2px solid var(--primary);
+}
+</style>

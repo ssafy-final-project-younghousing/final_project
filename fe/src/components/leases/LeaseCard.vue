@@ -62,4 +62,22 @@ defineProps({ lease: { type: Object, required: true } })
   font-weight: 700;
   overflow-wrap: anywhere;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lease-card {
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+  @media (hover: hover) {
+    .lease-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgb(25 31 40 / 6%);
+    }
+  }
+  .lease-card:active {
+    transform: scale(0.992);
+  }
+}
 </style>

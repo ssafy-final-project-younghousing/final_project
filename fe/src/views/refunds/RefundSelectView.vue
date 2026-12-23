@@ -27,8 +27,18 @@ const selected = computed(
   <section class="page page-form">
     <h1>어느 계약의 보증금이 궁금한가요?</h1>
     <p class="muted page-intro">등록한 계약과 반환 기록을 확인하고 상담을 이어가요.</p>
-    <ResourceState :has-content="Boolean(leases)" skeleton="detail"  :loading="loading" :error="error" @retry="reload" />
-    <div v-skeleton="loading" v-if="(leases) && !(error) && (!leases?.length)" class="stack empty-contract">
+    <ResourceState
+      :has-content="Boolean(leases)"
+      skeleton="refund-select"
+      :loading="loading"
+      :error="error"
+      @retry="reload"
+    />
+    <div
+      v-skeleton="loading"
+      v-if="leases && !error && !leases?.length"
+      class="stack empty-contract"
+    >
       <h2>{{ auth.user ? '선택할 계약이 없어요' : '로그인하고 계약을 연결해 주세요' }}</h2>
       <p class="muted">보증금 반환을 관리하려면 먼저 저장한 집에 계약을 등록하세요.</p>
       <div class="flow-actions">
@@ -39,8 +49,8 @@ const selected = computed(
         >
       </div>
     </div>
-    <div v-skeleton="loading" v-if="(leases) && !(error) && !(!leases?.length)" class="stack">
-      <article class="selected-contract stack">
+    <div v-skeleton="loading" v-if="leases && !error && !!leases?.length" class="stack">
+      <article :key="selected.leaseId" class="selected-contract stack">
         <h2>{{ homeName(selected.homeCard) }}</h2>
         <strong class="selected-amount">미반환 보증금 {{ won(selected.remaining) }}</strong>
         <p class="muted">

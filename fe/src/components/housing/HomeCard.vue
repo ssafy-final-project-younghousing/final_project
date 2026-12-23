@@ -1,4 +1,5 @@
 <script setup>
+import { cleanAddress, homeName } from '../../utils/homeDisplay.js'
 import { manwon } from '../../utils/housing.js'
 defineProps({ card: { type: Object, required: true } })
 </script>
@@ -14,8 +15,10 @@ defineProps({ card: { type: Object, required: true } })
         SINGLE_FAMILY: '단독·다가구',
       }[card.propertyType]
     }}</span>
-    <h2>{{ card.cardLabel || card.addressText }}</h2>
-    <p class="muted">{{ card.addressText }}</p>
+    <h2>{{ homeName(card) }}</h2>
+    <p v-if="homeName(card) !== cleanAddress(card.addressText)" class="muted">
+      {{ cleanAddress(card.addressText) }}
+    </p>
     <strong
       >{{ card.leaseType === 'JEONSE' ? '전세' : '보증금' }}
       {{ manwon(card.depositManwon) }}</strong

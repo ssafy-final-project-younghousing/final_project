@@ -11,6 +11,7 @@ import activeRefunds from '../../assets/nav-refunds-active.svg'
 
 import { useHousingStore } from '../../stores/housing.js'
 const housing = useHousingStore()
+const emit = defineEmits(['start-support'])
 const route = useRoute()
 const items = [
   { name: 'home', label: '홈', icon: home, activeIcon: activeHome },
@@ -31,7 +32,7 @@ const items = [
     <RouterLink
       v-for="item in items"
       :key="item.name"
-      @click="item.name === 'support-profile' && housing.leaveSupport('')"
+      @click="item.name === 'support-profile' && emit('start-support')"
       :to="
         item.name === 'homes' && route.meta.area === 'support' && housing.supportHome
           ? housing.supportHome.from

@@ -11,18 +11,6 @@ const route = useRoute()
 const router = useRouter()
 const pending = ref(false)
 const auth = useAuthStore()
-const developerEnabled = import.meta.env.DEV
-async function developerLogin() {
-  pending.value = true
-  try {
-    await auth.enterDeveloperMode()
-    await router.replace(safeRedirect(router, route.query.redirect) || '/leases')
-  } catch (error) {
-    message.value = error.message
-  } finally {
-    pending.value = false
-  }
-}
 const notices = {
   cancelled: '카카오 로그인이 취소됐어요. 다시 로그인할 수 있어요.',
   'logout-unconfirmed': '이 화면에서는 로그아웃됐지만 서버에서 로그아웃을 확인하지 못했어요.',
@@ -61,18 +49,6 @@ function login() {
       <img :src="kakaoMark" alt="" />
       카카오 로그인
     </button>
-    <button
-      v-if="developerEnabled"
-      class="button button-secondary"
-      type="button"
-      :disabled="pending"
-      @click="developerLogin"
-    >
-      개발자 모드로 시작
-    </button>
-    <p v-if="developerEnabled" class="muted">
-      가상 로그인 · 집 카드와 계약 1개 · 실제 API 호출 없음
-    </p>
     <p v-if="message" class="status-error" role="alert">{{ message }}</p>
     <p v-if="pending" class="visually-hidden" role="status">
       카카오 로그인 페이지로 이동 중이에요.

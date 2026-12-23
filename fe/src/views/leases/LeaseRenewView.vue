@@ -1,4 +1,5 @@
 <script setup>
+import QuestionFlow from '../../components/common/QuestionFlow.vue'
 import { vSkeleton } from '../../directives/skeleton.js'
 import { nextTick, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -88,14 +89,15 @@ async function reloadLatest() {
       >
     </p>
     <h1 id="renew-title">새 계약 조건을 등록해요</h1>
-    <ResourceState :has-content="Boolean(lease)" skeleton="lease-form"
-
+    <ResourceState
+      :has-content="Boolean(lease)"
+      skeleton="lease-form"
       :loading="loading"
       :error="loadError"
       back="/leases"
       @retry="reload"
     />
-    <div class="skeleton-inline" v-skeleton="loading" v-if="(lease) && !(loadError)">
+    <div class="skeleton-inline" v-skeleton="loading" v-if="lease && !loadError">
       <p class="muted page-intro">
         {{ homeName(lease.homeCard) }} · 지금 계약 {{ displayDate(lease.currentTerms.startDate) }} –
         {{ displayDate(lease.currentTerms.endDate) }}
@@ -104,36 +106,51 @@ async function reloadLatest() {
         갱신하면 {{ lease.currentTerms.versionNo + 1 }}차 계약으로 저장돼요. 기존 조건은 이력으로
         남고 새 조건이 현재 계약에 반영돼요.
       </p>
-      <form class="stack form-body" @submit.prevent="save" @input="dirty = true">
-        <LeaseTermsFields
-          :model-value="terms"
-          money-first
-          renew
-          :disabled="busy"
-          :error="error"
-          :min-start-date="nextDay(lease.currentTerms.endDate)"
-          @update:model-value="Object.assign(terms, $event)"
-        />
-        <p class="muted">
-          보증금 {{ won(lease.currentTerms.deposit) }} → {{ won(Number(terms.deposit) || 0) }} ·
-          계약 이력 v{{ lease.currentTerms.versionNo }} → v{{ lease.currentTerms.versionNo + 1 }}
-        </p>
-        <div v-if="error?.code === 'LEASE_REVISION_CONFLICT'" class="panel stack">
-          <h2>계약 정보가 먼저 변경됐어요</h2>
-          <p class="status-error" role="alert">{{ error.message }}</p>
-          <button class="button button-secondary" type="button" @click="reloadLatest">
-            최신 내용 불러오기
-          </button>
-        </div>
-        <p v-else-if="error && !error.fields?.length" class="status-error" role="alert">
-          {{ error.message }}
-        </p>
-        <div class="button-row">
-          <RouterLink
-            class="button button-secondary"
-            :to="{ name: 'lease-detail', params: { leaseId: lease.leaseId } }"
+      <QuestionFlow
+        :key="route.fullPath"
+        :busy="busy"
+        :questions="[
+          '보증금은 얼마인가요?',
+          '월세는 얼마인가요?',
+          '계약은 언제 시작하나요?',
+          '계약은 언제 끝나나요?',
+        ]"
+        class="stack form-body"
+        @finish="save"
+        @input="dirty = true"
+      >
+        <template #context
+          ><RouterLink
+            class="text-action"
+            :to="{ name: 'lease-detail', params: { leaseId: route.params.leaseId } }"
             >취소</RouterLink
-          >
+          ></template
+        ><template #default="{ index }"
+          ><LeaseTermsFields
+            :index="index"
+            :model-value="terms"
+            money-first
+            renew
+            :disabled="busy"
+            :error="error"
+            :min-start-date="nextDay(lease.currentTerms.endDate)"
+            @update:model-value="Object.assign(terms, $event)"
+          />
+          <p class="muted">
+            보증금 {{ won(lease.currentTerms.deposit) }} → {{ won(Number(terms.deposit) || 0) }} ·
+            계약 이력 v{{ lease.currentTerms.versionNo }} → v{{ lease.currentTerms.versionNo + 1 }}
+          </p>
+          <div v-if="error?.code === 'LEASE_REVISION_CONFLICT'" class="panel stack">
+            <h2>계약 정보가 먼저 변경됐어요</h2>
+            <p class="status-error" role="alert">{{ error.message }}</p>
+            <button class="button button-secondary" type="button" @click="reloadLatest">
+              최신 내용 불러오기
+            </button>
+          </div>
+          <p v-else-if="error" class="status-error" role="alert">
+            {{ error.message }}
+          </p> </template
+        ><template #finish>
           <button
             class="button button-primary"
             type="submit"
@@ -141,8 +158,8 @@ async function reloadLatest() {
           >
             갱신 저장
           </button>
-        </div>
-      </form>
+        </template></QuestionFlow
+      >
     </div>
     <UnsavedChangesDialog :dirty="dirty" :pending="busy" />
   </section>

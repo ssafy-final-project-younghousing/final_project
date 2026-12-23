@@ -64,10 +64,11 @@ const lease = {
       </div>
     </div>
     <div v-else-if="layout === 'consultation-start'" class="skeleton-section" aria-hidden="true">
-      <LoadingSkeleton layout="rows" :rows="4" />
-      <div v-for="n in 3" :key="n" class="skeleton-field">
-        <SkeletonBlock :width="n === 1 ? '9em' : '5em'" /><SkeletonBlock height="52px" />
-      </div>
+      <SkeletonBlock width="60%" />
+      <SkeletonBlock height="4px" />
+      <SkeletonBlock width="48%" height="30px" />
+      <SkeletonBlock height="52px" />
+      <SkeletonBlock height="52px" />
     </div>
     <div v-else-if="layout === 'refund-select'" class="panel skeleton-section" aria-hidden="true">
       <SkeletonBlock width="58%" height="26px" /><SkeletonBlock width="75%" height="30px" />
@@ -149,7 +150,9 @@ const lease = {
       <SkeletonBlock class="skeleton-map" />
     </div>
     <div v-else-if="layout === 'lease-form'" class="stack" aria-hidden="true" inert>
+      <SkeletonBlock height="4px" /><SkeletonBlock width="52%" height="30px" />
       <LeaseTermsFields
+        :index="0"
         v-skeleton="true"
         :model-value="{ startDate: '', endDate: '', deposit: '', monthlyRent: '' }"
         disabled

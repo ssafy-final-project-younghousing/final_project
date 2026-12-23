@@ -1,4 +1,5 @@
 <script setup>
+import QuestionFlow from '../../components/common/QuestionFlow.vue'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { getHome } from '../../api/housing.js'
@@ -138,7 +139,8 @@ async function reloadLatest() {
       }}
     </p>
 
-    <ResourceState skeleton="lease-form"
+    <ResourceState
+      skeleton="lease-form"
       v-if="editing && (loading || loadError)"
       :loading="loading"
       :error="loadError"
@@ -152,38 +154,63 @@ async function reloadLatest() {
         >저장한 집 선택하기</RouterLink
       ></template
     >
-    <ResourceState skeleton="lease-form"
+    <ResourceState
+      skeleton="lease-form"
       v-else-if="!editing && (home.loading.value || home.error.value)"
       :loading="home.loading.value"
       :error="home.error.value"
       back="/profile/homes?for=lease"
       @retry="home.reload"
     />
-    <form v-else class="stack" @submit.prevent="save" @input="dirty = true">
-      <LeaseTermsFields
-        :model-value="terms"
-        :money-first="editing"
-        :disabled="busy"
-        :error="error"
-        @update:model-value="Object.assign(terms, $event)"
-      />
-      <div v-if="error?.code === 'LEASE_REVISION_CONFLICT'" class="panel stack">
-        <h2>계약 정보가 먼저 변경됐어요</h2>
-        <p class="status-error" role="alert">{{ error.message }}</p>
-        <button class="button button-secondary" type="button" @click="reloadLatest">
-          최신 내용 불러오기
-        </button>
-      </div>
-      <p v-else-if="error" class="status-error" role="alert">{{ error.message }}</p>
-      <p class="muted">
-        {{
-          editing
-            ? '입력 실수를 고치는 화면이에요. 재계약했다면 계약 갱신에서 새 조건을 등록하세요.'
-            : '저장한 집에서 불러온 금액이 실제 계약 내용과 같은지 확인해 주세요.'
-        }}
-      </p>
-      <div class="button-row">
-        <RouterLink class="button button-secondary" :to="cancelTo">취소</RouterLink>
+    <QuestionFlow
+      :key="route.fullPath"
+      :busy="busy"
+      :questions="
+        editing
+          ? [
+              '보증금은 얼마인가요?',
+              '월세는 얼마인가요?',
+              '계약은 언제 시작하나요?',
+              '계약은 언제 끝나나요?',
+            ]
+          : [
+              '계약은 언제 시작하나요?',
+              '계약은 언제 끝나나요?',
+              '보증금은 얼마인가요?',
+              '월세는 얼마인가요?',
+            ]
+      "
+      v-else
+      class="stack"
+      @finish="save"
+      @input="dirty = true"
+    >
+      <template #context><RouterLink class="text-action" :to="cancelTo">취소</RouterLink></template
+      ><template #default="{ index }"
+        ><LeaseTermsFields
+          :index="index"
+          :model-value="terms"
+          :money-first="editing"
+          :disabled="busy"
+          :error="error"
+          @update:model-value="Object.assign(terms, $event)"
+        />
+        <div v-if="error?.code === 'LEASE_REVISION_CONFLICT'" class="panel stack">
+          <h2>계약 정보가 먼저 변경됐어요</h2>
+          <p class="status-error" role="alert">{{ error.message }}</p>
+          <button class="button button-secondary" type="button" @click="reloadLatest">
+            최신 내용 불러오기
+          </button>
+        </div>
+        <p v-else-if="error" class="status-error" role="alert">{{ error.message }}</p>
+        <p class="muted">
+          {{
+            editing
+              ? '입력 실수를 고치는 화면이에요. 재계약했다면 계약 갱신에서 새 조건을 등록하세요.'
+              : '저장한 집에서 불러온 금액이 실제 계약 내용과 같은지 확인해 주세요.'
+          }}
+        </p> </template
+      ><template #finish>
         <button
           class="button button-primary"
           type="submit"
@@ -191,8 +218,8 @@ async function reloadLatest() {
         >
           {{ editing ? '변경 저장' : '계약 저장' }}
         </button>
-      </div>
-    </form>
+      </template></QuestionFlow
+    >
     <UnsavedChangesDialog :dirty="dirty" :pending="busy" />
   </section>
 </template>

@@ -4,6 +4,7 @@ import FormField from '../common/FormField.vue'
 import { fieldError } from '../../api/http.js'
 const props = defineProps({
   modelValue: { type: Object, required: true },
+  index: { type: Number, default: null },
   moneyFirst: Boolean,
   renew: Boolean,
   disabled: Boolean,
@@ -32,12 +33,12 @@ function label(key) {
 <template>
   <div class="stack">
     <FormField
-      v-for="key in fields"
+      v-for="key in index === null ? fields : [fields[index]]"
       :key="key"
       :model-value="modelValue[key]"
       :label="label(key)"
       :type="money(key) ? 'number' : 'date'"
-      :min="money(key) ? 0 : key === 'startDate' ? minStartDate : undefined"
+      :min="money(key) ? 0 : key === 'startDate' ? minStartDate : modelValue.startDate"
       :max="money(key) ? Number.MAX_SAFE_INTEGER : undefined"
       required
       :disabled="disabled"

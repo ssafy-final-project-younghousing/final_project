@@ -3,7 +3,7 @@
 > **발표 자료 (최상단)**
 > - **UCC 영상:** [YouTube](https://www.youtube.com/watch?v=UZsV4yTErP0)
 > - **발표 슬라이드 (Figma Slides):** [Figma Slides 열기](https://www.figma.com/deck/CDKA7IncAJ5fMYZSLHr0jW/%EC%B2%AD%EB%85%84%EC%A3%BC%EA%B1%B0-%EB%B0%9C%ED%91%9C?node-id=1-42&t=p4Tm74iGiV141Pp7-1)
-> - **발표 PPTX (발표자 노트 포함):** `청년주거-발표-대본포함.pptx`. 로컬 파일이라 저장소에는 포함하지 않습니다. 필요하면 팀 공유 드라이브에서 받아 주세요.
+> - **발표 PPTX (발표자 노트 포함):** [청년주거-발표-대본포함.pptx](청년주거-발표-대본포함.pptx)
 
 > **발표 자료:** [Feature 1~4 통합 PDF — 화면 정의서·사용자 워크플로우·ERD](docs/1차-상담-자료/pdf/housing-safe-presentation-complete.pdf)
 

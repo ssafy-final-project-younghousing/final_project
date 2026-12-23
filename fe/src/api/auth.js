@@ -1,9 +1,5 @@
 import { request } from './http.js'
 
-export function kakaoLogin(authorizationCode, redirectUri) {
-  return request('/auth/kakao/login', { method: 'POST', json: { authorizationCode, redirectUri } })
-}
-
 export function refreshAccess() {
   return request('/auth/refresh', { method: 'POST' })
 }

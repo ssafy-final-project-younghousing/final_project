@@ -34,7 +34,7 @@ import static org.mockito.Mockito.verify;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-@WebMvcTest(AuthController.class)
+@WebMvcTest(controllers = AuthController.class, properties = "auth.refresh-token.cookie-secure=true")
 @Import(AuthControllerTest.CookieConfig.class)
 class AuthControllerTest {
 
@@ -51,6 +51,16 @@ class AuthControllerTest {
 
     @Autowired
     MockMvc mockMvc;
+
+    @Test
+    void startsKakaoWithServerConfiguredUrl() throws Exception {
+        var state = java.util.UUID.randomUUID();
+        String target = "https://kauth.kakao.com/oauth/authorize?state=" + state;
+        when(authService.authorizationUrl(state)).thenReturn(target);
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .get("/api/auth/kakao/start").param("state", state.toString()))
+            .andExpect(status().isFound()).andExpect(header().string("Location", target));
+    }
 
     @MockitoBean
     AuthService authService;

@@ -49,9 +49,6 @@ services:
   frontend:
     build:
       context: ./fe
-      args:
-        VITE_KAKAO_REST_API_KEY: ${KAKAO_REST_API_KEY:?OAuth REST key required}
-        VITE_KAKAO_REDIRECT_URI: ${KAKAO_ALLOWED_REDIRECT_URIS:?Single backend callback required}
     restart: unless-stopped
     ports:
       - '${APP_BIND_ADDRESS:-127.0.0.1}:${APP_HTTP_PORT:-8088}:80'

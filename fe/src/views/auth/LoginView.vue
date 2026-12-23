@@ -5,12 +5,10 @@ import { startKakaoLogin } from '../../auth/kakao.js'
 import { safeRedirect } from '../../router/index.js'
 import brandSymbol from '../../assets/brand-symbol.png'
 import kakaoMark from '../../assets/kakao-mark.svg'
-import { useAuthStore } from '../../stores/auth.js'
 
 const route = useRoute()
 const router = useRouter()
 const pending = ref(false)
-const auth = useAuthStore()
 const notices = {
   cancelled: '카카오 로그인이 취소됐어요. 다시 로그인할 수 있어요.',
   'logout-unconfirmed': '이 화면에서는 로그아웃됐지만 서버에서 로그아웃을 확인하지 못했어요.',
@@ -18,17 +16,11 @@ const notices = {
 const message = ref(Object.hasOwn(notices, route.query.reason) ? notices[route.query.reason] : '')
 
 function login() {
-  if (import.meta.env.DEV) void auth.leaveDeveloperMode(false)
-  const clientId = import.meta.env.VITE_KAKAO_REST_API_KEY?.trim()
-  if (!clientId) {
-    message.value = '카카오 로그인 설정이 없어 지금은 로그인할 수 없어요.'
-    return
-  }
-
   try {
     pending.value = true
     message.value = ''
-    startKakaoLogin(clientId, safeRedirect(router, route.query.redirect))
+    if (import.meta.env.DEV) localStorage.setItem('housing-dev-real-api-v1', 'oauth')
+    startKakaoLogin(safeRedirect(router, route.query.redirect))
   } catch {
     pending.value = false
     message.value = '카카오 로그인 페이지를 열 수 없어요. 브라우저 설정을 확인해 주세요.'

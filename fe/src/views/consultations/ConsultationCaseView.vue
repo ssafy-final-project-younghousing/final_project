@@ -135,7 +135,8 @@ async function act(action) {
     const data = await action(active.signal)
     if (active.signal.aborted) return
     consultation.value = data
-    await load({ silent: true })
+    // 다음 질문은 응답에 포함되므로 결과 확인 시에만 계약 정보를 다시 읽는다.
+    if (data.status !== 'NEEDS_INFO' || !data.question) await load({ silent: true })
   } catch (failure) {
     if (active.signal.aborted) return
     actionError.value = failure
@@ -146,6 +147,17 @@ async function act(action) {
       submitting.value = false
       schedulePoll()
     }
+  }
+}
+
+function openCalendar(event) {
+  const input = event.currentTarget
+  if (!event.isTrusted || !input.showPicker || input.disabled) return
+  try {
+    input.showPicker()
+    event.preventDefault()
+  } catch {
+    // 브라우저가 직접 열기를 제한하면 기본 날짜 입력을 유지한다.
   }
 }
 
@@ -225,6 +237,7 @@ function citationRefs(ids) {
           <input
             v-model="answerValue"
             class="date-input"
+            @click="openCalendar"
             type="date"
             :max="question.questionId === 'MOVE_OUT_DATE' ? undefined : todayInKorea()"
             :disabled="submitting"
@@ -536,6 +549,9 @@ function citationRefs(ids) {
 }
 .case-content h2 {
   margin-bottom: 8px;
+}
+.date-input:enabled {
+  cursor: pointer;
 }
 .date-input {
   min-height: 56px;

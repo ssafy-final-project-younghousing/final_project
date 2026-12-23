@@ -18,10 +18,7 @@ export function todayInKorea() {
   return koreaDateFormatter.format(new Date())
 }
 
-export function homeName(card) {
-  if (/^배포검증(?:_\d+)?$/.test(card?.cardLabel)) return card.addressText || '임대차 계약'
-  return card?.cardLabel || card?.addressText || '저장한 집'
-}
+export { homeName } from './homeDisplay.js'
 
 /** 한국 날짜 기준 오늘부터 종료일까지 남은 날 수 (지났으면 음수) */
 export function daysUntil(date, today = todayInKorea()) {

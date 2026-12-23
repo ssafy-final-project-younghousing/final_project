@@ -8,6 +8,7 @@ defineProps({ authLayout: Boolean })
 const auth = useAuthStore()
 import { useHousingStore } from '../../stores/housing.js'
 const housing = useHousingStore()
+const emit = defineEmits(['start-support'])
 const route = useRoute()
 </script>
 
@@ -37,7 +38,7 @@ const route = useRoute()
           >
           <RouterLink
             :class="{ 'area-active': route.meta.area === 'support' }"
-            @click="housing.leaveSupport('')"
+            @click="emit('start-support')"
             :to="{ name: 'support-profile' }"
             >주거 지원</RouterLink
           >

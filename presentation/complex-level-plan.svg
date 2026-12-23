@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560">
+  <rect width="960" height="560" fill="#000"/>
+  <text x="480" y="46" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="24" font-weight="bold">단지별 가격을 보려면: 해결 방법 3단계</text>
+  <text x="480" y="74" text-anchor="middle" fill="#9aa0a6" font-family="sans-serif" font-size="15">지금은 칸 집계와 반경 목록만 있어서, 같은 칸의 단지가 섞입니다 · 아래는 제안이며 아직 구현하지 않았습니다</text>
+
+  <!-- 현재 문제 -->
+  <rect x="60" y="100" width="840" height="64" rx="10" fill="#1a1a1a" stroke="#ff8a80" stroke-width="1.5"/>
+  <text x="80" y="128" fill="#ff8a80" font-family="sans-serif" font-size="15" font-weight="bold">현재 문제</text>
+  <text x="80" y="150" fill="#fff" font-family="sans-serif" font-size="14">칸 집계에는 단지 목록이 없어서 새롬아파트와 버드내아파트가 같은 칸이면 한 값으로 합쳐집니다.</text>
+
+  <!-- 1단계 -->
+  <rect x="60" y="190" width="260" height="290" rx="12" fill="#111" stroke="#ffb366" stroke-width="2"/>
+  <text x="190" y="218" text-anchor="middle" fill="#ffb366" font-family="sans-serif" font-size="17" font-weight="bold">1단계 · 거래 ↔ 단지 연결</text>
+  <text x="80" y="250" fill="#9aa0a6" font-family="sans-serif" font-size="12">확인한 내용</text>
+  <text x="80" y="272" fill="#fff" font-family="sans-serif" font-size="13">거래 테이블에 단지 키 컬럼은 없음</text>
+  <text x="80" y="296" fill="#fff" font-family="sans-serif" font-size="13">시군구 + 동 + 단지명 + 지번으로</text>
+  <text x="80" y="316" fill="#fff" font-family="sans-serif" font-size="13">키를 조회할 때 만듦 (ApartmentComplexKey)</text>
+  <text x="80" y="346" fill="#9aa0a6" font-family="sans-serif" font-size="12">할 일</text>
+  <text x="80" y="368" fill="#fff" font-family="sans-serif" font-size="13">키가 좌표 테이블과 맞는지 확인</text>
+  <text x="80" y="392" fill="#fff" font-family="sans-serif" font-size="13">맞지 않는 거래는 동 통계로 분리</text>
+  <text x="80" y="430" fill="#7ee0b0" font-family="sans-serif" font-size="13" font-weight="bold">상태: 키 생성 방식은 확인됨</text>
+  <text x="80" y="450" fill="#7ee0b0" font-family="sans-serif" font-size="13" font-weight="bold">매칭률은 아직 확인 안 됨</text>
+
+  <!-- 2단계 -->
+  <rect x="350" y="190" width="260" height="290" rx="12" fill="#111" stroke="#6fb1ff" stroke-width="2"/>
+  <text x="480" y="218" text-anchor="middle" fill="#6fb1ff" font-family="sans-serif" font-size="17" font-weight="bold">2단계 · 단지별 집계 저장</text>
+  <text x="370" y="250" fill="#9aa0a6" font-family="sans-serif" font-size="12">저장할 값 (단지 키 기준)</text>
+  <text x="370" y="272" fill="#fff" font-family="sans-serif" font-size="13">거래 건수</text>
+  <text x="370" y="294" fill="#fff" font-family="sans-serif" font-size="13">보증금·월세 중앙값</text>
+  <text x="370" y="316" fill="#fff" font-family="sans-serif" font-size="13">월세 25·75% 분위수</text>
+  <text x="370" y="346" fill="#9aa0a6" font-family="sans-serif" font-size="12">기반</text>
+  <text x="370" y="368" fill="#fff" font-family="sans-serif" font-size="13">좌표 테이블의 h3_res8로 칸에 묶음</text>
+  <text x="370" y="392" fill="#fff" font-family="sans-serif" font-size="13">칸 집계와 같은 데이터 버전 규칙</text>
+  <text x="370" y="416" fill="#fff" font-family="sans-serif" font-size="13">새 거래가 오면 단지 값도 갱신</text>
+  <text x="370" y="450" fill="#ffb366" font-family="sans-serif" font-size="13" font-weight="bold">좌표가 없는 단지는 제외</text>
+
+  <!-- 3단계 -->
+  <rect x="640" y="190" width="260" height="290" rx="12" fill="#111" stroke="#7ee0b0" stroke-width="2"/>
+  <text x="770" y="218" text-anchor="middle" fill="#7ee0b0" font-family="sans-serif" font-size="17" font-weight="bold">3단계 · 조회 방식 변경</text>
+  <text x="660" y="250" fill="#9aa0a6" font-family="sans-serif" font-size="12">지금</text>
+  <text x="660" y="272" fill="#fff" font-family="sans-serif" font-size="13">중심에서 반경 1km 원</text>
+  <text x="660" y="304" fill="#9aa0a6" font-family="sans-serif" font-size="12">바꾸면</text>
+  <text x="660" y="326" fill="#fff" font-family="sans-serif" font-size="13">화면에 보이는 칸(h3_res8)으로 요청</text>
+  <text x="660" y="350" fill="#fff" font-family="sans-serif" font-size="13">원 밖 단지가 빠지는 문제 해결</text>
+  <text x="660" y="380" fill="#9aa0a6" font-family="sans-serif" font-size="12">효과</text>
+  <text x="660" y="402" fill="#fff" font-family="sans-serif" font-size="13">칸 단위로 캐시 가능</text>
+  <text x="660" y="426" fill="#fff" font-family="sans-serif" font-size="13">새로 보이는 칸만 요청</text>
+  <text x="660" y="450" fill="#fff" font-family="sans-serif" font-size="13">칸 집계와 같은 방식으로 맞춤</text>
+
+  <!-- 화살표 -->
+  <line x1="322" y1="335" x2="346" y2="335" stroke="#fff" stroke-width="2"/>
+  <polygon points="346,330 356,335 346,340" fill="#fff"/>
+  <line x1="612" y1="335" x2="636" y2="335" stroke="#fff" stroke-width="2"/>
+  <polygon points="636,330 646,335 636,340" fill="#fff"/>
+
+  <!-- 하단 -->
+  <rect x="60" y="500" width="840" height="40" rx="8" fill="#1a1a1a"/>
+  <text x="480" y="526" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="14">발표에서는 "현재는 칸 시세와 단지 목록, 단지별 집계는 다음 단계 과제"라고 말하면 정확합니다.</text>
+</svg>

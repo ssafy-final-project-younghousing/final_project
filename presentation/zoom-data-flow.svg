@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+  <rect width="960" height="600" fill="#000"/>
+  <text x="480" y="46" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="24" font-weight="bold">줌 구간별로 받아오는 데이터와 API</text>
+  <text x="480" y="74" text-anchor="middle" fill="#9aa0a6" font-family="sans-serif" font-size="15">집계는 줌에 따라 칸 크기만 바뀌고, 아파트 목록은 줌 14.5 이상에서만 보여 줍니다</text>
+
+  <!-- 줌 축 -->
+  <rect x="60" y="100" width="240" height="30" rx="6" fill="#ffb366" fill-opacity="0.35" stroke="#ffb366" stroke-width="2"/>
+  <rect x="300" y="100" width="240" height="30" rx="6" fill="#6fb1ff" fill-opacity="0.35" stroke="#6fb1ff" stroke-width="2"/>
+  <rect x="540" y="100" width="360" height="30" rx="6" fill="#7ee0b0" fill-opacity="0.35" stroke="#7ee0b0" stroke-width="2"/>
+  <text x="180" y="120" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="15" font-weight="bold">줌 12.5 미만 · 광역</text>
+  <text x="420" y="120" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="15" font-weight="bold">줌 12.5~14.5 · 생활권</text>
+  <text x="720" y="120" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="15" font-weight="bold">줌 14.5 이상 · 단지 상세</text>
+  <text x="60" y="152" fill="#9aa0a6" font-family="sans-serif" font-size="12">넓게 보기</text>
+  <text x="900" y="152" text-anchor="end" fill="#9aa0a6" font-family="sans-serif" font-size="12">확대</text>
+
+  <!-- 1열: 광역 -->
+  <rect x="60" y="180" width="240" height="250" rx="10" fill="#111" stroke="#ffb366" stroke-width="1.5"/>
+  <text x="80" y="208" fill="#ffb366" font-family="sans-serif" font-size="15" font-weight="bold">칸 집계 (해상도 7)</text>
+  <text x="80" y="236" fill="#9aa0a6" font-family="sans-serif" font-size="12">받는 것</text>
+  <text x="80" y="256" fill="#fff" font-family="sans-serif" font-size="13">칸 안 거래의 건수</text>
+  <text x="80" y="276" fill="#fff" font-family="sans-serif" font-size="13">월세 중앙값, 보증금 중앙값</text>
+  <text x="80" y="296" fill="#fff" font-family="sans-serif" font-size="13">월세 25·75% 분위수</text>
+  <text x="80" y="326" fill="#9aa0a6" font-family="sans-serif" font-size="12">API</text>
+  <text x="80" y="346" fill="#fff" font-family="monospace" font-size="12">GET /api/map/hex-clusters</text>
+  <text x="80" y="366" fill="#fff" font-family="monospace" font-size="12">(해상도 7 칸 목록)</text>
+  <text x="80" y="396" fill="#9aa0a6" font-family="sans-serif" font-size="12">화면</text>
+  <text x="80" y="416" fill="#fff" font-family="sans-serif" font-size="13">큰 칸 + 건수·중앙값</text>
+
+  <!-- 2열: 생활권 -->
+  <rect x="300" y="180" width="240" height="250" rx="10" fill="#111" stroke="#6fb1ff" stroke-width="1.5"/>
+  <text x="320" y="208" fill="#6fb1ff" font-family="sans-serif" font-size="15" font-weight="bold">칸 집계 (해상도 8)</text>
+  <text x="320" y="236" fill="#9aa0a6" font-family="sans-serif" font-size="12">받는 것</text>
+  <text x="320" y="256" fill="#fff" font-family="sans-serif" font-size="13">작은 칸 안 거래의 건수</text>
+  <text x="320" y="276" fill="#fff" font-family="sans-serif" font-size="13">월세 중앙값, 보증금 중앙값</text>
+  <text x="320" y="296" fill="#fff" font-family="sans-serif" font-size="13">월세 25·75% 분위수</text>
+  <text x="320" y="326" fill="#9aa0a6" font-family="sans-serif" font-size="12">API</text>
+  <text x="320" y="346" fill="#fff" font-family="monospace" font-size="12">GET /api/map/hex-clusters</text>
+  <text x="320" y="366" fill="#fff" font-family="monospace" font-size="12">(해상도 8 칸 목록)</text>
+  <text x="320" y="396" fill="#9aa0a6" font-family="sans-serif" font-size="12">화면</text>
+  <text x="320" y="416" fill="#fff" font-family="sans-serif" font-size="13">작은 칸 + 건수·중앙값</text>
+
+  <!-- 3열: 단지 상세 -->
+  <rect x="540" y="180" width="360" height="250" rx="10" fill="#111" stroke="#7ee0b0" stroke-width="1.5"/>
+  <text x="560" y="208" fill="#7ee0b0" font-family="sans-serif" font-size="15" font-weight="bold">아파트 목록 (POI)</text>
+  <text x="560" y="236" fill="#9aa0a6" font-family="sans-serif" font-size="12">칸 집계는 요청하지 않음 (칸 숨김)</text>
+  <text x="560" y="262" fill="#9aa0a6" font-family="sans-serif" font-size="12">받는 것</text>
+  <text x="560" y="282" fill="#fff" font-family="sans-serif" font-size="13">주변 아파트 위치와 이름</text>
+  <text x="560" y="302" fill="#fff" font-family="sans-serif" font-size="13">당월 최근 신고 1건 (보증금·월세)</text>
+  <text x="560" y="332" fill="#9aa0a6" font-family="sans-serif" font-size="12">API</text>
+  <text x="560" y="352" fill="#fff" font-family="monospace" font-size="12">GET /api/places/nearby</text>
+  <text x="560" y="372" fill="#fff" font-family="monospace" font-size="12">(위도, 경도, 카테고리, 반경)</text>
+  <text x="560" y="402" fill="#9aa0a6" font-family="sans-serif" font-size="12">받는 시점</text>
+  <text x="560" y="422" fill="#fff" font-family="sans-serif" font-size="13">주소 검색, 카테고리, 반경이 바뀔 때 (줌은 해당 없음)</text>
+
+  <!-- 하단 주의 -->
+  <rect x="60" y="460" width="840" height="110" rx="10" fill="#111" stroke="#333" stroke-width="1"/>
+  <text x="80" y="488" fill="#fff" font-family="sans-serif" font-size="14" font-weight="bold">확대할 때 일어나는 일</text>
+  <text x="80" y="512" fill="#9aa0a6" font-family="sans-serif" font-size="13">줌 14.5 이상이 되면 칸 집계는 화면에서 사라지고, 이미 받아 둔 아파트 목록을 마커로 그립니다. 줌만으로는 새로 받지 않습니다.</text>
+  <text x="80" y="536" fill="#9aa0a6" font-family="sans-serif" font-size="13">아파트 목록은 화면 중심에서 반경 1km 기준입니다. 지도를 멈춘 뒤 중심이 약 250m 이상 움직였을 때 다시 받습니다. 칸 집계도 지도를 옮기면 다시 요청합니다.</text>
+  <text x="80" y="560" fill="#9aa0a6" font-family="sans-serif" font-size="13">POI의 가격은 중앙값이 아니라 최근 신고 1건입니다. 집계와 가격 기준이 다르니 발표에서 구분해 말해 주세요.</text>
+</svg>

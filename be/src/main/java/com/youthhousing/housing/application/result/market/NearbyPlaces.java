@@ -17,5 +17,11 @@ public record NearbyPlaces(
         BigDecimal latitude,
         BigDecimal longitude,
         int distanceMeters,
-        String sourceUrl) {}
+        String sourceUrl,
+        List<TransactionItem> trades) {
+        public Place(String id, String name, String address, BigDecimal latitude, BigDecimal longitude,
+                     int distanceMeters, String sourceUrl) {
+            this(id, name, address, latitude, longitude, distanceMeters, sourceUrl, null);
+        }
+    }
 }

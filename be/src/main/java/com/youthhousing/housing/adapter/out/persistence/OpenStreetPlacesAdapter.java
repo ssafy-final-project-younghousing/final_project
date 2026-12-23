@@ -38,6 +38,7 @@ public class OpenStreetPlacesAdapter implements NearbyPlacesPort {
         "HP8", "[amenity~\"^(hospital|clinic)$\"]",
         "PM9", "[amenity=pharmacy]",
         "PK6", "[amenity=parking]");
+    private final NearbyTrades trades;
     private final KakaoAddressAdapter local;
     private final JsonMapper json;
     private final OpenStreetSearchClient openSearch;
@@ -48,8 +49,9 @@ public class OpenStreetPlacesAdapter implements NearbyPlacesPort {
 
     private record Entry(JsonNode data, long expires) {}
 
-    public OpenStreetPlacesAdapter(KakaoAddressAdapter local, JsonMapper json, OpenStreetSearchClient openSearch,
+    public OpenStreetPlacesAdapter(NearbyTrades trades, KakaoAddressAdapter local, JsonMapper json, OpenStreetSearchClient openSearch,
         @Value("${OVERPASS_URL:https://maps.vk.com/osm/tools/overpass/api/interpreter}") String overpassUrl) {
+        this.trades = trades;
         this.local = local;
         this.json = json;
         this.openSearch = openSearch;
@@ -61,7 +63,16 @@ public class OpenStreetPlacesAdapter implements NearbyPlacesPort {
         BigDecimal latitude, BigDecimal longitude, String category, int radius) {
         double lat = latitude.doubleValue();
         double lng = longitude.doubleValue();
+        if ("OFFICETEL".equals(category)) {
+            return trades.enrich(local.nearby(latitude, longitude, category, radius));
+        }
         if ("APT".equals(category)) {
+          try {
+            var apartments = local.nearby(latitude, longitude, category, radius);
+            if (!apartments.items().isEmpty()) return trades.enrich(apartments);
+          } catch (BusinessException unavailable) {
+            // 카카오 장애 시에도 단지 검색을 계속한다.
+          }
           try {
             var features = openSearch.apartments(lat, lng, radius);
             var elements = new ArrayList<Map<String, Object>>();

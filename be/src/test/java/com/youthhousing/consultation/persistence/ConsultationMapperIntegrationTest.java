@@ -9,6 +9,7 @@ import com.youthhousing.consultation.domain.Judgement;
 import com.youthhousing.consultation.domain.SourceType;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -86,6 +87,16 @@ class ConsultationMapperIntegrationTest {
         assertThat(entry).isNotEmpty();
         assertThat(entry.getFirst().getContent()).contains("주민등록");
         assertThat(mapper.searchSourceChunks("쿼카 우주여행 피자", "", 3)).isEmpty();
+    }
+
+    @Test
+    void 대체검색은_부분일치_점수와_주제어로_순위를_매긴다() {
+        var entry = mapper.searchSourceChunksByKeywords(List.of("전입신고", "주민등록", "대항력"), "대항력", 3);
+        assertThat(entry).isNotEmpty();
+        assertThat(entry.getFirst().getTitle()).contains("대항력");
+        var registry = mapper.searchSourceChunksByKeywords(List.of("임차권등기명령", "보증금", "반환"), "임차권등기명령", 3);
+        assertThat(registry.getFirst().getTitle()).contains("임차권등기명령");
+        assertThat(mapper.searchSourceChunksByKeywords(List.of("쿼카", "우주여행", "피자"), "", 3)).isEmpty();
     }
 
     @Test

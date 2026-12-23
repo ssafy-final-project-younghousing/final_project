@@ -15,11 +15,29 @@
 
 ---
 
+## 🚀 배포 및 동료 전달 사항
+
+| 구분 | 배포 위치 | 역할 |
+|---|---|---|
+| 프런트엔드 | [Vercel](https://ssafy-youth-housing.vercel.app) | Vue 3 웹 앱과 `/api/*` 요청 프록시 |
+| 백엔드 | [Render](https://ssafy-youth-housing-api.onrender.com) | Spring Boot API |
+| 데이터베이스 | TiDB Cloud | MySQL 호환 관리형 DB, Render 백엔드에서 연결 |
+
+웹 주소와 서비스 상태는 계정 권한 및 현재 배포 상태에 따라 확인이 필요합니다. 프런트엔드는 `fe/vercel.json`에서 API 요청을 Render로 전달합니다. 비밀키와 DB 접속 문자열은 저장소에 올리지 않고 Vercel·Render의 환경변수로 관리합니다.
+
+- **동료 로컬 실행**: [fe/README.md](fe/README.md), [be/README.md](be/README.md)를 참고합니다. FE는 `fe/`에서 `npm install && npm run dev`, BE는 Java 21과 필요한 환경변수를 준비합니다.
+- **개발용 시연**: Vite 개발 서버에서 DEV 도구의 **개발자 모드로 시작**을 선택합니다. 브라우저 목 데이터는 개발 빌드에만 포함됩니다.
+- **배포 흐름**: GitHub `develop` 변경을 PR로 검토한 뒤 Vercel과 Render 배포 상태를 확인합니다. TiDB 스키마는 앱의 Flyway 마이그레이션이 관리합니다.
+- **현재 단계**: 핵심 기능과 배포 구성을 갖췄으며 UI·API 응답과 조건별 정책 추천 순위를 개선할 예정입니다. 정책 적합도 랭킹은 향후 개선 항목입니다.
+- **주의**: `deploy/README.md`에는 로컬 시연을 위한 설정과 명령이 있습니다. 실제 배포 자격 증명은 `.env` 또는 호스팅 환경변수에서만 관리합니다.
+
+---
+
 ## 🛠 기술 스택
 
 - **Frontend**: Vue 3 SPA (Vite, JavaScript, Pinia, Vue Router)
-- **Backend**: Spring Boot 4.2, Java 21, MyBatis, MySQL 8.4
-- **AI & RAG**: Spring AI (Ollama) + Chroma 벡터 스토어 — 주거비 AI 분석, 정책 Q&A, 주택임대차보호법·판례 RAG 상담 (별도 Python AI 서비스 없이 Spring Boot에서 처리)
+- **Backend**: Spring Boot 4.2, Java 21, MyBatis, TiDB Cloud (MySQL 호환 운영 DB), 로컬 MySQL 8.4
+- **AI & RAG**: 서버에서 GMS Responses를 호출해 주거비 분석·정책 Q&A·법률 상담을 제공합니다. Feature 4의 원문 검색과 인용 검증을 유지합니다.
 - **Cooperation & VCS**: Git, `develop` 중심 간소화 Git Flow (`AGENTS.md` 준수)
 
 ---

@@ -1,4 +1,5 @@
 <script setup>
+import { presenting } from './session.js'
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '../stores/auth.js'
@@ -29,7 +30,8 @@ async function exit() {
 }
 </script>
 <template>
-  <aside class="developer-tools" aria-label="개발 모드 도구">
+  <span v-if="presenting" hidden class="presentation-frame"></span>
+  <aside v-else class="developer-tools" aria-label="개발 모드 도구">
     <span>{{ auth.developerMode ? 'DEV · 브라우저 목 데이터' : 'DEV · 실제 API' }}</span>
     <button
       v-if="!auth.developerMode || !auth.user"
@@ -48,6 +50,7 @@ async function exit() {
     </template>
     <button v-if="!auth.developerMode && !auth.user && localEnabled" type="button" :disabled="pending" @click="exit">로컬 API로 시작</button>
     <span v-if="error" role="alert">{{ error }}</span>
+    <a class="talk-link" href="/presentation.html" target="_blank" rel="noopener" title="새 탭에서 열기">3분용 발표자료</a>
   </aside>
 </template>
 <style scoped>
@@ -74,4 +77,6 @@ async function exit() {
   border-radius: 8px;
   text-decoration: none;
 }
+.developer-tools .talk-link {background:#304bd8;color:white;font-weight:700;display:inline-flex;align-items:center;padding-inline:14px}
+:global(body:has(.presentation-frame) #__vue-devtools-container__) {display:none!important}
 </style>

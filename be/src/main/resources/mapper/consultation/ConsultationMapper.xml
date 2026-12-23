@@ -159,4 +159,22 @@
              source_version DESC, chunk_id DESC
          LIMIT #{limit}
     </select>
+    <!-- 대체 검색: MySQL·TiDB 공통(databaseId 없음). 전문검색 인덱스 없이 LOCATE로 글자 그대로 포함 여부만 센다.
+         제목 3점, 위치(조문·사건번호) 2점, 본문 1점. 검색어는 서버가 만든 글자·숫자뿐이라 LIKE 이스케이프가 필요 없다. -->
+    <select id="searchSourceChunksByKeywords" resultType="com.youthhousing.consultation.persistence.SourceChunkRow">
+        SELECT chunk_id, source_type, title, source_version, locator, source_url, content
+          FROM (
+                SELECT chunk_id, source_type, title, source_version, locator, source_url, content,
+                       <foreach collection="keywords" item="keyword" separator=" + ">
+                       (CASE WHEN LOCATE(#{keyword}, title) &gt; 0 THEN 3 ELSE 0 END
+                        + CASE WHEN LOCATE(#{keyword}, locator) &gt; 0 THEN 2 ELSE 0 END
+                        + CASE WHEN LOCATE(#{keyword}, content) &gt; 0 THEN 1 ELSE 0 END)
+                       </foreach> AS score
+                  FROM source_chunk
+               ) scored
+         WHERE score &gt; 0
+         ORDER BY score + (CASE WHEN #{focus} != '' AND LOCATE(#{focus}, title) &gt; 0 THEN 10 ELSE 0 END) DESC,
+             source_version DESC, chunk_id DESC
+         LIMIT #{limit}
+    </select>
 </mapper>

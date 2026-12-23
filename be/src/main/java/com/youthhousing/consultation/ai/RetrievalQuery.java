@@ -5,11 +5,26 @@ import java.text.Normalizer;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /** 검색 질의 확장만 수행한다. 법률 판단·금액 계산이나 원문 생성은 하지 않는다. */
 public record RetrievalQuery(
     String text,
     String focus) {
+
+    /** 부분 일치 대체 검색에 넘기는 검색어 수 상한. SQL 길이와 점수 계산량을 제한한다. */
+    static final int MAX_KEYWORDS = 12;
+
+    /** 단어 끝에서 떼어 낼 조사·어미. 긴 것부터 비교한다. */
+    private static final List<String> PARTICLES = List.of(
+        "에서", "에게", "으로", "까지", "부터", "인데", "는데",
+        "와", "과", "은", "는", "이", "가", "을", "를", "에", "의", "도", "로", "만");
+
+    /** 어느 원문에나 들어갈 수 있어 순위를 흐리는 말. 조사를 뗀 뒤 비교한다. */
+    private static final Set<String> STOPWORDS = Set.of(
+        "있어", "있나요", "있는", "있을", "있을까요", "어떤", "무엇", "무엇인가요", "지금", "어떻게",
+        "해야", "하나요", "하면", "되나요", "인가요", "알려주세요", "받을", "받았", "않았", "했는데",
+        "그리고", "그럼", "저는", "제가", "어디서", "어디에", "언제", "얼마");
 
     private static final List<List<String>> TOPICS = List.of(
         List.of("임차권", "이사", "퇴거", "임차권등기명령 등기 반환"),
@@ -58,5 +73,31 @@ public record RetrievalQuery(
         // 낯선 질문도 SQL 파라미터로 검색하되, 관계없는 경우 원문을 임의로 보충하지 않는다.
         terms.add(normalized.replaceAll("[^\\p{L}\\p{N} ]", " ").strip());
         return new RetrievalQuery(String.join(" ", terms), focus);
+    }
+
+    /**
+     * 부분 일치 대체 검색용 검색어. 전문검색이 결과를 못 낼 때(TiDB 미지원·인덱스 미준비, 조사가 붙은 한국어 등)
+     * 원문에 글자 그대로 들어 있는지만 본다. 확장 주제어가 앞에 오므로 상한에 걸려도 핵심어가 남는다.
+     */
+    public List<String> keywords() {
+        LinkedHashSet<String> keywords = new LinkedHashSet<>();
+        for (String raw : text.replaceAll("[^\\p{L}\\p{N} ]", " ").split("\\s+")) {
+            String word = stripParticle(raw);
+            if (word.length() >= 2 && !STOPWORDS.contains(word) && !STOPWORDS.contains(raw)) {
+                keywords.add(word);
+            }
+            if (keywords.size() == MAX_KEYWORDS) break;
+        }
+        return List.copyOf(keywords);
+    }
+
+    /** "전입신고와" → "전입신고". 남는 말이 두 글자 미만이면 떼지 않는다("인도"의 "도" 등). */
+    static String stripParticle(String word) {
+        for (String particle : PARTICLES) {
+            if (word.endsWith(particle) && word.length() - particle.length() >= 2) {
+                return word.substring(0, word.length() - particle.length());
+            }
+        }
+        return word;
     }
 }

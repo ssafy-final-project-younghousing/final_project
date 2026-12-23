@@ -41,13 +41,15 @@
            AND deleted_at IS NULL
     </update>
 
-    <!-- 같은 계약·같은 항목은 한 행: UNIQUE(lease_id, check_type)에 걸리면 덮어쓴다 (DEC-24) -->
+    <!-- 같은 계약·같은 항목은 한 행: UNIQUE(lease_id, check_type)에 걸리면 덮어쓴다 (DEC-24)
+         MySQL 8.0.19+의 행 별칭(VALUES ... AS alias) 대신, 운영 DB(TiDB)와 로컬 MySQL 모두에서
+         동작하는 VALUES(col) 형태를 쓴다. -->
     <insert id="upsertCheck">
         INSERT INTO move_in_check (lease_id, check_type, confirmed_date, created_at, updated_at)
-        VALUES (#{leaseId}, #{checkType}, #{confirmedDate}, #{now}, #{now}) AS incoming
+        VALUES (#{leaseId}, #{checkType}, #{confirmedDate}, #{now}, #{now})
         ON DUPLICATE KEY UPDATE
-            confirmed_date = incoming.confirmed_date,
-            updated_at = incoming.updated_at
+            confirmed_date = VALUES(confirmed_date),
+            updated_at = VALUES(updated_at)
     </insert>
 
     <update id="cancelPendingReminders">

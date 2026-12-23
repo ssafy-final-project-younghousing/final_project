@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440">
+  <rect width="900" height="440" fill="#000"/>
+  <text x="450" y="50" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="24" font-weight="bold">H3 해상도별 칸 크기</text>
+  <text x="450" y="80" text-anchor="middle" fill="#9aa0a6" font-family="sans-serif" font-size="15">같은 축척 · 100px = 1km · 육각형 한 변 기준</text>
+
+  <!-- 해상도 7: R=122 -->
+  <polygon points="170,78 275.7,139 275.7,261 170,322 64.3,261 64.3,139" fill="#ffb366" fill-opacity="0.35" stroke="#ffb366" stroke-width="3"/>
+  <text x="170" y="220" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="26" font-weight="bold">7</text>
+
+  <!-- 해상도 8: R=46 -->
+  <polygon points="470,154 509.8,177 509.8,223 470,246 430.2,223 430.2,177" fill="#6fb1ff" fill-opacity="0.35" stroke="#6fb1ff" stroke-width="2"/>
+  <text x="470" y="206" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="20" font-weight="bold">8</text>
+
+  <!-- 해상도 9: R=17 -->
+  <polygon points="700,183 714.7,191.5 714.7,208.5 700,217 685.3,208.5 685.3,191.5" fill="#7ee0b0" fill-opacity="0.35" stroke="#7ee0b0" stroke-width="1.5"/>
+  <text x="700" y="205" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="11" font-weight="bold">9</text>
+
+  <text x="170" y="370" text-anchor="middle" fill="#ffb366" font-family="sans-serif" font-size="17" font-weight="bold">해상도 7 · 한 변 약 1.2km</text>
+  <text x="170" y="394" text-anchor="middle" fill="#9aa0a6" font-family="sans-serif" font-size="14">넓게 볼 때 (줌 낮음)</text>
+
+  <text x="470" y="370" text-anchor="middle" fill="#6fb1ff" font-family="sans-serif" font-size="17" font-weight="bold">해상도 8 · 약 0.46km</text>
+  <text x="470" y="394" text-anchor="middle" fill="#9aa0a6" font-family="sans-serif" font-size="14">확대할 때 (해상도 7의 약 1/2.65)</text>
+
+  <text x="700" y="370" text-anchor="middle" fill="#7ee0b0" font-family="sans-serif" font-size="17" font-weight="bold">해상도 9 · 약 0.17km</text>
+  <text x="700" y="394" text-anchor="middle" fill="#9aa0a6" font-family="sans-serif" font-size="14">참고용</text>
+
+  <text x="450" y="425" text-anchor="middle" fill="#9aa0a6" font-family="sans-serif" font-size="13">해상도가 1 올라가면 칸 한 변은 약 1/2.65, 칸 수는 약 7배 · H3 평균값 기준</text>
+</svg>

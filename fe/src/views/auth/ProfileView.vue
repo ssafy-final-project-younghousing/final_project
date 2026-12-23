@@ -38,7 +38,7 @@ const selectedHome = computed(
     <h1>내 프로필</h1>
     <div class="profile-layout">
       <aside class="panel profile-card">
-        <UserAvatar :name="auth.user.nickname" :src="auth.user.profileImageUrl" />
+        <UserAvatar :user-id="auth.user.userId" :name="auth.user.nickname" :src="auth.user.profileImageUrl" />
         <h2>{{ auth.user.nickname }}님</h2>
         <p class="muted">내 정보와 주거 기록을 관리해요.</p>
         <nav class="profile-actions" aria-label="계정 관리">

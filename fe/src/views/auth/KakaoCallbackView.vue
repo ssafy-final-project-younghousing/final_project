@@ -4,7 +4,6 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { consumeKakaoAttempt } from '../../auth/kakao.js'
 import { safeRedirect } from '../../router/index.js'
 import { useAuthStore } from '../../stores/auth.js'
-import brandSymbol from '../../assets/brand-symbol.png'
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -33,7 +32,7 @@ onMounted(async () => {
 
 <template>
   <section class="auth-panel" aria-labelledby="callback-title">
-    <img :src="brandSymbol" class="auth-symbol" alt="" width="64" height="64" />
+    <img src="/house-key.svg" class="auth-symbol" alt="" width="64" height="64" />
     <h1 id="callback-title">{{ message ? '카카오 로그인 실패' : '카카오 로그인' }}</h1>
     <p v-if="message" class="status-error" role="alert">{{ message }}</p>
     <p v-else class="auth-description" role="status" aria-live="polite">

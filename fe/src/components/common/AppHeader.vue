@@ -1,6 +1,5 @@
 <script setup>
 import { RouterLink, useRoute } from 'vue-router'
-import brandSymbol from '../../assets/brand-symbol.png'
 import { useAuthStore } from '../../stores/auth.js'
 import SkeletonBlock from './SkeletonBlock.vue'
 import UserAvatar from './UserAvatar.vue'
@@ -16,7 +15,7 @@ const route = useRoute()
   <header class="app-header">
     <div class="header-inner">
       <RouterLink class="brand" :to="{ name: 'home' }">
-        <img :src="brandSymbol" alt="" width="28" height="28" />
+        <img src="/house-key.svg" alt="" width="28" height="28" />
         주거안심 AI 비서
       </RouterLink>
       <RouterLink v-if="authLayout" class="account-link" :to="{ name: 'home' }"
@@ -60,7 +59,7 @@ const route = useRoute()
           class="account-link profile-link"
           :to="{ name: 'profile' }"
         >
-          <UserAvatar :name="auth.user.nickname" :src="auth.user.profileImageUrl" />
+          <UserAvatar :user-id="auth.user.userId" :name="auth.user.nickname" :src="auth.user.profileImageUrl" />
           <span class="profile-copy"
             ><span class="profile-name">{{ auth.user.nickname }}</span
             ><small>내 프로필</small></span

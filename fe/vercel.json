@@ -13,7 +13,15 @@
       "destination": "/swagger/index.html"
     },
     {
-      "source": "/((?!api/|assets/|swagger(?:/|$)).*)",
+      "source": "/script",
+      "destination": "/script/index.html"
+    },
+    {
+      "source": "/script/",
+      "destination": "/script/index.html"
+    },
+    {
+      "source": "/((?!api/|assets/|swagger(?:/|$)|script(?:/|$)).*)",
       "destination": "/index.html"
     }
   ]
